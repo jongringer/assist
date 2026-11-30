@@ -291,23 +291,48 @@
      같은 날 추가 요청: "위치로 못알아내나?" →
        · 1순위 GPS(navigator.geolocation) 실제 좌표의 날씨. 여의도동·목동 반경 2km 안이면 그 동네,
          그 밖이면 BigDataCloud 역지오코딩으로 동네 이름(당산동 등)을 받아 '○○ 날씨'로 연결합니다.
-       · 2순위(위치 미허용·실패·2초 타임아웃) 근무 중이면 여의도동, 근무 외/비번이면 목동.
-       · 위치 권한이 미결정이면 홈 자동 로드 때 묻지 않고, 날씨 뱃지를 눌렀을 때만 요청합니다.
-     기온·날씨 상태는 Open-Meteo 실시간, 안 되면 data.json 06:00 갱신값. */
+       · 2순위(GPS 캐시 없음·실패) 근무 중이면 여의도동, 근무 외/비번이면 목동.
+       · 위치 권한이 미결정이면 홈 자동 로드 때 묻지 않고, 날씨 뱃지를 눌렀을 때만 뒤에서 한 번 요청합니다.
+     기온·날씨 상태는 Open-Meteo 실시간, 안 되면 data.json 06:00 갱신값.
+     같은 날 "날씨 반응이 늦다" 지적 → 뱃지를 <a href>로 그리고, 누르는 순간 기다리지 않고
+       최신 GPS 캐시(30분, localStorage pickleOffice.geoCache.v1) → 없으면 근무별 여의도동/목동으로
+       바로(0ms) 엽니다. 위치는 앱 시작·화면 복귀·5분마다 권한이 허용된 기기에서만 조용히 갱신되고,
+       권한이 아직 미결정이면 첫 탭에서 바로 폴백으로 보낸 뒤 뒤에서 한 번 묻습니다. */
   var WX_PLACE = {
     yeouido: { key: 'yeouido', name: '여의도', q: '여의도동 날씨', lat: 37.5219, lon: 126.9245 },
     mokdong: { key: 'mokdong', name: '목동', q: '목동 날씨', lat: 37.5265, lon: 126.8645 }
   };
   var WX_RADIUS_M = 2000;               // 여의도동·목동 동네로 볼 반경
-  var WX_GPS_FRESH_MS = 10 * 60000;     // 뱃지 탭에 그냥 쓸 수 있는 GPS 나이
   var WX_GPS_KEEP_MS = 30 * 60000;      // 화면 표시에 GPS를 쓰는 최대 나이
+  var WX_GPS_CACHE_KEY = 'pickleOffice.geoCache.v1';   // 자동 위치 캐시(좌표·동네명·시각) — 앱을 다시 열어도 즉시 사용
+  var WX_GPS_MAX_AGE_MS = 300000;       // geolocation maximumAge: 5분 캐시 허용(빠르고 배터리 부담 없음)
   var KST_OFFSET = 9 * 3600000;         // 기기 시간대와 무관하게 근무 시간은 KST 기준
   var WX = {
     lat: WX_PLACE.mokdong.lat, lon: WX_PLACE.mokdong.lon,
     temp: null, code: null, night: false, at: 0,
     name: WX_PLACE.mokdong.name, q: WX_PLACE.mokdong.q, key: '',
-    src: 'shift', gps: null, geoDenied: false, loadKey: ''
+    src: 'shift', gps: wxCacheRead(), gpsLiveAt: 0, geoDenied: false, loadKey: ''
   };
+
+  /* 자동 위치 캐시 — 백그라운드로 잡은 위치를 localStorage에 남겨, 다음에 앱을 열 때
+     GPS를 기다리지 않고 바로 그 동네 날씨로 보냅니다. */
+  function wxCacheRead() {
+    try {
+      var j = JSON.parse(localStorage.getItem(WX_GPS_CACHE_KEY) || 'null');
+      if (j && j.lat != null && j.lon != null && j.at) {
+        return { key: j.key || ('gps:' + j.lat.toFixed(3) + ',' + j.lon.toFixed(3)),
+          name: j.name || '현위치', q: j.q || '', lat: j.lat, lon: j.lon, src: 'gps', at: j.at, cache: true };
+      }
+    } catch (e) {}
+    return null;
+  }
+  function wxCacheWrite(p) {
+    try {
+      localStorage.setItem(WX_GPS_CACHE_KEY, JSON.stringify({
+        key: p.key, name: p.name, q: p.q, lat: p.lat, lon: p.lon, at: p.at || Date.now()
+      }));
+    } catch (e) {}
+  }
 
   function kstStamp(t) { return t == null ? Date.now() : (t instanceof Date ? t.getTime() : t); }
   function kstIso(t) {
@@ -414,7 +439,7 @@
             function () { finish({ place: null, denied: false }); });
         }, function (err) {
           finish({ place: null, denied: !!(err && err.code === 1) });
-        }, { enableHighAccuracy: false, timeout: ms, maximumAge: 60000 });
+        }, { enableHighAccuracy: false, timeout: ms, maximumAge: WX_GPS_MAX_AGE_MS });
       } catch (e) { finish({ place: null, denied: false }); }
     });
   }
@@ -427,17 +452,26 @@
       } catch (e) { resolve('unknown'); }
     });
   }
-  function gpsRefreshQuiet() {      // 이미 허용된 기기에서만 조용히 갱신 (권한 창을 띄우지 않음)
-    if (!wxGeoReady() || WX.geoDenied) return;
-    if (WX.gps && Date.now() - WX.gps.at < 5 * 60000) return;
-    geoPermissionState().then(function (st) {
-      if (st !== 'granted') return;
-      geoLocate(6000).then(function (r) {
-        if (!r.place) { if (r.denied) WX.geoDenied = true; return; }
-        WX.gps = r.place;
-        wxSync(true);
-        paintWeatherBadge();
-      });
+  function gpsUpdate(ms) {          // 실제 위치 → 캐시·뱃지 글자·링크 주소까지 한 번에 갱신
+    return geoLocate(ms || 4000).then(function (r) {
+      if (r.denied) { WX.geoDenied = true; return null; }
+      if (!r.place) return null;
+      WX.gps = r.place;
+      WX.gpsLiveAt = Date.now();          // 이번에 실제로 잡은 시각 (캐시로 불러온 위치는 이 값이 0이라 바로 다시 잡습니다)
+      wxCacheWrite(r.place);
+      wxSync(true);
+      paintWeatherBadge();
+      return r.place;
+    });
+  }
+  function gpsRefreshQuiet(opts) {  // 이미 허용된 기기에서만 조용히 갱신 (권한 창을 띄우지 않음)
+    var ask = !!(opts && opts.ask); // true면 권한이 아직 미결정일 때 한 번만 물어봅니다(뱃지를 누른 직후)
+    if (!wxGeoReady() || WX.geoDenied) return Promise.resolve(null);
+    if (!ask && WX.gpsLiveAt && Date.now() - WX.gpsLiveAt < 4 * 60000) return Promise.resolve(WX.gps);
+    return geoPermissionState().then(function (st) {
+      if (st === 'denied') { WX.geoDenied = true; return null; }
+      if (st === 'granted' || ask) return gpsUpdate(4000);
+      return null;
     });
   }
 
@@ -521,32 +555,24 @@
     if (ic) ic.innerHTML = wxIconHtml();
     if (sb) sb.innerHTML = wxBadgeText();
     try { el.setAttribute('title', wxTip()); } catch (e) {}
+    if (el.tagName === 'A') { try { el.setAttribute('href', wxUrl(wxInstantPlace())); } catch (e) {} }
   }
   function wxOpen(url) {
     try { window.open(url, '_blank', 'noopener'); }
     catch (e) { location.href = url; }
   }
+  /* 뱃지를 누를 때 쓸 동네 — 최신 GPS 캐시(30분 이내) → 없으면 근무별 여의도동/목동.
+     위치를 기다리지 않으므로 탭한 순간 바로 다음 날씨 주소가 정해집니다. */
+  function wxInstantPlace() {
+    var g = WX.gps || wxCacheRead();
+    if (g && Date.now() - (g.at || 0) < WX_GPS_KEEP_MS) return g;
+    var p = wxShiftPlace();
+    return { key: p.key, name: p.name, q: p.q, lat: p.lat, lon: p.lon, src: 'shift' };
+  }
   function openWeather() {
     wxSync(false);
-    if (WX.gps && Date.now() - WX.gps.at < WX_GPS_FRESH_MS) { wxOpen(wxUrl(WX.gps)); return; }
-    var fallback = wxPlaceNow();
-    if (!wxGeoReady() || WX.geoDenied) { wxOpen(wxUrl(fallback)); return; }
-    // 위치 권한이 아직 미결정이면 이때 한 번 묻습니다. 팝업 차단을 피하려고 빈 탭을 먼저 잡아 둡니다.
-    var win = null;
-    try { win = window.open('', '_blank'); } catch (e) {}
-    if (win) { try { win.opener = null; } catch (e) {} }
-    var went = false;
-    function go(url) {
-      if (went) return;
-      went = true;
-      if (win && !win.closed) { try { win.location.replace(url); return; } catch (e) {} }
-      wxOpen(url);
-    }
-    geoLocate(2000).then(function (r) {
-      if (r.denied) WX.geoDenied = true;
-      if (r.place) { WX.gps = r.place; wxSync(true); paintWeatherBadge(); }
-      go(wxUrl(r.place || fallback));
-    });
+    wxOpen(wxUrl(wxInstantPlace()));    // 기다리지 않고 즉시(0ms) 이동
+    gpsRefreshQuiet({ ask: true });     // 열린 뒤 뒤에서 위치를 새로 잡아 캐시·다음 링크에 반영
   }
   function fetchWeather() {
     var key = WX.key, lat = WX.lat, lon = WX.lon;
@@ -620,13 +646,18 @@
       { ic: ICON.sigma, tone: 'ic-green', main: '종합', sub: mkSub, act: 'market', cls: 'st-kospi' },
       { ic: ICON.cal, tone: 'ic-blue', main: '근무', sub: esc(todayShift), act: 'shift' },
       { ic: ICON.brief, tone: 'ic-yellow', main: '브리핑', sub: '브리핑', act: 'brief' },
-      { ic: wxIconHtml(), tone: 'ic-purple', main: '날씨', sub: wxBadgeText(), act: 'weather', cls: 'st-wx', tip: wxTip() }
+      { ic: wxIconHtml(), tone: 'ic-purple', main: '날씨', sub: wxBadgeText(), act: 'weather', cls: 'st-wx', tip: wxTip(),
+        href: wxUrl(wxInstantPlace()) }   // <a href>로 미리 세팅 → 누르는 순간 기다릴 것 없이 바로 열림
     ];
     $('#status').innerHTML = cells.map(function (c) {
-      return '<div class="st' + (c.cls ? ' ' + c.cls : '') + (c.act ? '' : ' static') + '"' +
-        (c.act ? ' role="button" tabindex="0" data-st="' + c.act + '" aria-label="' + esc(c.main) + '"' : '') +
-        (c.tip ? ' title="' + esc(c.tip) + '"' : '') + '>' +
-        '<span class="ic ' + c.tone + '">' + c.ic + '</span><b>' + esc(c.main) + '</b><small>' + c.sub + '</small></div>';
+      var tag = c.href ? 'a' : 'div';
+      var attrs = ' class="st' + (c.cls ? ' ' + c.cls : '') + (c.act ? '' : ' static') + '"' +
+        (c.href ? ' href="' + esc(c.href) + '" target="_blank" rel="noopener"' : '') +
+        (c.act ? (c.href ? ' data-st="' + c.act + '" aria-label="' + esc(c.main) + '"'
+          : ' role="button" tabindex="0" data-st="' + c.act + '" aria-label="' + esc(c.main) + '"') : '') +
+        (c.tip ? ' title="' + esc(c.tip) + '"' : '');
+      return '<' + tag + attrs + '>' +
+        '<span class="ic ' + c.tone + '">' + c.ic + '</span><b>' + esc(c.main) + '</b><small>' + c.sub + '</small></' + tag + '>';
     }).join('');
   }
 
@@ -2090,7 +2121,9 @@
       } else if (stKind === 'shift') {
         openShiftAlarm();
       } else if (stKind === 'weather') {
-        openWeather();
+        // 뱃지는 <a href>라 브라우저가 누른 순간(0ms) 바로 엽니다. 여기서는 위치만 뒤에서 새로 잡습니다.
+        if (stEl.tagName === 'A') gpsRefreshQuiet({ ask: true });
+        else openWeather();
       } else if (stKind === 'brief') {
         openSheet('brief');
       }
@@ -2245,7 +2278,7 @@
   maybeFetchKbs(0);
   startLiveTimer();
   gpsRefreshQuiet();                                                            // 위치를 허용한 기기면 조용히 현재 위치 반영
-  setInterval(function () { fetchWeather().catch(function () {}); gpsRefreshQuiet(); }, 600000); // 10분마다 기온·위치 갱신
+  setInterval(function () { fetchWeather().catch(function () {}); gpsRefreshQuiet(); }, 300000);  // 5분마다 기온·위치 자동 갱신
   setInterval(function () {
     if (data) renderStatus();            // 종합(코스피↔나스닥)·근무 뱃지도 30초마다 갱신
     paintWeatherBadge();
@@ -2262,6 +2295,9 @@
     isOnDutyNow: isOnDutyNow,
     marketMode: marketModeNow,
     weatherPlace: function () { return wxPlaceNow(); },
+    weatherInstant: function () { return { place: wxInstantPlace(), url: wxUrl(wxInstantPlace()) }; },
+    geoCache: wxCacheRead,
+    gpsRefresh: gpsRefreshQuiet,
     weatherState: function () { return { key: WX.key, name: WX.name, temp: WX.temp, src: WX.src, loadKey: WX.loadKey }; },
     weatherUrl: function () { return wxUrl(wxPlaceNow()); },
     refreshWeather: function () { return fetchWeather(); }
