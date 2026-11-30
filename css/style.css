@@ -88,7 +88,7 @@ img{display:block}
 /* 피클 눈 깜박임 — 방 이미지 위 두 눈 위치에 눈꺼풀을 겹쳐 내려 준다 */
 .room .eyes{position:absolute;inset:0;pointer-events:none}
 .room .eye{
-  position:absolute;width:2.21%;height:6.22%;
+  position:absolute;width:2.50%;height:7.00%;
   transform:translate(-50%,-50%);
   border-radius:50%;overflow:hidden;
 }
