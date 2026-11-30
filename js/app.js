@@ -430,7 +430,8 @@
         var chg = isFinite(node.fulldayChangePercent) ? node.fulldayChangePercent
           : ((isFinite(node.chartPreviousClose) && node.chartPreviousClose)
             ? (px - node.chartPreviousClose) / node.chartPreviousClose * 100 : null);
-        LIVE[sym] = { px: px, chg: (chg != null && isFinite(chg)) ? chg : null };
+        LIVE[sym] = { px: px, chg: (chg != null && isFinite(chg)) ? chg : null,
+          prev: isFinite(node.chartPreviousClose) ? node.chartPreviousClose : null };
         n++;
       });
       if (!n) throw new Error('no yahoo symbols');
@@ -451,7 +452,8 @@
         var px = num(row.closePriceRaw != null ? row.closePriceRaw : row.closePrice);
         if (px == null || px <= 0) return;
         var chg = num(row.fluctuationsRatioRaw != null ? row.fluctuationsRatioRaw : row.fluctuationsRatio);
-        LIVE[code] = { px: px, chg: chg };
+        var diff = num(row.compareToPreviousClosePriceRaw != null ? row.compareToPreviousClosePriceRaw : row.compareToPreviousClosePrice);
+        LIVE[code] = { px: px, chg: chg, prev: (diff != null ? px - diff : null) };
         if (row.marketStatus) LIVE_KR.status = String(row.marketStatus);
         if (row.localTradedAt) LIVE_KR.at = row.localTradedAt;
         n++;
@@ -491,6 +493,7 @@
     '삼성전자': { sym: '005930', t: 'kr' },
     'SK하이닉스': { sym: '000660', t: 'kr' },
     '비트코인': { sym: 'BTC', t: 'usd0' },
+    '비트코인 (BTC)': { sym: 'BTC', t: 'usd0' },
     'BTC': { sym: 'BTC', t: 'usd0' },
     '이더리움 (ETH)': { sym: 'ETH', t: 'usd' },
     '금 (COMEX)': { sym: 'GC=F', t: 'usd' },
@@ -524,6 +527,19 @@
       if ('v' in row) row.v = val;
       if ('value' in row) row.value = val;
       row.pct = (q.chg == null || !isFinite(q.chg)) ? null : Math.round(q.chg * 100) / 100;
+      if (a.t === 'pct') {
+        row.pct = null;
+        if (q.prev != null) {
+          var bp = Math.round((q.px - q.prev) * 100);
+          row.sub = (bp >= 0 ? '+' : '-') + Math.abs(bp) + 'bp';
+        }
+      } else if (q.prev != null && typeof row.sub === 'string' && /^[+-]?[\d,]+(\.\d+)?$/.test(row.sub.trim())) {
+        var dd = q.px - q.prev;
+        var st = (dd >= 0 ? '+' : '-');
+        if (a.t === 'kr') st += Math.round(Math.abs(dd)).toLocaleString('ko-KR');
+        else st += Math.abs(dd).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        row.sub = st;
+      }
       changed++;
     }
     var m = data.market;
