@@ -1169,7 +1169,7 @@
     }).join('');
 
     var grid = [
-      // 1) 연두 — 오늘의 교육 (TED 1 · AI 소식 3 · IT 신기술 1 · 경제·역사 1, 매일 06:00 갱신)
+      // 1) 연두 — 오늘의 교육 (TED 1 · AI 소식 3 · IT 신기술 1 · 경제·역사·과학 3 = 8편, 매일 06:00 갱신)
       '<article class="card card-mint">' +
         '<div class="card-head">' +
           '<span class="ci">' + eduCapOutline() + '</span>' +
@@ -1177,9 +1177,9 @@
         '</div>' +
         eduCapSvg(46) +
         '<div class="card-body">' +
-          '<div class="edu-card-t">오늘의 추천 6편</div>' +
+          '<div class="edu-card-t">오늘의 추천 8편</div>' +
           '<div class="tiny muted edu-card-s">매일 6시 갱신</div>' +
-          '<div class="edu-card-c">TED · AI 3 · IT · 경제·역사</div>' +
+          '<div class="edu-card-c">TED · AI 3 · IT · 교양 3</div>' +
         '</div>' +
         '<button class="pill pill-mint" data-sheet="edu">교육 보기 →</button>' +
       '</article>',
@@ -1257,12 +1257,12 @@
       '</svg>';
   }
 
-  /* ── 렌더: 오늘의 교육 (data.json education 6편) ── */
+  /* ── 렌더: 오늘의 교육 (data.json education 8편) ── */
   var EDU_SECTIONS = [
     { cat: 'TED', name: 'TED 최신', num: '1', note: '오늘 볼 강연 한 편' },
     { cat: 'AI 소식', name: 'AI 최근 소식', num: '2', note: '요즘 AI 흐름' },
     { cat: 'IT 신기술', name: 'IT기기 신기술', num: '3', note: '새로 나온 기기·기술' },
-    { cat: '경제·역사', name: '경제·역사 학습', num: '4', note: '교양 한 편' }
+    { cat: '경제·역사·과학', name: '경제·역사·과학 학습', num: '4', note: 'BODA · 제목없음TV' }
   ];
   function kstYmd(d) {
     try { return d.toLocaleDateString('en-CA', { timeZone: 'Asia/Seoul' }); }
