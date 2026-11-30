@@ -1353,7 +1353,7 @@
   function renderMarket() {
     var m = data.market;
     $('#marketHero').innerHTML =
-      '<div class="hero"><div class="lbl">' + esc(m.hero.name) + ' · 11/27 마감</div>' +
+      '<div class="hero"><div class="lbl">' + esc(m.hero.name) + (m.hero.label ? ' · ' + esc(m.hero.label) : '') + '</div>' +
       '<div class="big"><b>' + esc(m.hero.value) + '</b><span class="chip ' + pctClass(m.hero.pct) + '">' + pctText(m.hero.pct) + '</span></div>' +
       '<p>' + esc(m.hero.sub) + '</p></div>';
 
