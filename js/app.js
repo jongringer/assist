@@ -45,6 +45,9 @@
     mark('segSize', 'data-size', PREFS.size);
     mark('segFont', 'data-font', PREFS.font);
     mark('segLive', 'data-live', PREFS.live);
+    mark('segLive2', 'data-live', PREFS.live);
+    var rs = document.getElementById('refreshSub');
+    if (rs) rs.textContent = PREFS.live === 'manual' ? '수동' : '지금 ' + liveLabel();
     var note = document.getElementById('shiftNote');
     if (note) {
       note.textContent = PREFS.shift
@@ -268,16 +271,21 @@
     return (((data && data.insights) || {}).waiting || []).filter(function (t) { return !isBlocked(t); });
   }
 
+  function liveLabel() {
+    return PREFS.live === '10s' ? '10초' : PREFS.live === '30s' ? '30초'
+      : PREFS.live === '60s' ? '1분' : '수동';
+  }
   function renderStatus() {
     var st = data.status;
     var todayShift = shiftOf(iso(new Date()));
-    var mk = (data.market && data.market.homeRows || []).filter(function (r) { return r.k === '나스닥'; })[0];
-    var mkSub = st.system.sub + (mk ? ' <span class="' + pctClass(mk.pct) + '">' + pctText(mk.pct) + '</span>' : '');
+    var kg = ((data.market && data.market.groups) || []).filter(function (g) { return g.title === '국내 증시'; })[0];
+    var kospi = kg ? (kg.rows || []).filter(function (r) { return r.name === '코스피'; })[0] : null;
+    var mkSub = '오늘 시황 ' + (kospi ? '<span class="' + pctClass(kospi.pct) + '">' + pctText(kospi.pct) + '</span>' : '');
     var cells = [
-      { ic: ICON.home, tone: 'ic-green', main: 'Main', sub: mkSub, act: 'home' },
+      { ic: ICON.home, tone: 'ic-green', main: 'Main', sub: mkSub, act: 'market' },
       { ic: ICON.cal, tone: 'ic-blue', main: '근무', sub: esc(todayShift), act: 'shift' },
       { ic: ICON.brief, tone: 'ic-yellow', main: '브리핑', sub: '브리핑', act: 'brief' },
-      { ic: ICON.heart, tone: 'ic-purple', main: st.auto.main, sub: st.auto.sub, act: '' }
+      { ic: ICON.heart, tone: 'ic-purple', main: liveLabel(), sub: '갱신 주기', act: 'refresh' }
     ];
     $('#status').innerHTML = cells.map(function (c) {
       return '<div class="st' + (c.act ? '' : ' static') + '"' +
@@ -988,6 +996,7 @@
     if (id === 'brief') renderBrief();
     if (id === 'tasks') renderTasks();
     if (id === 'settings') fillSettings();
+    if (id === 'refresh') markPrefs();
   }
   function closeSheet(id) {
     var el = $('#' + id);
@@ -1058,7 +1067,7 @@
   function startLiveTimer() {
     if (liveTimer) { clearInterval(liveTimer); liveTimer = null; }
     if (PREFS.live === 'manual') return;
-    var ms = PREFS.live === '30s' ? 30000 : 60000;
+    var ms = PREFS.live === '10s' ? 10000 : PREFS.live === '30s' ? 30000 : 60000;
     liveTimer = setInterval(function () {
       if (!document.hidden) refreshMarketLive(true);
     }, ms);
@@ -1244,17 +1253,20 @@
         PREFS.shift = (sv === 'auto') ? null : { date: iso(new Date()), value: sv };
       } else if (segId === 'segSize') PREFS.size = segBtn.getAttribute('data-size');
       else if (segId === 'segFont') PREFS.font = segBtn.getAttribute('data-font');
-      else if (segId === 'segLive') PREFS.live = segBtn.getAttribute('data-live');
+      else if (segId === 'segLive' || segId === 'segLive2') PREFS.live = segBtn.getAttribute('data-live');
       savePrefs();
       applyPrefs();
       markPrefs();
-      if (segId === 'segLive') startLiveTimer();
+      if (segId === 'segLive' || segId === 'segLive2') startLiveTimer();
       if (data) renderAll();
       toast(segId === 'segShift'
         ? (PREFS.shift ? '오늘 근무를 ' + PREFS.shift.value + '으로 바꿨어요' : '근무를 자동 계산으로 되돌렸어요')
         : '설정을 저장했어요', 2000);
       return;
     }
+
+    // 갱신 주기 시트
+    if (t.closest('#refreshNow')) { closeAll(); refreshMarketLive(false); return; }
 
     // 환경설정
     if (t.closest('#settingsBtn')) { openSheet('settings'); return; }
@@ -1267,12 +1279,12 @@
     var stEl = t.closest('[data-st]');
     if (stEl) {
       var stKind = stEl.getAttribute('data-st');
-      if (stKind === 'home') {
-        if (currentView === 'home') {
-          var atTop = window.scrollY < 8;
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-          if (atTop) refreshData(false);
-        } else go('home');
+      if (stKind === 'market') {
+        go('market');
+        closeAll();
+      } else if (stKind === 'refresh') {
+        markPrefs();
+        openSheet('refresh');
       } else if (stKind === 'shift') {
         openShiftAlarm();
       } else if (stKind === 'brief') {

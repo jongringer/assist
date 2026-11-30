@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=22">
+<link rel="stylesheet" href="css/style.css?v=23">
 </head>
 <body>
 
@@ -204,6 +204,27 @@
   </div>
 </div>
 
+<!-- 갱신 주기 sheet -->
+<div class="ov" id="refresh">
+  <div class="mask" data-close="refresh"></div>
+  <div class="sheet-panel">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <h3>시황 자동 갱신</h3>
+      <span class="sub" id="refreshSub"></span>
+      <button class="close-x" data-close="refresh" aria-label="닫기">✕</button>
+    </div>
+    <div class="seg" id="segLive2" style="margin-top:14px">
+      <button type="button" data-live="10s">10초</button>
+      <button type="button" data-live="30s">30초</button>
+      <button type="button" data-live="60s">1분</button>
+      <button type="button" data-live="manual">수동</button>
+    </div>
+    <p class="tiny muted" style="margin:12px 2px 0;line-height:1.65">화면을 보고 있을 때만 갱신해요. 새 시세는 시황·브리핑·홈 티커에 바로 반영됩니다.</p>
+    <button class="pill pill-mint" id="refreshNow" style="margin-top:14px">지금 바로 새로고침</button>
+  </div>
+</div>
+
 <!-- 환경설정 sheet -->
 <div class="ov" id="settings">
   <div class="mask" data-close="settings"></div>
@@ -247,9 +268,10 @@
 
     <div class="dr-title">실시간 시황 갱신</div>
     <div class="seg" id="segLive">
-      <button type="button" data-live="manual">수동</button>
+      <button type="button" data-live="10s">10초</button>
       <button type="button" data-live="30s">30초</button>
       <button type="button" data-live="60s">1분</button>
+      <button type="button" data-live="manual">수동</button>
     </div>
 
     <div class="dr-title">앱 관리</div>
@@ -282,12 +304,12 @@
       <div><b>홈 화면에 앱 설치</b><span>크롬 → 오른쪽 위 메뉴 → 앱 설치</span></div>
     </button>
 
-    <p class="tiny muted" style="margin:14px 2px 0;line-height:1.6">피클 비서실 v22 · 할 일과 메모는 이 기기에만 저장됩니다.</p>
+    <p class="tiny muted" style="margin:14px 2px 0;line-height:1.6">피클 비서실 v23 · 할 일과 메모는 이 기기에만 저장됩니다.</p>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
-<script src="js/app.js?v=22"></script>
+<script src="js/app.js?v=23"></script>
 </body>
 </html>
