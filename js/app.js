@@ -1517,7 +1517,7 @@
     var ovEl = $('#overview');
     if (ovEl && ovEl.classList.contains('open')) renderOverview();
     $('#drawerLinks').innerHTML = (data.services || []).filter(function (s) { return !isBlocked(s); }).map(function (s) {
-      var nm = /^rosette21/.test(s.name) ? '블로그' : s.name;
+      var nm = serviceLabel(s.name);
       var isShift = s.icon === 'alarm' || /근무|알람/.test(s.name);
       return '<a class="dr-link" href="' + esc(s.url) + '"' +
         (isShift ? ' data-shift="1" role="button"' : ' target="_blank" rel="noopener"') + '>' +
@@ -1526,6 +1526,22 @@
         '<span class="go"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></a>';
     }).join('');
   }
+  /* 서랍 메뉴 표기 (2026-11-30 사용자 지시: world_live→세계뉴스, asset-monitor→경제지수, 스레드@choiringer→스레드)
+     data.json이 매일 06:00 새로 갱신돼도 표기가 되돌아가지 않도록 화면에서 이름을 맞춘다. */
+  var SERVICE_LABEL = [
+    { re: /world[_\s-]?live|세계\s*뉴스/i, to: '세계뉴스' },
+    { re: /asset[_\s-]?monitor|자산\s*모니터|경제\s*지수/i, to: '경제지수' },
+    { re: /threads|스레드/i, to: '스레드' },
+    { re: /^rosette21/i, to: '블로그' }
+  ];
+  function serviceLabel(name) {
+    var s = String(name == null ? '' : name).trim();
+    for (var i = 0; i < SERVICE_LABEL.length; i++) {
+      if (SERVICE_LABEL[i].re.test(s)) return SERVICE_LABEL[i].to;
+    }
+    return s;
+  }
+
   function iconFor(k) {
     var s = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">';
     switch (k) {

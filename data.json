@@ -474,13 +474,13 @@
   },
   "services": [
     {
-      "name": "world_live",
+      "name": "세계뉴스",
       "desc": "해외 외신 실시간 멀티뷰",
       "url": "https://jongringer.github.io/world_live/",
       "icon": "tv"
     },
     {
-      "name": "asset-monitor",
+      "name": "경제지수",
       "desc": "자산 3년 최고점 대비 변동률",
       "url": "https://jongringer.github.io/asset-monitor/",
       "icon": "chart"
@@ -492,7 +492,7 @@
       "icon": "pen"
     },
     {
-      "name": "스레드 @choiringer",
+      "name": "스레드",
       "desc": "블로그 글 단건 후킹",
       "url": "https://www.threads.net/@choiringer",
       "icon": "thread"
