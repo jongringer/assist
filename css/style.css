@@ -413,16 +413,18 @@ img{display:block}
 
 /* 브리핑 시황: 핵심 지표 타일 + 나머지 목록 */
 .brief-mkt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 0}
-.brief-hl{background:#FBF6EB;border:1px solid #F1E8D6;border-radius:14px;padding:9px 11px 10px;min-width:0}
+.brief-hl{background:#FBF6EB;border:1px solid #F1E8D6;border-radius:14px;padding:9px 11px 10px;min-width:0;display:flex;flex-direction:column}
 .brief-hl .k{display:block;font-size:12px;font-weight:700;color:#8A8375;letter-spacing:-0.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brief-hl b{display:block;font-size:17.5px;font-weight:800;letter-spacing:-0.7px;line-height:1.24;margin-top:1px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .brief-hl .ch{display:inline-block;margin-top:5px;font-size:11.5px;font-weight:800;padding:2px 7px;border-radius:8px;font-variant-numeric:tabular-nums;letter-spacing:-0.2px}
 .brief-hl .ch.up{background:rgba(210,69,60,.11);color:#BE3A31}
 .brief-hl .ch.down{background:rgba(58,107,168,.11);color:#32618F}
 .brief-hl .ch.flat{background:#EFEAE0;color:#8C8577}
+.brief-hl .ch{align-self:flex-start}
+.brief-hl i{font-style:normal;font-size:10.5px;font-weight:600;color:#A79F8E;margin-top:5px;letter-spacing:-0.2px;line-height:1.35}
 .brief-more{margin-top:11px;border-top:1px dashed #EDE3D2;padding-top:2px}
 .brief-more .hd{font-size:11px;font-weight:800;color:#A79F8E;letter-spacing:.2px;margin:8px 0 1px}
-.brief-more .kv{font-size:13px;padding:6px 0}
+.brief-more .kv{font-size:13px;padding:6px 0;align-items:flex-start}
 
 /* toast */
 .toast{

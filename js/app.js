@@ -501,7 +501,7 @@
       if (!g) return;
       var r = (g.rows || []).filter(function (x) { return (x.name || '').indexOf(p.n) === 0; })[0];
       if (!r) return;
-      pick.push({ k: p.k, v: r.value, pct: r.pct, sub: r.sub, hl: p.hl });
+      pick.push({ k: p.k, v: r.value, pct: r.pct, sub: r.sub, note: r.sub, hl: p.hl });
     });
     if (pick.length) {
       return {
@@ -536,6 +536,7 @@
             '<span class="k">' + esc(r.k) + '</span>' +
             '<b class="' + pctClass(r.pct) + '">' + esc(r.v) + '</b>' +
             '<span class="ch ' + pctClass(r.pct) + '">' + pctText(r.pct) + '</span>' +
+            (r.note ? '<i>' + esc(r.note) + '</i>' : '') +
           '</div>';
       }).join('') + '</div>';
     }
