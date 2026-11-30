@@ -284,6 +284,121 @@
     return PREFS.live === '10s' ? '10초' : PREFS.live === '30s' ? '30초'
       : PREFS.live === '60s' ? '1분' : '수동';
   }
+
+  /* ── 날씨 뱃지 (홈 4번째 칸) ─────────────────────
+     2026-11-30 사용자 요청: "홈에 갱신주기 하트 모양. 굳이 필요하지 않은거 같아. 다른 기능으로
+     바꿨으면 좋겠어. 다음 날씨로 이동해서 날씨와 현재 시각을 알려주는게 어떨까? 아이콘도 날씨 모양으로,
+     이름도 날씨로" — 기온·날씨 상태는 Open-Meteo 실시간(목동 좌표), 안 되면 data.json 06:00 갱신값.
+     갱신 주기 설정은 환경설정 시트에 그대로 있으므로 뱃지에서는 뺐습니다. */
+  var WX = { lat: 37.5265, lon: 126.8645, temp: null, code: null, night: false, at: 0 };
+  var DAUM_WX_URL = 'https://m.search.daum.net/search?w=tot&q=' + encodeURIComponent('날씨');
+
+  function wxShort(code) {
+    if (code == null) return '';
+    if (code === 0) return '맑음';
+    if (code === 1) return '맑음';
+    if (code === 2) return '구름';
+    if (code === 3) return '흐림';
+    if (code === 45 || code === 48) return '안개';
+    if (code >= 51 && code <= 57) return '이슬비';
+    if (code >= 61 && code <= 67) return '비';
+    if (code >= 71 && code <= 77) return '눈';
+    if (code >= 80 && code <= 82) return '소나기';
+    if (code >= 85 && code <= 86) return '눈';
+    if (code >= 95) return '뇌우';
+    return '흐림';
+  }
+  function wxKind() {                 // 아이콘 종류: clear·partly·cloud·rain·snow·storm·fog
+    var c = WX.code;
+    if (c == null) {
+      var sky = String(((data && data.weather) || {}).sky || '');
+      if (/눈/.test(sky)) return 'snow';
+      if (/비|소나기/.test(sky)) return 'rain';
+      if (/맑/.test(sky)) return 'clear';
+      if (/구름/.test(sky)) return 'partly';
+      return 'cloud';
+    }
+    if (c === 0 || c === 1) return 'clear';
+    if (c === 2) return 'partly';
+    if (c === 45 || c === 48) return 'fog';
+    if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82)) return 'rain';
+    if (c >= 71 && c <= 86) return 'snow';
+    if (c >= 95) return 'storm';
+    return 'cloud';
+  }
+  function wxIconHtml() {
+    var s = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">';
+    var k = wxKind();
+    if (k === 'clear') {
+      if (WX.night) return s + '<path d="M20.4 14.6A8.6 8.6 0 0 1 9.4 3.6a8.8 8.8 0 1 0 11 11z"/></svg>';
+      return s + '<circle cx="12" cy="12" r="4.1"/><path d="M12 2.8v2.3M12 18.9v2.3M2.8 12h2.3M18.9 12h2.3M5.5 5.5l1.6 1.6M16.9 16.9l1.6 1.6M18.5 5.5l-1.6 1.6M7.1 16.9l-1.6 1.6"/></svg>';
+    }
+    if (k === 'partly') {
+      return s + '<circle cx="8.4" cy="8.8" r="2.9"/><path d="M8.4 3.6v1.5M3.2 8.8h1.5M4.7 5.1l1.1 1.1M12.1 5.1l-1.1 1.1"/><path d="M9.4 19.4h8.1a3.1 3.1 0 0 0 .3-6.2 4.3 4.3 0 0 0-8.2-.9 3.5 3.5 0 0 0-.2 7.1z"/></svg>';
+    }
+    if (k === 'rain') {
+      return s + '<path d="M7.3 14.6h9.4a3.2 3.2 0 0 0 .3-6.4 4.5 4.5 0 0 0-8.5-.9 3.6 3.6 0 0 0-1.2 7.3z"/><path d="M8.6 17.6l-.7 2.2M12 17.6l-.7 2.2M15.4 17.6l-.7 2.2"/></svg>';
+    }
+    if (k === 'snow') {
+      return s + '<path d="M7.3 14.2h9.4a3.2 3.2 0 0 0 .3-6.4 4.5 4.5 0 0 0-8.5-.9 3.6 3.6 0 0 0-1.2 7.3z"/><path d="M8.8 17.1v2.4M7.8 17.7l2 1.2M9.8 17.7l-2 1.2M15.2 17.1v2.4M14.2 17.7l2 1.2M16.2 17.7l-2 1.2"/></svg>';
+    }
+    if (k === 'storm') {
+      return s + '<path d="M7.3 14.2h9.4a3.2 3.2 0 0 0 .3-6.4 4.5 4.5 0 0 0-8.5-.9 3.6 3.6 0 0 0-1.2 7.3z"/><path d="M12.6 16.4l-2.1 3h2.6l-1 2.6"/></svg>';
+    }
+    if (k === 'fog') {
+      return s + '<path d="M7.6 12.6h8.8a3.1 3.1 0 0 0 .3-6.2 4.4 4.4 0 0 0-8.3-.9 3.5 3.5 0 0 0-.8 7.1z"/><path d="M5 16h14M7 19.4h10"/></svg>';
+    }
+    return s + '<path d="M7.3 17h9.4a3.5 3.5 0 0 0 .3-6.9 4.8 4.8 0 0 0-9.1-1A3.9 3.9 0 0 0 7.3 17z"/></svg>';
+  }
+  function wxTemp() {
+    if (WX.temp != null) return WX.temp;
+    var m = /(-?\d+(?:\.\d+)?)/.exec(String(((data && data.weather) || {}).now || ''));
+    return m ? Math.round(parseFloat(m[1])) : null;
+  }
+  function wxClock() {
+    return new Date().toLocaleTimeString('ko-KR', { hour12: false, hour: '2-digit', minute: '2-digit' });
+  }
+  function wxBadgeText() {
+    var t = wxTemp();
+    var w = WX.code != null ? wxShort(WX.code) : '';
+    if (!w) {
+      var sky = String(((data && data.weather) || {}).sky || '');
+      if (/맑/.test(sky)) w = '맑음';
+      else if (/눈/.test(sky)) w = '눈';
+      else if (/비|소나기/.test(sky)) w = '비';
+      else if (/구름/.test(sky)) w = '구름';
+      else if (/흐림/.test(sky)) w = '흐림';
+    }
+    return esc((t != null ? t + '° ' : '') + (w ? w + ' · ' : '') + wxClock());
+  }
+  function paintWeatherBadge() {
+    var el = $('#status .st-wx');
+    if (!el) return;
+    var ic = el.querySelector('.ic'), sb = el.querySelector('small');
+    if (ic) ic.innerHTML = wxIconHtml();
+    if (sb) sb.innerHTML = wxBadgeText();
+  }
+  function openWeather() {
+    try { window.open(DAUM_WX_URL, '_blank', 'noopener'); }
+    catch (e) { location.href = DAUM_WX_URL; }
+  }
+  function fetchWeather() {
+    var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + WX.lat + '&longitude=' + WX.lon +
+      '&current=temperature_2m,weather_code,is_day&timezone=Asia%2FSeoul&_=' + Date.now();
+    return withTimeout(fetch(url, { cache: 'no-store' }), 7000)
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function (j) {
+        var c = j && j.current;
+        if (!c || c.temperature_2m == null) throw new Error('no current');
+        WX.temp = Math.round(c.temperature_2m);
+        WX.code = (c.weather_code == null ? null : c.weather_code);
+        WX.night = c.is_day === 0;
+        WX.at = Date.now();
+        paintWeatherBadge();
+        return WX.temp;
+      });
+  }
+
   function renderStatus() {
     var st = data.status;
     var todayShift = shiftOf(iso(new Date()));
@@ -297,11 +412,11 @@
       { ic: ICON.sigma, tone: 'ic-green', main: '종합', sub: mkSub, act: 'market', cls: 'st-kospi' },
       { ic: ICON.cal, tone: 'ic-blue', main: '근무', sub: esc(todayShift), act: 'shift' },
       { ic: ICON.brief, tone: 'ic-yellow', main: '브리핑', sub: '브리핑', act: 'brief' },
-      { ic: ICON.heart, tone: 'ic-purple', main: liveLabel(), sub: '갱신 주기', act: 'refresh' }
+      { ic: wxIconHtml(), tone: 'ic-purple', main: '날씨', sub: wxBadgeText(), act: 'weather', cls: 'st-wx' }
     ];
     $('#status').innerHTML = cells.map(function (c) {
       return '<div class="st' + (c.cls ? ' ' + c.cls : '') + (c.act ? '' : ' static') + '"' +
-        (c.act ? ' role="button" tabindex="0" data-st="' + c.act + '"' : '') + '>' +
+        (c.act ? ' role="button" tabindex="0" data-st="' + c.act + '" aria-label="' + esc(c.main) + '"' : '') + '>' +
         '<span class="ic ' + c.tone + '">' + c.ic + '</span><b>' + esc(c.main) + '</b><small>' + c.sub + '</small></div>';
     }).join('');
   }
@@ -1150,6 +1265,45 @@
     }
   }
 
+  /* ── 안드로이드 뒤로가기 → 홈 복귀 ─────────────────
+     2026-11-30 사용자 요청: "피클 비서실 뒤로가기 버튼 누르면 홈으로 가게해줘. 어플을 빠져나와버리네"
+     · 홈이 아닌 탭으로 가거나 시트/서랍을 열면 히스토리 엔트리를 한 장 쌓아 둔다(중복 push 방지).
+     · 뒤로가기가 오면 그 엔트리로 돌아오면서 열려 있는 시트·서랍을 닫고 홈 탭으로 복귀한다.
+     · 홈에서 아무것도 열려 있지 않을 때 한 번 더 누르면 평소처럼 앱을 나간다. */
+  var HOME_UI = { view: 'home', sheet: null };
+  var backGuard = false;      // 지금 가드 엔트리 위에 서 있는가
+  var leavingApp = false;
+
+  function ensureBackGuard() {
+    if (backGuard) return;    // 이미 한 장 쌓여 있으면 더 쌓지 않는다
+    try {
+      history.pushState({ pickleUi: HOME_UI, guard: 1 }, '', location.href);
+      backGuard = true;
+    } catch (e) {}
+  }
+
+  function backToHome() {
+    closeAll();
+    editingId = null;
+    if (currentView !== 'home') go('home', { skipGuard: true });
+  }
+
+  function onBackPop(e) {
+    var st = e.state || {};
+    if (st.guard) { backGuard = true; backToHome(); return; }
+    backGuard = false;                              // 가드를 지나 베이스 엔트리로 돌아옴
+    if ($('.ov.open') || currentView !== 'home') {
+      backToHome();                                 // 시트·서랍은 닫고 홈 탭으로
+      ensureBackGuard();                            // 다음 뒤로가기도 잡을 수 있게 다시 세운다
+      return;
+    }
+    if (leavingApp) return;                         // 홈 + 열린 것 없음 → 한 번 더 뒤로가면 앱 종료
+    leavingApp = true;
+    setTimeout(function () { leavingApp = false; }, 900);
+    try { history.back(); } catch (err) {}
+  }
+  window.addEventListener('popstate', onBackPop);
+
   /* ── 시트/드로어/뷰 ─────────────────────────── */
   function openSheet(id) {
     var el = $('#' + id);
@@ -1161,6 +1315,7 @@
     if (id === 'settings') fillSettings();
     if (id === 'refresh') markPrefs();
     if (id === 'overview') { renderOverview(); maybeFetchKbs(90000); }
+    ensureBackGuard();
   }
   function closeSheet(id) {
     var el = $('#' + id);
@@ -1189,6 +1344,7 @@
         if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 120);
     }
+    if (!opts.skipGuard && view !== 'home') ensureBackGuard();
   }
 
   /* ── 삼성 노트(S노트) 열기 ──────────────────── */
@@ -1452,6 +1608,8 @@
         openSheet('refresh');
       } else if (stKind === 'shift') {
         openShiftAlarm();
+      } else if (stKind === 'weather') {
+        openWeather();
       } else if (stKind === 'brief') {
         openSheet('brief');
       }
@@ -1599,6 +1757,10 @@
   boot();
   maybeFetchKbs(0);
   startLiveTimer();
+  fetchWeather().catch(function () { paintWeatherBadge(); });
+  setInterval(function () { fetchWeather().catch(function () {}); }, 600000);   // 10분마다 기온 갱신
+  setInterval(paintWeatherBadge, 30000);                                        // 현재 시각 표시 갱신
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) paintWeatherBadge(); });
   setInterval(renderSession, 60000);
 
   // 근무 알람 앱 실행이 막혀 돌아온 경우(?shift=1) 캘린더 탭으로 안내
