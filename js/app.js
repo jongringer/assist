@@ -204,25 +204,42 @@
 
   /* ── 렌더: 상태 뱃지 / 티커 ─────────────────── */
   var ICON = {
-    check: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.2"/><path d="M8 12.3l2.7 2.7L16 9.6"/></svg>',
+    home: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.4 10.6 12 3.5l8.6 7.1"/><path d="M5.6 9.4V19a1.7 1.7 0 0 0 1.7 1.7h9.4a1.7 1.7 0 0 0 1.7-1.7V9.4"/><path d="M9.9 20.7v-4.8h4.2v4.8"/></svg>',
+    brief: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15.6 4.6H18a2.2 2.2 0 0 1 2.2 2.2v12.6A2.2 2.2 0 0 1 18 21.6H6a2.2 2.2 0 0 1-2.2-2.2V6.8A2.2 2.2 0 0 1 6 4.6h2.4"/><rect x="7.6" y="2.4" width="8.8" height="4.4" rx="1.5"/><path d="M12 12.2h4.3M12 16.3h4.3"/><path d="M8.3 12.2h.01M8.3 16.3h.01"/></svg>',
     cal: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.4" y="5.4" width="17.2" height="15.2" rx="4"/><path d="M3.4 10.2h17.2M8.2 3.4v3.8M15.8 3.4v3.8"/><path d="M8 14h2M8 17h5" stroke-width="1.8"/></svg>',
-    bell: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 16.5V11a6 6 0 1 0-12 0v5.5L4.6 18.6h14.8z"/><path d="M10 21h4"/></svg>',
     heart: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-9.4A4.4 4.4 0 0 1 12 7.6a4.4 4.4 0 0 1 7.5 3C19.5 15.4 12 20 12 20z"/></svg>'
   };
 
+  /* 공개 페이지에 남기지 않을 항목 (2026-11-30 사용자 지시: 노출 위험) */
+  var BLOCKED = ['autostock', 'toss자동매매', 'toss 자동매매'];
+  function isBlocked(o) {
+    if (!o) return false;
+    var s = [o.name, o.url, o.desc, o.title, o.detail, o.summary, o.text, o.note].join(' ').toLowerCase();
+    for (var i = 0; i < BLOCKED.length; i++) { if (s.indexOf(BLOCKED[i]) >= 0) return true; }
+    return false;
+  }
+  function trackedItems() {
+    return (((data && data.insights) || {}).tracked || []).filter(function (t) { return !isBlocked(t); });
+  }
+  function waitingItems() {
+    return (((data && data.insights) || {}).waiting || []).filter(function (t) { return !isBlocked(t); });
+  }
+
   function renderStatus() {
-    var st = data.status, n = (data.insights && data.insights.tracked ? data.insights.tracked.length : 0);
+    var st = data.status;
     var todayShift = shiftOf(iso(new Date()));
     var mk = (data.market && data.market.homeRows || []).filter(function (r) { return r.k === '나스닥'; })[0];
     var mkSub = st.system.sub + (mk ? ' <span class="' + pctClass(mk.pct) + '">' + pctText(mk.pct) + '</span>' : '');
     var cells = [
-      { ic: ICON.check, tone: 'ic-green', main: st.system.main, sub: mkSub },
-      { ic: ICON.cal, tone: 'ic-blue', main: todayShift, sub: 'shiftalarm' },
-      { ic: ICON.bell, tone: 'ic-yellow', main: n + '건', sub: st.alerts.sub },
-      { ic: ICON.heart, tone: 'ic-purple', main: st.auto.main, sub: st.auto.sub }
+      { ic: ICON.home, tone: 'ic-green', main: 'Main', sub: mkSub, act: 'home' },
+      { ic: ICON.cal, tone: 'ic-blue', main: '근무', sub: esc(todayShift), act: 'shift' },
+      { ic: ICON.brief, tone: 'ic-yellow', main: '브리핑', sub: '브리핑', act: 'brief' },
+      { ic: ICON.heart, tone: 'ic-purple', main: st.auto.main, sub: st.auto.sub, act: '' }
     ];
     $('#status').innerHTML = cells.map(function (c) {
-      return '<div class="st"><span class="ic ' + c.tone + '">' + c.ic + '</span><b>' + esc(c.main) + '</b><small>' + c.sub + '</small></div>';
+      return '<div class="st' + (c.act ? '' : ' static') + '"' +
+        (c.act ? ' role="button" tabindex="0" data-st="' + c.act + '"' : '') + '>' +
+        '<span class="ic ' + c.tone + '">' + c.ic + '</span><b>' + esc(c.main) + '</b><small>' + c.sub + '</small></div>';
     }).join('');
   }
 
@@ -248,6 +265,97 @@
     $('#ticker').innerHTML = pick.map(function (t) {
       return '<div class="tk"><span>' + esc(t.k) + '</span><b class="' + pctClass(t.p) + '">' + pctText(t.p) + '</b></div>';
     }).join('');
+  }
+
+  /* ── 장 상태 (KST 기준 자동 계산) ───────────── */
+  function tzParts(tz) {
+    var o = {};
+    try {
+      new Intl.DateTimeFormat('en-US', {
+        timeZone: tz, weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false
+      }).formatToParts(new Date()).forEach(function (p) { o[p.type] = p.value; });
+    } catch (e) { return null; }
+    var wd = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(o.weekday);
+    var h = parseInt(o.hour, 10) % 24, m = parseInt(o.minute, 10);
+    if (isNaN(h) || isNaN(m)) return null;
+    return { wd: wd, mins: h * 60 + m };
+  }
+  function krSession() {
+    var t = tzParts('Asia/Seoul');
+    if (!t || t.wd === 0 || t.wd === 6) return { key: 'closed', label: '장마감' };
+    var m = t.mins;
+    if (m >= 480 && m < 540) return { key: 'pre', label: '장전' };
+    if (m >= 540 && m < 930) return { key: 'open', label: '장중' };
+    if (m >= 930 && m < 1200) return { key: 'after', label: '애프터마켓' };
+    return { key: 'closed', label: '장마감' };
+  }
+  function usSession() {
+    var t = tzParts('America/New_York');
+    if (!t || t.wd === 0 || t.wd === 6) return { key: 'closed', label: '장마감' };
+    var m = t.mins;
+    if (m >= 240 && m < 570) return { key: 'pre', label: '프리마켓' };
+    if (m >= 570 && m < 960) return { key: 'open', label: '장중' };
+    if (m >= 960 && m < 1200) return { key: 'after', label: '애프터마켓' };
+    return { key: 'closed', label: '장마감' };
+  }
+  function sessionBadges() {
+    var kr = krSession(), us = usSession();
+    var now = new Date().toLocaleTimeString('ko-KR', { hour12: false, hour: '2-digit', minute: '2-digit' });
+    return '<div class="sess">' +
+      '<span class="sess-b ' + kr.key + '">🇰🇷 ' + kr.label + '</span>' +
+      '<span class="sess-b ' + us.key + '">🇺🇸 ' + us.label + '</span>' +
+      '<span class="sess-t">' + now + ' KST</span>' +
+      '</div>';
+  }
+  function renderSession() {
+    var box = $('#marketSession');
+    if (box) box.innerHTML = sessionBadges();
+    var bx2 = $('#briefSession');
+    if (bx2) bx2.innerHTML = sessionBadges();
+  }
+
+  /* ── 실시간 시세 (브라우저에서 직접, CORS 허용 소스만) ──
+     한국 주식·지수 API(네이버 등)는 CORS를 막아 두어 브라우저에서 직접 못 받는다.
+     그래서 코인(BTC·ETH)은 CoinGecko에서 실시간으로 받고, 나머지는 data.json 값을 쓴다. */
+  function liveCrypto() {
+    return withTimeout(fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd&include_24hr_change=true', { cache: 'no-store' }), 6000)
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); });
+  }
+  function usdText(n) {
+    return '$' + Math.round(n).toLocaleString('en-US');
+  }
+  function applyCrypto(q) {
+    if (!q || !q.bitcoin || !data) return false;
+    var b = q.bitcoin, e = q.ethereum;
+    var changed = false;
+    (data.market.homeRows || []).forEach(function (r) {
+      if (r.k === 'BTC') { r.v = usdText(b.usd); r.pct = +Number(b.usd_24h_change).toFixed(2); changed = true; }
+    });
+    (data.market.brief && data.market.brief.rest || []).forEach(function (r) {
+      if (r.k === '비트코인') { r.v = usdText(b.usd); r.pct = +Number(b.usd_24h_change).toFixed(2); changed = true; }
+    });
+    ((data.market.groups || []).filter(function (g) { return g.title === '가상자산'; })[0] || { rows: [] }).rows.forEach(function (r) {
+      if (/^비트코인/.test(r.name)) { r.value = usdText(b.usd); r.pct = +Number(b.usd_24h_change).toFixed(2); changed = true; }
+      if (/^이더리움/.test(r.name) && e) { r.value = usdText(e.usd); r.pct = +Number(e.usd_24h_change).toFixed(2); changed = true; }
+    });
+    if (changed) data.liveAt = new Date().toISOString();
+    return changed;
+  }
+  // 시황 새로고침: data.json + 실시간 코인
+  function refreshMarketLive(silent) {
+    if (!silent) toast('시황 새로고침 중…', 1200);
+    var jobs = [liveCrypto().catch(function () { return null; })];
+    if (!silent) jobs.push(loadData().catch(function () { return null; }));
+    var okLive = false;
+    return Promise.all(jobs).then(function (res) {
+      if (res[1]) data = res[1];
+      okLive = res[0] ? applyCrypto(res[0]) : false;
+      if (data) renderAll();
+      if (!silent) {
+        if (okLive) toast('시황 새로고침 · BTC·ETH 실시간 반영했어요', 2600);
+        else toast('시황 새로고침 · 저장된 값으로 표시해요', 2600);
+      }
+    });
   }
 
   /* ── 렌더: 홈 카드 4장 ─────────────────────── */
@@ -448,7 +556,7 @@
       '</a>';
     }).join('');
 
-    var trk = (data.insights && data.insights.tracked) || [];
+    var trk = trackedItems();
     $('#trkCount').textContent = trk.length + '건';
     $('#trkPanel').innerHTML = trk.map(function (t, i) {
       return '<div class="trk"><span class="dot' + (i === 0 ? ' hot' : '') + '"></span><div>' +
@@ -456,7 +564,7 @@
         (t.when ? '<span class="when">' + esc(t.when) + '</span>' : '') + '</div></div>';
     }).join('');
 
-    var wait = (data.insights && data.insights.waiting) || [];
+    var wait = waitingItems();
     $('#waitPanel').innerHTML = wait.map(function (w) {
       return '<div class="trk"><span class="dot" style="background:#C9BE9F"></span><div><h5 style="font-size:13px">' + esc(w.title) + '</h5><p>' + esc(w.detail) + '</p></div></div>';
     }).join('') || '<div class="tiny muted">대기 중인 건이 없습니다.</div>';
@@ -476,8 +584,8 @@
     { k: '나스닥', t: '미국 증시', n: '나스닥 종합' },
     { k: '코스피', t: '국내 증시', n: '코스피' },
     { k: '코스피200 야간선물', t: '야간선물', n: '야간 종가' },
-    { k: '삼성전자 예상', t: '코스피랩', n: '삼성전자' },
-    { k: 'SK하이닉스 예상', t: '코스피랩', n: 'SK하이닉스' },
+    { k: '삼성전자', t: '국내 주요 종목', n: '삼성전자' },
+    { k: 'SK하이닉스', t: '국내 주요 종목', n: 'SK하이닉스' },
     { k: '비트코인', t: '가상자산', n: '비트코인' },
     { k: 'WTI', t: '원자재', n: 'WTI' },
     { k: '미국채 10년물', t: '환율', n: '미 국채 10년물' }
@@ -549,6 +657,7 @@
     }
 
     $('#briefBody').innerHTML =
+      '<div id="briefSession"></div>' +
       '<div class="brief-hero"><img src="img/pickle.png" alt="">' +
         '<div><b>' + esc(st.system.main) + ' · 오늘은 ' + esc(todayShift) + '입니다</b>' +
         '<span>' + esc(data.updatedLabel) + ' 기준</span></div></div>' +
@@ -572,15 +681,16 @@
       '</p></div>' +
 
       '<div class="brief-blk"><h5>📌 추적 중</h5><p>' +
-        ((data.insights && data.insights.tracked) || []).slice(0, 3).map(function (t) {
+        trackedItems().slice(0, 3).map(function (t) {
           return '· ' + esc(t.title);
         }).join('<br>') +
       '</p></div>' +
 
       '<div style="display:flex;gap:8px;margin-top:14px">' +
         '<button class="pill pill-mint" data-go="market" data-close-sheet="1">시황 자세히</button>' +
-        '<button class="pill pill-ghost" id="briefRefresh">새로고침</button>' +
+        '<button class="pill pill-ghost" id="briefRefresh">시황 새로고침</button>' +
       '</div>';
+    renderSession();
   }
 
   /* ── 렌더: 할 일 sheet ──────────────────────── */
@@ -650,6 +760,7 @@
     document.body.style.overflow = 'hidden';
     if (id === 'brief') renderBrief();
     if (id === 'tasks') renderTasks();
+    if (id === 'settings') fillSettings();
   }
   function closeSheet(id) {
     var el = $('#' + id);
@@ -732,6 +843,78 @@
     }, 1400);
   }
 
+  /* ── 환경설정 ─────────────────────────────── */
+  var deferredInstall = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredInstall = e;
+  });
+
+  function fillSettings() {
+    var label = (data && data.updatedLabel) || '—';
+    var lbl = $('#settingsAsOfLabel'), det = $('#settingsAsOfDetail');
+    if (lbl) lbl.textContent = label;
+    var detail = '';
+    var at = data && data.updatedAt ? new Date(data.updatedAt) : null;
+    var now = new Date();
+    if (at && !isNaN(at.getTime())) {
+      detail = '기록 ' + at.toLocaleString('ko-KR', { hour12: false }) +
+        ' · 화면 ' + now.toLocaleTimeString('ko-KR', { hour12: false });
+    }
+    if (det) det.textContent = detail;
+  }
+
+  function refreshData(keepSheet) {
+    toast('새로고침 중…', 1200);
+    loadData().then(function (j) {
+      data = j;
+      renderAll();
+      if (keepSheet) fillSettings(); else closeAll();
+      toast('최신 정보로 새로고침했어요');
+    }).catch(function () { toast('새로고침하지 못했어요'); });
+  }
+
+  function checkUpdate() {
+    toast('업데이트 확인 중…', 1400);
+    function reloadSoon(ms) { setTimeout(function () { location.reload(); }, ms); }
+    if (!('serviceWorker' in navigator)) { reloadSoon(700); return; }
+    navigator.serviceWorker.getRegistration().then(function (reg) {
+      if (!reg) { reloadSoon(700); return; }
+      return reg.update().then(function () {
+        if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+        reloadSoon(900);
+      });
+    }).catch(function () { reloadSoon(700); });
+  }
+
+  function clearAppCache() {
+    toast('캐시를 비우고 새로 불러오는 중…', 1800);
+    var jobs = [];
+    if (window.caches && caches.keys) {
+      jobs.push(caches.keys().then(function (ks) {
+        return Promise.all(ks.map(function (k) { return caches.delete(k); }));
+      }));
+    }
+    if ('serviceWorker' in navigator) {
+      jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) {
+        return Promise.all(rs.map(function (r) { return r.unregister(); }));
+      }));
+    }
+    Promise.all(jobs).catch(function () {}).then(function () {
+      setTimeout(function () { location.reload(); }, 600);
+    });
+  }
+
+  function installApp() {
+    if (deferredInstall) {
+      deferredInstall.prompt();
+      deferredInstall.userChoice.then(function () { deferredInstall = null; })
+        .catch(function () { deferredInstall = null; });
+      return;
+    }
+    toast('크롬 오른쪽 위 메뉴 → "앱 설치"를 눌러 주세요', 3800);
+  }
+
   /* ── ShiftAlarm 앱 열기 ─────────────────────── */
   // 안드로이드에 설치된 ShiftAlarm(com.kbs.shiftwork) 앱을 바로 연다. 안 열리면 캘린더 탭으로 안내.
   var SHIFT_PKG = 'com.kbs.shiftwork';
@@ -780,7 +963,8 @@
     renderCalendar();
     renderInsights();
     $('#drawerUpdated').textContent = data.updatedLabel || '';
-    $('#drawerLinks').innerHTML = (data.services || []).map(function (s) {
+    renderSession();
+    $('#drawerLinks').innerHTML = (data.services || []).filter(function (s) { return !isBlocked(s); }).map(function (s) {
       var nm = /^rosette21/.test(s.name) ? '블로그' : s.name;
       var isShift = s.icon === 'alarm' || /shiftalarm/i.test(s.name);
       return '<a class="dr-link" href="' + esc(s.url) + '"' +
@@ -807,6 +991,7 @@
     loadData().then(function (j) {
       data = j;
       renderAll();
+      refreshMarketLive(true);
     }).catch(function () {
       // 네트워크 없이 처음 열린 경우 캐시된 사본 시도
       fetch(DATA_URL).then(function (r) { return r.json(); }).then(function (j) {
@@ -829,8 +1014,33 @@
     // 메뉴
     if (t.closest('#menuBtn')) { openSheet('drawer'); return; }
 
-    // 스파클 / 가운데 피클 → 브리핑
-    if (t.closest('#sparkBtn') || t.closest('#centerBtn')) { openSheet('brief'); return; }
+    // 환경설정
+    if (t.closest('#settingsBtn')) { openSheet('settings'); return; }
+    if (t.closest('#setRefresh')) { refreshData(true); return; }
+    if (t.closest('#setUpdate')) { checkUpdate(); return; }
+    if (t.closest('#setCache')) { clearAppCache(); return; }
+    if (t.closest('#setInstall')) { installApp(); return; }
+
+    // 상태 뱃지: Main · 근무 · 브리핑
+    var stEl = t.closest('[data-st]');
+    if (stEl) {
+      var stKind = stEl.getAttribute('data-st');
+      if (stKind === 'home') {
+        if (currentView === 'home') {
+          var atTop = window.scrollY < 8;
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          if (atTop) refreshData(false);
+        } else go('home');
+      } else if (stKind === 'shift') {
+        openShiftAlarm();
+      } else if (stKind === 'brief') {
+        openSheet('brief');
+      }
+      return;
+    }
+
+    // 가운데 피클 → 브리핑
+    if (t.closest('#centerBtn')) { openSheet('brief'); return; }
 
     // 시트 열기 버튼
     var sheetBtn = t.closest('[data-sheet]');
@@ -866,11 +1076,8 @@
 
     // 새로고침
     if (t.closest('#briefRefresh') || t.closest('#drRefresh')) {
-      toast('새로고침 중…', 1200);
-      loadData().then(function (j) {
-        data = j; renderAll(); closeAll();
-        toast('최신 정보로 새로고침했어요');
-      }).catch(function () { toast('새로고침하지 못했어요'); });
+      closeAll();
+      refreshMarketLive(false);
       return;
     }
     if (t.closest('#drBrief')) { closeSheet('drawer'); openSheet('brief'); return; }
@@ -922,6 +1129,9 @@
 
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') { closeAll(); editingId = null; }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('[data-st]')) {
+      e.preventDefault(); e.target.closest('[data-st]').click(); return;
+    }
     if (e.key === 'Enter') {
       if (e.target.id === 'taskInput') { e.preventDefault(); addTask(); }
       else if (e.target.id === 'editInput') { e.preventDefault(); var b = $('[data-act="edit-ok"]'); if (b) b.click(); }
@@ -965,6 +1175,7 @@
   }
 
   boot();
+  setInterval(renderSession, 60000);
 
   // ShiftAlarm 앱 실행이 막혀 돌아온 경우(?shift=1) 캘린더 탭으로 안내
   if (/[?&]shift=1/.test(location.search)) {

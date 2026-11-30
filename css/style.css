@@ -82,7 +82,31 @@ img{display:block}
 }
 .bubble:active{transform:scale(.985)}
 .room{margin:0 -8px}
-.room img{width:100%;height:auto}
+.room-frame{position:relative;line-height:0}
+.room img{width:100%;height:auto;display:block}
+/* 피클 눈 깜박임 — 방 이미지 위 두 눈 위치에 눈꺼풀을 겹쳐 내려 준다 */
+.room .eyes{position:absolute;inset:0;pointer-events:none}
+.room .eye{
+  position:absolute;width:1.63%;height:4.31%;
+  transform:translate(-50%,-50%);
+  border-radius:50%;overflow:hidden;
+}
+.room .eye i{
+  position:absolute;left:-4%;top:-4%;width:108%;height:108%;
+  background:linear-gradient(#95F33B,#85E72A);
+  border-radius:50%;
+  transform:translateY(-104%);
+  animation:blink 4.6s infinite;
+}
+@keyframes blink{
+  0%,91%{transform:translateY(-104%)}
+  92.6%{transform:translateY(0)}
+  93.6%{transform:translateY(0)}
+  95.2%,100%{transform:translateY(-104%)}
+}
+@media (prefers-reduced-motion:reduce){
+  .room .eye i{animation:none;transform:translateY(-104%)}
+}
 
 /* ── status badges ────────────────────── */
 .status{
@@ -91,10 +115,13 @@ img{display:block}
   display:grid;grid-template-columns:repeat(4,1fr);
   box-shadow:0 8px 22px rgba(183,167,135,.13);
 }
-.st{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.st{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;cursor:pointer;border-radius:15px;transition:transform .12s ease}
+.st:active{transform:scale(.95)}
+.st.static{cursor:default}
+.st.static:active{transform:none}
 .st .ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center}
 .st b{font-size:13.5px;font-weight:800;letter-spacing:-0.4px;line-height:1.15;margin-top:1px}
-.st small{font-size:11px;color:var(--muted);letter-spacing:-0.1px;margin-top:-2px;font-family:var(--latin);font-weight:600;white-space:nowrap}
+.st small{font-size:11px;color:var(--muted);letter-spacing:-0.1px;margin-top:-2px;font-weight:700;white-space:nowrap}
 .ic-green{background:#DDEBCB;color:#4E7A2C}
 .ic-blue{background:#D8E7F7;color:#3B6CA4}
 .ic-yellow{background:#FCEBC0;color:#AE8317}
@@ -198,6 +225,16 @@ img{display:block}
 .chip.up{background:rgba(210,69,60,.11);color:#BE3A31}
 .chip.down{background:rgba(58,107,168,.11);color:#32618F}
 .chip.flat{background:#F3EFE6;color:#8C8577}
+
+/* 장 상태 배지 */
+.sess{display:flex;align-items:center;gap:6px;margin:0 2px 9px;flex-wrap:wrap}
+.sess-b{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:800;letter-spacing:-0.2px;padding:4px 9px;border-radius:10px;background:#F1EADB;color:#8C8577}
+.sess-b.open{background:#E3F3D2;color:#4C7A2A}
+.sess-b.pre{background:#E4EDF9;color:#3B6CA4}
+.sess-b.after{background:#FBEBD0;color:#96682A}
+.sess-b.closed{background:#F2EEE5;color:#9A9284}
+.sess-t{margin-left:auto;font-size:10.5px;color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
+.brief-blk .sess{margin:0 0 8px}
 
 .hero{
   background:linear-gradient(160deg,#EFF4E5,#FBF6E9 70%);
@@ -341,6 +378,14 @@ img{display:block}
 .dr-link b{display:block;font-size:13.5px;font-weight:800;letter-spacing:-0.4px}
 .dr-link span{display:block;font-size:10.5px;color:var(--muted);margin-top:1px}
 .dr-link .go{margin-left:auto;color:#B8B09E}
+
+/* ── settings sheet ───────────────────── */
+.set-asof{background:#F4EBDC;border-radius:16px;padding:12px 14px;margin:12px 0 2px}
+.set-asof .k{display:block;font-size:11px;font-weight:800;color:#9C8E71;letter-spacing:-0.1px}
+.set-asof b{display:block;font-size:15px;font-weight:800;letter-spacing:-0.4px;margin-top:3px}
+.set-asof i{display:block;font-style:normal;font-size:10.5px;color:#958C79;margin-top:3px;line-height:1.55}
+.set-btn{width:calc(100% + 16px);border:0;background:none;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.set-btn:active{background:#F3ECDD}
 
 /* ── tasks sheet ──────────────────────── */
 .task-add{display:flex;gap:7px;margin:12px 0 4px}
