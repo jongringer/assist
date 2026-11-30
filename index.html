@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>피클 비서실</title>
+<meta name="description" content="종철님의 AI 비서 피클이 챙기는 오늘 — 시황·근무·할 일·뉴스를 한 화면에.">
+<meta name="theme-color" content="#FAF6EE">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="피클 비서실">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="app">
+
+  <header class="hdr">
+    <button class="icon-btn" id="menuBtn" aria-label="전체 메뉴">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+        <path d="M3.5 7h17M3.5 12h17M3.5 17h17"/>
+      </svg>
+    </button>
+    <div class="brand" id="brand">
+      <img src="img/pickle.png" alt="" width="27" height="27">
+      <span id="brandText">피클 비서실</span>
+    </div>
+    <button class="icon-btn spark" id="sparkBtn" aria-label="오늘의 한줄 브리핑">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#8A8158" stroke-width="1.5" stroke-linejoin="round">
+        <path d="M12 3.2c.5 4 2.8 6.3 6.8 6.8-4 .5-6.3 2.8-6.8 6.8-.5-4-2.8-6.3-6.8-6.8 4-.5 6.3-2.8 6.8-6.8Z"/>
+        <path d="M18.4 15.6c.25 1.7 1.15 2.6 2.85 2.85-1.7.25-2.6 1.15-2.85 2.85-.25-1.7-1.15-2.6-2.85-2.85 1.7-.25 2.6-1.15 2.85-2.85Z"/>
+      </svg>
+    </button>
+  </header>
+
+  <main>
+    <!-- 홈 -->
+    <section class="view on" data-view="home">
+      <div class="bubble" id="bubble">안녕하세요 👋&#10;저는 종철님의 AI 비서 피클이에요.&#10;오늘도 꼼꼼히 챙겨 두고 있어요!</div>
+      <div class="room"><img src="img/room.jpg" alt="피클이 일하는 방" width="1000" height="1000"></div>
+      <div class="status" id="status"></div>
+      <div class="ticker" id="ticker"></div>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <!-- 시황 -->
+    <section class="view" data-view="market">
+      <div id="marketHero"></div>
+      <div id="marketGroups"></div>
+      <div class="sec">
+        <div class="sec-head"><h3>짚어 둘 것</h3><span id="marketAsOf"></span></div>
+        <div class="panel" id="marketNotes"></div>
+      </div>
+    </section>
+
+    <!-- 캘린더 -->
+    <section class="view" data-view="calendar">
+      <div id="todayCard"></div>
+      <div class="sec" id="alarmSec">
+        <div class="sec-head"><h3>알람시계</h3><span>shiftalarm</span></div>
+        <div class="panel" id="alarmPanel"></div>
+      </div>
+      <div class="sec">
+        <div class="sec-head"><h3>근무표</h3><span id="shiftRange"></span></div>
+        <div class="panel" id="shiftPanel"></div>
+      </div>
+      <div class="sec">
+        <div class="sec-head"><h3>주요 일정</h3><span>이번 주</span></div>
+        <div class="panel" id="upcomingPanel"></div>
+      </div>
+      <div class="sec">
+        <div class="panel" id="shiftLink"></div>
+      </div>
+    </section>
+
+    <!-- 인사이트 -->
+    <section class="view" data-view="insights">
+      <div class="sec">
+        <div class="sec-head"><h3>주요 경제뉴스</h3><span id="newsDate"></span></div>
+        <div class="panel" id="newsPanel"></div>
+      </div>
+      <div class="sec">
+        <div class="sec-head"><h3>추적 중인 이슈</h3><span id="trkCount"></span></div>
+        <div class="panel" id="trkPanel"></div>
+      </div>
+      <div class="sec">
+        <div class="sec-head"><h3>대기 중</h3><span>종철님이 결정할 것</span></div>
+        <div class="panel" id="waitPanel"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- 하단 내비게이션 -->
+<nav class="nav" id="nav">
+  <button class="nav-item on" data-go="home">
+    <span class="ni">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg>
+    </span>홈
+  </button>
+  <button class="nav-item" data-go="market">
+    <span class="ni">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 19V10M12 19V5M19 19v-6"/></svg>
+    </span>시황
+  </button>
+  <div class="center">
+    <button id="centerBtn" aria-label="오늘의 브리핑">
+      <img src="img/pickle.png" alt="피클" width="44" height="44">
+    </button>
+    <!-- <span>브리핑</span> -->
+  </div>
+  <button class="nav-item" data-go="calendar">
+    <span class="ni">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3.5" y="5.5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3.5v4M16 3.5v4"/></svg>
+    </span>캘린더
+  </button>
+  <button class="nav-item" data-go="insights">
+    <span class="ni">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18v-2a5 5 0 0 1 3-4.6M20 18v-2a5 5 0 0 0-3-4.6"/><path d="M9 16h6"/><circle cx="12" cy="7" r="3"/><path d="M12 10v3"/></svg>
+    </span>인사이트
+  </button>
+</nav>
+
+<!-- 메뉴 드로어 -->
+<div class="ov" id="drawer">
+  <div class="mask" data-close="drawer"></div>
+  <div class="drawer-panel">
+    <div class="drawer-brand">
+      <img src="img/pickle.png" alt="">
+      <div>
+        <b>피클 비서실</b>
+        <span id="drawerUpdated">불러오는 중…</span>
+      </div>
+    </div>
+    <div class="dr-title">서비스 바로가기</div>
+    <div id="drawerLinks"></div>
+    <div class="dr-title">앱</div>
+    <div class="dr-link" id="drRefresh">
+      <span class="di">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4.5V10h-5.5"/></svg>
+      </span>
+      <div><b>새로고침</b><span>data.json을 다시 불러옵니다</span></div>
+    </div>
+    <div class="dr-link" id="drBrief">
+      <span class="di">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 6h14M5 11h14M5 16h9"/></svg>
+      </span>
+      <div><b>오늘의 브리핑</b><span>한 장으로 보기</span></div>
+    </div>
+    <div class="dr-link" id="drInstall">
+      <span class="di">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M11 18.5h2"/></svg>
+      </span>
+      <div><b>홈 화면에 설치</b><span>크롬 → 메뉴 → 앱 설치</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- 오늘의 브리핑 sheet -->
+<div class="ov" id="brief">
+  <div class="mask" data-close="brief"></div>
+  <div class="sheet-panel">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <h3>오늘의 브리핑</h3>
+      <span class="sub" id="briefDate"></span>
+      <button class="close-x" data-close="brief" aria-label="닫기">✕</button>
+    </div>
+    <div id="briefBody"></div>
+  </div>
+</div>
+
+<!-- 할 일 sheet -->
+<div class="ov" id="tasks">
+  <div class="mask" data-close="tasks"></div>
+  <div class="sheet-panel">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <h3>할 일</h3>
+      <span class="sub" id="tasksSub">자동 저장 · 노트 형식</span>
+      <button class="close-x" data-close="tasks" aria-label="닫기">✕</button>
+    </div>
+    <div class="task-add">
+      <input id="taskInput" type="text" placeholder="할 일을 적어 두세요" autocomplete="off" enterkeyhint="done">
+      <button id="taskAdd" aria-label="추가">+</button>
+    </div>
+    <div class="save-line"><span class="dot"></span><span id="saveLine">모든 내용이 이 기기에 자동 저장됩니다</span></div>
+    <div id="taskList"></div>
+    <div class="tg"><h4>메모</h4><span class="sp"></span><span class="cnt" id="memoState"></span></div>
+    <textarea class="memo" id="memo" placeholder="생각나는 것을 적어 두면 노트 형식으로 함께 저장돼요."></textarea>
+  </div>
+</div>
+
+<!-- 삼성 노트 안내 sheet -->
+<div class="ov" id="notesInfo">
+  <div class="mask" data-close="notesInfo"></div>
+  <div class="sheet-panel">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <h3>삼성 노트로 이동</h3>
+      <button class="close-x" data-close="notesInfo" aria-label="닫기">✕</button>
+    </div>
+    <div class="brief-blk" style="margin-top:12px">
+      <p>삼성 노트(S노트)를 바로 열려고 했어요. 앱이 열리지 않았다면 아래 중에서 골라 주세요.</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
+      <a class="pill pill-lav" href="intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.samsung.android.app.notes;S.browser_fallback_url=https%3A%2F%2Fwww.notion.so;end">삼성 노트 다시 열기</a>
+      <a class="pill pill-ghost" href="https://www.notion.so" target="_blank" rel="noopener">노션 열기</a>
+    </div>
+    <p class="tiny muted" style="margin:12px 2px 0;line-height:1.6">크롬이나 홈 화면에 설치한 앱에서 열면 삼성 노트가 바로 실행됩니다. 웹브라우저 보안 설정에 따라 앱 실행이 막히면 노션으로 이어집니다.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>

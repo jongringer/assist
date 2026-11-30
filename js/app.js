@@ -1,0 +1,824 @@
+/* 피클 비서실 · Pickle Office
+   - 모든 표시 데이터는 data.json (매일 06:00 my-day-preparation 루틴이 갱신)
+   - 근무표는 shiftalarm 규칙(4조 3교대)으로 계산
+   - 할 일·메모는 이 기기 localStorage에 노트 형식으로 자동 저장
+*/
+(function () {
+  'use strict';
+
+  var DATA_URL = 'data.json';
+  var TASKS_KEY = 'pickleOffice.tasks.v1';
+  var AUTODONE_KEY = 'pickleOffice.autoDone.v1';
+  var NOTE_KEY = 'pickleOffice.note.v1';
+
+  var data = null;
+  var bubbleIdx = 0;
+  var saveTimer = null;
+  var editingId = null;
+  var memoEditing = false;
+
+  var VIEW_TITLE = { home: '피클 비서실', market: '시황', calendar: '캘린더', insights: '인사이트' };
+
+  /* ── 작은 도우미 ───────────────────────────── */
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function parseISO(s) { var p = String(s).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function dayDiff(a, b) { return Math.round((parseISO(a) - parseISO(b)) / 86400000); }
+  var WD = ['일', '월', '화', '수', '목', '금', '토'];
+  function dateLabel(d) { return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + WD[d.getDay()] + ')'; }
+  function shortDate(d) { return (d.getMonth() + 1) + '/' + d.getDate() + '(' + WD[d.getDay()] + ')'; }
+  function pctClass(p) { return p == null ? 'flat' : (p > 0 ? 'up' : p < 0 ? 'down' : 'flat'); }
+  function pctText(p) {
+    if (p == null) return '—';
+    return (p > 0 ? '▲' : p < 0 ? '▼' : '–') + Math.abs(p).toFixed(2) + '%';
+  }
+
+  function toast(msg, ms) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(t._tm);
+    t._tm = setTimeout(function () { t.classList.remove('on'); }, ms || 2000);
+  }
+
+  /* ── 근무표 (shiftalarm 4조 3교대) ───────────── */
+  function shiftOf(dateStr) {
+    var s = data.shifts;
+    if (s.overrides && s.overrides[dateStr]) return s.overrides[dateStr];
+    var diff = dayDiff(dateStr, s.baseDate);
+    var idx = ((s.baseShiftIndex + diff) % 4 + 4) % 4;
+    return s.pattern[idx];
+  }
+  function alarmOf(shift) { return (data.shifts.alarmTimes && data.shifts.alarmTimes[shift]) || ''; }
+  function shiftBadge(shift) { return '<span class="badge ' + esc(shift) + '">' + esc(shift) + '</span>'; }
+
+  // 오늘 이후 다음 알람 (지금 시각 이후 가장 가까운 알람)
+  function nextAlarm() {
+    var now = new Date();
+    for (var i = 0; i < 8; i++) {
+      var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+      var ds = iso(d);
+      var sh = shiftOf(ds);
+      var t = alarmOf(sh);
+      if (!t) continue;
+      var hm = t.split(':');
+      var at = new Date(d.getFullYear(), d.getMonth(), d.getDate(), +hm[0], +hm[1], 0, 0);
+      if (at.getTime() > now.getTime() + 30000) {
+        return { time: t, shift: sh, dateStr: ds, at: at, mins: Math.round((at - now) / 60000), today: i === 0 };
+      }
+    }
+    return null;
+  }
+  function inText(mins) {
+    if (mins < 60) return mins + '분 후';
+    var h = Math.floor(mins / 60), m = mins % 60;
+    if (h < 24) return h + '시간' + (m ? ' ' + m + '분' : '') + ' 후';
+    return Math.floor(h / 24) + '일 후';
+  }
+
+  /* ── 할 일 저장소 (노트 형식) ────────────────── */
+  function loadTasks() {
+    var raw = null;
+    try { raw = localStorage.getItem(TASKS_KEY); } catch (e) {}
+    var obj = { v: 1, updatedAt: '', note: '', items: [], memo: '' };
+    if (raw) {
+      try { var p = JSON.parse(raw); if (p && p.items) obj = Object.assign(obj, p); } catch (e) {}
+    }
+    return obj;
+  }
+  function loadAutoDone() {
+    try { return JSON.parse(localStorage.getItem(AUTODONE_KEY) || '{}'); } catch (e) { return {}; }
+  }
+  function saveAutoDone(o) {
+    try { localStorage.setItem(AUTODONE_KEY, JSON.stringify(o)); } catch (e) {}
+  }
+
+  // shiftalarm 근무 + 주요 일정 → 자동 할 일
+  function autoTasks() {
+    var out = [];
+    var today = new Date();
+    var todayStr = iso(today);
+    for (var i = 0; i < 4; i++) {
+      var d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i);
+      var ds = iso(d);
+      var sh = shiftOf(ds);
+      var al = alarmOf(sh);
+      var who = i === 0 ? '오늘' : (i === 1 ? '내일' : shortDate(d));
+      if (sh === '비번') {
+        if (i === 0) out.push({ id: 'shift-' + ds, text: '오늘은 비번 — 푹 쉬기', tag: '근무', kind: 'shift' });
+        continue;
+      }
+      out.push({
+        id: 'shift-' + ds,
+        text: who + ' ' + sh + (al ? ' · 알람 ' + al : ''),
+        tag: '근무',
+        kind: 'shift'
+      });
+    }
+    // 주요 일정 중 오늘·내일 것
+    (data.upcoming || []).forEach(function (u, idx) {
+      var m = /^(\d+)\/(\d+)/.exec(u.date || '');
+      if (!m) return;
+      var mm = +m[1], dd = +m[2];
+      var y = today.getFullYear();
+      var ud = new Date(y, mm - 1, dd);
+      var diff = Math.round((ud - new Date(y, today.getMonth(), today.getDate())) / 86400000);
+      if (diff === 0) {
+        out.push({
+          id: 'cal-' + mm + '-' + dd + '-' + idx,
+          text: '오늘 ' + u.title + (u.note ? ' · ' + u.note : ''),
+          tag: '일정',
+          kind: 'auto'
+        });
+      }
+    });
+    return out;
+  }
+
+  function buildNote(store, autos, autoDone) {
+    var lines = [];
+    lines.push('# 피클 비서실 할 일');
+    lines.push('');
+    lines.push('> ' + dateLabel(new Date()) + ' · 자동 저장 노트');
+    lines.push('');
+    lines.push('## 오늘·다가오는 일정 (shiftalarm)');
+    if (autos.length) {
+      autos.forEach(function (a) {
+        var done = a.kind === 'shift' ? !!autoDone[a.id] : false;
+        lines.push('- [' + (done ? 'x' : ' ') + '] ' + a.text);
+      });
+    } else lines.push('- (없음)');
+    lines.push('');
+    lines.push('## 내 할 일');
+    var mine = store.items.filter(function (t) { return !t.done; });
+    var done = store.items.filter(function (t) { return t.done; });
+    if (mine.length) mine.forEach(function (t) { lines.push('- [ ] ' + t.text); });
+    done.forEach(function (t) { lines.push('- [x] ' + t.text); });
+    if (!mine.length && !done.length) lines.push('- (없음)');
+    lines.push('');
+    if ((store.memo || '').trim()) {
+      lines.push('## 메모');
+      lines.push('');
+      lines.push(store.memo.trim());
+      lines.push('');
+    }
+    lines.push('---');
+    lines.push('갱신 ' + new Date().toLocaleString('ko-KR', { hour12: false }));
+    return lines.join('\n');
+  }
+
+  function saveTasks(store, silent) {
+    var autos = autoTasks();
+    var autoDone = loadAutoDone();
+    store.updatedAt = new Date().toISOString();
+    store.note = buildNote(store, autos, autoDone);
+    try {
+      localStorage.setItem(TASKS_KEY, JSON.stringify(store));
+      localStorage.setItem(NOTE_KEY, store.note);
+    } catch (e) {
+      toast('저장 공간이 부족해 저장하지 못했어요');
+      return;
+    }
+    if (!silent) {
+      var el = $('#saveLine');
+      if (el) {
+        el.textContent = '방금 저장됨 · 노트 형식으로 이 기기에 보관';
+        clearTimeout(saveTasks._t);
+        saveTasks._t = setTimeout(function () {
+          el.textContent = '모든 내용이 이 기기에 자동 저장됩니다';
+        }, 2600);
+      }
+    }
+  }
+  function queueSave(store) {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () { saveTasks(store); }, 450);
+  }
+
+  /* ── 렌더: 상태 뱃지 / 티커 ─────────────────── */
+  var ICON = {
+    check: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.2"/><path d="M8 12.3l2.7 2.7L16 9.6"/></svg>',
+    cal: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.4" y="5.4" width="17.2" height="15.2" rx="4"/><path d="M3.4 10.2h17.2M8.2 3.4v3.8M15.8 3.4v3.8"/><path d="M8 14h2M8 17h5" stroke-width="1.8"/></svg>',
+    bell: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 16.5V11a6 6 0 1 0-12 0v5.5L4.6 18.6h14.8z"/><path d="M10 21h4"/></svg>',
+    heart: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-9.4A4.4 4.4 0 0 1 12 7.6a4.4 4.4 0 0 1 7.5 3C19.5 15.4 12 20 12 20z"/></svg>'
+  };
+
+  function renderStatus() {
+    var st = data.status, n = (data.insights && data.insights.tracked ? data.insights.tracked.length : 0);
+    var todayShift = shiftOf(iso(new Date()));
+    var cells = [
+      { ic: ICON.check, tone: 'ic-green', main: st.system.main, sub: st.system.sub },
+      { ic: ICON.cal, tone: 'ic-blue', main: todayShift, sub: 'shiftalarm' },
+      { ic: ICON.bell, tone: 'ic-yellow', main: n + '건', sub: st.alerts.sub },
+      { ic: ICON.heart, tone: 'ic-purple', main: st.auto.main, sub: st.auto.sub }
+    ];
+    $('#status').innerHTML = cells.map(function (c) {
+      return '<div class="st"><span class="ic ' + c.tone + '">' + c.ic + '</span><b>' + esc(c.main) + '</b><small>' + esc(c.sub) + '</small></div>';
+    }).join('');
+  }
+
+  function renderTicker() {
+    var pick = [
+      { k: '나스닥', p: 2.31, v: '24,129.50' },
+      { k: '코스피', p: 4.34, v: '4,915.68' },
+      { k: 'BTC', p: 1.42, v: '$60,165' }
+    ];
+    if (data.market && data.market.homeRows) {
+      pick = [];
+      ['나스닥', '코스피', 'BTC'].forEach(function (name) {
+        var found = null;
+        if (name === '코스피') {
+          var g = (data.market.groups || []).filter(function (x) { return x.title === '국내 증시'; })[0];
+          if (g) found = g.rows.filter(function (r) { return r.name === '코스피'; })[0];
+        } else {
+          found = data.market.homeRows.filter(function (r) { return r.k === name; })[0];
+        }
+        if (found) pick.push({ k: name, p: found.pct, v: found.v || found.value });
+      });
+    }
+    $('#ticker').innerHTML = pick.map(function (t) {
+      return '<div class="tk"><span>' + esc(t.k) + '</span><b class="' + pctClass(t.p) + '">' + pctText(t.p) + '</b></div>';
+    }).join('');
+  }
+
+  /* ── 렌더: 홈 카드 4장 ─────────────────────── */
+  function renderHome() {
+    var tasks = loadTasks();
+    var autos = autoTasks();
+    var autoDone = loadAutoDone();
+    var mine = tasks.items.filter(function (t) { return !t.done; });
+    var preview = [];
+    autos.slice(0, 2).forEach(function (a) {
+      preview.push({ text: a.text, done: a.kind === 'shift' ? !!autoDone[a.id] : false, auto: true });
+    });
+    mine.slice(0, 2).forEach(function (t) { preview.push({ text: t.text, done: false, auto: false }); });
+    var leftN = mine.length + autos.filter(function (a) { return a.kind === 'shift' ? !autoDone[a.id] : true; }).length;
+
+    var prevHtml = preview.length
+      ? preview.map(function (p) {
+          return '<div class="prev' + (p.done ? ' done' : '') + '">' +
+            '<span class="box">' + (p.done ? '<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>' : '') + '</span>' +
+            '<span class="txt">' + esc(p.text) + '</span></div>';
+        }).join('')
+      : '<div class="tiny muted">할 일이 없어요. + 로 하나 추가해 보세요.</div>';
+
+    // 다음 알람
+    var d = new Date();
+    var na = nextAlarm();
+    var todayShift = shiftOf(iso(d));
+    var naTime = na ? na.time : '—';
+    var naMeta = na
+      ? (na.today ? '오늘 ' : shortDate(parseISO(na.dateStr)) + ' ') + na.shift + ' · ' + inText(na.mins)
+      : '알람 없음';
+    var tm = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+    var tmShift = shiftOf(iso(tm));
+    var tmAlarm = alarmOf(tmShift);
+    var alarms = ['일근', '조근', '야근'].map(function (s) {
+      return '<div class="al"><span>' + s + '</span><b>' + alarmOf(s) + '</b></div>';
+    }).join('');
+
+    var grid = [
+      // 1) 연두 — 비서실 할 일 (Tasks)
+      '<article class="card card-mint">' +
+        '<div class="card-head">' +
+          '<span class="ci"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#4E6B33" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2.4"/><path d="M9 4V2.8h6V4"/><path d="M8.6 10.4l1.3 1.3 2.4-2.4M8.6 15.4l1.3 1.3 2.4-2.4"/><path d="M14.6 11h1.6M14.6 16h1.6"/></svg></span>' +
+          '<h2>할 일<span class="en">Tasks</span></h2>' +
+        '</div>' +
+        '<img class="card-illo" src="img/illo_tasks.png" alt="">' +
+        '<div class="card-body"><div class="preview">' + prevHtml + '</div></div>' +
+        '<button class="pill pill-mint" data-sheet="tasks">할 일 보기 →</button>' +
+      '</article>',
+
+      // 2) 크림노랑 — 알람시계 (shiftalarm)
+      '<article class="card card-butter">' +
+        '<div class="card-head">' +
+          '<span class="ci"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#96682A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.4" r="7.2"/><path d="M12 10v3.6l2.3 1.4"/><path d="M5.4 5.2 3.2 7.4M18.6 5.2l2.2 2.2"/><path d="M6 21.4l1.2-1.6M18 21.4l-1.2-1.6" stroke-width="1.6"/></svg></span>' +
+          '<h2>알람시계<span class="en">shiftalarm</span></h2>' +
+        '</div>' +
+        '<img class="card-illo" src="img/illo_alarm.png" alt="">' +
+        '<div class="card-body">' +
+          '<div style="font-size:23px;font-weight:800;letter-spacing:-1px;line-height:1.1" id="cardAlarmTime">' + naTime + '</div>' +
+          '<div class="tiny" style="margin-top:1px">' + esc(naMeta) + '</div>' +
+          '<div class="tiny muted">' + (tmAlarm ? '다음 ' + shortDate(tm) + ' ' + tmShift + ' ' + tmAlarm : '내일은 비번') + '</div>' +
+        '</div>' +
+        '<button class="pill pill-butter" data-go="calendar" data-focus="alarm">알람시계 열기 ▶</button>' +
+      '</article>',
+
+      // 3) 연보라 — 일정 & 노트 (삼성 노트)
+      '<article class="card card-lav">' +
+        '<div class="card-head">' +
+          '<span class="ci"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5B3E86" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5.6 4.4h9.2L19 8.6V19a1.6 1.6 0 0 1-1.6 1.6H5.6A1.6 1.6 0 0 1 4 19V6A1.6 1.6 0 0 1 5.6 4.4z"/><path d="M14.4 4.6V9h4.4"/><path d="M7.6 13h7M7.6 16.4h4.6"/></svg></span>' +
+          '<h2>일정 &amp; 노트<span class="en">Notes</span></h2>' +
+        '</div>' +
+        '<img class="card-illo" src="img/illo_notes.png" alt="">' +
+        '<div class="card-body">' +
+          '<div style="font-weight:800;font-size:13px;letter-spacing:-0.4px">' + dateLabel(d) + '</div>' +
+          '<div class="tiny" style="display:flex;align-items:center;gap:6px;margin-top:2px">' + shiftBadge(todayShift) +
+            '<span class="muted">' + (data.today.schedule && data.today.schedule.length ? esc(data.today.schedule[0]) : '일정 없음') + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<button class="pill pill-lav" id="notesBtn">노트 열기 →</button>' +
+      '</article>',
+
+      // 4) 연분홍 — AI 어시스턴트 (피클 / 제미나이)
+      '<article class="card card-pink">' +
+        '<div class="card-head">' +
+          '<span class="ci"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#8E4A44" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="12" rx="4"/><path d="M12 3.4v3.4"/><circle cx="9" cy="13" r="1.2" fill="#8E4A44" stroke="none"/><circle cx="15" cy="13" r="1.2" fill="#8E4A44" stroke="none"/><path d="M2.6 11v3M21.4 11v3"/></svg></span>' +
+          '<h2>AI Assistant<span class="en">Pickle · Gemini</span></h2>' +
+        '</div>' +
+        '<img class="card-illo" src="img/illo_ai.png" alt="">' +
+        '<div class="card-body">' +
+          '<div class="tiny">무엇이든 물어보세요.<br>피클에게, 또는 제미나이로 바로.</div>' +
+        '</div>' +
+        '<div class="pill-row">' +
+          '<button class="pill pill-pink" data-sheet="brief">피클</button>' +
+          '<button class="pill pill-ghost" id="geminiBtn">제미나이</button>' +
+        '</div>' +
+      '</article>'
+    ];
+    $('#grid').innerHTML = grid.join('');
+  }
+
+  /* ── 렌더: 시황 ─────────────────────────────── */
+  function renderMarket() {
+    var m = data.market;
+    $('#marketHero').innerHTML =
+      '<div class="hero"><div class="lbl">' + esc(m.hero.name) + ' · 11/27 마감</div>' +
+      '<div class="big"><b>' + esc(m.hero.value) + '</b><span class="chip ' + pctClass(m.hero.pct) + '">' + pctText(m.hero.pct) + '</span></div>' +
+      '<p>' + esc(m.hero.sub) + '</p></div>';
+
+    $('#marketGroups').innerHTML = (m.groups || []).map(function (g) {
+      var rows = g.rows.map(function (r) {
+        var chip = r.pct == null ? '<span class="chip flat">—</span>' : '<span class="chip ' + pctClass(r.pct) + '">' + pctText(r.pct) + '</span>';
+        return '<div class="row"><div class="nm">' + esc(r.name) + (r.sub ? '<i>' + esc(r.sub) + '</i>' : '') + '</div>' +
+          (r.value && r.value !== '—' ? '<div class="vl">' + esc(r.value) + '</div>' : '') + chip + '</div>';
+      }).join('');
+      return '<div class="sec"><div class="sec-head"><h3 style="font-size:14.5px">' + esc(g.title) + '</h3><span>' + esc(g.note || '') + '</span></div><div class="panel">' + rows + '</div></div>';
+    }).join('');
+
+    $('#marketAsOf').textContent = m.asOf || '';
+    $('#marketNotes').innerHTML = (m.notes || []).map(function (n) {
+      return '<h4>' + esc(n.title) + '</h4><p style="margin:0;font-size:12.5px;line-height:1.65;color:#6F6858">' + esc(n.body) + '</p>';
+    }).join('') || '<div class="tiny muted">정리된 메모가 없습니다.</div>';
+  }
+
+  /* ── 렌더: 캘린더 ───────────────────────────── */
+  function renderCalendar() {
+    var today = new Date();
+    var todayShift = shiftOf(iso(today));
+    var na = nextAlarm();
+
+    $('#todayCard').innerHTML =
+      '<div class="today-card">' +
+        '<div class="dt">' + dateLabel(today) + ' · ' + esc((data.weather && data.weather.place) || '목동') + ' ' + esc((data.weather && data.weather.now) || '') + '</div>' +
+        '<div class="line">' + shiftBadge(todayShift) +
+          '<span class="al">' + (alarmOf(todayShift) ? '알람 ' + alarmOf(todayShift) : '알람 없음') + '</span>' +
+        '</div>' +
+        '<div class="sub">' + (data.today.schedule && data.today.schedule.length
+          ? data.today.schedule.map(esc).join(' · ')
+          : '오늘 잡힌 일정은 없습니다. ' + esc((data.weather && data.weather.sky) || '') + ' · 최고 ' + esc((data.weather && data.weather.high) || '') + ' / 최저 ' + esc((data.weather && data.weather.low) || '')) + '</div>' +
+      '</div>';
+
+    // 알람시계
+    var alarms = ['일근', '조근', '야근'].map(function (s) {
+      return '<div class="al"><span>' + s + '</span><b>' + alarmOf(s) + '</b></div>';
+    }).join('');
+    $('#alarmPanel').innerHTML =
+      '<div class="alarm-box">' +
+        '<div><div class="alarm-time" id="alarmTime">' + (na ? na.time : '—') + '</div>' +
+        '<div class="alarm-meta">' + (na ? (na.today ? '오늘 ' : shortDate(parseISO(na.dateStr)) + ' ') + na.shift + ' 출근 · ' + inText(na.mins) : '예정된 알람이 없습니다') + '</div></div>' +
+        '<img src="img/illo_alarm.png" alt="" style="width:62px;height:62px;object-fit:contain;margin-left:auto">' +
+      '</div>' +
+      '<div class="alarm-list">' + alarms + '</div>' +
+      '<div style="display:flex;gap:6px;margin-top:12px">' +
+        '<a class="pill pill-butter" href="' + esc(data.links.shiftalarm) + '" target="_blank" rel="noopener">shiftalarm 저장소</a>' +
+        '<a class="pill pill-ghost" href="' + esc(data.links.shiftalarmWeb) + '" target="_blank" rel="noopener">웹앱 열기</a>' +
+      '</div>' +
+      '<p class="tiny muted" style="margin:10px 2px 0;line-height:1.55">' + esc(data.shifts.note || '') + '</p>';
+
+    // 근무표 14일
+    var rows = '';
+    var first = null, last = null;
+    for (var i = 0; i < 14; i++) {
+      var d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i);
+      var ds = iso(d);
+      if (i === 0) first = d;
+      last = d;
+      var sh = shiftOf(ds);
+      var al = alarmOf(sh);
+      rows += '<div class="shift-day' + (i === 0 ? ' is-today' : '') + '">' +
+        '<div class="d">' + (i === 0 ? '오늘' : shortDate(d)) + '<i>' + (i === 0 ? dateLabel(d) : '') + '</i></div>' +
+        shiftBadge(sh) +
+        '<div class="t">' + (al || '—') + '</div></div>';
+    }
+    $('#shiftPanel').innerHTML = '<div class="shift-list">' + rows + '</div>';
+    if (first && last) $('#shiftRange').textContent = shortDate(first) + ' ~ ' + shortDate(last);
+
+    // 주요 일정
+    $('#upcomingPanel').innerHTML = '<div class="upcoming">' + (data.upcoming || []).map(function (u) {
+      return '<div class="uc"><div class="dt">' + esc(u.date) + '</div><div class="tt">' + esc(u.title) + (u.note ? '<i>' + esc(u.note) + '</i>' : '') + '</div></div>';
+    }).join('') + '</div>';
+
+    $('#shiftLink').innerHTML =
+      '<h4>4조 3교대 근무표</h4>' +
+      '<p style="margin:0 0 10px;font-size:12.5px;line-height:1.6;color:#6F6858">일근 → 야근 → 조근 → 비번 4일 주기로 계산합니다. 대근·휴가는 shiftalarm에 등록한 변경 내역을 반영해요.</p>' +
+      '<a class="pill pill-lav" href="' + esc(data.links.shiftalarm) + '" target="_blank" rel="noopener">github.com/jongringer/shiftalarm →</a>';
+  }
+
+  /* ── 렌더: 인사이트 ─────────────────────────── */
+  function renderInsights() {
+    var d = new Date();
+    $('#newsDate').textContent = (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+    $('#newsPanel').innerHTML = (data.news || []).map(function (n) {
+      return '<a class="news" href="' + esc(n.url) + '" target="_blank" rel="noopener">' +
+        '<span class="tag">' + esc(n.tag) + '</span>' +
+        '<h5>' + esc(n.title) + '</h5>' +
+        '<p>' + esc(n.summary) + '</p>' +
+        '<div class="src">' + esc(n.source) + ' <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16 16 8M9.5 8H16v6.5"/></svg></div>' +
+      '</a>';
+    }).join('');
+
+    var trk = (data.insights && data.insights.tracked) || [];
+    $('#trkCount').textContent = trk.length + '건';
+    $('#trkPanel').innerHTML = trk.map(function (t, i) {
+      return '<div class="trk"><span class="dot' + (i === 0 ? ' hot' : '') + '"></span><div>' +
+        '<h5>' + esc(t.title) + '</h5><p>' + esc(t.detail) + '</p>' +
+        (t.when ? '<span class="when">' + esc(t.when) + '</span>' : '') + '</div></div>';
+    }).join('');
+
+    var wait = (data.insights && data.insights.waiting) || [];
+    $('#waitPanel').innerHTML = wait.map(function (w) {
+      return '<div class="trk"><span class="dot" style="background:#C9BE9F"></span><div><h5 style="font-size:13px">' + esc(w.title) + '</h5><p>' + esc(w.detail) + '</p></div></div>';
+    }).join('') || '<div class="tiny muted">대기 중인 건이 없습니다.</div>';
+  }
+
+  /* ── 렌더: 브리핑 sheet ─────────────────────── */
+  function renderBrief() {
+    var d = new Date();
+    var todayShift = shiftOf(iso(d));
+    var na = nextAlarm();
+    var w = data.weather || {};
+    var st = data.status;
+
+    $('#briefDate').textContent = dateLabel(d);
+    var kv = function (k, v, cls) {
+      return '<div class="kv"><span>' + esc(k) + '</span><b class="' + (cls || '') + '">' + esc(v) + '</b></div>';
+    };
+    var rows = [];
+    (data.market.homeRows || []).forEach(function (r) {
+      rows.push(kv(r.k, r.v + '  ' + pctText(r.pct), pctClass(r.pct)));
+    });
+
+    $('#briefBody').innerHTML =
+      '<div class="brief-hero"><img src="img/pickle.png" alt="">' +
+        '<div><b>' + esc(st.system.main) + ' · 오늘은 ' + esc(todayShift) + '입니다</b>' +
+        '<span>' + esc(data.updatedLabel) + ' 기준</span></div></div>' +
+
+      '<div class="brief-blk"><h5>📈 시황 요약</h5>' + rows.join('') +
+        '<p style="margin-top:8px;font-size:11.5px;color:#8A8375">' + esc(data.market.homeNote || '') + '</p></div>' +
+
+      '<div class="brief-blk"><h5>🗞 오늘의 뉴스</h5><p>' +
+        (data.news || []).slice(0, 3).map(function (n) { return '· ' + esc(n.title); }).join('<br>') +
+      '</p></div>' +
+
+      '<div class="brief-blk"><h5>🕒 근무·알람</h5><p>' +
+        '오늘 ' + esc(todayShift) + (alarmOf(todayShift) ? ' · 알람 ' + alarmOf(todayShift) : '') +
+        (na ? '<br>다음 알람 ' + esc(na.time) + ' (' + esc(na.shift) + ', ' + inText(na.mins) + ')' : '') +
+      '</p></div>' +
+
+      '<div class="brief-blk"><h5>🌤 ' + esc(w.place || '목동') + ' 날씨</h5><p>' +
+        esc(w.now || '') + ' · 최고 ' + esc(w.high || '') + ' / 최저 ' + esc(w.low || '') + ' · ' + esc(w.sky || '') +
+        '<br>미세먼지 ' + esc(w.dust || '') + ' (' + esc(w.dustDetail || '') + ')' +
+        (w.detail ? '<br><span style="font-size:11.5px;color:#8A8375">' + esc(w.detail) + '</span>' : '') +
+      '</p></div>' +
+
+      '<div class="brief-blk"><h5>📌 추적 중</h5><p>' +
+        ((data.insights && data.insights.tracked) || []).slice(0, 3).map(function (t) {
+          return '· ' + esc(t.title);
+        }).join('<br>') +
+      '</p></div>' +
+
+      '<div style="display:flex;gap:8px;margin-top:14px">' +
+        '<button class="pill pill-mint" data-go="market" data-close-sheet="1">시황 자세히</button>' +
+        '<button class="pill pill-ghost" id="briefRefresh">새로고침</button>' +
+      '</div>';
+  }
+
+  /* ── 렌더: 할 일 sheet ──────────────────────── */
+  function renderTasks() {
+    var store = loadTasks();
+    var autos = autoTasks();
+    var autoDone = loadAutoDone();
+    var box = [];
+    box.push('<div class="tg"><h4>오늘 · 다가오는 일정</h4><span class="cnt">shiftalarm 자동</span><span class="sp"></span></div>');
+    autos.forEach(function (a) {
+      var done = a.kind === 'shift' ? !!autoDone[a.id] : false;
+      box.push(
+        '<div class="task' + (done ? ' done' : '') + '" data-auto="' + esc(a.id) + '">' +
+          '<button class="ck" data-act="tgl-auto" data-id="' + esc(a.id) + '" aria-label="체크">' +
+            '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></button>' +
+          '<div class="body"><div class="tx">' + esc(a.text) + '</div>' +
+            '<div class="meta"><span class="tagx ' + (a.kind === 'shift' ? 'shift' : 'auto') + '">' + esc(a.tag) + '</span></div></div>' +
+        '</div>');
+    });
+
+    var mine = store.items;
+    box.push('<div class="tg"><h4>내 할 일</h4><span class="cnt">' + mine.filter(function (t) { return !t.done; }).length + '개 남음</span><span class="sp"></span></div>');
+    if (!mine.length) {
+      box.push('<div class="empty">아직 적어 둔 할 일이 없어요.<br>위에 한 줄 적으면 바로 저장됩니다.</div>');
+    }
+    mine.forEach(function (t) {
+      if (editingId === t.id) {
+        box.push(
+          '<div class="task" data-id="' + esc(t.id) + '"><div class="body">' +
+            '<div class="task-edit">' +
+              '<input type="text" id="editInput" value="' + esc(t.text) + '">' +
+              '<button class="ok" data-act="edit-ok" data-id="' + esc(t.id) + '">확인</button>' +
+              '<button class="no" data-act="edit-no">취소</button>' +
+            '</div></div></div>');
+        return;
+      }
+      box.push(
+        '<div class="task' + (t.done ? ' done' : '') + '" data-id="' + esc(t.id) + '">' +
+          '<button class="ck" data-act="tgl" data-id="' + esc(t.id) + '" aria-label="체크">' +
+            '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></button>' +
+          '<div class="body"><div class="tx">' + esc(t.text) + '</div>' +
+            '<div class="meta"><span class="tagx">' + (t.done ? '완료' : '메모 저장') + '</span></div></div>' +
+          '<div class="acts">' +
+            '<button data-act="edit" data-id="' + esc(t.id) + '" aria-label="수정"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/></svg></button>' +
+            '<button data-act="del" data-id="' + esc(t.id) + '" aria-label="삭제"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 7h14M9.5 7V4.6h5V7M7 7l.8 12.4h8.4L17 7"/></svg></button>' +
+          '</div>' +
+        '</div>');
+    });
+
+    $('#taskList').innerHTML = box.join('');
+    var memo = $('#memo');
+    if (memo && !memoEditing) memo.value = store.memo || '';
+    $('#tasksSub').textContent = '자동 저장 · 노트 형식';
+    var d = new Date();
+    $('#memoState').textContent = store.updatedAt ? '방금 전 저장' : '자동 저장';
+    if (editingId) {
+      var inp = $('#editInput');
+      if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+    }
+  }
+
+  /* ── 시트/드로어/뷰 ─────────────────────────── */
+  function openSheet(id) {
+    var el = $('#' + id);
+    if (!el) return;
+    el.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    if (id === 'brief') renderBrief();
+    if (id === 'tasks') renderTasks();
+  }
+  function closeSheet(id) {
+    var el = $('#' + id);
+    if (!el) return;
+    el.classList.remove('open');
+    if (!$('.ov.open')) document.body.style.overflow = '';
+    if (id === 'tasks' && data) { saveTasks(loadTasks(), true); renderHome(); }
+  }
+  function closeAll() {
+    $$('.ov.open').forEach(function (o) { o.classList.remove('open'); });
+    document.body.style.overflow = '';
+  }
+
+  var currentView = 'home';
+  function go(view, opts) {
+    opts = opts || {};
+    currentView = view;
+    $$('.view').forEach(function (v) { v.classList.toggle('on', v.dataset.view === view); });
+    $$('.nav-item').forEach(function (b) { b.classList.toggle('on', b.dataset.go === view); });
+    $('#brandText').textContent = VIEW_TITLE[view] || '피클 비서실';
+    if (!opts.keepSheet) closeAll();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    if (view === 'calendar' && opts.focus === 'alarm') {
+      setTimeout(function () {
+        var el = $('#alarmSec');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 120);
+    }
+  }
+
+  /* ── 삼성 노트(S노트) 열기 ──────────────────── */
+  function openSamsungNotes() {
+    var isAndroid = /Android/i.test(navigator.userAgent);
+    var intent = 'intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.samsung.android.app.notes;S.browser_fallback_url=' +
+      encodeURIComponent(data.links.notion || 'https://www.notion.so') + ';end';
+    if (!isAndroid) {
+      openSheet('notesInfo');
+      return;
+    }
+    try {
+      var a = document.createElement('a');
+      a.href = intent;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    } catch (e) {
+      openSheet('notesInfo');
+      return;
+    }
+    setTimeout(function () {
+      if (!document.hidden) openSheet('notesInfo');
+    }, 1400);
+  }
+
+  /* ── 데이터 로드 ────────────────────────────── */
+  function withTimeout(p, ms) {
+    return Promise.race([p, new Promise(function (_, rej) { setTimeout(function () { rej(new Error('timeout')); }, ms); })]);
+  }
+  function loadData() {
+    return withTimeout(fetch(DATA_URL + '?t=' + Date.now(), { cache: 'no-store' }), 8000)
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); });
+  }
+
+  function renderAll() {
+    renderStatus();
+    renderTicker();
+    renderHome();
+    renderMarket();
+    renderCalendar();
+    renderInsights();
+    $('#drawerUpdated').textContent = data.updatedLabel || '';
+    $('#drawerLinks').innerHTML = (data.services || []).map(function (s) {
+      return '<a class="dr-link" href="' + esc(s.url) + '" target="_blank" rel="noopener">' +
+        '<span class="di">' + iconFor(s.icon) + '</span>' +
+        '<div><b>' + esc(s.name) + '</b><span>' + esc(s.desc) + '</span></div>' +
+        '<span class="go"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></a>';
+    }).join('');
+  }
+  function iconFor(k) {
+    var s = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">';
+    switch (k) {
+      case 'tv': return s + '<rect x="3" y="5" width="18" height="12.4" rx="2.4"/><path d="M8 21h8M12 17.4V21"/></svg>';
+      case 'chart': return s + '<path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>';
+      case 'bot': return s + '<rect x="4" y="8" width="16" height="11" rx="3.4"/><circle cx="9.2" cy="13.4" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.8" cy="13.4" r="1.1" fill="currentColor" stroke="none"/><path d="M12 4.4V8"/></svg>';
+      case 'pen': return s + '<path d="M4 20h4L19.5 8.5a2.8 2.8 0 0 0-4-4L4 16z"/></svg>';
+      case 'thread': return s + '<path d="M12 21c4.6 0 8-3.2 8-8 0-4.2-3.1-7.2-7.6-7.2S4.4 8.6 4.4 12.7"/><path d="M8 12.6c0-2.4 1.7-4 4-4s4 1.6 4 3.9-1.5 3.6-3.4 3.6c-1.2 0-2-.6-2-1.4"/></svg>';
+      case 'alarm': return s + '<circle cx="12" cy="13.4" r="7.2"/><path d="M12 10v3.6l2.3 1.4M5.4 5.2 3.2 7.4M18.6 5.2l2.2 2.2"/></svg>';
+      default: return s + '<path d="M12 3.2c.5 4 2.8 6.3 6.8 6.8-4 .5-6.3 2.8-6.8 6.8-.5-4-2.8-6.3-6.8-6.8 4-.5 6.3-2.8 6.8-6.8Z"/></svg>';
+    }
+  }
+
+  function boot() {
+    loadData().then(function (j) {
+      data = j;
+      renderAll();
+    }).catch(function () {
+      // 네트워크 없이 처음 열린 경우 캐시된 사본 시도
+      fetch(DATA_URL).then(function (r) { return r.json(); }).then(function (j) {
+        data = j; renderAll(); toast('저장된 최신 사본으로 열었어요');
+      }).catch(function () {
+        $('#grid').innerHTML = '<div class="panel" style="grid-column:1/-1">데이터를 불러오지 못했어요.<br><span class="tiny muted">data.json을 찾을 수 없습니다. 잠시 후 새로고침해 주세요.</span></div>';
+        toast('데이터를 불러오지 못했어요');
+      });
+    });
+  }
+
+  /* ── 이벤트 ─────────────────────────────────── */
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+
+    // 닫기
+    var closer = t.closest('[data-close]');
+    if (closer) { closeSheet(closer.dataset.close); return; }
+
+    // 메뉴
+    if (t.closest('#menuBtn')) { openSheet('drawer'); return; }
+
+    // 스파클 / 가운데 피클 → 브리핑
+    if (t.closest('#sparkBtn') || t.closest('#centerBtn')) { openSheet('brief'); return; }
+
+    // 시트 열기 버튼
+    var sheetBtn = t.closest('[data-sheet]');
+    if (sheetBtn) { openSheet(sheetBtn.dataset.sheet); return; }
+
+    // 뷰 이동
+    var goBtn = t.closest('[data-go]');
+    if (goBtn) { go(goBtn.dataset.go, { focus: goBtn.dataset.focus }); return; }
+
+    // 내비
+    var navBtn = t.closest('.nav-item');
+    if (navBtn) { go(navBtn.dataset.go); return; }
+
+    // 삼성 노트
+    if (t.closest('#notesBtn')) { openSamsungNotes(); return; }
+
+    // 제미나이
+    if (t.closest('#geminiBtn')) { window.open(data.links.gemini, '_blank', 'noopener'); return; }
+
+    // 브리핑 sheet 안의 시황 이동
+    if (t.closest('[data-close-sheet]')) { closeSheet('brief'); go('market'); return; }
+
+    // 새로고침
+    if (t.closest('#briefRefresh') || t.closest('#drRefresh')) {
+      toast('새로고침 중…', 1200);
+      loadData().then(function (j) {
+        data = j; renderAll(); closeAll();
+        toast('최신 정보로 새로고침했어요');
+      }).catch(function () { toast('새로고침하지 못했어요'); });
+      return;
+    }
+    if (t.closest('#drBrief')) { closeSheet('drawer'); openSheet('brief'); return; }
+    if (t.closest('#drInstall')) {
+      closeSheet('drawer');
+      toast('크롬 우측 상단 메뉴 → "앱 설치"를 눌러 주세요', 3600);
+      return;
+    }
+
+    // 말풍선 순환
+    if (t.closest('#bubble')) {
+      var lines = (data && data.bubbleLines) || [];
+      if (!lines.length) return;
+      bubbleIdx = (bubbleIdx + 1) % lines.length;
+      $('#bubble').textContent = lines[bubbleIdx];
+      return;
+    }
+
+    // 티커 → 시황
+    if (t.closest('#ticker')) { go('market'); return; }
+
+    // ── 할 일 조작 ──
+    var act = t.closest('[data-act]');
+    if (act) {
+      var store = loadTasks();
+      var id = act.dataset.id;
+      var a = act.dataset.act;
+      if (a === 'tgl') {
+        store.items.forEach(function (it) { if (it.id === id) it.done = !it.done; });
+        saveTasks(store, true); renderTasks(); renderHome();
+      } else if (a === 'tgl-auto') {
+        var ad = loadAutoDone(); ad[id] = !ad[id]; saveAutoDone(ad); renderTasks(); renderHome(); saveTasks(store, true);
+      } else if (a === 'del') {
+        store.items = store.items.filter(function (it) { return it.id !== id; });
+        saveTasks(store); renderTasks(); renderHome(); toast('지웠어요');
+      } else if (a === 'edit') {
+        editingId = id; renderTasks();
+      } else if (a === 'edit-ok') {
+        var v = ($('#editInput') || {}).value || '';
+        v = v.trim();
+        if (v) store.items.forEach(function (it) { if (it.id === id) it.text = v; });
+        editingId = null; saveTasks(store); renderTasks(); renderHome();
+      } else if (a === 'edit-no') {
+        editingId = null; renderTasks();
+      }
+      return;
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { closeAll(); editingId = null; }
+    if (e.key === 'Enter') {
+      if (e.target.id === 'taskInput') { e.preventDefault(); addTask(); }
+      else if (e.target.id === 'editInput') { e.preventDefault(); var b = $('[data-act="edit-ok"]'); if (b) b.click(); }
+    }
+  });
+
+  function addTask() {
+    var inp = $('#taskInput');
+    var v = (inp.value || '').trim();
+    if (!v) { inp.focus(); return; }
+    var store = loadTasks();
+    store.items.unshift({ id: 't' + Date.now().toString(36), text: v, done: false, createdAt: new Date().toISOString() });
+    inp.value = '';
+    saveTasks(store);
+    renderTasks();
+    renderHome();
+    inp.focus();
+  }
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('#taskAdd')) addTask();
+  });
+  document.addEventListener('input', function (e) {
+    if (e.target.id === 'memo') {
+      var store = loadTasks();
+      store.memo = e.target.value;
+      queueSave(store);
+      var s = $('#memoState');
+      if (s) s.textContent = '입력 중…';
+      setTimeout(function () {
+        var s2 = $('#memoState');
+        if (s2) s2.textContent = '자동 저장';
+      }, 1200);
+    }
+  });
+
+  /* 서비스워커 */
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
+
+  boot();
+})();
