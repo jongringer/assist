@@ -651,7 +651,7 @@ body.voice-on .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
 
 /* ── 교육 카드 & '오늘의 교육' 시트 (2026-12-01) ───── */
 .card-mint .edu-card-t{font-weight:800;font-size:12.5px;letter-spacing:-0.35px;color:#4C6B2E}
-.card-illo.edu-cap{filter:drop-shadow(0 3px 6px rgba(120,150,90,.16))}
+.card-illo.edu-cap{width:58px;height:58px;margin-right:-1px;filter:drop-shadow(0 4px 7px rgba(120,150,90,.18))}
 .edu-hero{
   display:flex;align-items:center;gap:10px;margin-top:10px;padding:11px 13px;border-radius:16px;
   background:linear-gradient(150deg,#EFF5E6,#FBF6E9 78%);border:1px solid #E4EBD5;
