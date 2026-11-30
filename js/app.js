@@ -61,6 +61,7 @@
   var saveTimer = null;
   var editingId = null;
   var memoEditing = false;
+  var memoDirty = false;        // 메모 칸에 적은 뒤 저장(디바운스) 전인지 — 시트를 닫거나 나갈 때 flush
 
   var VIEW_TITLE = { home: '피클 비서실', market: '시황', calendar: '캘린더', insights: '인사이트' };
 
@@ -246,6 +247,42 @@
   function queueSave(store) {
     clearTimeout(saveTimer);
     saveTimer = setTimeout(function () { saveTasks(store); }, 450);
+  }
+  /* 메모 즉시 저장(flush) — 디바운스(450ms)를 기다리지 않고 지금 칸에 있는 글을 localStorage에 넣습니다.
+     2026-11-30 사용자 확인: "저장은 내가 빠져나오면 저장되는거야" → 시트 닫기·뒤로가기·
+     화면 끔·앱 이탈(pagehide)에서 한 번에 저장합니다. */
+  function flushMemo() {
+    var el = $('#memo');
+    if (!el) return null;
+    var open = !!$('#tasks.open') || memoDirty || (VOICE.on && VOICE.target === 'memo');
+    if (!open) return null;                   // 메모 시트를 열지 않았으면 저장된 내용을 건드리지 않음
+    var v = String(el.value || '');
+    var store = loadTasks();
+    clearTimeout(saveTimer);
+    clearTimeout(vSaveTimer);
+    if (store.memo !== v) {
+      store.memo = v;
+      saveTasks(store, true);                 // 조용히 저장(토스트·저장 줄 없음)
+    }
+    memoDirty = false;
+    return v;
+  }
+  /* 메모 비우기(삭제) — 칸과 localStorage의 메모·note를 함께 지웁니다. 토스트 없이 바로 비움. */
+  function clearMemo() {
+    if (VOICE.on && VOICE.target === 'memo') vStop(false, true);   // 듣던 중이면 안내 없이 먼저 멈추고 지움
+    VOICE.base = ''; VOICE.fixed = ''; VOICE.sess = ''; VOICE.live = ''; VOICE.added = false;
+    var el = $('#memo');
+    if (el) { try { el.value = ''; } catch (e) {} }
+    var store = loadTasks();
+    store.memo = '';
+    clearTimeout(saveTimer);
+    clearTimeout(vSaveTimer);
+    saveTasks(store, true);                    // buildNote가 note도 메모 없이 다시 씁니다
+    memoDirty = false;
+    var st = $('#memoState');
+    if (st) st.textContent = '자동 저장';
+    if (el) { try { el.focus({ preventScroll: true }); } catch (e) {} }
+    if (data) renderHome();
   }
 
   /* ── 렌더: 상태 뱃지 / 티커 ─────────────────── */
@@ -1500,7 +1537,7 @@
 
     $('#taskList').innerHTML = box.join('');
     var memo = $('#memo');
-    if (memo && !memoEditing) memo.value = store.memo || '';
+    if (memo && !memoEditing && !memoDirty) memo.value = store.memo || '';
     $('#tasksSub').textContent = '자동 저장 · 노트 형식';
     var d = new Date();
     $('#memoState').textContent = store.updatedAt ? '방금 전 저장' : '자동 저장';
@@ -1565,12 +1602,14 @@
   function closeSheet(id) {
     var el = $('#' + id);
     if (!el) return;
+    if (id === 'tasks') flushMemo();                // 닫기 전에 지금 칸의 글을 바로 저장
     if (id === 'tasks' && VOICE.on) vStop(false);   // 받아쓰기 중에 시트를 닫으면 멈추고 저장
     el.classList.remove('open');
     if (!$('.ov.open')) document.body.style.overflow = '';
-    if (id === 'tasks' && data) { saveTasks(loadTasks(), true); renderHome(); }
+    if (id === 'tasks' && data) renderHome();
   }
   function closeAll() {
+    flushMemo();
     if (VOICE.on) vStop(false);
     $$('.ov.open').forEach(function (o) { o.classList.remove('open'); });
     document.body.style.overflow = '';
@@ -1823,7 +1862,7 @@
     }
   }
 
-  function vStop(userTap) {
+  function vStop(userTap, quiet) {
     var wasOn = VOICE.on;
     VOICE.on = false;
     VOICE.restart = false;
@@ -1851,7 +1890,7 @@
       try { el.focus({ preventScroll: true }); } catch (e) {}
       try { el.setSelectionRange(el.value.length, el.value.length); } catch (e) {}
     }
-    if (wasOn && VOICE.added) {
+    if (wasOn && VOICE.added && !quiet) {
       toast(VOICE.target === 'task' ? '적었어요. ＋ 를 누르면 할 일로 저장돼요' : '말씀하신 내용을 메모에 저장했어요', 2400);
     }
   }
@@ -2133,6 +2172,8 @@
     // 가운데 피클 → 바로 음성 받아쓰기(메모 시트 + 마이크 시작). 브리핑은 서랍·종합 뱃지에서
     if (t.closest('#centerBtn')) { openVoiceNote(); return; }
 
+    if (t.closest('#memoClear')) { clearMemo(); return; }
+
     // 음성 받아쓰기(마이크)
     if (t.closest('#voiceStop')) { vStop(true); return; }
     if (t.closest('#memoMic')) { vStart('memo'); return; }
@@ -2252,6 +2293,7 @@
   });
   document.addEventListener('input', function (e) {
     if (e.target.id === 'memo') {
+      memoDirty = true;
       var store = loadTasks();
       store.memo = e.target.value;
       queueSave(store);
@@ -2284,11 +2326,15 @@
     paintWeatherBadge();
   }, 30000);                                                                  // 현재 시각·근무 경계 갱신
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden) return;          // 화면이 꺼지면 인식이 끊기고, 돌아왔을 때 다시 켠다
+    if (document.hidden) { flushMemo(); return; }   // 화면이 꺼지거나 앱을 벗어나기 직전에 메모 저장
     gpsRefreshQuiet();
     paintWeatherBadge();
     if (VOICE.on && VOICE.restart && !VOICE.active) { clearTimeout(VOICE.retryTimer); VOICE.retryTimer = setTimeout(vStartRec, 200); }
   });
+
+  // 앱을 닫거나 다른 앱으로 넘어갈 때도 메모를 잃지 않게 마지막 저장
+  window.addEventListener('pagehide', function () { flushMemo(); });
+  window.addEventListener('beforeunload', function () { flushMemo(); });
 
   // 점검용 (앱 화면에는 영향 없음): 근무 판정·날씨 동네를 콘솔에서 확인
   window.PO = {
