@@ -168,7 +168,9 @@ img{display:block}
 .pill-row{display:flex;gap:6px;margin-top:auto}
 .pill-row .pill{margin-top:0;font-size:11.5px;padding:0 4px;gap:4px;white-space:nowrap;overflow:hidden}
 .pill-ic{flex:0 0 auto;display:block;width:14px;height:14px;object-fit:contain}
-#pickleBtn .pill-ic{width:15px;height:15px}
+.pill-only{padding:0;gap:0}
+#pickleBtn .pill-ic{width:21px;height:21px}
+#geminiBtn .pill-ic{width:19px;height:19px}
 
 /* ── section headings / panels ────────── */
 .sec{margin-top:18px}

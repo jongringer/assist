@@ -340,8 +340,8 @@
           '<div class="tiny">무엇이든 물어보세요.<br>피클에게, 또는 제미나이로 바로.</div>' +
         '</div>' +
         '<div class="pill-row">' +
-          '<button class="pill pill-pink" id="pickleBtn"><img class="pill-ic" src="img/pickle.png" alt="" width="13" height="13">피클</button>' +
-          '<button class="pill pill-ghost" id="geminiBtn"><img class="pill-ic" src="img/gemini.png" alt="" width="13" height="13">제미나이</button>' +
+          '<button class="pill pill-pink pill-only" id="pickleBtn" aria-label="피클 앱 열기"><img class="pill-ic" src="img/pickle.png" alt="" width="20" height="20"></button>' +
+          '<button class="pill pill-ghost pill-only" id="geminiBtn" aria-label="제미나이 열기"><img class="pill-ic" src="img/gemini.png" alt="" width="19" height="19"></button>' +
         '</div>' +
       '</article>'
     ];
@@ -636,42 +636,29 @@
   }
 
   /* ── 피클 앱 열기 ──────────────────────────── */
-  // 피클 앱(안드로이드 패키지)으로 바로 이동한다. 앱이 안 열리면 안내 시트로 대신한다.
-  var PICKLE_PKG = 'com.pickle.client';
+  // 'pickle://' 스킴으로 피클 앱을 바로 연다. 열리지 않으면 가벼운 안내만 남긴다.
   var PICKLE_SCHEME = 'pickle://';
   var pickleTimer = null;
 
-  function pickleFallbackUrl() {
-    return location.origin + location.pathname + '?pickle=1';
-  }
-  function openPickleApp(tryScheme) {
-    var isAndroid = /Android/i.test(navigator.userAgent);
-    var url;
-    if (isAndroid && !tryScheme) {
-      // 안드로이드는 패키지를 직접 지정해 앱(대화창)이 바로 열리게 한다.
-      url = 'intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=' +
-        PICKLE_PKG + ';S.browser_fallback_url=' + encodeURIComponent(pickleFallbackUrl()) + ';end';
-    } else {
-      url = PICKLE_SCHEME;
-    }
+  function openPickleApp() {
     function arrived() { if (pickleTimer) { clearTimeout(pickleTimer); pickleTimer = null; } }
     document.addEventListener('visibilitychange', function () { if (document.hidden) arrived(); });
     window.addEventListener('pagehide', arrived);
     try {
       var a = document.createElement('a');
-      a.href = url;
+      a.href = PICKLE_SCHEME;
       a.style.display = 'none';
       document.body.appendChild(a);
       a.click();
       a.remove();
     } catch (e) {
-      openSheet('pickleInfo');
+      toast('피클 앱으로 바로 연결되지 않았어요. 홈 화면의 피클 앱을 열어 주세요', 3200);
       return;
     }
     if (pickleTimer) clearTimeout(pickleTimer);
     pickleTimer = setTimeout(function () {
       pickleTimer = null;
-      if (!document.hidden && !document.querySelector('#pickleInfo.open')) openSheet('pickleInfo');
+      if (!document.hidden) toast('피클 앱으로 바로 연결되지 않았어요. 홈 화면의 피클 앱을 열어 주세요', 3200);
     }, 1400);
   }
 
@@ -757,9 +744,7 @@
     if (t.closest('#notesBtn')) { openSamsungNotes(); return; }
 
     // 피클 앱
-    if (t.closest('#pickleBtn')) { openPickleApp(false); return; }
-    if (t.closest('#pickleRetry')) { closeSheet('pickleInfo'); openPickleApp(true); return; }
-    if (t.closest('#pickleBrief')) { closeSheet('pickleInfo'); openSheet('brief'); return; }
+    if (t.closest('#pickleBtn')) { openPickleApp(); return; }
 
     // 제미나이
     if (t.closest('#geminiBtn')) { window.open(data.links.gemini, '_blank', 'noopener'); return; }
@@ -865,12 +850,6 @@
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('sw.js').catch(function () {});
     });
-  }
-
-  // 앱 실행이 막혀 안내 페이지로 돌아온 경우(?pickle=1) 안내 시트를 띄운다
-  if (/[?&]pickle=1/.test(location.search)) {
-    try { history.replaceState(null, '', location.origin + location.pathname); } catch (e) {}
-    setTimeout(function () { openSheet('pickleInfo'); }, 250);
   }
 
   boot();
