@@ -505,7 +505,7 @@
     {
       "name": "근무 알람",
       "desc": "4조 3교대 근무·알람",
-      "url": "https://github.com/jongringer/shiftalarm",
+      "url": "https://kbs-4shift-5855.surge.sh/",
       "icon": "alarm"
     },
     {
@@ -518,7 +518,7 @@
   "links": {
     "gemini": "https://gemini.google.com",
     "notion": "https://www.notion.so",
-    "shiftalarm": "https://github.com/jongringer/shiftalarm",
+    "shiftalarm": "https://kbs-4shift-5855.surge.sh/",
     "shiftalarmWeb": "https://kbs-4shift-5855.surge.sh"
   },
   "kbsNews": [

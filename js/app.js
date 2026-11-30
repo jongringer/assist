@@ -1400,7 +1400,7 @@
         '<img src="img/illo_alarm.png" alt="" style="width:62px;height:62px;object-fit:contain;margin-left:auto">' +
       '</div>' +
       '<div class="alarm-list">' + alarms + '</div>' +
-      '<button class="pill pill-butter" id="shiftAppBtn" style="margin-top:12px">알람 앱 열기</button>';
+      '<button class="pill pill-butter" id="shiftAppBtn" style="margin-top:12px">근무표 열기 ▶</button>';
 
     // 근무표 14일
     var rows = '';
@@ -2252,34 +2252,17 @@
     toast('크롬 오른쪽 위 메뉴 → "앱 설치"를 눌러 주세요', 3800);
   }
 
-  /* ── 근무 알람 앱 열기 ──────────────────────── */
-  // 안드로이드에 설치된 근무 알람 앱(com.kbs.shiftwork)을 바로 연다. 안 열리면 캘린더 탭으로 안내.
-  var SHIFT_PKG = 'com.kbs.shiftwork';
-  var shiftTimer = null;
+  /* ── 근무표(4조 3교대) 열기 ──────────────────── */
+  // 2026-12-01 사용자 지시: 설치형 앱(com.kbs.shiftwork) 대신 4조 3교대 스마트 근무표
+  // 웹(kbs-4shift-5855.surge.sh)을 새 창으로 연다. 앱 인텐트는 더 쓰지 않는다.
+  var SHIFT_URL = 'https://kbs-4shift-5855.surge.sh/';
 
   function shiftFallback() {
     go('calendar', { focus: 'alarm' });
   }
   function openShiftAlarm() {
-    if (!/Android/i.test(navigator.userAgent)) { shiftFallback(); return; }
-    function arrived() { if (shiftTimer) { clearTimeout(shiftTimer); shiftTimer = null; } }
-    document.addEventListener('visibilitychange', function () { if (document.hidden) arrived(); });
-    window.addEventListener('pagehide', arrived);
-    var url = 'intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=' +
-      SHIFT_PKG + ';S.browser_fallback_url=' + encodeURIComponent(location.origin + location.pathname + '?shift=1') + ';end';
-    try {
-      var a = document.createElement('a');
-      a.href = url;
-      a.style.display = 'none';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-    } catch (e) { shiftFallback(); return; }
-    if (shiftTimer) clearTimeout(shiftTimer);
-    shiftTimer = setTimeout(function () {
-      shiftTimer = null;
-      if (!document.hidden) shiftFallback();
-    }, 1400);
+    var w = window.open(SHIFT_URL, '_blank', 'noopener');
+    if (!w) location.href = SHIFT_URL;              // 새 창이 막히면 이 탭에서 연다
   }
 
   /* ── 데이터 로드 ────────────────────────────── */
@@ -2307,8 +2290,7 @@
     $('#drawerLinks').innerHTML = (data.services || []).filter(function (s) { return !isBlocked(s); }).map(function (s) {
       var nm = serviceLabel(s.name);
       var isShift = s.icon === 'alarm' || /근무|알람/.test(s.name);
-      return '<a class="dr-link" href="' + esc(s.url) + '"' +
-        (isShift ? ' data-shift="1" role="button"' : ' target="_blank" rel="noopener"') + '>' +
+      return '<a class="dr-link" href="' + esc(isShift ? SHIFT_URL : s.url) + '" target="_blank" rel="noopener">' +
         '<span class="di">' + iconFor(s.icon) + '</span>' +
         '<div><b>' + esc(nm) + '</b><span>' + esc(s.desc) + '</span></div>' +
         '<span class="go"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></a>';
