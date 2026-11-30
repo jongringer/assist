@@ -108,6 +108,8 @@ img{display:block}
 @media (prefers-reduced-motion:reduce){
   .room .eye i{animation:none;transform:translateY(-104%)}
 }
+/* 점검용: ?blink=1 이면 눈을 감은 상태로 고정 (사용자 화면에는 영향 없음) */
+body.blink-demo .room .eye i{animation:none;transform:translateY(0)}
 /* 글씨체·글자 크기 (환경설정) */
 body.font-gothic{font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Samsung One UI',system-ui,sans-serif}
 body.font-myeongjo{font-family:'Nanum Myeongjo','MaruBuri',serif}

@@ -1402,6 +1402,7 @@
 
   applyPrefs();
   markPrefs();
+  if (/[?&]blink=1/.test(location.search)) document.body.classList.add('blink-demo');
   boot();
   startLiveTimer();
   setInterval(renderSession, 60000);
