@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=16">
+<link rel="stylesheet" href="css/style.css?v=17">
 </head>
 <body>
 
@@ -70,7 +70,7 @@
     <section class="view" data-view="calendar">
       <div id="todayCard"></div>
       <div class="sec" id="alarmSec">
-        <div class="sec-head"><h3>알람시계</h3><span>근무 알람</span></div>
+        <div class="sec-head"><h3>알람</h3><span>근무</span></div>
         <div class="panel" id="alarmPanel"></div>
       </div>
       <div class="sec">
@@ -282,32 +282,12 @@
       <div><b>홈 화면에 앱 설치</b><span>크롬 → 오른쪽 위 메뉴 → 앱 설치</span></div>
     </button>
 
-    <p class="tiny muted" style="margin:14px 2px 0;line-height:1.6">피클 비서실 v16 · 할 일과 메모는 이 기기에만 저장됩니다.</p>
-  </div>
-</div>
-
-<!-- 삼성 노트 안내 sheet -->
-<div class="ov" id="notesInfo">
-  <div class="mask" data-close="notesInfo"></div>
-  <div class="sheet-panel">
-    <div class="grab"></div>
-    <div class="sheet-head">
-      <h3>삼성 노트로 이동</h3>
-      <button class="close-x" data-close="notesInfo" aria-label="닫기">✕</button>
-    </div>
-    <div class="brief-blk" style="margin-top:12px">
-      <p>삼성 노트(S노트)를 바로 열려고 했어요. 앱이 열리지 않았다면 아래 중에서 골라 주세요.</p>
-    </div>
-    <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
-      <a class="pill pill-lav" href="intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.samsung.android.app.notes;S.browser_fallback_url=https%3A%2F%2Fwww.notion.so;end">삼성 노트 다시 열기</a>
-      <a class="pill pill-ghost" href="https://www.notion.so" target="_blank" rel="noopener">노션 열기</a>
-    </div>
-    <p class="tiny muted" style="margin:12px 2px 0;line-height:1.6">크롬이나 홈 화면에 설치한 앱에서 열면 삼성 노트가 바로 실행됩니다. 웹브라우저 보안 설정에 따라 앱 실행이 막히면 노션으로 이어집니다.</p>
+    <p class="tiny muted" style="margin:14px 2px 0;line-height:1.6">피클 비서실 v17 · 할 일과 메모는 이 기기에만 저장됩니다.</p>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
-<script src="js/app.js?v=16"></script>
+<script src="js/app.js?v=17"></script>
 </body>
 </html>

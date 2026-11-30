@@ -628,7 +628,7 @@
       '<article class="card card-butter">' +
         '<div class="card-head">' +
           '<span class="ci"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#96682A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.4" r="7.2"/><path d="M12 10v3.6l2.3 1.4"/><path d="M5.4 5.2 3.2 7.4M18.6 5.2l2.2 2.2"/><path d="M6 21.4l1.2-1.6M18 21.4l-1.2-1.6" stroke-width="1.6"/></svg></span>' +
-          '<h2>알람시계<span class="en">근무 알람</span></h2>' +
+          '<h2>알람<span class="en">근무</span></h2>' +
         '</div>' +
         '<img class="card-illo" src="img/illo_alarm.png" alt="">' +
         '<div class="card-body">' +
@@ -636,7 +636,7 @@
           '<div class="tiny" style="margin-top:1px">' + esc(naMeta) + '</div>' +
           '<div class="tiny muted">' + (tmAlarm ? '다음 ' + shortDate(tm) + ' ' + tmShift + ' ' + tmAlarm : '내일은 비번') + '</div>' +
         '</div>' +
-        '<button class="pill pill-butter" id="shiftBtn">알람시계 열기 ▶</button>' +
+        '<button class="pill pill-butter" id="shiftBtn">알람 열기 ▶</button>' +
       '</article>',
 
       // 3) 연보라 — 일정 & 노트 (삼성 노트)
@@ -725,11 +725,7 @@
         '<img src="img/illo_alarm.png" alt="" style="width:62px;height:62px;object-fit:contain;margin-left:auto">' +
       '</div>' +
       '<div class="alarm-list">' + alarms + '</div>' +
-      '<div style="display:flex;gap:6px;margin-top:12px">' +
-        '<button class="pill pill-butter" id="shiftAppBtn">근무 알람 앱 열기</button>' +
-        '<a class="pill pill-ghost" href="' + esc(data.links.shiftalarmWeb) + '" target="_blank" rel="noopener">웹앱 열기</a>' +
-      '</div>' +
-      '<p class="tiny muted" style="margin:6px 2px 0;line-height:1.55">' + esc(data.shifts.note || '') + '</p>';
+      '<button class="pill pill-butter" id="shiftAppBtn" style="margin-top:12px">알람 앱 열기</button>';
 
     // 근무표 14일
     var rows = '';
@@ -755,9 +751,7 @@
     }).join('') + '</div>';
 
     $('#shiftLink').innerHTML =
-      '<h4>4조 3교대 근무표</h4>' +
-      '<p style="margin:0 0 10px;font-size:12.5px;line-height:1.6;color:#6F6858">일근 → 야근 → 조근 → 비번 4일 주기로 계산합니다. 대근·휴가는 등록된 변경 내역을 반영해요.</p>' +
-      '<button class="pill pill-lav" id="shiftAppBtn2">근무 알람 앱 열기 ▶</button>';
+      '<p style="margin:0;font-size:12.5px;line-height:1.65;color:#6F6858">일근 → 야근 → 조근 → 비번 4일 주기로 근무표를 계산합니다. 대근·휴가가 있으면 반영돼요.</p>';
   }
 
   /* ── 렌더: 인사이트 ─────────────────────────── */
@@ -1014,7 +1008,7 @@
     var intent = 'intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.samsung.android.app.notes;S.browser_fallback_url=' +
       encodeURIComponent(data.links.notion || 'https://www.notion.so') + ';end';
     if (!isAndroid) {
-      openSheet('notesInfo');
+      window.open(data.links.notion || 'https://www.notion.so', '_blank', 'noopener');
       return;
     }
     try {
@@ -1024,13 +1018,7 @@
       document.body.appendChild(a);
       a.click();
       a.remove();
-    } catch (e) {
-      openSheet('notesInfo');
-      return;
-    }
-    setTimeout(function () {
-      if (!document.hidden) openSheet('notesInfo');
-    }, 1400);
+    } catch (e) {}
   }
 
   /* ── 피클 앱 열기 ──────────────────────────── */
@@ -1039,9 +1027,6 @@
   var pickleTimer = null;
 
   function openPickleApp() {
-    function arrived() { if (pickleTimer) { clearTimeout(pickleTimer); pickleTimer = null; } }
-    document.addEventListener('visibilitychange', function () { if (document.hidden) arrived(); });
-    window.addEventListener('pagehide', arrived);
     try {
       var a = document.createElement('a');
       a.href = PICKLE_SCHEME;
@@ -1049,15 +1034,7 @@
       document.body.appendChild(a);
       a.click();
       a.remove();
-    } catch (e) {
-      toast('피클 앱으로 바로 연결되지 않았어요. 홈 화면의 피클 앱을 열어 주세요', 3200);
-      return;
-    }
-    if (pickleTimer) clearTimeout(pickleTimer);
-    pickleTimer = setTimeout(function () {
-      pickleTimer = null;
-      if (!document.hidden) toast('피클 앱으로 바로 연결되지 않았어요. 홈 화면의 피클 앱을 열어 주세요', 3200);
-    }, 1400);
+    } catch (e) {}
   }
 
   /* ── 실시간 시황 자동 갱신 타이머 ───────────── */
@@ -1151,7 +1128,6 @@
 
   function shiftFallback() {
     go('calendar', { focus: 'alarm' });
-    toast('근무 알람 앱이 열리지 않았어요. 근무표는 캘린더 탭에서 볼 수 있어요', 3600);
   }
   function openShiftAlarm() {
     if (!/Android/i.test(navigator.userAgent)) { shiftFallback(); return; }
