@@ -751,7 +751,7 @@
         '</div>' +
         '<div class="pill-row">' +
           '<button class="pill pill-pink pill-only" id="pickleBtn" aria-label="피클 앱 열기"><img class="pill-ic" src="img/pickle.png" alt="" width="24" height="24"></button>' +
-          '<button class="pill pill-ghost pill-only" id="geminiBtn" aria-label="제미나이 열기"><img class="pill-ic" src="img/gemini.png" alt="" width="19" height="19"></button>' +
+          '<button class="pill pill-ghost pill-only" id="geminiBtn" aria-label="제미나이 열기"><img class="pill-ic" src="img/gemini.png" alt="" width="30" height="30"></button>' +
         '</div>' +
       '</article>'
     ];
