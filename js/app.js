@@ -505,7 +505,7 @@
   /* ── KBS 뉴스 속보 (공식 JSON API, CORS 허용) ── */
   var KBS_LOGO = '<svg class="kbs-logo" viewBox="0 0 36 18" width="36" height="18" role="img" aria-label="KBS">' +
     '<rect width="36" height="18" rx="4" fill="#004EA2"/>' +
-    '<text x="18" y="13.1" text-anchor="middle" fill="#fff" font-family="Pretendard,\'Apple SD Gothic Neo\',\'Malgun Gothic\',Roboto,Arial,sans-serif" font-size="11.6" font-weight="800" letter-spacing="0.3">KBS</text></svg>';
+    '<text x="18" y="13.4" text-anchor="middle" fill="#fff" font-family="Pretendard,\'Apple SD Gothic Neo\',\'Malgun Gothic\',Roboto,Arial,sans-serif" font-size="12.4" font-weight="800" letter-spacing="0.2">KBS</text></svg>';
   var KBS = { at: 0, items: [] };
   function kbsParse(d) {
     var arr = d && d.data;
