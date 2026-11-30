@@ -215,6 +215,26 @@
   </div>
 </div>
 
+<!-- 피클 앱 연결 안내 sheet -->
+<div class="ov" id="pickleInfo">
+  <div class="mask" data-close="pickleInfo"></div>
+  <div class="sheet-panel">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <h3>피클 앱으로 이동</h3>
+      <button class="close-x" data-close="pickleInfo" aria-label="닫기">✕</button>
+    </div>
+    <div class="brief-blk" style="margin-top:12px">
+      <p>피클 앱 대화창을 바로 열려고 했어요. 피클 앱으로 바로 연결되지 않으면 홈 화면의 피클 앱을 열어 주세요.</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
+      <button class="pill pill-pink" id="pickleRetry">피클 앱 다시 열기</button>
+      <button class="pill pill-ghost" id="pickleBrief">오늘의 브리핑 보기</button>
+    </div>
+    <p class="tiny muted" style="margin:12px 2px 0;line-height:1.6">크롬이나 홈 화면에 설치한 앱에서 열면 피클 앱이 바로 실행됩니다. 브라우저 보안 설정에 따라 앱 실행이 막히면 이 화면이 대신 열립니다.</p>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script src="js/app.js"></script>

@@ -340,7 +340,7 @@
           '<div class="tiny">무엇이든 물어보세요.<br>피클에게, 또는 제미나이로 바로.</div>' +
         '</div>' +
         '<div class="pill-row">' +
-          '<button class="pill pill-pink" data-sheet="brief">피클</button>' +
+          '<button class="pill pill-pink" id="pickleBtn">피클</button>' +
           '<button class="pill pill-ghost" id="geminiBtn">제미나이</button>' +
         '</div>' +
       '</article>'
@@ -635,6 +635,46 @@
     }, 1400);
   }
 
+  /* ── 피클 앱 열기 ──────────────────────────── */
+  // 피클 앱(안드로이드 패키지)으로 바로 이동한다. 앱이 안 열리면 안내 시트로 대신한다.
+  var PICKLE_PKG = 'com.pickle.client';
+  var PICKLE_SCHEME = 'pickle://';
+  var pickleTimer = null;
+
+  function pickleFallbackUrl() {
+    return location.origin + location.pathname + '?pickle=1';
+  }
+  function openPickleApp(tryScheme) {
+    var isAndroid = /Android/i.test(navigator.userAgent);
+    var url;
+    if (isAndroid && !tryScheme) {
+      // 안드로이드는 패키지를 직접 지정해 앱(대화창)이 바로 열리게 한다.
+      url = 'intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=' +
+        PICKLE_PKG + ';S.browser_fallback_url=' + encodeURIComponent(pickleFallbackUrl()) + ';end';
+    } else {
+      url = PICKLE_SCHEME;
+    }
+    function arrived() { if (pickleTimer) { clearTimeout(pickleTimer); pickleTimer = null; } }
+    document.addEventListener('visibilitychange', function () { if (document.hidden) arrived(); });
+    window.addEventListener('pagehide', arrived);
+    try {
+      var a = document.createElement('a');
+      a.href = url;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    } catch (e) {
+      openSheet('pickleInfo');
+      return;
+    }
+    if (pickleTimer) clearTimeout(pickleTimer);
+    pickleTimer = setTimeout(function () {
+      pickleTimer = null;
+      if (!document.hidden && !document.querySelector('#pickleInfo.open')) openSheet('pickleInfo');
+    }, 1400);
+  }
+
   /* ── 데이터 로드 ────────────────────────────── */
   function withTimeout(p, ms) {
     return Promise.race([p, new Promise(function (_, rej) { setTimeout(function () { rej(new Error('timeout')); }, ms); })]);
@@ -715,6 +755,11 @@
 
     // 삼성 노트
     if (t.closest('#notesBtn')) { openSamsungNotes(); return; }
+
+    // 피클 앱
+    if (t.closest('#pickleBtn')) { openPickleApp(false); return; }
+    if (t.closest('#pickleRetry')) { closeSheet('pickleInfo'); openPickleApp(true); return; }
+    if (t.closest('#pickleBrief')) { closeSheet('pickleInfo'); openSheet('brief'); return; }
 
     // 제미나이
     if (t.closest('#geminiBtn')) { window.open(data.links.gemini, '_blank', 'noopener'); return; }
@@ -820,6 +865,12 @@
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('sw.js').catch(function () {});
     });
+  }
+
+  // 앱 실행이 막혀 안내 페이지로 돌아온 경우(?pickle=1) 안내 시트를 띄운다
+  if (/[?&]pickle=1/.test(location.search)) {
+    try { history.replaceState(null, '', location.origin + location.pathname); } catch (e) {}
+    setTimeout(function () { openSheet('pickleInfo'); }, 250);
   }
 
   boot();
