@@ -567,5 +567,61 @@
       "c": "8725995",
       "at": "2026-11-30 12:01:25"
     }
+  ],
+  "education": [
+    {
+      "id": "-Kv_5EUjGaE",
+      "category": "TED",
+      "title": "How Fossil Fuel Companies Keep Your Energy Costs High | Jon Powers | TED",
+      "channel": "TED",
+      "publishedAt": "2026-11-29T16:00:09+00:00",
+      "url": "https://www.youtube.com/watch?v=-Kv_5EUjGaE",
+      "thumb": "https://i.ytimg.com/vi/-Kv_5EUjGaE/hqdefault.jpg"
+    },
+    {
+      "id": "4XtYClZfiG8",
+      "category": "AI 소식",
+      "title": "AI뉴스 - 암호 체계 무너진다, 오픈AI 초천재의 예측, Opus 5.6, 앤트로픽 타사 연구 방해 논란, MAGI-2, 수능 전형 폐지 등",
+      "channel": "조코딩 JoCoding",
+      "publishedAt": "2026-11-30T14:16:18+00:00",
+      "url": "https://www.youtube.com/watch?v=4XtYClZfiG8",
+      "thumb": "https://i.ytimg.com/vi/4XtYClZfiG8/hqdefault.jpg"
+    },
+    {
+      "id": "7O5CUCSWOug",
+      "category": "AI 소식",
+      "title": "[AI 뉴스] 열흘 만에 개같이 부활한 젠슨 황 ㅋㅋ (클로드 아티팩트, GPT-6.2, Character.AI 파산, 그록 소송, 스페이스X 우주 데이터센터)",
+      "channel": "알린 ALINN",
+      "publishedAt": "2026-11-29T05:09:16+00:00",
+      "url": "https://www.youtube.com/watch?v=7O5CUCSWOug",
+      "thumb": "https://i.ytimg.com/vi/7O5CUCSWOug/hqdefault.jpg"
+    },
+    {
+      "id": "4AxLnIjMlHM",
+      "category": "AI 소식",
+      "title": "머스크가 뇌에 칩을 심는 진짜 이유 \"AI는 무섭지만 피할 수 없다\" (몸값 13조 뉴럴링크 FDA 승인)",
+      "channel": "세컨드커브",
+      "publishedAt": "2026-11-28T14:09:32+00:00",
+      "url": "https://www.youtube.com/watch?v=4AxLnIjMlHM",
+      "thumb": "https://i.ytimg.com/vi/4AxLnIjMlHM/hqdefault.jpg"
+    },
+    {
+      "id": "JeLneCTkQUQ",
+      "category": "IT 신기술",
+      "title": "미국에서 싹 품절된 애플 홈뷰 언빡싱",
+      "channel": "ITSub잇섭",
+      "publishedAt": "2026-11-29T11:15:40+00:00",
+      "url": "https://www.youtube.com/watch?v=JeLneCTkQUQ",
+      "thumb": "https://i.ytimg.com/vi/JeLneCTkQUQ/hqdefault.jpg"
+    },
+    {
+      "id": "b45V46R0-4U",
+      "category": "경제·역사",
+      "title": "문무 비긴즈, 드라마에서 알려주지 않은 이야기｜설민석의 문무 1부",
+      "channel": "설민석 Seol Min Seok",
+      "publishedAt": "2026-11-27T08:00:27+00:00",
+      "url": "https://www.youtube.com/watch?v=b45V46R0-4U",
+      "thumb": "https://i.ytimg.com/vi/b45V46R0-4U/hqdefault.jpg"
+    }
   ]
 }

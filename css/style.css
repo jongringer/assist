@@ -648,3 +648,45 @@ body.voice-on .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
   .card-head h2{font-size:12.5px}
   .card-illo{width:54px;height:54px}
 }
+
+/* ── 교육 카드 & '오늘의 교육' 시트 (2026-12-01) ───── */
+.card-mint .edu-card-t{font-weight:800;font-size:12.5px;letter-spacing:-0.35px;color:#4C6B2E}
+.card-illo.edu-cap{filter:drop-shadow(0 3px 6px rgba(120,150,90,.16))}
+.edu-hero{
+  display:flex;align-items:center;gap:10px;margin-top:10px;padding:11px 13px;border-radius:16px;
+  background:linear-gradient(150deg,#EFF5E6,#FBF6E9 78%);border:1px solid #E4EBD5;
+}
+.edu-hero-cap{flex:none}
+.edu-hero-t{min-width:0}
+.edu-hero-t b{display:block;font-size:13.5px;font-weight:800;letter-spacing:-0.4px;color:#3F5A29}
+.edu-hero-t span{display:block;font-size:10.5px;color:#8A9481;margin-top:2px;font-weight:700;word-break:keep-all}
+.edu-sec{margin-top:16px}
+.edu-sh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 2px 8px}
+.edu-sh h4{margin:0;font-size:13.5px;font-weight:800;letter-spacing:-0.4px;display:flex;align-items:center;gap:6px;min-width:0}
+.edu-sh h4 .edu-num{
+  width:17px;height:17px;flex:none;border-radius:6px;background:#DCE9CD;color:#4C6B2E;
+  font-size:10.5px;font-weight:800;font-style:normal;display:grid;place-items:center;
+}
+.edu-sh h4 em{font-style:normal;font-size:10.5px;font-weight:800;color:#5C7A3D;background:#EAF2DF;border-radius:6px;padding:1px 5px}
+.edu-sh span{font-size:10.5px;color:var(--muted);text-align:right;flex:none;word-break:keep-all}
+.edu-item{
+  display:flex;gap:10px;align-items:stretch;padding:8px;margin-bottom:8px;border-radius:15px;
+  background:#FFFDF9;border:1px solid #F3ECDD;box-shadow:0 3px 10px rgba(183,167,135,.08);
+}
+.edu-item:active{background:#FAF6EC}
+.edu-thumb{width:104px;height:59px;flex:none;border-radius:10px;overflow:hidden;background:#EFE9DC}
+.edu-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.edu-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.edu-badge{
+  align-self:flex-start;font-size:9.5px;font-weight:800;letter-spacing:-0.1px;line-height:1.35;
+  color:#46622C;background:#E4EFD6;border-radius:6px;padding:1.5px 6px;
+}
+.edu-title{
+  font-size:12px;font-weight:700;line-height:1.38;color:#43402F;letter-spacing:-0.25px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  word-break:keep-all;overflow-wrap:anywhere;
+}
+.edu-meta{
+  font-size:10px;color:#9A9384;font-weight:600;margin-top:auto;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}

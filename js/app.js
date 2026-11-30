@@ -1152,24 +1152,6 @@
 
   /* ── 렌더: 홈 카드 4장 ─────────────────────── */
   function renderHome() {
-    var tasks = loadTasks();
-    var autos = autoTasks();
-    var autoDone = loadAutoDone();
-    var mine = tasks.items.filter(function (t) { return !t.done; });
-    var preview = [];
-    autos.slice(0, 2).forEach(function (a) {
-      preview.push({ text: a.text, done: a.kind === 'shift' ? !!autoDone[a.id] : false, auto: true });
-    });
-    mine.slice(0, 2).forEach(function (t) { preview.push({ text: t.text, done: false, auto: false }); });
-    var leftN = mine.length + autos.filter(function (a) { return a.kind === 'shift' ? !autoDone[a.id] : true; }).length;
-
-    var prevHtml = preview.length
-      ? preview.map(function (p) {
-          return '<div class="prev' + (p.done ? ' done' : '') + '">' +
-            '<span class="box">' + (p.done ? '<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>' : '') + '</span>' +
-            '<span class="txt">' + esc(p.text) + '</span></div>';
-        }).join('')
-      : '<div class="tiny muted">할 일이 없어요. + 로 하나 추가해 보세요.</div>';
 
     // 다음 알람
     var d = new Date();
@@ -1187,15 +1169,18 @@
     }).join('');
 
     var grid = [
-      // 1) 연두 — 비서실 할 일 (Tasks)
+      // 1) 연두 — 오늘의 교육 (TED 1 · AI 소식 3 · IT 신기술 1 · 경제·역사 1, 매일 06:00 갱신)
       '<article class="card card-mint">' +
         '<div class="card-head">' +
-          '<span class="ci"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#4E6B33" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2.4"/><path d="M9 4V2.8h6V4"/><path d="M8.6 10.4l1.3 1.3 2.4-2.4M8.6 15.4l1.3 1.3 2.4-2.4"/><path d="M14.6 11h1.6M14.6 16h1.6"/></svg></span>' +
-          '<h2>할 일<span class="en">Tasks</span></h2>' +
+          '<span class="ci">' + eduCapOutline() + '</span>' +
+          '<h2>교육<span class="en">Learning</span></h2>' +
         '</div>' +
-        '<img class="card-illo" src="img/illo_tasks.png" alt="">' +
-        '<div class="card-body"><div class="preview">' + prevHtml + '</div></div>' +
-        '<button class="pill pill-mint" data-sheet="tasks">할 일 보기 →</button>' +
+        eduCapSvg(46) +
+        '<div class="card-body">' +
+          '<div class="edu-card-t">오늘의 추천 6편</div>' +
+          '<div class="tiny muted">매일 6시 갱신 · TED · AI · IT · 경제역사</div>' +
+        '</div>' +
+        '<button class="pill pill-mint" data-sheet="edu">교육 보기 →</button>' +
       '</article>',
 
       // 2) 크림노랑 — 알람시계 (근무 알람)
@@ -1251,6 +1236,90 @@
       '</article>'
     ];
     $('#grid').innerHTML = grid.join('');
+  }
+
+  /* ── 교육 카드 아이콘 (학사모) ─────────────────
+     2026-12-01 사용자 요청: 할 일 카테고리를 교육으로 바꾸고, 아이콘은 학사모로. */
+  function eduCapOutline() {
+    return '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#4E6B33" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M12 4.1 20.7 8.1 12 12.1 3.3 8.1z"/>' +
+      '<path d="M6.5 10.3v3.1c0 1.5 2.5 2.7 5.5 2.7s5.5-1.2 5.5-2.7v-3.1"/>' +
+      '<path d="M20.3 8.6v4.4"/><circle cx="20.3" cy="14.4" r="1.05"/></svg>';
+  }
+  function eduCapSvg(size) {
+    var s = size || 46;
+    return '<svg class="card-illo edu-cap" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" aria-hidden="true">' +
+      '<path d="M6.1 10.3v3.1a5.9 2.8 0 0 0 11.8 0v-3.1z" fill="#98BE74"/>' +
+      '<path d="M12 3.5 21.3 7.9 12 12.3 2.7 7.9z" fill="#7FA85B"/>' +
+      '<path d="M20.9 8.5v4.8" fill="none" stroke="#5D8340" stroke-width="1.25" stroke-linecap="round"/>' +
+      '<circle cx="20.9" cy="14" r="1.15" fill="#E5BA4E"/>' +
+      '</svg>';
+  }
+
+  /* ── 렌더: 오늘의 교육 (data.json education 6편) ── */
+  var EDU_SECTIONS = [
+    { cat: 'TED', name: 'TED 최신', num: '1', note: '오늘 볼 강연 한 편' },
+    { cat: 'AI 소식', name: 'AI 최근 소식', num: '2', note: '요즘 AI 흐름' },
+    { cat: 'IT 신기술', name: 'IT기기 신기술', num: '3', note: '새로 나온 기기·기술' },
+    { cat: '경제·역사', name: '경제·역사 학습', num: '4', note: '교양 한 편' }
+  ];
+  function kstYmd(d) {
+    try { return d.toLocaleDateString('en-CA', { timeZone: 'Asia/Seoul' }); }
+    catch (e) { return d.toISOString().slice(0, 10); }
+  }
+  function eduDate(s) {
+    if (!s) return '';
+    var d = new Date(s);
+    if (isNaN(d.getTime())) return '';
+    var ymd = kstYmd(d);
+    if (ymd === kstYmd(new Date())) return '오늘';
+    if (ymd === kstYmd(new Date(Date.now() - 86400000))) return '어제';
+    try {
+      return d.toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric' });
+    } catch (e) { return ymd.slice(5).replace('-', '/'); }
+  }
+  function eduItemHtml(v) {
+    var id = String(v.id || '');
+    var url = v.url || ('https://www.youtube.com/watch?v=' + id);
+    var thumb = v.thumb || ('https://i.ytimg.com/vi/' + id + '/hqdefault.jpg');
+    return '<a class="edu-item" href="' + esc(url) + '" target="_blank" rel="noopener">' +
+      '<span class="edu-thumb"><img src="' + esc(thumb) + '" alt="" loading="lazy" width="320" height="180"></span>' +
+      '<span class="edu-txt">' +
+        '<span class="edu-badge">' + esc(v.category || '') + '</span>' +
+        '<b class="edu-title">' + esc(v.title || '') + '</b>' +
+        '<span class="edu-meta">' + esc(v.channel || '') + (v.publishedAt ? ' · ' + esc(eduDate(v.publishedAt)) : '') + '</span>' +
+      '</span>' +
+    '</a>';
+  }
+  function renderEdu() {
+    var body = $('#eduBody');
+    if (!body) return;
+    var list = (data && data.education) || [];
+    if (!list.length) {
+      body.innerHTML = '<div class="panel" style="margin-top:12px">오늘의 교육 영상을 아직 받지 못했어요.<br>' +
+        '<span class="tiny muted">매일 아침 6시에 새로 채워집니다. 잠시 뒤 다시 열어 주세요.</span></div>';
+      return;
+    }
+    var used = {};
+    var html = EDU_SECTIONS.map(function (s) {
+      var items = list.filter(function (v) { return String(v.category || '') === s.cat; });
+      items.forEach(function (v) { used[v.id] = 1; });
+      if (!items.length) return '';
+      return '<div class="edu-sec">' +
+        '<div class="edu-sh"><h4><i class="edu-num">' + s.num + '</i>' + esc(s.name) +
+          (items.length > 1 ? '<em>' + items.length + '</em>' : '') + '</h4>' +
+          '<span>' + esc(s.note) + '</span></div>' +
+        items.map(eduItemHtml).join('') +
+      '</div>';
+    }).join('');
+    var rest = list.filter(function (v) { return !used[v.id]; });
+    if (rest.length) {
+      html += '<div class="edu-sec"><div class="edu-sh"><h4><i class="edu-num">＋</i>그 밖의 추천</h4><span></span></div>' +
+        rest.map(eduItemHtml).join('') + '</div>';
+    }
+    body.innerHTML = html;
+    var sub = $('#eduSub');
+    if (sub) sub.textContent = '추천 ' + list.length + '편 · 매일 6시 갱신';
   }
 
   /* ── 렌더: 시황 ─────────────────────────────── */
@@ -1693,6 +1762,7 @@
     document.body.style.overflow = 'hidden';
     if (id === 'brief') renderBrief();
     if (id === 'tasks') renderTasks();
+    if (id === 'edu') renderEdu();
     if (id === 'settings') fillSettings();
     if (id === 'refresh') markPrefs();
     if (id === 'overview') { renderOverview(); maybeFetchKbs(90000); }
@@ -2272,6 +2342,9 @@
 
     // 가운데 피클 → 바로 음성 받아쓰기(메모 시트 + 마이크 시작). 브리핑은 서랍·종합 뱃지에서
     if (t.closest('#centerBtn')) { openVoiceNote(); return; }
+
+    // 서랍의 '할 일 · 메모' → 기존 할 일/메모/음성 받아쓰기 시트
+    if (t.closest('#drTasks')) { closeSheet('drawer'); openSheet('tasks'); return; }
 
     if (t.closest('#memoClear')) { clearMemo(); return; }
 
