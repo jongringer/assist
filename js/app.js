@@ -1047,7 +1047,7 @@
         '<button class="pill pill-butter" id="shiftBtn">알람 열기 ▶</button>' +
       '</article>',
 
-      // 3) 연보라 — 일정 & 노트 (삼성 노트)
+      // 3) 연보라 — 일정 & 노트 (삼성 노트 / 앱 내 음성 메모)
       '<article class="card card-lav">' +
         '<div class="card-head">' +
           '<span class="ci"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5B3E86" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5.6 4.4h9.2L19 8.6V19a1.6 1.6 0 0 1-1.6 1.6H5.6A1.6 1.6 0 0 1 4 19V6A1.6 1.6 0 0 1 5.6 4.4z"/><path d="M14.4 4.6V9h4.4"/><path d="M7.6 13h7M7.6 16.4h4.6"/></svg></span>' +
@@ -1060,7 +1060,12 @@
             '<span class="muted">' + (data.today.schedule && data.today.schedule.length ? esc(data.today.schedule[0]) : '일정 없음') + '</span>' +
           '</div>' +
         '</div>' +
-        '<button class="pill pill-lav" id="notesBtn">노트 열기 →</button>' +
+        '<div class="pill-row">' +
+          '<button class="pill pill-lav" id="notesBtn">노트 열기 →</button>' +
+          '<button class="pill-mic" id="notesMicBtn" type="button" aria-label="음성으로 노트 적기" aria-pressed="false" title="말로 노트 적기">' +
+            '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.6" width="6" height="11" rx="3"/><path d="M5.6 11.2a6.4 6.4 0 0 0 12.8 0"/><path d="M12 17.6V21M9.2 21h5.6"/></svg>' +
+          '</button>' +
+        '</div>' +
       '</article>',
 
       // 4) 연분홍 — AI 어시스턴트 (피클 / 제미나이)
@@ -1529,11 +1534,13 @@
   function closeSheet(id) {
     var el = $('#' + id);
     if (!el) return;
+    if (id === 'tasks' && VOICE.on) vStop(false);   // 받아쓰기 중에 시트를 닫으면 멈추고 저장
     el.classList.remove('open');
     if (!$('.ov.open')) document.body.style.overflow = '';
     if (id === 'tasks' && data) { saveTasks(loadTasks(), true); renderHome(); }
   }
   function closeAll() {
+    if (VOICE.on) vStop(false);
     $$('.ov.open').forEach(function (o) { o.classList.remove('open'); });
     document.body.style.overflow = '';
   }
@@ -1597,6 +1604,231 @@
     var main = 'intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.samsung.android.app.notes;S.browser_fallback_url=' +
       encodeURIComponent(fb) + ';end';
     goIntent(insert, function () { goIntent(main, openNotesSheet); });
+  }
+
+  /* ── 음성 노트(마이크) ─────────────────────────
+     2026-11-30 사용자 요청: "마이크 기능 넣어서 음성으로 노트필기 가능하게."
+       + "맨 아래 피클 이모티콘 누르면 바로 음성을 글씨로 받아쓰는 모드 실행되게."
+     · 안드로이드 크롬/PWA의 Web Speech API(webkitSpeechRecognition)로 한국어(ko-KR) 인식
+     · 말하는 대로 메모(#memo)·할 일 입력칸(#taskInput)에 실시간으로 적고, 메모는 자동 저장
+     · 크롬은 침묵이 길면 인식을 끊으므로, 듣는 중이면 스스로 다시 켠다 */
+  var VOICE = {
+    rec: null, on: false, target: 'memo', base: '', fixed: '', sess: '', live: '',
+    restart: false, silentTries: 0, stopTimer: null, retryTimer: null, startedAt: 0, added: false, active: false
+  };
+  var VOICE_SILENCE_MS = 15000;   // 말이 끝난 뒤 이만큼 조용하면 스스로 멈춰 저장
+  var VOICE_MAX_SILENT = 8;       // 말이 없어 끊길 때 다시 켜 보는 횟수 한도
+  var VOICE_MAX_MS = 30 * 60000;  // 한 번 누르고 최대 30분
+
+  function srCtor() { return window.SpeechRecognition || window.webkitSpeechRecognition || null; }
+  function voiceField(t) { return t === 'task' ? $('#taskInput') : $('#memo'); }
+
+  function vJoin(a, b) {
+    a = String(a == null ? '' : a).replace(/\s+$/, '');
+    b = String(b == null ? '' : b).replace(/^\s+/, '');
+    if (!a) return b;
+    if (!b) return a;
+    return a + ' ' + b;
+  }
+  // 지금까지 받아쓴 전체 글 (이미 적혀 있던 글 + 지난 세션 확정분 + 이번 세션 확정분 + 듣는 중인 말)
+  function vText(live) {
+    var body = vJoin(VOICE.fixed, VOICE.sess);
+    if (live !== false) body = vJoin(body, VOICE.live);
+    return vJoin(VOICE.base, body);
+  }
+
+  function vPaint() {
+    var on = VOICE.on;
+    var map = { memoMic: VOICE.target === 'memo', taskMic: VOICE.target === 'task', notesMicBtn: VOICE.target === 'memo' };
+    Object.keys(map).forEach(function (id) {
+      var b = document.getElementById(id);
+      if (!b) return;
+      b.classList.toggle('rec', on && map[id]);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var bar = $('#voiceBar');
+    if (bar) bar.hidden = !on;
+    var t = $('#voiceTitle'), s = $('#voiceSub');
+    if (on) {
+      document.body.classList.add('voice-on');
+      var said = VOICE.live || VOICE.sess;
+      if (t) t.textContent = said ? said.slice(-28) : '듣고 있어요…';
+      if (s) s.textContent = VOICE.target === 'task' ? '말씀하시면 할 일 칸에 적어요' : '말씀하시면 메모에 적어요';
+      var st = $('#memoState');
+      if (st && VOICE.target !== 'task') st.textContent = '듣는 중…';
+    } else {
+      document.body.classList.remove('voice-on');
+    }
+  }
+
+  var vSaveTimer = null;
+  function vPut(live) {
+    var el = voiceField(VOICE.target);
+    if (!el) return;
+    var text = vText(live);
+    if (el.value !== text) el.value = text;
+    try { el.setSelectionRange(text.length, text.length); } catch (e) {}
+    VOICE.added = vText(false).trim() !== VOICE.base.trim();
+    if (VOICE.target === 'memo') {
+      var store = loadTasks();
+      store.memo = text;
+      clearTimeout(vSaveTimer);
+      vSaveTimer = setTimeout(function () { saveTasks(store, true); }, 400);
+    }
+  }
+
+  function vArmSilence() {
+    clearTimeout(VOICE.stopTimer);
+    if (!VOICE.on) return;
+    VOICE.stopTimer = setTimeout(function () {
+      if (!VOICE.on) return;
+      vStop(false);
+      toast('말씀이 끝난 것 같아 적어 두었어요', 2600);
+    }, VOICE_SILENCE_MS);
+  }
+
+  function vStartRec() {
+    var C = srCtor();
+    if (!C || !VOICE.on || VOICE.active) return;
+    var rec = new C();
+    rec.lang = 'ko-KR';
+    rec.continuous = true;
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+
+    rec.onstart = function () {
+      VOICE.sess = ''; VOICE.live = ''; VOICE.active = true;
+      vPaint();
+    };
+    rec.onresult = function (e) {
+      var fin = '', itr = '';
+      for (var i = 0; i < e.results.length; i++) {
+        var r = e.results[i];
+        var txt = (r && r[0] && r[0].transcript) ? r[0].transcript : '';
+        if (r.isFinal) fin = vJoin(fin, txt);
+        else itr = vJoin(itr, txt);
+      }
+      VOICE.sess = fin;
+      VOICE.live = itr;
+      VOICE.silentTries = 0;
+      vPut(true);
+      vPaint();
+      if (fin) vArmSilence();
+    };
+    rec.onerror = function (e) {
+      var err = (e && e.error) || '';
+      if (err === 'aborted') return;
+      if (err === 'no-speech') {
+        VOICE.silentTries++;
+        if (VOICE.silentTries > VOICE_MAX_SILENT) {
+          vStop(false);
+          toast('조용해서 받아쓰기를 멈췄어요. 마이크를 다시 눌러 주세요', 3000);
+        }
+        return;
+      }
+      VOICE.restart = false;
+      var msg = '음성 인식을 시작하지 못했어요';
+      if (err === 'not-allowed' || err === 'service-not-allowed') {
+        msg = '마이크 권한이 꺼져 있어요. 크롬 주소창 옆 자물쇠 → 마이크 “허용”으로 바꿔 주세요';
+      } else if (err === 'audio-capture') {
+        msg = '마이크를 찾을 수 없어요. 다른 앱이 마이크를 쓰고 있지 않은지 확인해 주세요';
+      } else if (err === 'network') {
+        msg = '음성 인식 서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요';
+      }
+      vStop(false);
+      toast(msg, 4600);
+    };
+    rec.onend = function () {
+      VOICE.active = false;
+      VOICE.fixed = vJoin(VOICE.fixed, vJoin(VOICE.sess, VOICE.live));
+      VOICE.sess = ''; VOICE.live = '';
+      if (!VOICE.on) return;
+      if (!VOICE.restart) return;
+      if (Date.now() - VOICE.startedAt > VOICE_MAX_MS) {
+        vStop(false);
+        toast('받아쓰기를 마쳤어요', 2200);
+        return;
+      }
+      if (document.hidden) return;   // 화면이 꺼졌거나 앱을 벗어나면 돌아왔을 때 다시 켠다
+      clearTimeout(VOICE.retryTimer);
+      VOICE.retryTimer = setTimeout(vStartRec, 260);
+    };
+
+    VOICE.rec = rec;
+    try { rec.start(); } catch (err) {
+      clearTimeout(VOICE.retryTimer);
+      VOICE.retryTimer = setTimeout(vStartRec, 400);
+    }
+  }
+
+  function vStart(target) {
+    target = target === 'task' ? 'task' : 'memo';
+    var C = srCtor();
+    if (!C) {
+      toast('이 브라우저는 음성 인식을 지원하지 않아요. 크롬 앱에서 열어 주세요', 3600);
+      var e0 = voiceField(target);
+      if (e0) { try { e0.focus(); } catch (e) {} }
+      return;
+    }
+    if (VOICE.on) {
+      if (VOICE.target === target) { vStop(true); return; }   // 같은 칸이면 한 번 더 눌러 멈춤
+      vStop(false);
+    }
+    var el = voiceField(target);
+    VOICE.target = target;
+    VOICE.base = el ? String(el.value || '').replace(/\s+$/, '') : '';
+    VOICE.fixed = ''; VOICE.sess = ''; VOICE.live = '';
+    VOICE.on = true; VOICE.restart = true; VOICE.silentTries = 0;
+    VOICE.added = false; VOICE.startedAt = Date.now();
+    clearTimeout(VOICE.stopTimer);
+    vPaint();
+    vStartRec();
+    if (target === 'memo') {
+      // 받아쓰기 중에는 메모 칸이 상태 바 위에 보이도록 시트를 맨 아래까지 내린다
+      setTimeout(function () {
+        var p = $('#tasks.open .sheet-panel');
+        if (p) { try { p.scrollTop = p.scrollHeight; } catch (e) {} }
+      }, 90);
+    }
+  }
+
+  function vStop(userTap) {
+    var wasOn = VOICE.on;
+    VOICE.on = false;
+    VOICE.restart = false;
+    clearTimeout(VOICE.stopTimer);
+    clearTimeout(VOICE.retryTimer);
+    if (VOICE.rec) {
+      try { VOICE.rec.stop(); } catch (e) { try { VOICE.rec.abort(); } catch (e2) {} }
+    }
+    VOICE.fixed = vJoin(VOICE.fixed, vJoin(VOICE.sess, VOICE.live));
+    VOICE.sess = ''; VOICE.live = '';
+    VOICE.rec = null;
+    VOICE.active = false;
+    if (wasOn) vPut(false);
+    vPaint();
+    var el = voiceField(VOICE.target);
+    if (VOICE.target === 'memo') {
+      var store = loadTasks();
+      store.memo = el ? String(el.value || '') : '';
+      clearTimeout(vSaveTimer);
+      saveTasks(store, true);
+      var st = $('#memoState');
+      if (st) st.textContent = VOICE.added ? '방금 저장' : '자동 저장';
+    }
+    if (userTap && el) {
+      try { el.focus({ preventScroll: true }); } catch (e) {}
+      try { el.setSelectionRange(el.value.length, el.value.length); } catch (e) {}
+    }
+    if (wasOn && VOICE.added) {
+      toast(VOICE.target === 'task' ? '적었어요. ＋ 를 누르면 할 일로 저장돼요' : '말씀하신 내용을 메모에 저장했어요', 2400);
+    }
+  }
+
+  // 홈 연보라 카드·하단 중앙 피클 버튼 → 메모 시트를 열고 바로 받아쓰기 시작
+  function openVoiceNote() {
+    openSheet('tasks');
+    vStart('memo');
   }
 
   /* ── 피클 앱 열기 ──────────────────────────── */
@@ -1865,8 +2097,14 @@
       return;
     }
 
-    // 가운데 피클 → 브리핑
-    if (t.closest('#centerBtn')) { openSheet('brief'); return; }
+    // 가운데 피클 → 바로 음성 받아쓰기(메모 시트 + 마이크 시작). 브리핑은 서랍·종합 뱃지에서
+    if (t.closest('#centerBtn')) { openVoiceNote(); return; }
+
+    // 음성 받아쓰기(마이크)
+    if (t.closest('#voiceStop')) { vStop(true); return; }
+    if (t.closest('#memoMic')) { vStart('memo'); return; }
+    if (t.closest('#taskMic')) { vStart('task'); return; }
+    if (t.closest('#notesMicBtn')) { openVoiceNote(); return; }
 
     // 시트 열기 버튼
     var sheetBtn = t.closest('[data-sheet]');
@@ -2013,9 +2251,10 @@
     paintWeatherBadge();
   }, 30000);                                                                  // 현재 시각·근무 경계 갱신
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden) return;
+    if (document.hidden) return;          // 화면이 꺼지면 인식이 끊기고, 돌아왔을 때 다시 켠다
     gpsRefreshQuiet();
     paintWeatherBadge();
+    if (VOICE.on && VOICE.restart && !VOICE.active) { clearTimeout(VOICE.retryTimer); VOICE.retryTimer = setTimeout(vStartRec, 200); }
   });
 
   // 점검용 (앱 화면에는 영향 없음): 근무 판정·날씨 동네를 콘솔에서 확인

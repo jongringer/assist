@@ -496,10 +496,78 @@ html.fs-xl{zoom:1.16}
   width:100%;min-height:96px;border-radius:16px;border:1px solid #EADFCB;background:#FFFDF8;
   padding:12px 13px;font-size:14.5px;line-height:1.6;resize:vertical;outline:none;
 }
-.memo:focus{border-color:#C7D8B0;box-shadow:0 0 0 3px rgba(150,180,120,.16)}
-.save-line{display:flex;align-items:center;gap:6px;margin:8px 2px 0;font-size:11px;color:#9C9484;font-weight:700}
+.memo:focus{border-color:#C7D8B0;box-shadow:0 0 0 3px rgba(150,180,120,.16)}.save-line{display:flex;align-items:center;gap:6px;margin:8px 2px 0;font-size:11px;color:#9C9484;font-weight:700}
 .save-line .dot{width:6px;height:6px;border-radius:50%;background:#8FAE6E}
 .empty{text-align:center;padding:18px 8px;font-size:12.5px;color:#A79F8E;line-height:1.6}
+/* 할 일 시트는 목록이 길어도 제목·닫기 버튼이 늘 보이게 (음성 받아쓰기로 스크롤되어도) */
+#tasks .sheet-head{
+  position:sticky;top:-4px;z-index:6;
+  background:linear-gradient(#FBF7EF 76%,rgba(251,247,239,.92));
+  padding:2px 0 7px;margin-bottom:2px;
+}
+
+/* ── 음성 받아쓰기(마이크) ─────────────────── */
+.memo-wrap{position:relative}
+.memo-wrap .memo{min-height:132px;padding-bottom:64px}
+.mic-btn{
+  width:44px;height:44px;flex:none;border-radius:14px;border:1px solid #DDE7CE;background:#EFF5E7;color:#4E7A2C;
+  display:grid;place-items:center;cursor:pointer;
+  transition:background .18s,color .18s,transform .12s,border-color .18s;
+}
+.mic-btn:active{transform:scale(.95)}
+.mic-btn.rec{background:#D2453C;border-color:#D2453C;color:#fff;animation:micPulse 1.5s infinite}
+.mic-fab{
+  position:absolute;right:10px;bottom:10px;width:54px;height:54px;border-radius:50%;
+  border:1px solid #D5E3C4;background:#EFF5E7;color:#4E7A2C;display:grid;place-items:center;cursor:pointer;
+  box-shadow:0 4px 12px rgba(120,140,95,.20);
+  transition:background .18s,color .18s,transform .12s,border-color .18s;
+}
+.mic-fab:active{transform:scale(.94)}
+.mic-fab.rec{background:#D2453C;border-color:#D2453C;color:#fff;animation:micPulse 1.4s infinite}
+.pill-mic{
+  width:34px;height:34px;flex:none;border-radius:50%;border:1px solid #D9CBEE;background:#F7F2FD;color:#5B3E86;
+  display:grid;place-items:center;cursor:pointer;margin-top:auto;
+  transition:background .18s,color .18s,transform .12s,border-color .18s;
+}
+.pill-mic:active{transform:scale(.94)}
+.pill-mic.rec{background:#D2453C;border-color:#D2453C;color:#fff;animation:micPulse 1.4s infinite}
+.pill-row .pill-mic{margin-top:0}
+.pill-row #notesBtn{flex:1;width:auto;min-width:0}
+@keyframes micPulse{
+  0%{box-shadow:0 0 0 0 rgba(210,69,60,.55)}
+  70%{box-shadow:0 0 0 11px rgba(210,69,60,0)}
+  100%{box-shadow:0 0 0 0 rgba(210,69,60,0)}
+}
+.voice-bar{
+  position:fixed;left:50%;transform:translateX(-50%);z-index:75;
+  bottom:calc(16px + env(safe-area-inset-bottom));
+  width:min(398px,calc(100% - 32px));
+  background:rgba(58,48,32,.94);color:#FFFDF7;border-radius:18px;
+  padding:11px 12px 11px 14px;display:flex;align-items:center;gap:10px;
+  box-shadow:0 12px 30px rgba(40,32,20,.30);animation:vbIn .18s ease;
+}
+.voice-bar[hidden]{display:none}
+@keyframes vbIn{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translateX(-50%)}}
+.vb-dot{display:flex;align-items:flex-end;gap:2px;height:18px;flex:none}
+.vb-dot i{width:3px;border-radius:2px;background:#FF8C82;animation:vbWave .9s infinite ease-in-out}
+.vb-dot i:nth-child(1){height:8px;animation-delay:0s}
+.vb-dot i:nth-child(2){height:16px;animation-delay:.15s}
+.vb-dot i:nth-child(3){height:11px;animation-delay:.3s}
+@keyframes vbWave{0%,100%{transform:scaleY(.55)}50%{transform:scaleY(1)}}
+.vb-txt{flex:1;min-width:0}
+.vb-txt b{display:block;font-size:13px;font-weight:800;letter-spacing:-0.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vb-txt span{display:block;font-size:10.5px;color:#D9D2C2;margin-top:2px}
+.vb-stop{
+  flex:none;height:38px;padding:0 16px;border-radius:12px;border:0;background:#FF8C82;color:#3E2B22;
+  font-size:13.5px;font-weight:800;cursor:pointer;
+}
+.vb-stop:active{transform:scale(.96)}
+/* 받아쓰기 중에는 시트 아래쪽과 토스트를 상태 바 위로 올린다 */
+body.voice-on .sheet-panel{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
+body.voice-on .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
+@media (prefers-reduced-motion:reduce){
+  .mic-btn.rec,.mic-fab.rec,.pill-mic.rec,.vb-dot i{animation:none}
+}
 
 /* 브리핑 sheet */
 .brief-hero{display:flex;align-items:center;gap:11px;background:#F4EBDC;border-radius:18px;padding:12px 14px;margin:6px 0 4px}

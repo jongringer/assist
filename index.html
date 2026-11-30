@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=37">
+<link rel="stylesheet" href="css/style.css?v=38">
 </head>
 <body>
 
@@ -117,7 +117,7 @@
     </span>시황
   </button>
   <div class="center">
-    <button id="centerBtn" aria-label="오늘의 브리핑">
+    <button id="centerBtn" aria-label="말로 적기(음성 받아쓰기)">
       <img src="img/pickle.png" alt="피클" width="44" height="44">
     </button>
     <!-- <span>브리핑</span> -->
@@ -195,12 +195,20 @@
     </div>
     <div class="task-add">
       <input id="taskInput" type="text" placeholder="할 일을 적어 두세요" autocomplete="off" enterkeyhint="done">
+      <button class="mic-btn" id="taskMic" type="button" aria-label="말로 할 일 적기" aria-pressed="false" title="말로 적기">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.6" width="6" height="11" rx="3"/><path d="M5.6 11.2a6.4 6.4 0 0 0 12.8 0"/><path d="M12 17.6V21M9.2 21h5.6"/></svg>
+      </button>
       <button id="taskAdd" aria-label="추가">+</button>
     </div>
     <div class="save-line"><span class="dot"></span><span id="saveLine">모든 내용이 이 기기에 자동 저장됩니다</span></div>
     <div id="taskList"></div>
     <div class="tg"><h4>메모</h4><span class="sp"></span><span class="cnt" id="memoState"></span></div>
-    <textarea class="memo" id="memo" placeholder="생각나는 것을 적어 두면 노트 형식으로 함께 저장돼요."></textarea>
+    <div class="memo-wrap">
+      <textarea class="memo" id="memo" placeholder="생각나는 것을 적어 두면 노트 형식으로 함께 저장돼요. (🎤 마이크를 누르면 말로 적어요)"></textarea>
+      <button class="mic-fab" id="memoMic" type="button" aria-label="말로 메모 적기" aria-pressed="false" title="말로 적기">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.6" width="6" height="11" rx="3"/><path d="M5.6 11.2a6.4 6.4 0 0 0 12.8 0"/><path d="M12 17.6V21M9.2 21h5.6"/></svg>
+      </button>
+    </div>
   </div>
 </div>
 
@@ -318,12 +326,19 @@
       <div><b>홈 화면에 앱 설치</b><span>크롬 → 오른쪽 위 메뉴 → 앱 설치</span></div>
     </button>
 
-    <p class="tiny muted" style="margin:14px 2px 0;line-height:1.6">피클 비서실 v36 · 할 일과 메모는 이 기기에만 저장됩니다.</p>
+    <p class="tiny muted" style="margin:14px 2px 0;line-height:1.6">피클 비서실 v38 · 할 일과 메모는 이 기기에만 저장됩니다.</p>
   </div>
+</div>
+
+<!-- 말로 적기 상태 바 (음성 인식 중에만 보임) -->
+<div class="voice-bar" id="voiceBar" hidden aria-live="polite">
+  <span class="vb-dot"><i></i><i></i><i></i></span>
+  <div class="vb-txt"><b id="voiceTitle">듣고 있어요…</b><span id="voiceSub">말씀하시면 메모에 적어요</span></div>
+  <button class="vb-stop" id="voiceStop" type="button">그만</button>
 </div>
 
 <div class="toast" id="toast"></div>
 
-<script src="js/app.js?v=36"></script>
+<script src="js/app.js?v=38"></script>
 </body>
 </html>
