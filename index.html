@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=24">
+<link rel="stylesheet" href="css/style.css?v=26">
 </head>
 <body>
 
@@ -204,6 +204,20 @@
   </div>
 </div>
 
+<!-- 종합 overview -->
+<div class="ov" id="overview">
+  <div class="mask" data-close="overview"></div>
+  <div class="sheet-panel ovw">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <h3>종합</h3>
+      <span class="sub" id="ovwDate"></span>
+      <button class="close-x" data-close="overview" aria-label="닫기">✕</button>
+    </div>
+    <div id="overviewBody"></div>
+  </div>
+</div>
+
 <!-- 갱신 주기 sheet -->
 <div class="ov" id="refresh">
   <div class="mask" data-close="refresh"></div>
@@ -304,12 +318,12 @@
       <div><b>홈 화면에 앱 설치</b><span>크롬 → 오른쪽 위 메뉴 → 앱 설치</span></div>
     </button>
 
-    <p class="tiny muted" style="margin:14px 2px 0;line-height:1.6">피클 비서실 v24 · 할 일과 메모는 이 기기에만 저장됩니다.</p>
+    <p class="tiny muted" style="margin:14px 2px 0;line-height:1.6">피클 비서실 v26 · 할 일과 메모는 이 기기에만 저장됩니다.</p>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
-<script src="js/app.js?v=24"></script>
+<script src="js/app.js?v=26"></script>
 </body>
 </html>

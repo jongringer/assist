@@ -805,6 +805,96 @@
     }).join('') || '<div class="tiny muted">대기 중인 건이 없습니다.</div>';
   }
 
+  /* ── 렌더: 종합 overview ────────────────────── */
+  function renderOverview() {
+    if (!data || !data.market) return;
+    var d = new Date();
+    var todayShift = shiftOf(iso(d));
+    var na = nextAlarm();
+    var w = data.weather || {};
+    var ECON_TAG = /유가|금리|환율|원자재|증시|관세|물가|수출|수입|정책|가상자산|반도체|부동산|무역|경기|고용/;
+    var news = (data.news || []).slice().sort(function (x, y) {
+      return (ECON_TAG.test(y.tag || '') ? 1 : 0) - (ECON_TAG.test(x.tag || '') ? 1 : 0);
+    });
+    var headline = news[0];
+    var m = data.market;
+    var groups = m.groups || [];
+    var hero = m.hero;
+    var html = '';
+
+    html += '<div id="ovwSession">' + sessionBadges() + '</div>';
+
+    if (headline) {
+      html += '<a class="ovw-flash" href="' + esc(headline.url) + '" target="_blank" rel="noopener">' +
+        '<span class="fl">속보</span><b>' + esc(headline.title) + '</b>' +
+        (headline.source ? '<i>' + esc(headline.source) + '</i>' : '') + '</a>';
+    }
+
+    html += '<div class="ovw-wx">' +
+      '<div class="l"><span>' + esc(w.place || '목동') + ' 날씨</span><b>' + esc(w.now || '—') + '</b>' +
+      '<i>최저 ' + esc(w.low || '') + ' / 최고 ' + esc(w.high || '') + ' · ' + esc(w.sky || '') + '</i></div>' +
+      '<div class="r"><span class="dust">미세먼지 ' + esc(w.dust || '—') + '</span>' +
+      '<i>' + esc(w.dustDetail || '') + '</i></div></div>' +
+      (w.detail ? '<p class="tiny muted" style="margin:7px 2px 0;line-height:1.55">' + esc(w.detail) + '</p>' : '');
+
+    if (news.length > 1) {
+      html += '<div class="ovw-sec"><div class="ovw-h"><h4>주요 경제 뉴스</h4><span>' + (news.length - 1) + '건</span></div>';
+      html += news.slice(1).map(function (n) {
+        return '<a class="ovw-news" href="' + esc(n.url) + '" target="_blank" rel="noopener">' +
+          '<span class="tg2">' + esc(n.tag) + '</span><b>' + esc(n.title) + '</b>' +
+          (n.source ? '<i>' + esc(n.source) + '</i>' : '') + '</a>';
+      }).join('');
+      html += '</div>';
+    }
+
+    html += '<div class="ovw-sec"><div class="ovw-h"><h4>전체 시황</h4><span>' + esc(m.asOf || '') + '</span></div>';
+    if (hero) {
+      html += '<div class="ovw-hero"><span>' + esc(hero.name) + '</span><b>' + esc(hero.value) + '</b>' +
+        '<span class="chip ' + pctClass(hero.pct) + '">' + pctText(hero.pct) + '</span></div>';
+    }
+    groups.forEach(function (g) {
+      html += '<div class="ovw-g"><div class="ovw-gh"><b>' + esc(g.title) + '</b><span>' + esc(g.note || '') + '</span></div>';
+      html += (g.rows || []).map(function (r) {
+        var chip = r.pct == null ? '<span class="chip flat">—</span>'
+          : '<span class="chip ' + pctClass(r.pct) + '">' + pctText(r.pct) + '</span>';
+        return '<div class="row"><div class="nm">' + esc(r.name) + (r.sub ? '<i>' + esc(r.sub) + '</i>' : '') + '</div>' +
+          (r.value && r.value !== '—' ? '<div class="vl">' + esc(r.value) + '</div>' : '') + chip + '</div>';
+      }).join('');
+      html += '</div>';
+    });
+    html += '</div>';
+
+    html += '<div class="ovw-sec"><div class="ovw-h"><h4>오늘 근무 · 일정</h4><span>' + dateLabel(d) + '</span></div>';
+    html += '<div class="ovw-today">' + shiftBadge(todayShift) +
+      '<span class="al">' + (alarmOf(todayShift) ? '알람 ' + alarmOf(todayShift) : '알람 없음') + '</span>' +
+      (na ? '<span class="al">다음 알람 ' + esc(na.time) + ' · ' + esc(na.shift) + ' ' + inText(na.mins) + '</span>' : '') +
+      '</div>';
+    html += '<p class="tiny muted" style="margin:6px 0 4px">' + esc(w.place || '목동') + ' ' + esc(w.now || '') +
+      ' · 최고 ' + esc(w.high || '') + ' / 최저 ' + esc(w.low || '') + ' · ' + esc(w.sky || '') + '</p>';
+    if (data.today && data.today.schedule && data.today.schedule.length) {
+      html += '<p class="tiny" style="margin:0 0 6px">오늘 일정 · ' + data.today.schedule.map(esc).join(' / ') + '</p>';
+    }
+    html += (data.upcoming || []).slice(0, 5).map(function (u) {
+      return '<div class="uc"><div class="dt">' + esc(u.date) + '</div><div class="tt">' + esc(u.title) +
+        (u.note ? '<i>' + esc(u.note) + '</i>' : '') + '</div></div>';
+    }).join('');
+    html += '</div>';
+
+    var trk = trackedItems();
+    if (trk.length) {
+      html += '<div class="ovw-sec"><div class="ovw-h"><h4>추적 중</h4><span>' + trk.length + '건</span></div>';
+      html += trk.map(function (t) {
+        return '<div class="trk"><span class="dot"></span><div><h5>' + esc(t.title) + '</h5><p>' + esc(t.detail) + '</p>' +
+          (t.when ? '<span class="when">' + esc(t.when) + '</span>' : '') + '</div></div>';
+      }).join('');
+      html += '</div>';
+    }
+
+    $('#overviewBody').innerHTML = html;
+    var od = $('#ovwDate');
+    if (od) od.textContent = dateLabel(d);
+  }
+
   /* ── 렌더: 브리핑 sheet ─────────────────────── */
   // 브리핑 시트용 시황 묶음. data.json의 market.brief가 있으면 그대로 쓰고,
   // 예전 구조(homeRows)만 있는 사본을 열었을 때는 그 값으로 대신 채운다.
@@ -997,6 +1087,7 @@
     if (id === 'tasks') renderTasks();
     if (id === 'settings') fillSettings();
     if (id === 'refresh') markPrefs();
+    if (id === 'overview') renderOverview();
   }
   function closeSheet(id) {
     var el = $('#' + id);
@@ -1194,6 +1285,8 @@
     renderInsights();
     $('#drawerUpdated').textContent = data.updatedLabel || '';
     renderSession();
+    var ovEl = $('#overview');
+    if (ovEl && ovEl.classList.contains('open')) renderOverview();
     $('#drawerLinks').innerHTML = (data.services || []).filter(function (s) { return !isBlocked(s); }).map(function (s) {
       var nm = /^rosette21/.test(s.name) ? '블로그' : s.name;
       var isShift = s.icon === 'alarm' || /근무|알람/.test(s.name);
@@ -1280,8 +1373,7 @@
     if (stEl) {
       var stKind = stEl.getAttribute('data-st');
       if (stKind === 'market') {
-        go('market');
-        closeAll();
+        openSheet('overview');
       } else if (stKind === 'refresh') {
         markPrefs();
         openSheet('refresh');
