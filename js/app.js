@@ -992,6 +992,19 @@
       });
   }
 
+  /* 4) 금 현물(XAU/USD) — api.gold-api.com (CORS 허용, 키 없음). COMEX 선물(GC=F)과 다른 '현물' 값
+     2026-12-01 사용자 요청: 브리핑 굵직한 타일의 브렌트유 자리를 금 현물로 교체 */
+  function fetchGoldSpot() {
+    return withTimeout(fetch('https://api.gold-api.com/price/XAU?_=' + Date.now(), { cache: 'no-store' }), 6000)
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function (j) {
+        var px = num(j && j.price);
+        if (px == null || px <= 0) throw new Error('bad gold price');
+        LIVE['XAU'] = { px: px, chg: null, prev: null, at: Date.now() };
+        return 1;
+      });
+  }
+
   /* ── KBS 뉴스 속보 (공식 JSON API, CORS 허용) ── */
   var KBS_LOGO = '<svg class="kbs-logo" viewBox="0 0 36 18" width="36" height="18" role="img" aria-label="KBS">' +
     '<rect width="36" height="18" rx="4" fill="#004EA2"/>' +
@@ -1053,6 +1066,7 @@
     '비트코인 (BTC)': { sym: 'BTC', t: 'usd0' },
     'BTC': { sym: 'BTC', t: 'usd0' },
     '이더리움 (ETH)': { sym: 'ETH', t: 'usd' },
+    '금 현물': { sym: 'XAU', t: 'usd', proxy: 'GC=F' },   // 현물 등락률 출처가 없을 땐 같은 금의 선물 등락률로 방향을 띄운다
     '금 (COMEX)': { sym: 'GC=F', t: 'usd' },
     '금': { sym: 'GC=F', t: 'usd' },
     'WTI': { sym: 'CL=F', t: 'usd' },
@@ -1083,7 +1097,15 @@
       if (val == null) return;
       if ('v' in row) row.v = val;
       if ('value' in row) row.value = val;
-      row.pct = (q.chg == null || !isFinite(q.chg)) ? null : Math.round(q.chg * 100) / 100;
+      var chg = q.chg;
+      if ((chg == null || !isFinite(chg)) && row.prev != null && isFinite(row.prev) && Number(row.prev) > 0) {
+        chg = (q.px - Number(row.prev)) / Number(row.prev) * 100;      // 전일 종가(prev)가 있으면 그 기준으로 직접 계산
+      }
+      if ((chg == null || !isFinite(chg)) && a.proxy) {                 // 현물처럼 등락률이 없는 값은 같은 자산의 선물 등락률
+        var pq = LIVE[a.proxy];
+        if (pq && pq.chg != null && isFinite(pq.chg)) chg = pq.chg;
+      }
+      row.pct = (chg == null || !isFinite(chg)) ? null : Math.round(chg * 100) / 100;
       if (a.t === 'pct') {
         row.pct = null;
         if (q.prev != null) {
@@ -1133,14 +1155,18 @@
   // 시황 새로고침: data.json + 실시간 시세(지수·국내주식·코인)
   function refreshMarketLive(silent) {
     if (!silent) toast('시황 새로고침 중…', 1200);
-    var jobs = [fetchYahoo().catch(function () { return 0; })];
-    jobs.push(fetchNaver('domestic/index', ['KOSPI', 'KOSDAQ']).catch(function () { return 0; }));
-    jobs.push(fetchNaver('domestic/stock', ['005930', '000660']).catch(function () { return 0; }));
-    jobs.push(fetchCrypto().catch(function () { return 0; }));
-    if (!silent) jobs.push(loadData().catch(function () { return null; }));
+    var loadP = silent ? Promise.resolve(null) : loadData().catch(function () { return null; });
+    var jobs = [
+      fetchYahoo().catch(function () { return 0; }),
+      fetchNaver('domestic/index', ['KOSPI', 'KOSDAQ']).catch(function () { return 0; }),
+      fetchNaver('domestic/stock', ['005930', '000660']).catch(function () { return 0; }),
+      fetchCrypto().catch(function () { return 0; }),
+      fetchGoldSpot().catch(function () { return 0; })
+    ];
+    jobs.push(loadP);
     if (!silent) jobs.push(fetchKbs().catch(function () { return 0; }));
     return Promise.all(jobs).then(function (res) {
-      if (res[4]) { data = res[4]; LIVE_BASE_ASOF = null; }
+      if (res[5]) { data = res[5]; LIVE_BASE_ASOF = null; }
       var n = applyLive();
       if (data) renderAll();
       if (!silent) {
@@ -1534,59 +1560,95 @@
   }
 
   /* ── 렌더: 브리핑 sheet ─────────────────────── */
-  // 브리핑 시트용 시황 묶음. data.json의 market.brief가 있으면 그대로 쓰고,
-  // 예전 구조(homeRows)만 있는 사본을 열었을 때는 그 값으로 대신 채운다.
-  // market.brief가 빠진 사본(매일 06:00 갱신본 등)을 열었을 때 그룹에서 찾을 지표
-  var BRIEF_PICK = [
+  /* 브리핑 시트 '시황 요약' 구성 (2026-12-01 사용자 지시)
+     "오늘의 브리핑 굵직한 정보에서 코스닥 빼고 코스피, 브렌트유 빼고 금 현물로 교체.
+      기존 정보들은 아래 글씨로"
+     · 굵직한 타일(2열 3행 = 6개): S&P 500 · 다우지수 · 나스닥 · 코스피 · 원/달러 · 금 현물
+       - 코스닥 자리 → 코스피, 브렌트유 자리 → 금 현물
+       - 나스닥은 빈칸 없이 2×3을 채우려고 굵직한 쪽으로 올렸다(아래 목록에서 빠지지 않게 타일로 표시)
+     · 나머지(코스닥·브렌트유·금(COMEX)·야간선물·반도체·가상자산·WTI·미국채)는 타일 아래 글씨 목록으로 */
+  var BRIEF_TILES = [
     { k: 'S&P 500', t: '미국 증시', n: 'S&P 500', hl: 1 },
     { k: '다우지수', t: '미국 증시', n: '다우존스', hl: 1 },
-    { k: '코스닥', t: '국내 증시', n: '코스닥', hl: 1 },
+    { k: '나스닥', t: '미국 증시', n: '나스닥 종합', hl: 1 },
+    { k: '코스피', t: '국내 증시', n: '코스피', hl: 1 },
     { k: '원/달러', t: '환율', n: '원/달러', hl: 1 },
-    { k: '금', t: '원자재', n: '금', hl: 1 },
-    { k: '브렌트유', t: '원자재', n: '브렌트', hl: 1 },
-    { k: '나스닥', t: '미국 증시', n: '나스닥 종합' },
-    { k: '코스피', t: '국내 증시', n: '코스피' },
+    { k: '금 현물', t: '원자재', n: '금 현물', hl: 1 },
+    { k: '코스닥', t: '국내 증시', n: '코스닥' },
     { k: '코스피200 야간선물', t: '야간선물', n: '야간 종가' },
     { k: '삼성전자', t: '국내 주요 종목', n: '삼성전자' },
     { k: 'SK하이닉스', t: '국내 주요 종목', n: 'SK하이닉스' },
     { k: '비트코인', t: '가상자산', n: '비트코인' },
     { k: 'WTI', t: '원자재', n: 'WTI' },
-    { k: '미국채 10년물', t: '환율', n: '미 국채 10년물' }
+    { k: '브렌트유', t: '원자재', n: '브렌트' },
+    { k: '미국채 10년물', t: '환율', n: '미 국채 10년물' },
+    { k: '금 (COMEX)', t: '원자재', n: '금 (COMEX)' }
   ];
+
+  /* 금 현물(XAU, api.gold-api.com) 실시간 값만 있는 경우의 타일 */
+  function goldSpotRow() {
+    var q = LIVE['XAU'];
+    if (!q || q.px == null) return null;
+    var fut = LIVE['GC=F'];
+    return {
+      k: '금 현물',
+      v: fmtLive(q.px, 'usd'),
+      pct: (fut && isFinite(fut.chg)) ? Math.round(fut.chg * 100) / 100 : null,
+      sub: 'XAU/oz 현물'
+    };
+  }
 
   function briefMarket() {
     var mk = (data && data.market) || {};
-    if (mk.brief && (mk.brief.highlights || mk.brief.rest)) {
-      return {
-        asOf: mk.brief.asOf || mk.asOf || '',
-        highlights: mk.brief.highlights || [],
-        restTitle: mk.brief.restTitle || '나머지 지표',
-        rest: mk.brief.rest || []
-      };
-    }
-    // 그룹 구조에서 이름으로 찾아 채운다
+    var b = mk.brief || {};
     var groups = mk.groups || [];
-    var pick = [];
-    BRIEF_PICK.forEach(function (p) {
-      var g = groups.filter(function (x) { return (x.title || '').indexOf(p.t) >= 0; })[0];
-      if (!g) return;
-      var r = (g.rows || []).filter(function (x) { return (x.name || '').indexOf(p.n) === 0; })[0];
-      if (!r) return;
-      pick.push({ k: p.k, v: r.value, pct: r.pct, sub: r.sub, note: r.sub, hl: p.hl });
+
+    // data.json 브리핑 지표를 이름으로 모아 두고(값·메모 보존), 타일 순서만 새 기준으로 다시 짠다
+    var pool = {}, order = [];
+    function keep(r) {
+      if (!r || r.k == null) return;
+      var v = (r.v != null && r.v !== '') ? r.v : r.value;
+      if (v == null || v === '') return;
+      var k = String(r.k).trim();
+      if (!pool[k]) order.push(k);
+      pool[k] = { k: k, v: v, pct: (r.pct == null ? null : r.pct), sub: r.sub || r.note || '' };
+    }
+    (b.highlights || []).forEach(keep);
+    (b.rest || []).forEach(keep);
+
+    var pick = [], used = {};
+    BRIEF_TILES.forEach(function (p) {
+      var row = pool[p.k];
+      if (!row) {                                  // 브리핑 블록에 없으면 그룹 구조에서 찾는다
+        var g = groups.filter(function (x) { return (x.title || '').indexOf(p.t) >= 0; })[0];
+        var r = g && (g.rows || []).filter(function (x) { return (x.name || '').indexOf(p.n) === 0; })[0];
+        if (r) row = { k: p.k, v: r.value, pct: r.pct, sub: r.sub || '' };
+      }
+      if (!row && p.k === '금 현물') row = goldSpotRow();   // 현물 가격은 실시간(XAU)에서
+      if (!row) return;
+      used[p.k] = 1;
+      pick.push({ k: p.k, v: row.v, pct: row.pct, sub: row.sub || '', note: row.sub || '', hl: p.hl });
     });
-    if (pick.length) {
+    // 위 목록에 없는 지표(아침 브리핑이 새로 넣은 것)는 빠뜨리지 않고 아래 글씨로
+    order.forEach(function (k) {
+      if (used[k]) return;
+      var r = pool[k];
+      pick.push({ k: r.k, v: r.v, pct: r.pct, sub: r.sub || '', note: r.sub || '', hl: 0 });
+    });
+
+    if (!pick.length) {
       return {
         asOf: mk.asOf || '',
-        highlights: pick.filter(function (x) { return x.hl; }),
-        restTitle: '나머지 지표',
-        rest: pick.filter(function (x) { return !x.hl; })
+        highlights: [],
+        restTitle: '주요 지표',
+        rest: (mk.homeRows || []).map(function (r) { return { k: r.k, v: r.v, pct: r.pct }; })
       };
     }
     return {
-      asOf: mk.asOf || '',
-      highlights: [],
-      restTitle: '주요 지표',
-      rest: (mk.homeRows || []).map(function (r) { return { k: r.k, v: r.v, pct: r.pct }; })
+      asOf: b.asOf || mk.asOf || '',
+      highlights: pick.filter(function (x) { return x.hl; }),
+      restTitle: b.restTitle || '나머지 지표',
+      rest: pick.filter(function (x) { return !x.hl; })
     };
   }
 
@@ -1600,6 +1662,7 @@
     $('#briefDate').textContent = dateLabel(d);
     // 시황: 핵심 6개는 큰 타일, 나머지는 한 줄씩
     var bm = briefMarket();
+    var hasGoldSpot = bm.highlights.concat(bm.rest).some(function (r) { return r.k === '금 현물'; });
     var marketHtml = '';
     if (bm.highlights.length) {
       marketHtml += '<div class="brief-mkt">' + bm.highlights.map(function (r) {
@@ -1626,7 +1689,8 @@
         '<span>' + esc(data.updatedLabel) + ' 기준</span></div></div>' +
 
       '<div class="brief-blk"><h5>📈 시황 요약</h5>' + marketHtml +
-        '<p style="margin-top:8px;font-size:11.5px;color:#8A8375">' + esc(bm.asOf) + '</p></div>' +
+        '<p style="margin-top:8px;font-size:11.5px;color:#8A8375">' + esc(bm.asOf) +
+        (hasGoldSpot ? ' · 금 현물 등락률은 COMEX 선물 기준' : '') + '</p></div>' +
 
       '<div class="brief-blk"><h5>🗞 오늘의 뉴스</h5><p>' +
         (data.news || []).slice(0, 3).map(function (n) { return '· ' + esc(n.title); }).join('<br>') +
@@ -1716,44 +1780,57 @@
     }
   }
 
-  /* ── 안드로이드 뒤로가기 → 홈 복귀 ─────────────────
+  /* ── 안드로이드 뒤로가기 → 홈 복귀 (2026-12-01 전 카테고리 통합) ─────────────
      2026-11-30 사용자 요청: "피클 비서실 뒤로가기 버튼 누르면 홈으로 가게해줘. 어플을 빠져나와버리네"
-     · 홈이 아닌 탭으로 가거나 시트/서랍을 열면 히스토리 엔트리를 한 장 쌓아 둔다(중복 push 방지).
-     · 뒤로가기가 오면 그 엔트리로 돌아오면서 열려 있는 시트·서랍을 닫고 홈 탭으로 복귀한다.
-     · 홈에서 아무것도 열려 있지 않을 때 한 번 더 누르면 평소처럼 앱을 나간다. */
-  var HOME_UI = { view: 'home', sheet: null };
-  var backGuard = false;      // 지금 가드 엔트리 위에 서 있는가
-  var leavingApp = false;
+     2026-12-01 사용자 요청: "팝업창 x안누르고 뒤로가기 눌러도 홈으로 가게. 모든 카테고리 적용"
+     · 규칙 ①: '홈 탭 + 아무것도 열리지 않은 상태'가 아니면(모든 시트·서랍·비홈 탭)
+       히스토리 엔트리를 **정확히 한 장만** 쌓는다. 여러 개를 열어도 중복으로 쌓지 않는다.
+     · 규칙 ②: 뒤로가기(popstate)가 오면 열려 있는 시트·서랍을 **전부** 닫고 홈 탭으로 복귀한다.
+     · 규칙 ③: ✕버튼·배경 탭·ESC로 직접 닫아 홈 상태가 되면, 쌓아 둔 그 한 장을 history.back()으로
+       되돌려 히스토리를 UI와 맞춘다(안 맞추면 다음 뒤로가기가 두 번 필요하거나 앱이 튕긴다). */
+  var guardOn = false;              // 지금 가드 엔트리 위에 서 있는가
+  var guardRewinding = false;       // 우리가 직접 부른 back()의 popstate를 사용자 뒤로가기와 구분
+  var guardTimer = null;
 
-  function ensureBackGuard() {
-    if (backGuard) return;    // 이미 한 장 쌓여 있으면 더 쌓지 않는다
-    try {
-      history.pushState({ pickleUi: HOME_UI, guard: 1 }, '', location.href);
-      backGuard = true;
-    } catch (e) {}
-  }
+  function uiOpen() { return currentView !== 'home' || !!document.querySelector('.ov.open'); }
 
-  function backToHome() {
-    closeAll();
+  function forceHome() {
+    closeAll();                     // 열린 시트·서랍 전부 닫기(메모·받아쓰기 저장 포함)
     editingId = null;
     if (currentView !== 'home') go('home', { skipGuard: true });
   }
 
-  function onBackPop(e) {
-    var st = e.state || {};
-    if (st.guard) { backGuard = true; backToHome(); return; }
-    backGuard = false;                              // 가드를 지나 베이스 엔트리로 돌아옴
-    if ($('.ov.open') || currentView !== 'home') {
-      backToHome();                                 // 시트·서랍은 닫고 홈 탭으로
-      ensureBackGuard();                            // 다음 뒤로가기도 잡을 수 있게 다시 세운다
+  function syncBackGuard() {
+    if (guardRewinding) return;
+    if (uiOpen()) {
+      if (guardOn) return;          // 이미 한 장 쌓여 있으면 더 쌓지 않는다
+      try { history.pushState({ pickleUi: 1 }, '', location.href); guardOn = true; } catch (e) {}
       return;
     }
-    if (leavingApp) return;                         // 홈 + 열린 것 없음 → 한 번 더 뒤로가면 앱 종료
-    leavingApp = true;
-    setTimeout(function () { leavingApp = false; }, 900);
-    try { history.back(); } catch (err) {}
+    if (!guardOn) return;           // 홈 + 닫힘 → 되돌릴 것 없음
+    guardRewinding = true;
+    try { history.back(); } catch (e) { guardRewinding = false; guardOn = false; }
+  }
+  /* 한 번의 클릭 안에서 '닫기 → 열기'(서랍→시트 등)가 이어져도 마지막 상태로 한 번만 맞춘다 */
+  function scheduleBackGuard() {
+    clearTimeout(guardTimer);
+    guardTimer = setTimeout(syncBackGuard, 0);
+  }
+
+  function onBackPop() {
+    if (guardRewinding) {           // 우리가 되돌린 엔트리 — UI는 이미 홈 상태
+      guardRewinding = false;
+      guardOn = false;
+      syncBackGuard();              // 그사이 새로 열린 화면이 있으면 다시 한 장 세운다
+      return;
+    }
+    guardOn = false;                // 사용자 뒤로가기 → 열린 것 모두 닫고 홈 탭으로
+    if (uiOpen()) forceHome();
   }
   window.addEventListener('popstate', onBackPop);
+  // 앱을 새로 열었을 때 남아 있는 가드 흔적을 정리(리로드 후 중복 엔트리 방지)
+  try { if (history.state && history.state.pickleUi) history.replaceState(null, '', location.href); } catch (e) {}
+
 
   /* ── 시트/드로어/뷰 ─────────────────────────── */
   function openSheet(id) {
@@ -1767,7 +1844,7 @@
     if (id === 'settings') fillSettings();
     if (id === 'refresh') markPrefs();
     if (id === 'overview') { renderOverview(); maybeFetchKbs(90000); }
-    ensureBackGuard();
+    scheduleBackGuard();
   }
   function closeSheet(id) {
     var el = $('#' + id);
@@ -1777,12 +1854,14 @@
     el.classList.remove('open');
     if (!$('.ov.open')) document.body.style.overflow = '';
     if (id === 'tasks' && data) renderHome();
+    scheduleBackGuard();
   }
   function closeAll() {
     flushMemo();
     if (VOICE.on) vStop(false);
     $$('.ov.open').forEach(function (o) { o.classList.remove('open'); });
     document.body.style.overflow = '';
+    scheduleBackGuard();
   }
 
   var currentView = 'home';
@@ -1800,7 +1879,7 @@
         if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 120);
     }
-    if (!opts.skipGuard && view !== 'home') ensureBackGuard();
+    scheduleBackGuard();          // 홈이 아닌 탭이면 한 장 쌓고, 홈으로 돌아오면 한 장 되돌린다
   }
 
   /* ── 삼성 노트(새 노트) 열기 ───────────────────
@@ -2223,6 +2302,8 @@
     renderSession();
     var ovEl = $('#overview');
     if (ovEl && ovEl.classList.contains('open')) renderOverview();
+    var brEl = $('#brief');                                  // 브리핑 시트가 열려 있으면 실시간 값으로 다시 그린다
+    if (brEl && brEl.classList.contains('open')) renderBrief();
     $('#drawerLinks').innerHTML = (data.services || []).filter(function (s) { return !isBlocked(s); }).map(function (s) {
       var nm = serviceLabel(s.name);
       var isShift = s.icon === 'alarm' || /근무|알람/.test(s.name);
