@@ -1,6 +1,6 @@
 /* 피클 비서실 · Pickle Office
    - 모든 표시 데이터는 data.json (매일 06:00 my-day-preparation 루틴이 갱신)
-   - 근무표는 shiftalarm 규칙(4조 3교대)으로 계산
+   - 근무표는 4조 3교대 규칙으로 계산
    - 할 일·메모는 이 기기 localStorage에 노트 형식으로 자동 저장
 */
 (function () {
@@ -49,7 +49,7 @@
     if (note) {
       note.textContent = PREFS.shift
         ? '오늘(' + PREFS.shift.date + ')만 ' + PREFS.shift.value + '으로 직접 지정했어요. 내일은 자동으로 돌아갑니다.'
-        : 'shiftalarm 4조 3교대 규칙으로 계산한 오늘 근무예요.';
+        : '4조 3교대 규칙으로 계산한 오늘 근무예요.';
     }
   }
 
@@ -90,7 +90,7 @@
     t._tm = setTimeout(function () { t.classList.remove('on'); }, ms || 2000);
   }
 
-  /* ── 근무표 (shiftalarm 4조 3교대) ───────────── */
+  /* ── 근무표 (4조 3교대) ──────────────────────── */
   function shiftOf(dateStr) {
     if (PREFS.shift && PREFS.shift.date === dateStr) return PREFS.shift.value;
     var s = data.shifts;
@@ -143,7 +143,7 @@
     try { localStorage.setItem(AUTODONE_KEY, JSON.stringify(o)); } catch (e) {}
   }
 
-  // shiftalarm 근무 + 주요 일정 → 자동 할 일
+  // 근무표 + 주요 일정 → 자동 할 일
   function autoTasks() {
     var out = [];
     var today = new Date();
@@ -191,7 +191,7 @@
     lines.push('');
     lines.push('> ' + dateLabel(new Date()) + ' · 자동 저장 노트');
     lines.push('');
-    lines.push('## 오늘·다가오는 일정 (shiftalarm)');
+    lines.push('## 오늘·다가오는 일정 (근무·일정)');
     if (autos.length) {
       autos.forEach(function (a) {
         var done = a.kind === 'shift' ? !!autoDone[a.id] : false;
@@ -624,11 +624,11 @@
         '<button class="pill pill-mint" data-sheet="tasks">할 일 보기 →</button>' +
       '</article>',
 
-      // 2) 크림노랑 — 알람시계 (shiftalarm)
+      // 2) 크림노랑 — 알람시계 (근무 알람)
       '<article class="card card-butter">' +
         '<div class="card-head">' +
           '<span class="ci"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#96682A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.4" r="7.2"/><path d="M12 10v3.6l2.3 1.4"/><path d="M5.4 5.2 3.2 7.4M18.6 5.2l2.2 2.2"/><path d="M6 21.4l1.2-1.6M18 21.4l-1.2-1.6" stroke-width="1.6"/></svg></span>' +
-          '<h2>알람시계<span class="en">shiftalarm</span></h2>' +
+          '<h2>알람시계<span class="en">근무 알람</span></h2>' +
         '</div>' +
         '<img class="card-illo" src="img/illo_alarm.png" alt="">' +
         '<div class="card-body">' +
@@ -726,10 +726,9 @@
       '</div>' +
       '<div class="alarm-list">' + alarms + '</div>' +
       '<div style="display:flex;gap:6px;margin-top:12px">' +
-        '<button class="pill pill-butter" id="shiftAppBtn">ShiftAlarm 앱 열기</button>' +
+        '<button class="pill pill-butter" id="shiftAppBtn">근무 알람 앱 열기</button>' +
         '<a class="pill pill-ghost" href="' + esc(data.links.shiftalarmWeb) + '" target="_blank" rel="noopener">웹앱 열기</a>' +
       '</div>' +
-      '<p class="tiny" style="margin:8px 2px 0"><a href="' + esc(data.links.shiftalarm) + '" target="_blank" rel="noopener" style="color:#6F6858">github.com/jongringer/shiftalarm</a></p>' +
       '<p class="tiny muted" style="margin:6px 2px 0;line-height:1.55">' + esc(data.shifts.note || '') + '</p>';
 
     // 근무표 14일
@@ -757,8 +756,8 @@
 
     $('#shiftLink').innerHTML =
       '<h4>4조 3교대 근무표</h4>' +
-      '<p style="margin:0 0 10px;font-size:12.5px;line-height:1.6;color:#6F6858">일근 → 야근 → 조근 → 비번 4일 주기로 계산합니다. 대근·휴가는 shiftalarm에 등록한 변경 내역을 반영해요.</p>' +
-      '<a class="pill pill-lav" href="' + esc(data.links.shiftalarm) + '" target="_blank" rel="noopener">github.com/jongringer/shiftalarm →</a>';
+      '<p style="margin:0 0 10px;font-size:12.5px;line-height:1.6;color:#6F6858">일근 → 야근 → 조근 → 비번 4일 주기로 계산합니다. 대근·휴가는 등록된 변경 내역을 반영해요.</p>' +
+      '<button class="pill pill-lav" id="shiftAppBtn2">근무 알람 앱 열기 ▶</button>';
   }
 
   /* ── 렌더: 인사이트 ─────────────────────────── */
@@ -1145,14 +1144,14 @@
     toast('크롬 오른쪽 위 메뉴 → "앱 설치"를 눌러 주세요', 3800);
   }
 
-  /* ── ShiftAlarm 앱 열기 ─────────────────────── */
-  // 안드로이드에 설치된 ShiftAlarm(com.kbs.shiftwork) 앱을 바로 연다. 안 열리면 캘린더 탭으로 안내.
+  /* ── 근무 알람 앱 열기 ──────────────────────── */
+  // 안드로이드에 설치된 근무 알람 앱(com.kbs.shiftwork)을 바로 연다. 안 열리면 캘린더 탭으로 안내.
   var SHIFT_PKG = 'com.kbs.shiftwork';
   var shiftTimer = null;
 
   function shiftFallback() {
     go('calendar', { focus: 'alarm' });
-    toast('ShiftAlarm 앱이 열리지 않았어요. 근무표는 캘린더 탭에서 볼 수 있어요', 3600);
+    toast('근무 알람 앱이 열리지 않았어요. 근무표는 캘린더 탭에서 볼 수 있어요', 3600);
   }
   function openShiftAlarm() {
     if (!/Android/i.test(navigator.userAgent)) { shiftFallback(); return; }
@@ -1196,7 +1195,7 @@
     renderSession();
     $('#drawerLinks').innerHTML = (data.services || []).filter(function (s) { return !isBlocked(s); }).map(function (s) {
       var nm = /^rosette21/.test(s.name) ? '블로그' : s.name;
-      var isShift = s.icon === 'alarm' || /shiftalarm/i.test(s.name);
+      var isShift = s.icon === 'alarm' || /근무|알람/.test(s.name);
       return '<a class="dr-link" href="' + esc(s.url) + '"' +
         (isShift ? ' data-shift="1" role="button"' : ' target="_blank" rel="noopener"') + '>' +
         '<span class="di">' + iconFor(s.icon) + '</span>' +
@@ -1311,8 +1310,8 @@
     // 피클 앱
     if (t.closest('#pickleBtn')) { openPickleApp(); return; }
 
-    // ShiftAlarm 앱
-    if (t.closest('#shiftBtn') || t.closest('#shiftAppBtn') || t.closest('[data-shift]')) {
+    // 근무 알람 앱
+    if (t.closest('#shiftBtn') || t.closest('#shiftAppBtn') || t.closest('#shiftAppBtn2') || t.closest('[data-shift]')) {
       e.preventDefault();
       closeSheet('drawer');
       openShiftAlarm();
@@ -1431,7 +1430,7 @@
   startLiveTimer();
   setInterval(renderSession, 60000);
 
-  // ShiftAlarm 앱 실행이 막혀 돌아온 경우(?shift=1) 캘린더 탭으로 안내
+  // 근무 알람 앱 실행이 막혀 돌아온 경우(?shift=1) 캘린더 탭으로 안내
   if (/[?&]shift=1/.test(location.search)) {
     try { history.replaceState(null, '', location.origin + location.pathname); } catch (e) {}
     setTimeout(function () { shiftFallback(); }, 400);

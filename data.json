@@ -16,7 +16,7 @@
     },
     "shift": {
       "main": "",
-      "sub": "shiftalarm"
+      "sub": "근무"
     },
     "alerts": {
       "main": "",
@@ -401,7 +401,7 @@
     "repo": "https://github.com/jongringer/shiftalarm",
     "webapp": "https://kbs-4shift-5855.surge.sh",
     "profile": "최종철 님 · 생방기술1 · 직무 NDC",
-    "note": "shiftalarm의 4조 3교대 규칙(기준일 2026-09-02 일근, 일근→야근→조근→비번 4일 주기)으로 계산한 값입니다. 대근·휴가는 master-shifts.json의 변경 내역을 반영했습니다."
+    "note": "4조 3교대 규칙(기준일 2026-09-02 일근, 일근→야근→조근→비번 4일 주기)으로 계산한 값입니다. 대근·휴가는 변경 내역을 반영했습니다."
   },
   "upcoming": [
     {
@@ -504,7 +504,7 @@
       "icon": "thread"
     },
     {
-      "name": "shiftalarm",
+      "name": "근무 알람",
       "desc": "4조 3교대 근무·알람",
       "url": "https://github.com/jongringer/shiftalarm",
       "icon": "alarm"
