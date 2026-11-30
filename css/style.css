@@ -94,7 +94,7 @@ img{display:block}
 }
 .room .eye i{
   position:absolute;left:-4%;top:-4%;width:108%;height:108%;
-  background:linear-gradient(#95F33B,#85E72A);
+  background:linear-gradient(#8FF137,#87E52B);
   border-radius:50%;
   transform:translateY(-104%);
   animation:blink 4.6s infinite;
