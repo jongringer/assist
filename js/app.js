@@ -289,37 +289,46 @@
     var todayShift = shiftOf(iso(new Date()));
     var kg = ((data.market && data.market.groups) || []).filter(function (g) { return g.title === '국내 증시'; })[0];
     var kospi = kg ? (kg.rows || []).filter(function (r) { return r.name === '코스피'; })[0] : null;
-    var mkSub = '오늘 시황 ' + (kospi ? '<span class="' + pctClass(kospi.pct) + '">' + pctText(kospi.pct) + '</span>' : '');
+    var kospiVal = kospi ? (kospi.value || kospi.v || '') : '';
+    var mkSub = kospiVal
+      ? '코스피 <span class="' + pctClass(kospi.pct) + '">' + esc(kospiVal) + '</span>'
+      : '오늘 시황 ' + (kospi ? '<span class="' + pctClass(kospi.pct) + '">' + pctText(kospi.pct) + '</span>' : '');
     var cells = [
-      { ic: ICON.sigma, tone: 'ic-green', main: '종합', sub: mkSub, act: 'market' },
+      { ic: ICON.sigma, tone: 'ic-green', main: '종합', sub: mkSub, act: 'market', cls: 'st-kospi' },
       { ic: ICON.cal, tone: 'ic-blue', main: '근무', sub: esc(todayShift), act: 'shift' },
       { ic: ICON.brief, tone: 'ic-yellow', main: '브리핑', sub: '브리핑', act: 'brief' },
       { ic: ICON.heart, tone: 'ic-purple', main: liveLabel(), sub: '갱신 주기', act: 'refresh' }
     ];
     $('#status').innerHTML = cells.map(function (c) {
-      return '<div class="st' + (c.act ? '' : ' static') + '"' +
+      return '<div class="st' + (c.cls ? ' ' + c.cls : '') + (c.act ? '' : ' static') + '"' +
         (c.act ? ' role="button" tabindex="0" data-st="' + c.act + '"' : '') + '>' +
         '<span class="ic ' + c.tone + '">' + c.ic + '</span><b>' + esc(c.main) + '</b><small>' + c.sub + '</small></div>';
     }).join('');
   }
 
   function renderTicker() {
+    /* 2026-11-30 사용자 지시: 코스피 → 나스닥 → 비트코인 순서 */
+    var SPEC = [
+      { label: '코스피', key: '코스피' },
+      { label: '나스닥', key: '나스닥' },
+      { label: '비트코인', key: 'BTC' }
+    ];
     var pick = [
-      { k: '나스닥', p: 2.31, v: '24,129.50' },
       { k: '코스피', p: 4.34, v: '4,915.68' },
-      { k: 'BTC', p: 1.42, v: '$60,165' }
+      { k: '나스닥', p: 2.31, v: '24,129.50' },
+      { k: '비트코인', p: 1.42, v: '$60,165' }
     ];
     if (data.market && data.market.homeRows) {
       pick = [];
-      ['나스닥', '코스피', 'BTC'].forEach(function (name) {
+      SPEC.forEach(function (s) {
         var found = null;
-        if (name === '코스피') {
+        if (s.key === '코스피') {
           var g = (data.market.groups || []).filter(function (x) { return x.title === '국내 증시'; })[0];
           if (g) found = g.rows.filter(function (r) { return r.name === '코스피'; })[0];
         } else {
-          found = data.market.homeRows.filter(function (r) { return r.k === name; })[0];
+          found = data.market.homeRows.filter(function (r) { return r.k === s.key; })[0];
         }
-        if (found) pick.push({ k: name, p: found.pct, v: found.v || found.value });
+        if (found) pick.push({ k: s.label, p: found.pct, v: found.v || found.value });
       });
     }
     $('#ticker').innerHTML = pick.map(function (t) {
