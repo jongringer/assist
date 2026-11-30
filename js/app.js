@@ -484,6 +484,44 @@
       });
   }
 
+  /* ── KBS 뉴스 속보 (공식 JSON API, CORS 허용) ── */
+  var KBS = { at: 0, items: [] };
+  function kbsParse(d) {
+    var arr = d && d.data;
+    if (!Array.isArray(arr) || !arr.length) throw new Error('no kbs news');
+    KBS.items = arr.map(function (n) {
+      return { t: String(n.newsTitle || '').trim(), c: String(n.newsCode || ''), at: String(n.serviceTime || '') };
+    }).filter(function (n) { return n.t && n.c; });
+    KBS.at = Date.now();
+    if (!KBS.items.length) throw new Error('empty kbs');
+    return KBS.items.length;
+  }
+  function fetchKbs() {
+    var url = 'https://news.kbs.co.kr/api/getNewsList?currentPageNo=1&rowsPerPage=10&exceptPhotoYn=Y&contentsCode=0004&_=' + Date.now();
+    return withTimeout(fetch(url, { cache: 'no-store' }), 6000)
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(kbsParse)
+      .catch(function () { return proxyGet(url, 6500).then(kbsParse); });
+  }
+  function kbsItems() {
+    if (KBS.items.length) return KBS.items;
+    return (data && data.kbsNews) || [];
+  }
+  function kbsURL(code) {
+    return 'https://news.kbs.co.kr/news/pc/view/view.do?ncd=' + encodeURIComponent(code);
+  }
+  function hhmmOf(s) {
+    var m = /(\d{2}):(\d{2}):\d{2}$/.exec(String(s || ''));
+    return m ? m[1] + ':' + m[2] : '';
+  }
+  function maybeFetchKbs(maxAge) {
+    if (Date.now() - KBS.at < (maxAge || 120000)) return;
+    fetchKbs().then(function () {
+      var ov = $('#overview');
+      if (ov && ov.classList.contains('open')) renderOverview();
+    }).catch(function () {});
+  }
+
   /* 지표 이름 → 실시간 심볼 */
   var LIVE_ALIAS = {
     'S&P 500': { sym: '^GSPC', t: 'idx' },
@@ -589,6 +627,7 @@
     jobs.push(fetchNaver('domestic/stock', ['005930', '000660']).catch(function () { return 0; }));
     jobs.push(fetchCrypto().catch(function () { return 0; }));
     if (!silent) jobs.push(loadData().catch(function () { return null; }));
+    if (!silent) jobs.push(fetchKbs().catch(function () { return 0; }));
     return Promise.all(jobs).then(function (res) {
       if (res[4]) { data = res[4]; LIVE_BASE_ASOF = null; }
       var n = applyLive();
@@ -824,7 +863,20 @@
 
     html += '<div id="ovwSession">' + sessionBadges() + '</div>';
 
-    if (headline) {
+    var kbs = kbsItems();
+    if (kbs.length) {
+      var top = kbs[0];
+      html += '<a class="ovw-flash" href="' + esc(kbsURL(top.c)) + '" target="_blank" rel="noopener">' +
+        '<span class="fl">KBS 속보</span><b>' + esc(top.t) + '</b>' +
+        '<i>KBS 뉴스 · ' + esc(hhmmOf(top.at) || '방금') + '</i></a>';
+      if (kbs.length > 1) {
+        html += '<div class="ovw-kbs">' + kbs.slice(1, 6).map(function (n) {
+          return '<a class="ovw-news" href="' + esc(kbsURL(n.c)) + '" target="_blank" rel="noopener">' +
+            '<span class="tg2 k">KBS</span><b>' + esc(n.t) + '</b>' +
+            '<i>' + esc(hhmmOf(n.at)) + '</i></a>';
+        }).join('') + '</div>';
+      }
+    } else if (headline) {
       html += '<a class="ovw-flash" href="' + esc(headline.url) + '" target="_blank" rel="noopener">' +
         '<span class="fl">속보</span><b>' + esc(headline.title) + '</b>' +
         (headline.source ? '<i>' + esc(headline.source) + '</i>' : '') + '</a>';
@@ -1087,7 +1139,7 @@
     if (id === 'tasks') renderTasks();
     if (id === 'settings') fillSettings();
     if (id === 'refresh') markPrefs();
-    if (id === 'overview') renderOverview();
+    if (id === 'overview') { renderOverview(); maybeFetchKbs(90000); }
   }
   function closeSheet(id) {
     var el = $('#' + id);
@@ -1524,6 +1576,7 @@
   markPrefs();
   if (/[?&]blink=1/.test(location.search)) document.body.classList.add('blink-demo');
   boot();
+  maybeFetchKbs(0);
   startLiveTimer();
   setInterval(renderSession, 60000);
 
