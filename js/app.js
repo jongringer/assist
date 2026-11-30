@@ -2261,8 +2261,10 @@
     go('calendar', { focus: 'alarm' });
   }
   function openShiftAlarm() {
-    var w = window.open(SHIFT_URL, '_blank', 'noopener');
-    if (!w) location.href = SHIFT_URL;              // 새 창이 막히면 이 탭에서 연다
+    // 'noopener'를 기능 인자로 넘기면 window.open이 null을 돌려주므로(스펙), 인자 없이 열고 opener만 끊는다.
+    var w = window.open(SHIFT_URL, '_blank');
+    if (w) { try { w.opener = null; } catch (e) {} return; }
+    location.href = SHIFT_URL;                      // 새 창이 막히면 이 탭에서 연다
   }
 
   /* ── 데이터 로드 ────────────────────────────── */
