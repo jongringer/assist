@@ -250,7 +250,7 @@
 
   /* ── 렌더: 상태 뱃지 / 티커 ─────────────────── */
   var ICON = {
-    home: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.4 10.6 12 3.5l8.6 7.1"/><path d="M5.6 9.4V19a1.7 1.7 0 0 0 1.7 1.7h9.4a1.7 1.7 0 0 0 1.7-1.7V9.4"/><path d="M9.9 20.7v-4.8h4.2v4.8"/></svg>',
+    sigma: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.05" stroke-linecap="round" stroke-linejoin="round"><path d="M19.2 4.6H5.2L12.5 12l-7.3 7.4h14"/></svg>',
     brief: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15.6 4.6H18a2.2 2.2 0 0 1 2.2 2.2v12.6A2.2 2.2 0 0 1 18 21.6H6a2.2 2.2 0 0 1-2.2-2.2V6.8A2.2 2.2 0 0 1 6 4.6h2.4"/><rect x="7.6" y="2.4" width="8.8" height="4.4" rx="1.5"/><path d="M12 12.2h4.3M12 16.3h4.3"/><path d="M8.3 12.2h.01M8.3 16.3h.01"/></svg>',
     cal: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.4" y="5.4" width="17.2" height="15.2" rx="4"/><path d="M3.4 10.2h17.2M8.2 3.4v3.8M15.8 3.4v3.8"/><path d="M8 14h2M8 17h5" stroke-width="1.8"/></svg>',
     heart: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-9.4A4.4 4.4 0 0 1 12 7.6a4.4 4.4 0 0 1 7.5 3C19.5 15.4 12 20 12 20z"/></svg>'
@@ -282,7 +282,7 @@
     var kospi = kg ? (kg.rows || []).filter(function (r) { return r.name === '코스피'; })[0] : null;
     var mkSub = '오늘 시황 ' + (kospi ? '<span class="' + pctClass(kospi.pct) + '">' + pctText(kospi.pct) + '</span>' : '');
     var cells = [
-      { ic: ICON.home, tone: 'ic-green', main: 'Main', sub: mkSub, act: 'market' },
+      { ic: ICON.sigma, tone: 'ic-green', main: '종합', sub: mkSub, act: 'market' },
       { ic: ICON.cal, tone: 'ic-blue', main: '근무', sub: esc(todayShift), act: 'shift' },
       { ic: ICON.brief, tone: 'ic-yellow', main: '브리핑', sub: '브리핑', act: 'brief' },
       { ic: ICON.heart, tone: 'ic-purple', main: liveLabel(), sub: '갱신 주기', act: 'refresh' }
