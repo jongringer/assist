@@ -201,8 +201,9 @@
       <button id="taskAdd" aria-label="추가">+</button>
     </div>
     <div class="save-line"><span class="dot"></span><span id="saveLine">모든 내용이 이 기기에 자동 저장됩니다</span></div>
+    <div id="memoList"></div>
     <div id="taskList"></div>
-    <div class="tg"><h4>메모</h4><span class="sp"></span><button class="memo-del" id="memoClear" type="button" aria-label="메모 비우기" title="메모 비우기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M9.5 7V4.6h5V7M7 7l.8 12.4h8.4L17 7"/><path d="M10.2 10.6v5.6M13.8 10.6v5.6"/></svg></button><span class="cnt" id="memoState"></span></div>
+    <div class="tg"><h4>메모 적기</h4><span class="sp"></span><button class="memo-del" id="memoClear" type="button" aria-label="메모 칸 비우기" title="메모 칸 비우기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M9.5 7V4.6h5V7M7 7l.8 12.4h8.4L17 7"/><path d="M10.2 10.6v5.6M13.8 10.6v5.6"/></svg></button><span class="cnt" id="memoState"></span></div>
     <div class="memo-wrap">
       <textarea class="memo" id="memo" placeholder="생각나는 것을 적어 두면 노트 형식으로 함께 저장돼요. (🎤 마이크를 누르면 말로 적어요)"></textarea>
       <button class="mic-fab" id="memoMic" type="button" aria-label="말로 메모 적기" aria-pressed="false" title="말로 적기">
@@ -326,7 +327,7 @@
       <div><b>홈 화면에 앱 설치</b><span>크롬 → 오른쪽 위 메뉴 → 앱 설치</span></div>
     </button>
 
-    <p class="tiny muted" style="margin:14px 2px 0;line-height:1.6">피클 비서실 v41 · 할 일과 메모는 이 기기에만 저장됩니다.</p>
+    <p class="tiny muted" style="margin:14px 2px 0;line-height:1.6">피클 비서실 v42 · 할 일과 메모는 이 기기에만 저장됩니다.</p>
   </div>
 </div>
 

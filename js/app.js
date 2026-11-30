@@ -134,11 +134,26 @@
   function loadTasks() {
     var raw = null;
     try { raw = localStorage.getItem(TASKS_KEY); } catch (e) {}
-    var obj = { v: 1, updatedAt: '', note: '', items: [], memo: '' };
+    var obj = { v: 1, updatedAt: '', note: '', items: [], memo: '', memos: [] };
     if (raw) {
       try { var p = JSON.parse(raw); if (p && p.items) obj = Object.assign(obj, p); } catch (e) {}
     }
+    normMemos(obj);
     return obj;
+  }
+  /* 2026-11-30 사용자 요청: "메모 저장되면 위에 메모 한줄 생기고 x 버튼 끝에 있어야하지않나?"
+     → 예전 자유 메모 한 칸(store.memo 문자열)을 memos 배열로 옮긴다(처음 한 번만).
+     빈 줄로 나눈 덩어리 하나가 메모 한 줄이 되고, 옮기고 난 뒤 그 칸은 비운다. */
+  function normMemos(obj) {
+    if (!Array.isArray(obj.memos)) obj.memos = [];
+    if (obj.memosMigrated) return;
+    obj.memosMigrated = true;
+    var legacy = String(obj.memo || '').replace(/\r\n/g, '\n').trim();
+    if (!legacy) return;
+    legacy.split(/\n\s*\n+/).map(function (s) { return s.trim(); }).filter(Boolean).forEach(function (t, i) {
+      obj.memos.push({ id: 'm' + Date.now().toString(36) + i, text: t, createdAt: new Date().toISOString(), migrated: true });
+    });
+    obj.memo = '';
   }
   function loadAutoDone() {
     try { return JSON.parse(localStorage.getItem(AUTODONE_KEY) || '{}'); } catch (e) { return {}; }
@@ -210,10 +225,11 @@
     done.forEach(function (t) { lines.push('- [x] ' + t.text); });
     if (!mine.length && !done.length) lines.push('- (없음)');
     lines.push('');
-    if ((store.memo || '').trim()) {
+    var memos = (store.memos || []).filter(function (m) { return (m.text || '').trim(); });
+    if (memos.length) {
       lines.push('## 메모');
       lines.push('');
-      lines.push(store.memo.trim());
+      memos.forEach(function (m) { lines.push('- ' + String(m.text).replace(/\n+/g, ' / ')); });
       lines.push('');
     }
     lines.push('---');
@@ -248,28 +264,109 @@
     clearTimeout(saveTimer);
     saveTimer = setTimeout(function () { saveTasks(store); }, 450);
   }
-  /* 메모 즉시 저장(flush) — 디바운스(450ms)를 기다리지 않고 지금 칸에 있는 글을 localStorage에 넣습니다.
-     2026-11-30 사용자 확인: "저장은 내가 빠져나오면 저장되는거야" → 시트 닫기·뒤로가기·
-     화면 끔·앱 이탈(pagehide)에서 한 번에 저장합니다. */
+  /* ── 메모 목록(내 메모) ───────────────────
+     2026-11-30 사용자 요청: "메모 저장되면 위에 메모 한줄 생기고 x 버튼 끝에 있어야하지않나?"
+     · 저장된 메모는 시트 위쪽 '내 메모'에 한 줄씩 쌓이고, 각 줄 끝 ✕로 하나씩 지운다.
+     · 메모 칸에 쓰고 있는 글은 '입력 중' 줄로 바로 위에 미리 비친다. */
+  function memoWhen(m) {
+    if (!m.createdAt) return '';
+    var d = new Date(m.createdAt);
+    if (isNaN(d.getTime())) return '';
+    var hh = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+    var now = new Date();
+    if (d.toDateString() === now.toDateString()) return hh;
+    return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + hh;
+  }
+
+  function memoRowHtml(m, isDraft) {
+    var when = isDraft ? '' : memoWhen(m);
+    return '<div class="memo-item' + (isDraft ? ' draft' : '') + '" data-act="memo-open" data-mid="' + esc(m.id) + '">' +
+      '<div class="body"><div class="tx">' + esc(m.text) + '</div>' +
+        '<div class="meta">' +
+          (isDraft ? '<span class="tagx auto">입력 중</span>'
+                   : '<span class="tagx">' + (m.migrated ? '이전 메모' : '메모') + '</span>') +
+          (when ? '<span class="memo-when">' + esc(when) + '</span>' : '') +
+        '</div></div>' +
+      '<button class="memo-x" data-act="memo-del" data-id="' + esc(m.id) + '" aria-label="이 메모 지우기">✕</button>' +
+    '</div>';
+  }
+
+  function renderMemos() {
+    var box = $('#memoList');
+    if (!box) return;
+    var store = loadTasks();
+    var memos = (store.memos || []).filter(function (m) { return (m.text || '').trim(); });
+    var field = $('#memo');
+    var draft = field ? String(field.value || '').trim() : '';
+    var openId = (box.querySelector('.memo-item.open') || {}).dataset;
+    var h = [];
+    h.push('<div class="tg"><h4>내 메모</h4><span class="cnt">' + (memos.length ? memos.length + '줄' : '없음') + '</span><span class="sp"></span></div>');
+    if (draft) h.push(memoRowHtml({ id: 'draft', text: draft }, true));
+    memos.forEach(function (m) { h.push(memoRowHtml(m, false)); });
+    if (!draft && !memos.length) h.push('<div class="empty memo-empty">아직 저장된 메모가 없어요.<br>아래 <b>메모 적기</b> 칸에 적으면 여기에 한 줄씩 쌓여요.</div>');
+    box.innerHTML = h.join('');
+    if (openId && openId.mid) {                       // 펼쳐 둔 줄은 그대로 펼쳐 둔다
+      var again = box.querySelector('.memo-item[data-mid="' + openId.mid + '"]');
+      if (again) again.classList.add('open');
+    }
+  }
+
+  /* 메모 칸의 글을 '내 메모' 한 줄로 확정 저장하고 칸을 비운다. 빈 칸이면 아무것도 하지 않는다. */
+  function commitMemo(quiet) {
+    var el = $('#memo');
+    if (!el) return false;
+    var v = String(el.value || '').replace(/\r\n/g, '\n').trim();
+    var store = loadTasks();
+    if (!v) {
+      if (store.memo) { store.memo = ''; clearTimeout(saveTimer); saveTasks(store, true); memoDirty = false; renderMemos(); }
+      else memoDirty = false;                        // 빈 칸이면 화면을 다시 그리지 않는다(누르려던 줄이 사라지지 않게)
+      return false;
+    }
+    var top = store.memos[0];
+    if (!top || top.text !== v) {                     // 바로 앞 메모와 같은 글을 두 번 쌓지 않는다
+      store.memos.unshift({ id: 'm' + Date.now().toString(36), text: v, createdAt: new Date().toISOString() });
+    }
+    el.value = '';
+    store.memo = '';
+    clearTimeout(saveTimer);
+    clearTimeout(vSaveTimer);
+    memoDirty = false;
+    saveTasks(store, quiet === false ? false : true);
+    var st = $('#memoState');
+    if (st) st.textContent = '방금 저장';
+    renderMemos();
+    if (quiet === false) toast('메모를 위에 한 줄로 저장했어요', 1800);
+    return true;
+  }
+
+  /* 메모 즉시 저장(flush) — 디바운스(450ms)를 기다리지 않고 지금 칸에 있는 글을 저장합니다.
+     2026-11-30: 칸의 글이 있으면 '내 메모' 한 줄로 확정하고 칸을 비웁니다.
+     받아쓰기 중에는 확정하지 않고 임시 글만 저장해 두었다가, 말이 끝나면 vStop에서 확정합니다. */
   function flushMemo() {
     var el = $('#memo');
     if (!el) return null;
     var open = !!$('#tasks.open') || memoDirty || (VOICE.on && VOICE.target === 'memo');
     if (!open) return null;                   // 메모 시트를 열지 않았으면 저장된 내용을 건드리지 않음
     var v = String(el.value || '');
-    var store = loadTasks();
     clearTimeout(saveTimer);
     clearTimeout(vSaveTimer);
-    if (store.memo !== v) {
-      store.memo = v;
-      saveTasks(store, true);                 // 조용히 저장(토스트·저장 줄 없음)
+    if (VOICE.on && VOICE.target === 'memo') {
+      var live = loadTasks();
+      if (live.memo !== v) { live.memo = v; saveTasks(live, true); }
+      memoDirty = false;
+      return v;
     }
-    memoDirty = false;
+    if (v.trim()) commitMemo(true);
+    else {
+      var store = loadTasks();
+      if (store.memo) { store.memo = ''; saveTasks(store, true); }
+      memoDirty = false;
+    }
     return v;
   }
-  /* 메모 비우기(삭제) — 칸과 localStorage의 메모·note를 함께 지웁니다. 토스트 없이 바로 비움. */
+  /* 메모 칸 비우기 — 지금 쓰던 칸만 비웁니다. 이미 저장된 '내 메모' 줄은 ✕로 하나씩 지웁니다. */
   function clearMemo() {
-    if (VOICE.on && VOICE.target === 'memo') vStop(false, true);   // 듣던 중이면 안내 없이 먼저 멈추고 지움
+    if (VOICE.on && VOICE.target === 'memo') vStop(false, true);   // 듣던 중이면 안내 없이 먼저 멈추고 비움
     VOICE.base = ''; VOICE.fixed = ''; VOICE.sess = ''; VOICE.live = ''; VOICE.added = false;
     var el = $('#memo');
     if (el) { try { el.value = ''; } catch (e) {} }
@@ -277,10 +374,11 @@
     store.memo = '';
     clearTimeout(saveTimer);
     clearTimeout(vSaveTimer);
-    saveTasks(store, true);                    // buildNote가 note도 메모 없이 다시 씁니다
+    saveTasks(store, true);                    // note는 저장된 메모 목록으로 다시 씁니다
     memoDirty = false;
     var st = $('#memoState');
     if (st) st.textContent = '자동 저장';
+    renderMemos();
     if (el) { try { el.focus({ preventScroll: true }); } catch (e) {} }
     if (data) renderHome();
   }
@@ -1538,6 +1636,7 @@
     $('#taskList').innerHTML = box.join('');
     var memo = $('#memo');
     if (memo && !memoEditing && !memoDirty) memo.value = store.memo || '';
+    renderMemos();                                   // 위쪽 '내 메모' 목록(입력 중 줄 포함)
     $('#tasksSub').textContent = '자동 저장 · 노트 형식';
     var d = new Date();
     $('#memoState').textContent = store.updatedAt ? '방금 전 저장' : '자동 저장';
@@ -1883,6 +1982,8 @@
       store.memo = el ? String(el.value || '') : '';
       clearTimeout(vSaveTimer);
       saveTasks(store, true);
+      if (el && String(el.value || '').trim()) commitMemo(true);   // 말한 메모는 위 '내 메모' 한 줄로 확정
+      else renderMemos();
       var st = $('#memoState');
       if (st) st.textContent = VOICE.added ? '방금 저장' : '자동 저장';
     }
@@ -2260,6 +2361,20 @@
         editingId = null; saveTasks(store); renderTasks(); renderHome();
       } else if (a === 'edit-no') {
         editingId = null; renderTasks();
+      } else if (a === 'memo-del') {
+        if (id === 'draft') {                        // 아직 저장 전인 칸의 글 지우기
+          var me = $('#memo');
+          if (me) me.value = '';
+          store.memo = ''; memoDirty = false;
+          saveTasks(store, true); renderMemos();
+        } else {
+          store.memos = (store.memos || []).filter(function (m) { return m.id !== id; });
+          saveTasks(store); renderMemos(); toast('메모를 지웠어요');
+        }
+      } else if (a === 'memo-open') {
+        // blur 저장으로 목록이 새로 그려졌을 수 있으니 id로 다시 찾아 토글한다
+        var row = document.querySelector('#memoList .memo-item[data-mid="' + (act.dataset.mid || '') + '"]') || act;
+        if (document.body.contains(row)) row.classList.toggle('open');   // 한 줄 → 전체 펼치기
       }
       return;
     }
@@ -2304,13 +2419,26 @@
       var store = loadTasks();
       store.memo = e.target.value;
       queueSave(store);
+      renderMemos();                              // 위 '내 메모'에 '입력 중' 줄로 바로 비친다
       var s = $('#memoState');
-      if (s) s.textContent = '입력 중…';
+      if (s) s.textContent = e.target.value.trim() ? '입력 중…' : '자동 저장';
       setTimeout(function () {
         var s2 = $('#memoState');
         if (s2) s2.textContent = '자동 저장';
       }, 1200);
     }
+  });
+
+  /* 메모 칸을 벗어나면(다른 곳을 누르거나 키보드를 내리면) 그 글을 '내 메모' 한 줄로 확정 저장합니다. */
+  var memoDiscard = false;
+  document.addEventListener('pointerdown', function (e) {
+    if (e.target && e.target.closest && e.target.closest('#memoClear')) memoDiscard = true;   // 휴지통는 저장 않고 버림
+  }, true);
+  document.addEventListener('focusout', function (e) {
+    if (!e.target || e.target.id !== 'memo') return;
+    if (VOICE.on && VOICE.target === 'memo') return;   // 받아쓰기 중에는 말이 끝날 때 한 번에 저장
+    if (memoDiscard) { memoDiscard = false; return; }
+    commitMemo(true);
   });
 
   /* 서비스워커 */
