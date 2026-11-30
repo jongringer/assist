@@ -282,12 +282,21 @@
   }
   function krSession() {
     var t = tzParts('Asia/Seoul');
-    if (!t || t.wd === 0 || t.wd === 6) return { key: 'closed', label: '장마감' };
-    var m = t.mins;
-    if (m >= 480 && m < 540) return { key: 'pre', label: '장전' };
-    if (m >= 540 && m < 930) return { key: 'open', label: '장중' };
-    if (m >= 930 && m < 1200) return { key: 'after', label: '애프터마켓' };
-    return { key: 'closed', label: '장마감' };
+    var clock;
+    if (!t || t.wd === 0 || t.wd === 6) {
+      clock = { key: 'closed', label: '장마감' };
+    } else {
+      var m = t.mins;
+      if (m >= 480 && m < 540) clock = { key: 'pre', label: '장전' };
+      else if (m >= 540 && m < 930) clock = { key: 'open', label: '장중' };
+      else if (m >= 930 && m < 1200) clock = { key: 'after', label: '애프터마켓' };
+      else clock = { key: 'closed', label: '장마감' };
+    }
+    // 네이버 장 상태가 있으면 공휴일까지 반영
+    var st = String(LIVE_KR.status || '').toUpperCase();
+    if (st === 'OPEN') return { key: 'open', label: '장중' };
+    if (st === 'CLOSE' && clock.key === 'open') return { key: 'closed', label: '장마감' };
+    return clock;
   }
   function usSession() {
     var t = tzParts('America/New_York');
@@ -314,46 +323,212 @@
     if (bx2) bx2.innerHTML = sessionBadges();
   }
 
-  /* ── 실시간 시세 (브라우저에서 직접, CORS 허용 소스만) ──
-     한국 주식·지수 API(네이버 등)는 CORS를 막아 두어 브라우저에서 직접 못 받는다.
-     그래서 코인(BTC·ETH)은 CoinGecko에서 실시간으로 받고, 나머지는 data.json 값을 쓴다. */
-  function liveCrypto() {
-    return withTimeout(fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd&include_24hr_change=true', { cache: 'no-store' }), 6000)
-      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); });
+  /* ── 실시간 시세 ─────────────────────────────────────────
+     asset-monitor(jongringer/asset-monitor)에서 검증한 소스와 CORS 프록시 체인을 그대로 쓴다.
+       · 지수·금·원유·환율·미국채  : Yahoo Finance spark (프록시 경유)
+       · 코스피·코스닥·삼성전자·SK하이닉스 : 네이버 증권 polling (프록시 경유, 7초 갱신)
+       · 비트코인·이더리움 : CoinGecko (CORS 허용, 직접)
+     프록시를 모두 못 쓰면 조용히 data.json 값을 그대로 둔다(화면은 절대 비지 않는다). */
+  var LIVE = {};          // sym -> {px, chg}
+  var LIVE_KR = {};       // 네이버 장 상태
+  var LIVE_BASE_ASOF = null;
+
+  function getText(url, ms) {
+    var ctl = new AbortController();
+    var timer = setTimeout(function () { ctl.abort(); }, ms || 6000);
+    return fetch(url, { signal: ctl.signal, cache: 'no-store', mode: 'cors', credentials: 'omit' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+      .then(function (t) { clearTimeout(timer); return t; }, function (e) { clearTimeout(timer); throw e; });
   }
-  function usdText(n) {
-    return '$' + Math.round(n).toLocaleString('en-US');
+  function jsonLoose(txt) {           // 프록시가 앞뒤에 안내문을 붙여도 JSON만 뽑는다
+    if (!txt) throw new Error('empty');
+    var i = txt.indexOf('{'), j = txt.lastIndexOf('}');
+    if (i < 0 || j < i) throw new Error('not json');
+    return JSON.parse(txt.slice(i, j + 1));
   }
-  function applyCrypto(q) {
-    if (!q || !q.bitcoin || !data) return false;
-    var b = q.bitcoin, e = q.ethereum;
-    var changed = false;
-    (data.market.homeRows || []).forEach(function (r) {
-      if (r.k === 'BTC') { r.v = usdText(b.usd); r.pct = +Number(b.usd_24h_change).toFixed(2); changed = true; }
+  var PX_ROUTES = [
+    function (u) { return u; },
+    function (u) { return 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u); },
+    function (u) { return 'https://api.codetabs.com/v1/proxy/?quest=' + encodeURIComponent(u); },
+    function (u) { return 'https://api.cors.lol/?url=' + encodeURIComponent(u); },
+    function (u) { return 'https://r.jina.ai/' + u; }
+  ];
+  function proxyGet(target, ms) {     // 여러 경로를 동시에 던져 먼저 성공한 응답을 쓴다
+    return new Promise(function (resolve, reject) {
+      var done = false, fails = 0;
+      PX_ROUTES.forEach(function (f) {
+        getText(f(target), ms || 6500).then(jsonLoose).then(function (d) {
+          if (done) return;
+          done = true; resolve(d);
+        }).catch(function () {
+          if (!done && ++fails === PX_ROUTES.length) reject(new Error('all routes failed'));
+        });
+      });
     });
-    (data.market.brief && data.market.brief.rest || []).forEach(function (r) {
-      if (r.k === '비트코인') { r.v = usdText(b.usd); r.pct = +Number(b.usd_24h_change).toFixed(2); changed = true; }
+  }
+  function num(s) {
+    var v = parseFloat(String(s == null ? '' : s).replace(/,/g, ''));
+    return isFinite(v) ? v : null;
+  }
+
+  /* 1) Yahoo spark — 지수·원자재·환율·미국채 */
+  var YAHOO_SYMS = ['^GSPC', '^DJI', '^IXIC', '^NDX', '^RUT', '^SOX', '^VIX', '^KS200', 'GC=F', 'CL=F', 'BZ=F', 'KRW=X', '^TNX'];
+  function fetchYahoo() {
+    var target = 'https://query1.finance.yahoo.com/v8/finance/spark?symbols=' +
+      encodeURIComponent(YAHOO_SYMS.join(',')) + '&range=1d&interval=1d&_=' + Date.now();
+    return proxyGet(target, 6000).then(function (d) {
+      var n = 0;
+      YAHOO_SYMS.forEach(function (sym) {
+        var node = d && d[sym];
+        if (!node) return;
+        var px = (node.close && node.close.length) ? node.close[node.close.length - 1] : null;
+        if ((px == null || !isFinite(px)) && isFinite(node.fulldayPrice)) px = node.fulldayPrice;
+        if (px == null || !isFinite(px)) return;
+        var chg = isFinite(node.fulldayChangePercent) ? node.fulldayChangePercent
+          : ((isFinite(node.chartPreviousClose) && node.chartPreviousClose)
+            ? (px - node.chartPreviousClose) / node.chartPreviousClose * 100 : null);
+        LIVE[sym] = { px: px, chg: (chg != null && isFinite(chg)) ? chg : null };
+        n++;
+      });
+      if (!n) throw new Error('no yahoo symbols');
+      return n;
     });
-    ((data.market.groups || []).filter(function (g) { return g.title === '가상자산'; })[0] || { rows: [] }).rows.forEach(function (r) {
-      if (/^비트코인/.test(r.name)) { r.value = usdText(b.usd); r.pct = +Number(b.usd_24h_change).toFixed(2); changed = true; }
-      if (/^이더리움/.test(r.name) && e) { r.value = usdText(e.usd); r.pct = +Number(e.usd_24h_change).toFixed(2); changed = true; }
+  }
+
+  /* 2) 네이버 증권 polling — 코스피·코스닥, 삼성전자·SK하이닉스 */
+  function fetchNaver(path, codes) {
+    var target = 'https://polling.finance.naver.com/api/realtime/' + path + '/' + codes.join(',') + '?_=' + Date.now();
+    return proxyGet(target, 6500).then(function (d) {
+      var arr = d && d.datas;
+      if (!Array.isArray(arr) || !arr.length) throw new Error('bad payload');
+      var n = 0;
+      arr.forEach(function (row) {
+        if (!row) return;
+        var code = String(row.itemCode || '').toUpperCase();
+        var px = num(row.closePriceRaw != null ? row.closePriceRaw : row.closePrice);
+        if (px == null || px <= 0) return;
+        var chg = num(row.fluctuationsRatioRaw != null ? row.fluctuationsRatioRaw : row.fluctuationsRatio);
+        LIVE[code] = { px: px, chg: chg };
+        if (row.marketStatus) LIVE_KR.status = String(row.marketStatus);
+        if (row.localTradedAt) LIVE_KR.at = row.localTradedAt;
+        n++;
+      });
+      if (!n) throw new Error('no naver rows');
+      return n;
     });
-    if (changed) data.liveAt = new Date().toISOString();
+  }
+
+  /* 3) CoinGecko — 비트코인·이더리움 */
+  function fetchCrypto() {
+    return withTimeout(fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd&include_24hr_change=true&_=' + Date.now(), { cache: 'no-store' }), 6000)
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function (q) {
+        var n = 0;
+        if (q && q.bitcoin) { LIVE['BTC'] = { px: q.bitcoin.usd, chg: q.bitcoin.usd_24h_change }; n++; }
+        if (q && q.ethereum) { LIVE['ETH'] = { px: q.ethereum.usd, chg: q.ethereum.usd_24h_change }; n++; }
+        if (!n) throw new Error('no crypto');
+        return n;
+      });
+  }
+
+  /* 지표 이름 → 실시간 심볼 */
+  var LIVE_ALIAS = {
+    'S&P 500': { sym: '^GSPC', t: 'idx' },
+    '다우존스30': { sym: '^DJI', t: 'idx' },
+    '다우지수': { sym: '^DJI', t: 'idx' },
+    '나스닥 종합': { sym: '^IXIC', t: 'idx' },
+    '나스닥': { sym: '^IXIC', t: 'idx' },
+    '나스닥100': { sym: '^NDX', t: 'idx' },
+    '러셀2000': { sym: '^RUT', t: 'idx' },
+    '필라델피아 반도체(SOX)': { sym: '^SOX', t: 'idx' },
+    'VIX': { sym: '^VIX', t: 'idx' },
+    '코스피': { sym: 'KOSPI', t: 'idx' },
+    '코스닥': { sym: 'KOSDAQ', t: 'idx' },
+    '코스피200': { sym: '^KS200', t: 'idx' },
+    '삼성전자': { sym: '005930', t: 'kr' },
+    'SK하이닉스': { sym: '000660', t: 'kr' },
+    '비트코인': { sym: 'BTC', t: 'usd0' },
+    'BTC': { sym: 'BTC', t: 'usd0' },
+    '이더리움 (ETH)': { sym: 'ETH', t: 'usd' },
+    '금 (COMEX)': { sym: 'GC=F', t: 'usd' },
+    '금': { sym: 'GC=F', t: 'usd' },
+    'WTI': { sym: 'CL=F', t: 'usd' },
+    '브렌트': { sym: 'BZ=F', t: 'usd' },
+    '브렌트유': { sym: 'BZ=F', t: 'usd' },
+    '원/달러': { sym: 'KRW=X', t: 'krw' },
+    '미 국채 10년물': { sym: '^TNX', t: 'pct' }
+  };
+  function fmtLive(v, t) {
+    if (v == null || !isFinite(v)) return null;
+    if (t === 'kr') return Math.round(v).toLocaleString('ko-KR') + '원';
+    if (t === 'usd') return '$' + Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    if (t === 'usd0') return '$' + Math.round(v).toLocaleString('en-US');
+    if (t === 'krw') return Number(v).toLocaleString('ko-KR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '원';
+    if (t === 'pct') return Number(v).toFixed(2) + '%';
+    return Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function applyLive() {
+    if (!data || !data.market) return 0;
+    var changed = 0;
+    function put(row, key) {
+      if (!row || key == null) return;
+      var a = LIVE_ALIAS[String(key).trim()];
+      if (!a) return;
+      var q = LIVE[a.sym];
+      if (!q || q.px == null) return;
+      var val = fmtLive(q.px, a.t);
+      if (val == null) return;
+      if ('v' in row) row.v = val;
+      if ('value' in row) row.value = val;
+      row.pct = (q.chg == null || !isFinite(q.chg)) ? null : Math.round(q.chg * 100) / 100;
+      changed++;
+    }
+    var m = data.market;
+    (m.homeRows || []).forEach(function (r) { put(r, r.k); });
+    if (m.brief) {
+      (m.brief.highlights || []).forEach(function (r) { put(r, r.k); });
+      (m.brief.rest || []).forEach(function (r) { put(r, r.k); });
+    }
+    (m.groups || []).forEach(function (g) {
+      (g.rows || []).forEach(function (r) { put(r, r.name); });
+    });
+    if (m.hero) {
+      var ha = LIVE_ALIAS[m.hero.name];
+      var hq = ha && LIVE[ha.sym];
+      if (hq && hq.px != null) {
+        var hv = fmtLive(hq.px, ha.t);
+        if (hv != null) {
+          m.hero.value = hv;
+          m.hero.pct = (hq.chg == null || !isFinite(hq.chg)) ? null : Math.round(hq.chg * 100) / 100;
+          changed++;
+        }
+      }
+    }
+    if (changed) {
+      data.liveAt = new Date().toISOString();
+      var hhmm = new Date().toLocaleTimeString('ko-KR', { hour12: false, hour: '2-digit', minute: '2-digit' });
+      if (LIVE_BASE_ASOF == null) LIVE_BASE_ASOF = m.asOf || '';
+      m.asOf = '실시간 ' + hhmm + ' · ' + LIVE_BASE_ASOF;
+      if (m.brief && m.brief.asOf) m.brief.asOf = m.asOf;
+    }
     return changed;
   }
-  // 시황 새로고침: data.json + 실시간 코인
+
+  // 시황 새로고침: data.json + 실시간 시세(지수·국내주식·코인)
   function refreshMarketLive(silent) {
     if (!silent) toast('시황 새로고침 중…', 1200);
-    var jobs = [liveCrypto().catch(function () { return null; })];
+    var jobs = [fetchYahoo().catch(function () { return 0; })];
+    jobs.push(fetchNaver('domestic/index', ['KOSPI', 'KOSDAQ']).catch(function () { return 0; }));
+    jobs.push(fetchNaver('domestic/stock', ['005930', '000660']).catch(function () { return 0; }));
+    jobs.push(fetchCrypto().catch(function () { return 0; }));
     if (!silent) jobs.push(loadData().catch(function () { return null; }));
-    var okLive = false;
     return Promise.all(jobs).then(function (res) {
-      if (res[1]) data = res[1];
-      okLive = res[0] ? applyCrypto(res[0]) : false;
+      if (res[4]) { data = res[4]; LIVE_BASE_ASOF = null; }
+      var n = applyLive();
       if (data) renderAll();
       if (!silent) {
-        if (okLive) toast('시황 새로고침 · BTC·ETH 실시간 반영했어요', 2600);
-        else toast('시황 새로고침 · 저장된 값으로 표시해요', 2600);
+        if (n) toast('시황 새로고침 · ' + n + '개 지표 실시간 반영', 2600);
+        else toast('시황 새로고침 · 지금은 저장된 값으로 표시해요', 2600);
       }
     });
   }

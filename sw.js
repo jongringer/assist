@@ -2,7 +2,7 @@
    - data.json과 페이지는 네트워크 우선 → 매일 06:00 갱신분이 열자마자 반영
    - 이미지·아이콘은 캐시 우선 후 백그라운드 갱신
 */
-var VERSION = 'pickle-office-v13';
+var VERSION = 'pickle-office-v14';
 var PRECACHE = [
   './',
   './index.html',
@@ -46,6 +46,8 @@ self.addEventListener('activate', function (e) {
 
 function isFresh(url) {
   return url.pathname.endsWith('/data.json') ||
+         url.pathname.endsWith('.js') ||
+         url.pathname.endsWith('.css') ||
          url.pathname.endsWith('/') ||
          url.pathname.endsWith('/index.html') ||
          url.pathname.endsWith('/sw.js');
