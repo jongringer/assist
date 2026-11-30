@@ -690,3 +690,6 @@ body.voice-on .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
   font-size:10px;color:#9A9384;font-weight:600;margin-top:auto;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
+.edu-card-s{word-break:keep-all}
+.edu-card-c{font-size:10px;line-height:1.4;color:#8A9481;font-weight:700;letter-spacing:-0.15px;word-break:keep-all;margin-top:1px}
+.edu-note{word-break:keep-all}

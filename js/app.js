@@ -1178,7 +1178,8 @@
         eduCapSvg(46) +
         '<div class="card-body">' +
           '<div class="edu-card-t">오늘의 추천 6편</div>' +
-          '<div class="tiny muted">매일 6시 갱신 · TED · AI · IT · 경제역사</div>' +
+          '<div class="tiny muted edu-card-s">매일 6시 갱신</div>' +
+          '<div class="edu-card-c">TED · AI 3 · IT · 경제·역사</div>' +
         '</div>' +
         '<button class="pill pill-mint" data-sheet="edu">교육 보기 →</button>' +
       '</article>',
