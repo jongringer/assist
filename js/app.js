@@ -463,6 +463,62 @@
   }
 
   /* ── 렌더: 브리핑 sheet ─────────────────────── */
+  // 브리핑 시트용 시황 묶음. data.json의 market.brief가 있으면 그대로 쓰고,
+  // 예전 구조(homeRows)만 있는 사본을 열었을 때는 그 값으로 대신 채운다.
+  // market.brief가 빠진 사본(매일 06:00 갱신본 등)을 열었을 때 그룹에서 찾을 지표
+  var BRIEF_PICK = [
+    { k: 'S&P 500', t: '미국 증시', n: 'S&P 500', hl: 1 },
+    { k: '다우지수', t: '미국 증시', n: '다우존스', hl: 1 },
+    { k: '코스닥', t: '국내 증시', n: '코스닥', hl: 1 },
+    { k: '원/달러', t: '환율', n: '원/달러', hl: 1 },
+    { k: '금', t: '원자재', n: '금', hl: 1 },
+    { k: '브렌트유', t: '원자재', n: '브렌트', hl: 1 },
+    { k: '나스닥', t: '미국 증시', n: '나스닥 종합' },
+    { k: '코스피', t: '국내 증시', n: '코스피' },
+    { k: '코스피200 야간선물', t: '야간선물', n: '야간 종가' },
+    { k: '삼성전자 예상', t: '코스피랩', n: '삼성전자' },
+    { k: 'SK하이닉스 예상', t: '코스피랩', n: 'SK하이닉스' },
+    { k: '비트코인', t: '가상자산', n: '비트코인' },
+    { k: 'WTI', t: '원자재', n: 'WTI' },
+    { k: '미국채 10년물', t: '환율', n: '미 국채 10년물' }
+  ];
+
+  function briefMarket() {
+    var mk = (data && data.market) || {};
+    if (mk.brief && (mk.brief.highlights || mk.brief.rest)) {
+      return {
+        asOf: mk.brief.asOf || mk.asOf || '',
+        highlights: mk.brief.highlights || [],
+        restTitle: mk.brief.restTitle || '나머지 지표',
+        rest: mk.brief.rest || []
+      };
+    }
+    // 그룹 구조에서 이름으로 찾아 채운다
+    var groups = mk.groups || [];
+    var pick = [];
+    BRIEF_PICK.forEach(function (p) {
+      var g = groups.filter(function (x) { return (x.title || '').indexOf(p.t) >= 0; })[0];
+      if (!g) return;
+      var r = (g.rows || []).filter(function (x) { return (x.name || '').indexOf(p.n) === 0; })[0];
+      if (!r) return;
+      pick.push({ k: p.k, v: r.value, pct: r.pct, sub: r.sub, hl: p.hl });
+    });
+    if (pick.length) {
+      return {
+        asOf: mk.asOf || '',
+        highlights: pick.filter(function (x) { return x.hl; }),
+        restTitle: '나머지 지표',
+        rest: pick.filter(function (x) { return !x.hl; })
+      };
+    }
+    return {
+      asOf: mk.asOf || '',
+      highlights: [],
+      restTitle: '주요 지표',
+      rest: (mk.homeRows || []).map(function (r) { return { k: r.k, v: r.v, pct: r.pct }; })
+    };
+  }
+
   function renderBrief() {
     var d = new Date();
     var todayShift = shiftOf(iso(d));
@@ -471,21 +527,33 @@
     var st = data.status;
 
     $('#briefDate').textContent = dateLabel(d);
-    var kv = function (k, v, cls) {
-      return '<div class="kv"><span>' + esc(k) + '</span><b class="' + (cls || '') + '">' + esc(v) + '</b></div>';
-    };
-    var rows = [];
-    (data.market.homeRows || []).forEach(function (r) {
-      rows.push(kv(r.k, r.v + '  ' + pctText(r.pct), pctClass(r.pct)));
-    });
+    // 시황: 핵심 6개는 큰 타일, 나머지는 한 줄씩
+    var bm = briefMarket();
+    var marketHtml = '';
+    if (bm.highlights.length) {
+      marketHtml += '<div class="brief-mkt">' + bm.highlights.map(function (r) {
+        return '<div class="brief-hl">' +
+            '<span class="k">' + esc(r.k) + '</span>' +
+            '<b class="' + pctClass(r.pct) + '">' + esc(r.v) + '</b>' +
+            '<span class="ch ' + pctClass(r.pct) + '">' + pctText(r.pct) + '</span>' +
+          '</div>';
+      }).join('') + '</div>';
+    }
+    if (bm.rest.length) {
+      marketHtml += '<div class="brief-more"><div class="hd">' + esc(bm.restTitle) + '</div>' +
+        bm.rest.map(function (r) {
+          return '<div class="kv"><span>' + esc(r.k) + (r.sub ? '<i>' + esc(r.sub) + '</i>' : '') + '</span>' +
+            '<b class="' + pctClass(r.pct) + '">' + esc(r.v) + (r.pct == null ? '' : ' ' + pctText(r.pct)) + '</b></div>';
+        }).join('') + '</div>';
+    }
 
     $('#briefBody').innerHTML =
       '<div class="brief-hero"><img src="img/pickle.png" alt="">' +
         '<div><b>' + esc(st.system.main) + ' · 오늘은 ' + esc(todayShift) + '입니다</b>' +
         '<span>' + esc(data.updatedLabel) + ' 기준</span></div></div>' +
 
-      '<div class="brief-blk"><h5>📈 시황 요약</h5>' + rows.join('') +
-        '<p style="margin-top:8px;font-size:11.5px;color:#8A8375">' + esc(data.market.homeNote || '') + '</p></div>' +
+      '<div class="brief-blk"><h5>📈 시황 요약</h5>' + marketHtml +
+        '<p style="margin-top:8px;font-size:11.5px;color:#8A8375">' + esc(bm.asOf) + '</p></div>' +
 
       '<div class="brief-blk"><h5>🗞 오늘의 뉴스</h5><p>' +
         (data.news || []).slice(0, 3).map(function (n) { return '· ' + esc(n.title); }).join('<br>') +
