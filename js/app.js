@@ -213,14 +213,16 @@
   function renderStatus() {
     var st = data.status, n = (data.insights && data.insights.tracked ? data.insights.tracked.length : 0);
     var todayShift = shiftOf(iso(new Date()));
+    var mk = (data.market && data.market.homeRows || []).filter(function (r) { return r.k === '나스닥'; })[0];
+    var mkSub = st.system.sub + (mk ? ' <span class="' + pctClass(mk.pct) + '">' + pctText(mk.pct) + '</span>' : '');
     var cells = [
-      { ic: ICON.check, tone: 'ic-green', main: st.system.main, sub: st.system.sub },
+      { ic: ICON.check, tone: 'ic-green', main: st.system.main, sub: mkSub },
       { ic: ICON.cal, tone: 'ic-blue', main: todayShift, sub: 'shiftalarm' },
       { ic: ICON.bell, tone: 'ic-yellow', main: n + '건', sub: st.alerts.sub },
       { ic: ICON.heart, tone: 'ic-purple', main: st.auto.main, sub: st.auto.sub }
     ];
     $('#status').innerHTML = cells.map(function (c) {
-      return '<div class="st"><span class="ic ' + c.tone + '">' + c.ic + '</span><b>' + esc(c.main) + '</b><small>' + esc(c.sub) + '</small></div>';
+      return '<div class="st"><span class="ic ' + c.tone + '">' + c.ic + '</span><b>' + esc(c.main) + '</b><small>' + c.sub + '</small></div>';
     }).join('');
   }
 
@@ -517,7 +519,7 @@
     var autos = autoTasks();
     var autoDone = loadAutoDone();
     var box = [];
-    box.push('<div class="tg"><h4>오늘 · 다가오는 일정</h4><span class="cnt">shiftalarm 자동</span><span class="sp"></span></div>');
+    box.push('<div class="tg"><h4>오늘 · 다가오는 일정</h4><span class="cnt">근무표·일정 자동</span><span class="sp"></span></div>');
     autos.forEach(function (a) {
       var done = a.kind === 'shift' ? !!autoDone[a.id] : false;
       box.push(
