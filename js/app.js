@@ -1556,23 +1556,47 @@
     if (!opts.skipGuard && view !== 'home') ensureBackGuard();
   }
 
-  /* ── 삼성 노트(S노트) 열기 ──────────────────── */
-  function openSamsungNotes() {
-    var isAndroid = /Android/i.test(navigator.userAgent);
-    var intent = 'intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.samsung.android.app.notes;S.browser_fallback_url=' +
-      encodeURIComponent(data.links.notion || 'https://www.notion.so') + ';end';
-    if (!isAndroid) {
-      window.open(data.links.notion || 'https://www.notion.so', '_blank', 'noopener');
-      return;
-    }
+  /* ── 삼성 노트(새 노트) 열기 ───────────────────
+     2026-11-30 사용자 요청: "비서실에서 노트 열기 하면 새 페이지로 뜨게"
+     INSERT 인텐트로 새 메모(새 페이지)를 띄우고, 받을 앱이 없으면 browser_fallback_url로
+     이 앱의 메모 시트(?note=1)가 새 입력창에 커서를 두고 열립니다. */
+  function openNotesSheet() {
+    openSheet('tasks');
+    var el = $('#memo');
+    if (el) { try { el.focus({ preventScroll: true }); } catch (e) { try { el.focus(); } catch (e2) {} } }
+    setTimeout(function () {
+      var m = $('#memo');
+      if (!m) return;
+      try { m.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+      try { m.focus({ preventScroll: true }); } catch (e) {}
+      try { var v = m.value || ''; m.setSelectionRange(v.length, v.length); } catch (e) {}
+    }, 320);
+  }
+  function goIntent(url, onFail) {
+    var left = false;
+    function watch() { if (document.hidden) left = true; }
+    document.addEventListener('visibilitychange', watch);
     try {
       var a = document.createElement('a');
-      a.href = intent;
+      a.href = url;
       a.style.display = 'none';
       document.body.appendChild(a);
       a.click();
       a.remove();
     } catch (e) {}
+    setTimeout(function () {
+      document.removeEventListener('visibilitychange', watch);
+      if (!left && !document.hidden && onFail) onFail();
+    }, 1200);
+  }
+  function openSamsungNotes() {
+    if (!/Android/i.test(navigator.userAgent)) { openNotesSheet(); return; }
+    var fb = location.origin + location.pathname + '?note=1';
+    var insert = 'intent://#Intent;action=android.intent.action.INSERT;type=vnd.android.cursor.dir/note;package=com.samsung.android.app.notes;S.browser_fallback_url=' +
+      encodeURIComponent(fb) + ';end';
+    var main = 'intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.samsung.android.app.notes;S.browser_fallback_url=' +
+      encodeURIComponent(fb) + ';end';
+    goIntent(insert, function () { goIntent(main, openNotesSheet); });
   }
 
   /* ── 피클 앱 열기 ──────────────────────────── */
@@ -2009,5 +2033,11 @@
   if (/[?&]shift=1/.test(location.search)) {
     try { history.replaceState(null, '', location.origin + location.pathname); } catch (e) {}
     setTimeout(function () { shiftFallback(); }, 400);
+  }
+
+  // 삼성 노트 인텐트가 막혀 메모 시트 폴백으로 돌아온 경우(?note=1) 새 입력창으로
+  if (/[?&]note=1/.test(location.search)) {
+    try { history.replaceState(null, '', location.origin + location.pathname); } catch (e) {}
+    setTimeout(function () { openNotesSheet(); }, 350);
   }
 })();
