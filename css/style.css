@@ -1,5 +1,6 @@
 /* 피클 비서실 · Pickle Office */
 @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');
+@import url('https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Gowun+Dodum&display=swap');
 
 :root{
   --cream:#FAF6EE;
@@ -87,7 +88,7 @@ img{display:block}
 /* 피클 눈 깜박임 — 방 이미지 위 두 눈 위치에 눈꺼풀을 겹쳐 내려 준다 */
 .room .eyes{position:absolute;inset:0;pointer-events:none}
 .room .eye{
-  position:absolute;width:1.63%;height:4.31%;
+  position:absolute;width:2.21%;height:6.22%;
   transform:translate(-50%,-50%);
   border-radius:50%;overflow:hidden;
 }
@@ -107,6 +108,12 @@ img{display:block}
 @media (prefers-reduced-motion:reduce){
   .room .eye i{animation:none;transform:translateY(-104%)}
 }
+/* 글씨체·글자 크기 (환경설정) */
+body.font-gothic{font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Samsung One UI',system-ui,sans-serif}
+body.font-myeongjo{font-family:'Nanum Myeongjo','MaruBuri',serif}
+body.font-round{font-family:'Gowun Dodum','Pretendard Variable',Pretendard,-apple-system,sans-serif}
+html.fs-lg{zoom:1.08}
+html.fs-xl{zoom:1.16}
 
 /* ── status badges ────────────────────── */
 .status{
@@ -380,6 +387,13 @@ img{display:block}
 .dr-link .go{margin-left:auto;color:#B8B09E}
 
 /* ── settings sheet ───────────────────── */
+.seg{display:flex;gap:3px;background:#F1EADB;border-radius:13px;padding:3px;margin:0 0 2px}
+.seg button{
+  flex:1;min-width:0;border:0;background:none;cursor:pointer;
+  font-size:12px;font-weight:800;letter-spacing:-0.3px;color:#8C8577;
+  padding:8px 2px;border-radius:10px;white-space:nowrap;
+}
+.seg button.on{background:#FFFDF9;color:#4E7A2C;box-shadow:0 2px 7px rgba(150,130,95,.16)}
 .set-asof{background:#F4EBDC;border-radius:16px;padding:12px 14px;margin:12px 0 2px}
 .set-asof .k{display:block;font-size:11px;font-weight:800;color:#9C8E71;letter-spacing:-0.1px}
 .set-asof b{display:block;font-size:15px;font-weight:800;letter-spacing:-0.4px;margin-top:3px}

@@ -10,6 +10,48 @@
   var TASKS_KEY = 'pickleOffice.tasks.v1';
   var AUTODONE_KEY = 'pickleOffice.autoDone.v1';
   var NOTE_KEY = 'pickleOffice.note.v1';
+  var PREFS_KEY = 'pickleOffice.prefs.v2';
+
+  /* 사용자 설정 (글자 크기·글씨체·실시간 갱신·오늘 근무) — 이 기기에만 저장 */
+  var PREFS = { size: 'md', font: 'gothic', live: '60s', shift: null };
+  (function () {
+    try {
+      var raw = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
+      if (raw && typeof raw === 'object') {
+        if (raw.size) PREFS.size = raw.size;
+        if (raw.font) PREFS.font = raw.font;
+        if (raw.live) PREFS.live = raw.live;
+        if (raw.shift && raw.shift.date && raw.shift.value) PREFS.shift = raw.shift;
+      }
+    } catch (e) {}
+  })();
+  function savePrefs() { try { localStorage.setItem(PREFS_KEY, JSON.stringify(PREFS)); } catch (e) {} }
+  function applyPrefs() {
+    var de = document.documentElement;
+    de.classList.toggle('fs-lg', PREFS.size === 'lg');
+    de.classList.toggle('fs-xl', PREFS.size === 'xl');
+    document.body.classList.remove('font-gothic', 'font-myeongjo', 'font-round');
+    document.body.classList.add('font-' + (PREFS.font || 'gothic'));
+  }
+  function markPrefs() {
+    function mark(id, attr, val) {
+      var box = document.getElementById(id);
+      if (!box) return;
+      Array.prototype.forEach.call(box.querySelectorAll('button'), function (b) {
+        b.classList.toggle('on', b.getAttribute(attr) === val);
+      });
+    }
+    mark('segShift', 'data-shiftpick', PREFS.shift ? PREFS.shift.value : 'auto');
+    mark('segSize', 'data-size', PREFS.size);
+    mark('segFont', 'data-font', PREFS.font);
+    mark('segLive', 'data-live', PREFS.live);
+    var note = document.getElementById('shiftNote');
+    if (note) {
+      note.textContent = PREFS.shift
+        ? '오늘(' + PREFS.shift.date + ')만 ' + PREFS.shift.value + '으로 직접 지정했어요. 내일은 자동으로 돌아갑니다.'
+        : 'shiftalarm 4조 3교대 규칙으로 계산한 오늘 근무예요.';
+    }
+  }
 
   var data = null;
   var bubbleIdx = 0;
@@ -50,6 +92,7 @@
 
   /* ── 근무표 (shiftalarm 4조 3교대) ───────────── */
   function shiftOf(dateStr) {
+    if (PREFS.shift && PREFS.shift.date === dateStr) return PREFS.shift.value;
     var s = data.shifts;
     if (s.overrides && s.overrides[dateStr]) return s.overrides[dateStr];
     var diff = dayDiff(dateStr, s.baseDate);
@@ -1018,6 +1061,17 @@
     }, 1400);
   }
 
+  /* ── 실시간 시황 자동 갱신 타이머 ───────────── */
+  var liveTimer = null;
+  function startLiveTimer() {
+    if (liveTimer) { clearInterval(liveTimer); liveTimer = null; }
+    if (PREFS.live === 'manual') return;
+    var ms = PREFS.live === '30s' ? 30000 : 60000;
+    liveTimer = setInterval(function () {
+      if (!document.hidden) refreshMarketLive(true);
+    }, ms);
+  }
+
   /* ── 환경설정 ─────────────────────────────── */
   var deferredInstall = null;
   window.addEventListener('beforeinstallprompt', function (e) {
@@ -1037,6 +1091,7 @@
         ' · 화면 ' + now.toLocaleTimeString('ko-KR', { hour12: false });
     }
     if (det) det.textContent = detail;
+    markPrefs();
   }
 
   function refreshData(keepSheet) {
@@ -1189,9 +1244,30 @@
     // 메뉴
     if (t.closest('#menuBtn')) { openSheet('drawer'); return; }
 
+    // 환경설정 · 설정 항목(근무·글자 크기·글씨체·갱신 주기)
+    var segBtn = t.closest('.seg button');
+    if (segBtn) {
+      var segId = segBtn.parentNode.id;
+      if (segId === 'segShift') {
+        var sv = segBtn.getAttribute('data-shiftpick');
+        PREFS.shift = (sv === 'auto') ? null : { date: iso(new Date()), value: sv };
+      } else if (segId === 'segSize') PREFS.size = segBtn.getAttribute('data-size');
+      else if (segId === 'segFont') PREFS.font = segBtn.getAttribute('data-font');
+      else if (segId === 'segLive') PREFS.live = segBtn.getAttribute('data-live');
+      savePrefs();
+      applyPrefs();
+      markPrefs();
+      if (segId === 'segLive') startLiveTimer();
+      if (data) renderAll();
+      toast(segId === 'segShift'
+        ? (PREFS.shift ? '오늘 근무를 ' + PREFS.shift.value + '으로 바꿨어요' : '근무를 자동 계산으로 되돌렸어요')
+        : '설정을 저장했어요', 2000);
+      return;
+    }
+
     // 환경설정
     if (t.closest('#settingsBtn')) { openSheet('settings'); return; }
-    if (t.closest('#setRefresh')) { refreshData(true); return; }
+    if (t.closest('#setRefresh')) { closeAll(); refreshMarketLive(false); return; }
     if (t.closest('#setUpdate')) { checkUpdate(); return; }
     if (t.closest('#setCache')) { clearAppCache(); return; }
     if (t.closest('#setInstall')) { installApp(); return; }
@@ -1349,7 +1425,10 @@
     });
   }
 
+  applyPrefs();
+  markPrefs();
   boot();
+  startLiveTimer();
   setInterval(renderSession, 60000);
 
   // ShiftAlarm 앱 실행이 막혀 돌아온 경우(?shift=1) 캘린더 탭으로 안내

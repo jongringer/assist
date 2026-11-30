@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=14">
+<link rel="stylesheet" href="css/style.css?v=15">
 </head>
 <body>
 
@@ -45,8 +45,8 @@
         <div class="room-frame">
           <img src="img/room.jpg" alt="피클이 노트북으로 일하는 방" width="1541" height="1021">
           <div class="eyes" aria-hidden="true">
-            <span class="eye" style="left:48.57%;top:38.69%"><i></i></span>
-            <span class="eye" style="left:52.37%;top:40.08%"><i></i></span>
+            <span class="eye" style="left:47.70%;top:42.07%"><i></i></span>
+            <span class="eye" style="left:51.78%;top:42.12%"><i></i></span>
           </div>
         </div>
       </div>
@@ -221,13 +221,44 @@
       <i id="settingsAsOfDetail"></i>
     </div>
 
+    <div class="dr-title">오늘 근무</div>
+    <div class="seg" id="segShift">
+      <button type="button" data-shiftpick="auto">자동</button>
+      <button type="button" data-shiftpick="일근">일근</button>
+      <button type="button" data-shiftpick="조근">조근</button>
+      <button type="button" data-shiftpick="야근">야근</button>
+      <button type="button" data-shiftpick="비번">비번</button>
+    </div>
+    <p class="tiny muted" id="shiftNote" style="margin:7px 2px 0;line-height:1.5">shiftalarm 4조 3교대 규칙으로 계산한 오늘 근무예요.</p>
+
+    <div class="dr-title">글자 크기</div>
+    <div class="seg" id="segSize">
+      <button type="button" data-size="md">보통</button>
+      <button type="button" data-size="lg">크게</button>
+      <button type="button" data-size="xl">아주 크게</button>
+    </div>
+
+    <div class="dr-title">글씨체</div>
+    <div class="seg" id="segFont">
+      <button type="button" data-font="gothic">고딕</button>
+      <button type="button" data-font="myeongjo">명조</button>
+      <button type="button" data-font="round">둥근고딕</button>
+    </div>
+
+    <div class="dr-title">실시간 시황 갱신</div>
+    <div class="seg" id="segLive">
+      <button type="button" data-live="manual">수동</button>
+      <button type="button" data-live="30s">30초</button>
+      <button type="button" data-live="60s">1분</button>
+    </div>
+
     <div class="dr-title">앱 관리</div>
 
     <button class="dr-link set-btn" id="setRefresh">
       <span class="di">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4.5V10h-5.5"/></svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V10M10 19V5M16 19v-7M22 19H2"/></svg>
       </span>
-      <div><b>최신 데이터 다시 불러오기</b><span>시황·일정·뉴스를 지금 다시 받아옵니다</span></div>
+      <div><b>시황 새로고침 (지금)</b><span>실시간 시세를 바로 받아 옵니다</span></div>
     </button>
 
     <button class="dr-link set-btn" id="setUpdate">
@@ -251,7 +282,7 @@
       <div><b>홈 화면에 앱 설치</b><span>크롬 → 오른쪽 위 메뉴 → 앱 설치</span></div>
     </button>
 
-    <p class="tiny muted" style="margin:14px 2px 0;line-height:1.6">피클 비서실 v14 · 할 일과 메모는 이 기기에만 저장됩니다.</p>
+    <p class="tiny muted" style="margin:14px 2px 0;line-height:1.6">피클 비서실 v15 · 할 일과 메모는 이 기기에만 저장됩니다.</p>
   </div>
 </div>
 
@@ -277,6 +308,6 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="js/app.js?v=14"></script>
+<script src="js/app.js?v=15"></script>
 </body>
 </html>
