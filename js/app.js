@@ -264,8 +264,17 @@
     for (var i = 0; i < BLOCKED.length; i++) { if (s.indexOf(BLOCKED[i]) >= 0) return true; }
     return false;
   }
+  /* 추적 목록에서 숨길 항목 (2026-11-30 사용자 지시: '일근 출근 버스 알림' 항목 삭제.
+     매일 06:00 갱신본(data.json)에 다시 들어와도 표시되지 않게 제목으로 걸러냅니다) */
+  var HIDDEN = ['출근 버스', '버스 알림'];
+  function isHidden(t) {
+    if (!t) return false;
+    var s = [t.title, t.detail, t.when].join(' ').toLowerCase();
+    for (var i = 0; i < HIDDEN.length; i++) { if (s.indexOf(HIDDEN[i]) >= 0) return true; }
+    return false;
+  }
   function trackedItems() {
-    return (((data && data.insights) || {}).tracked || []).filter(function (t) { return !isBlocked(t); });
+    return (((data && data.insights) || {}).tracked || []).filter(function (t) { return !isBlocked(t) && !isHidden(t); });
   }
   function waitingItems() {
     return (((data && data.insights) || {}).waiting || []).filter(function (t) { return !isBlocked(t); });
@@ -485,6 +494,9 @@
   }
 
   /* ── KBS 뉴스 속보 (공식 JSON API, CORS 허용) ── */
+  var KBS_LOGO = '<svg class="kbs-logo" viewBox="0 0 36 18" width="36" height="18" role="img" aria-label="KBS">' +
+    '<rect width="36" height="18" rx="4" fill="#004EA2"/>' +
+    '<text x="18" y="13.1" text-anchor="middle" fill="#fff" font-family="Pretendard,\'Apple SD Gothic Neo\',\'Malgun Gothic\',Roboto,Arial,sans-serif" font-size="11.6" font-weight="800" letter-spacing="0.3">KBS</text></svg>';
   var KBS = { at: 0, items: [] };
   function kbsParse(d) {
     var arr = d && d.data;
@@ -867,7 +879,7 @@
     if (kbs.length) {
       var top = kbs[0];
       html += '<a class="ovw-flash" href="' + esc(kbsURL(top.c)) + '" target="_blank" rel="noopener">' +
-        '<span class="fl">KBS 속보</span><b>' + esc(top.t) + '</b>' +
+        '<span class="fl-h">' + KBS_LOGO + '<span class="fl">속보</span></span><b>' + esc(top.t) + '</b>' +
         '<i>KBS 뉴스 · ' + esc(hhmmOf(top.at) || '방금') + '</i></a>';
       if (kbs.length > 1) {
         html += '<div class="ovw-kbs">' + kbs.slice(1, 6).map(function (n) {

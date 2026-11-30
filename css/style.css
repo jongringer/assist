@@ -391,7 +391,10 @@ html.fs-xl{zoom:1.16}
 /* ── 종합 overview ─────────────────────── */
 .ovw{max-height:94vh}
 .ovw-flash{display:block;background:linear-gradient(150deg,#FFF1EC,#FFF9EF);border:1px solid #F6DCD1;border-radius:18px;padding:13px 14px;margin-top:12px}
+.ovw-flash .fl-h{display:flex;align-items:center;gap:6px;margin-bottom:7px}
 .ovw-flash .fl{display:inline-block;font-size:10.5px;font-weight:800;color:#fff;background:#D2453C;border-radius:7px;padding:2px 7px;margin-bottom:7px}
+.ovw-flash .fl-h .fl{margin-bottom:0}
+.ovw-flash .kbs-logo{display:block;width:36px;height:18px;flex:0 0 auto}
 .ovw-flash b{display:block;font-size:14.5px;font-weight:800;line-height:1.42;letter-spacing:-0.4px;word-break:keep-all}
 .ovw-flash i{display:block;font-style:normal;font-size:10.5px;color:#9A8A7E;margin-top:5px}
 .ovw-wx{display:flex;gap:10px;align-items:center;background:#FFFDF9;border:1px solid #F3ECDD;border-radius:16px;padding:11px 14px;margin-top:10px}
