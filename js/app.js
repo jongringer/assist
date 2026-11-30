@@ -19,15 +19,6 @@
 
   var VIEW_TITLE = { home: '피클 비서실', market: '시황', calendar: '캘린더', insights: '인사이트' };
 
-  // 제미나이 공식 4각 별 로고(파랑·하늘·보라 그라데이션)
-  var GEMINI_ICON =
-    '<svg class="pill-ic" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true">' +
-      '<defs><linearGradient id="gemGrad" x1="1" y1="1" x2="23" y2="23" gradientUnits="userSpaceOnUse">' +
-        '<stop offset="0" stop-color="#4285F4"/><stop offset=".48" stop-color="#4FC3F7"/><stop offset="1" stop-color="#9B72CB"/>' +
-      '</linearGradient></defs>' +
-      '<path fill="url(#gemGrad)" d="M12 0c.62 6.61 5.39 11.38 12 12-6.61.62-11.38 5.39-12 12-.62-6.61-5.39-11.38-12-12C6.61 11.38 11.38 6.61 12 0Z"/>' +
-    '</svg>';
-
   /* ── 작은 도우미 ───────────────────────────── */
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
@@ -350,7 +341,7 @@
         '</div>' +
         '<div class="pill-row">' +
           '<button class="pill pill-pink" id="pickleBtn"><img class="pill-ic" src="img/pickle.png" alt="" width="13" height="13">피클</button>' +
-          '<button class="pill pill-ghost" id="geminiBtn">' + GEMINI_ICON + '제미나이</button>' +
+          '<button class="pill pill-ghost" id="geminiBtn"><img class="pill-ic" src="img/gemini.png" alt="" width="13" height="13">제미나이</button>' +
         '</div>' +
       '</article>'
     ];
