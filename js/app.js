@@ -2271,14 +2271,21 @@
       e.preventDefault(); e.target.closest('[data-st]').click(); return;
     }
     if (e.key === 'Enter') {
-      if (e.target.id === 'taskInput') { e.preventDefault(); addTask(); }
+      if (e.target.id === 'taskInput') {
+        // 2026-11-30: 입력칸이 2줄 textarea가 됨 — 한글 조합 중 Enter는 조합 확정이라 그대로 두고,
+        // Shift+Enter는 줄바꿈, 그냥 Enter는 바로 할 일 추가.
+        if (e.isComposing || e.keyCode === 229) return;
+        if (e.shiftKey) return;
+        e.preventDefault(); addTask();
+      }
       else if (e.target.id === 'editInput') { e.preventDefault(); var b = $('[data-act="edit-ok"]'); if (b) b.click(); }
     }
   });
 
   function addTask() {
     var inp = $('#taskInput');
-    var v = (inp.value || '').trim();
+    // 여러 줄로 적었어도 할 일 한 건으로 저장 — 줄바꿈은 공백으로 합친다
+    var v = (inp.value || '').replace(/\s+/g, ' ').trim();
     if (!v) { inp.focus(); return; }
     var store = loadTasks();
     store.items.unshift({ id: 't' + Date.now().toString(36), text: v, done: false, createdAt: new Date().toISOString() });
