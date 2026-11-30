@@ -213,7 +213,7 @@
     { "name": "world_live", "desc": "해외 외신 실시간 멀티뷰", "url": "https://jongringer.github.io/world_live/", "icon": "tv" },
     { "name": "asset-monitor", "desc": "자산 3년 최고점 대비 변동률", "url": "https://jongringer.github.io/asset-monitor/", "icon": "chart" },
     { "name": "autostock", "desc": "미국장 자동매매 (ALPHA SHIELD)", "url": "https://jongringer.github.io/autostock/", "icon": "bot" },
-    { "name": "rosette21 블로그", "desc": "네이버 블로그 · 경제·역사", "url": "https://blog.naver.com/rosette21", "icon": "pen" },
+    { "name": "블로그", "desc": "네이버 블로그 · 경제·역사", "url": "https://blog.naver.com/rosette21", "icon": "pen" },
     { "name": "스레드 @choiringer", "desc": "블로그 글 단건 후킹", "url": "https://www.threads.net/@choiringer", "icon": "thread" },
     { "name": "shiftalarm", "desc": "4조 3교대 근무·알람", "url": "https://github.com/jongringer/shiftalarm", "icon": "alarm" },
     { "name": "제미나이", "desc": "gemini.google.com", "url": "https://gemini.google.com", "icon": "spark" }

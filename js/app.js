@@ -310,7 +310,7 @@
           '<div class="tiny" style="margin-top:1px">' + esc(naMeta) + '</div>' +
           '<div class="tiny muted">' + (tmAlarm ? '다음 ' + shortDate(tm) + ' ' + tmShift + ' ' + tmAlarm : '내일은 비번') + '</div>' +
         '</div>' +
-        '<button class="pill pill-butter" data-go="calendar" data-focus="alarm">알람시계 열기 ▶</button>' +
+        '<button class="pill pill-butter" id="shiftBtn">알람시계 열기 ▶</button>' +
       '</article>',
 
       // 3) 연보라 — 일정 & 노트 (삼성 노트)
@@ -400,10 +400,11 @@
       '</div>' +
       '<div class="alarm-list">' + alarms + '</div>' +
       '<div style="display:flex;gap:6px;margin-top:12px">' +
-        '<a class="pill pill-butter" href="' + esc(data.links.shiftalarm) + '" target="_blank" rel="noopener">shiftalarm 저장소</a>' +
+        '<button class="pill pill-butter" id="shiftAppBtn">ShiftAlarm 앱 열기</button>' +
         '<a class="pill pill-ghost" href="' + esc(data.links.shiftalarmWeb) + '" target="_blank" rel="noopener">웹앱 열기</a>' +
       '</div>' +
-      '<p class="tiny muted" style="margin:10px 2px 0;line-height:1.55">' + esc(data.shifts.note || '') + '</p>';
+      '<p class="tiny" style="margin:8px 2px 0"><a href="' + esc(data.links.shiftalarm) + '" target="_blank" rel="noopener" style="color:#6F6858">github.com/jongringer/shiftalarm</a></p>' +
+      '<p class="tiny muted" style="margin:6px 2px 0;line-height:1.55">' + esc(data.shifts.note || '') + '</p>';
 
     // 근무표 14일
     var rows = '';
@@ -662,6 +663,37 @@
     }, 1400);
   }
 
+  /* ── ShiftAlarm 앱 열기 ─────────────────────── */
+  // 안드로이드에 설치된 ShiftAlarm(com.kbs.shiftwork) 앱을 바로 연다. 안 열리면 캘린더 탭으로 안내.
+  var SHIFT_PKG = 'com.kbs.shiftwork';
+  var shiftTimer = null;
+
+  function shiftFallback() {
+    go('calendar', { focus: 'alarm' });
+    toast('ShiftAlarm 앱이 열리지 않았어요. 근무표는 캘린더 탭에서 볼 수 있어요', 3600);
+  }
+  function openShiftAlarm() {
+    if (!/Android/i.test(navigator.userAgent)) { shiftFallback(); return; }
+    function arrived() { if (shiftTimer) { clearTimeout(shiftTimer); shiftTimer = null; } }
+    document.addEventListener('visibilitychange', function () { if (document.hidden) arrived(); });
+    window.addEventListener('pagehide', arrived);
+    var url = 'intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=' +
+      SHIFT_PKG + ';S.browser_fallback_url=' + encodeURIComponent(location.origin + location.pathname + '?shift=1') + ';end';
+    try {
+      var a = document.createElement('a');
+      a.href = url;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    } catch (e) { shiftFallback(); return; }
+    if (shiftTimer) clearTimeout(shiftTimer);
+    shiftTimer = setTimeout(function () {
+      shiftTimer = null;
+      if (!document.hidden) shiftFallback();
+    }, 1400);
+  }
+
   /* ── 데이터 로드 ────────────────────────────── */
   function withTimeout(p, ms) {
     return Promise.race([p, new Promise(function (_, rej) { setTimeout(function () { rej(new Error('timeout')); }, ms); })]);
@@ -680,9 +712,12 @@
     renderInsights();
     $('#drawerUpdated').textContent = data.updatedLabel || '';
     $('#drawerLinks').innerHTML = (data.services || []).map(function (s) {
-      return '<a class="dr-link" href="' + esc(s.url) + '" target="_blank" rel="noopener">' +
+      var nm = /^rosette21/.test(s.name) ? '블로그' : s.name;
+      var isShift = s.icon === 'alarm' || /shiftalarm/i.test(s.name);
+      return '<a class="dr-link" href="' + esc(s.url) + '"' +
+        (isShift ? ' data-shift="1" role="button"' : ' target="_blank" rel="noopener"') + '>' +
         '<span class="di">' + iconFor(s.icon) + '</span>' +
-        '<div><b>' + esc(s.name) + '</b><span>' + esc(s.desc) + '</span></div>' +
+        '<div><b>' + esc(nm) + '</b><span>' + esc(s.desc) + '</span></div>' +
         '<span class="go"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></a>';
     }).join('');
   }
@@ -745,6 +780,14 @@
 
     // 피클 앱
     if (t.closest('#pickleBtn')) { openPickleApp(); return; }
+
+    // ShiftAlarm 앱
+    if (t.closest('#shiftBtn') || t.closest('#shiftAppBtn') || t.closest('[data-shift]')) {
+      e.preventDefault();
+      closeSheet('drawer');
+      openShiftAlarm();
+      return;
+    }
 
     // 제미나이
     if (t.closest('#geminiBtn')) { window.open(data.links.gemini, '_blank', 'noopener'); return; }
@@ -853,4 +896,10 @@
   }
 
   boot();
+
+  // ShiftAlarm 앱 실행이 막혀 돌아온 경우(?shift=1) 캘린더 탭으로 안내
+  if (/[?&]shift=1/.test(location.search)) {
+    try { history.replaceState(null, '', location.origin + location.pathname); } catch (e) {}
+    setTimeout(function () { shiftFallback(); }, 400);
+  }
 })();
