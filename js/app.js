@@ -1240,8 +1240,8 @@
     var kbs = (KBS.items && KBS.items.length) ? KBS.items : ((data && data.kbsNews) || []);
     var news = (data && data.news) || [];
     var i;
-    /* 맨 앞에는 '내 집' 소식 — 목동6단지(거주) 호가·실거래·재건축 뉴스 (2026-12-01 사용자 요청) */
-    if (data && data.homeApt && data.homeApt.line) add(data.homeApt.line);
+    /* 2026-12-01 사용자 지시(#25005): "브리핑 스크롤에서 목동6단지 빼줘. 주요뉴스만 스크롤링"
+       → 홈 📋 브리핑 스크롤 바에는 KBS 속보·주요뉴스만 넣는다. 거주 단지 소식은 '오늘의 브리핑' 시트 상단에만. */
     for (i = 0; i < kbs.length && out.length < 3; i++) add(kbs[i] && (kbs[i].t || kbs[i].title));
     for (i = 0; i < news.length && out.length < 5; i++) add(news[i] && (news[i].title || news[i].t));
     for (i = 3; i < kbs.length && out.length < 5; i++) add(kbs[i] && (kbs[i].t || kbs[i].title));
@@ -4511,7 +4511,7 @@
     MAP_LIB + 'leaflet.markercluster@1.5.3/dist/MarkerCluster.css',
     MAP_LIB + 'leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css'
   ];
-  var MAP_TILE_A = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';                              // 한국어 지명 · 키 불필요
+  var MAP_TILE_A = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';                              // 한국어 지명 · 키 불필요 (CSS로 저채도 처리)
   var MAP_TILE_B = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
   var KR_BOUNDS = [[33.0, 124.4], [38.65, 131.95]];                                               // 대한민국 전체
   /* ⚙️ 관심 아파트 설정 (2026-12-01 사용자 요청) — 이 기기 localStorage */
@@ -4648,14 +4648,13 @@
     }
     var tv = tr ? aptTradeVals(tr).trade : null;
     var deal = aptIsDeal(a);
-    var cls = 'apin' + (a.home ? ' home' : '') + (deal ? ' deal' : '');
+    var cls = 'apin' + (a.home ? ' home' : '');
     return '<div class="' + cls + '">' +
-      '<div class="apin-n">' + esc(a.name) + (a.home ? ' 🏠' : '') + '</div>' +
+      '<div class="apin-n">' + (a.home ? '★ ' : '') + esc(a.name) + '</div>' +
       '<div class="apin-body">' +
         '<div class="apin-p">' + (jm ? '전세 ' : '') + (pyeong ? pyeong + '평' : '평형') + '</div>' +
-        '<div class="apin-tr">' + (tv != null ? aptPinYo(tv) : '-') + '</div>' +
-        '<div class="apin-hq">' + aptPinYo(low) + '</div>' +
-        (deal ? '<em class="apin-dl">급매</em>' : '') +
+        '<div class="apin-tr"><i>실</i>' + (tv != null ? aptPinYo(tv) : '-') + '</div>' +
+        '<div class="apin-hq"><i>호</i>' + aptPinYo(low) + '</div>' +
       '</div>' +
       '<i class="apin-tail"></i></div>';
   }
@@ -4722,7 +4721,7 @@
       if (MAP.tileFb || ++errs < 5) return;      // 몇 장 실패는 흔하니 무시, 계속 깨지면 다른 지도로
       MAP.tileFb = true;
       try { map.removeLayer(MAP.tiles); } catch (e) {}
-      MAP.tiles = L.tileLayer(MAP_TILE_B, { minZoom: 4, maxZoom: 19, attribution: '지도 © OpenStreetMap · Esri' }).addTo(map);
+      MAP.tiles = L.tileLayer(MAP_TILE_B, { minZoom: 4, maxZoom: 19, attribution: '지도 © OpenStreetMap | 단지·호가·실거래 리치고' }).addTo(map);
     });
     MAP.map = map;
     map.setView([36.3, 127.8], 7, { animate: false });
@@ -4759,7 +4758,7 @@
     if (!MAP.map) return;
     var z = MAP.map.getZoom();
     var el = $('#aptMapEl');
-    if (el) el.classList.toggle('map-detail', z >= 15.2);
+    if (el) el.classList.toggle('map-detail', z >= 15);
     var hint = $('#aptMapHint');
     if (hint) hint.classList.toggle('on', z < 12.5 && z >= 9.5);
 
@@ -4778,35 +4777,46 @@
     aptMapLegend(mode);
   }
 
-  /* 관심 86단지 핀을 '화면에 보이는 만큼만' 올린다(뷰포트 컬링) */
+  /* 관심 단지 핀 — 화면에 보이면서 서로 겹치지 않는 것만 올린다(겹침 방지 + 뷰포트 컬링)
+     · 거주(★)·급매·세대수 큰 단지를 먼저 놓고, 일정 간격(px) 안에 이미 놓인 핀이 있으면 건너뛴다 */
   function aptMapCull() {
     if (!MAP.map || !MAP.cluster) return;
-    var b = MAP.map.getBounds().pad(0.25);
-    var show = [], hide = [];
+    var b = MAP.map.getBounds().pad(0.12);
+    var zoom = MAP.map.getZoom();
+    var list = [];
     Object.keys(MAP.all).forEach(function (id) {
       var m = MAP.all[id];
       if (MAP.solo === m) return;
-      (b.contains(m.getLatLng()) ? show : hide).push(m);
+      if (!b.contains(m.getLatLng())) return;
+      list.push(m);
     });
-    /* 화면 밖 마커는 내린다 */
+    list.sort(function (m1, m2) {
+      var p1 = m1.__apt.home ? 0 : aptIsDeal(m1.__apt) ? 1 : 2;
+      var p2 = m2.__apt.home ? 0 : aptIsDeal(m2.__apt) ? 1 : 2;
+      if (p1 !== p2) return p1 - p2;
+      return (m2.__apt.hh || 0) - (m1.__apt.hh || 0);
+    });
+    var minGap = zoom >= 16 ? 92 : zoom >= 15 ? 104 : zoom >= 14 ? 112 : 120;
+    var cap = zoom >= 16 ? 18 : zoom >= 15 ? 16 : 14;
+    var placed = [], show = [], hide = [];
+    for (var i = 0; i < list.length; i++) {
+      var m = list[i];
+      if (show.length < cap) {
+        var pt = MAP.map.latLngToContainerPoint(m.getLatLng());
+        var ok = true;
+        for (var j = 0; j < placed.length; j++) {
+          if (placed[j].distanceTo(pt) < minGap) { ok = false; break; }
+        }
+        if (ok) { placed.push(pt); show.push(m); continue; }
+      }
+      hide.push(m);
+    }
     hide.forEach(function (m) {
       if (m.__on) { try { MAP.cluster.removeLayer(m); } catch (e) {} m.__on = false; }
     });
     var add = show.filter(function (m) { return !m.__on; });
     if (add.length) {
       try { MAP.cluster.addLayers(add); add.forEach(function (m) { m.__on = true; }); } catch (e) {}
-    }
-    /* 남아 있는 핀이 너무 많으면(넓은 구 뷰) 개수를 줄여 그리기 부담을 낮춘다 */
-    var shown = show.filter(function (m) { return m.__on; });
-    if (shown.length > 36) {
-      shown.sort(function (a, b2) {
-        var pa = (a.__apt.home ? 0 : aptIsDeal(a.__apt) ? 1 : 2);
-        var pb = (b2.__apt.home ? 0 : aptIsDeal(b2.__apt) ? 1 : 2);
-        return pa - pb;
-      }).slice(36).forEach(function (m) {
-        try { MAP.cluster.removeLayer(m); } catch (e) {}
-        m.__on = false;
-      });
     }
   }
 
@@ -4964,7 +4974,7 @@
             seen[p.id] = 1; list.push(p);
           });
         });
-        /* 화면 안 단지가 너무 많으면 중심에 가까운 순으로 잘라 그리기 부담을 낮춘다 */
+        /* 화면 안 단지가 너무 많으면 중심에 가까운 순으로 정렬한 뒤, 서로 겹치지 않는 것만 남긴다 */
         if (list.length > 400) {
           list.sort(function (a, b2) {
             var da = Math.abs(a.lat - center.lat) + Math.abs(a.lng - center.lng);
@@ -4973,6 +4983,16 @@
           });
           list = list.slice(0, 400);
         }
+        var placed = [], keep = [], MINP = 30;
+        for (var pi = 0; pi < list.length && keep.length < 140; pi++) {
+          var ppt = MAP.map.latLngToContainerPoint([list[pi].lat, list[pi].lng]);
+          var okp = true;
+          for (var pj = 0; pj < placed.length; pj++) {
+            if (placed[pj].distanceTo(ppt) < MINP) { okp = false; break; }
+          }
+          if (okp) { placed.push(ppt); keep.push(list[pi]); }
+        }
+        list = keep;
         PLAIN.n = list.length;
         MAP.plainState = list.length ? 'ok' : 'none';
         aptMapPlainDone();
