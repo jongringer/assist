@@ -853,6 +853,7 @@ body.voice-on .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
   transform-origin:50% 50%;backface-visibility:hidden;will-change:transform,opacity;
 }
 .st.st-news .nw-tx{display:inline-block;white-space:nowrap;will-change:transform}
+.st{min-width:0}   /* nowrap 속보 줄이 칸 폭을 밀어내지 않게(그리드 fr 유지) */
 /* 칸이 좁은 기기에서도 부제가 옆 칸을 침범하지 않게 */
 .status .st:not(.st-news) small{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 @media (prefers-reduced-motion:reduce){
