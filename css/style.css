@@ -1533,3 +1533,25 @@ body.voice-on .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
 }
 .aset-link span{margin-left:auto;color:#B8B09E}
 .aset-link:active{background:#F7F1E4}
+
+/* ══ ⚡ 관심 단지 실시간 시세 상태 (2026-12-01 #25092) ═══════════════════ */
+.apt-live{
+  flex:none;padding:2px 6px;border-radius:7px;border:1px solid #DCE7C9;background:#EEF4E2;
+  color:#5C7A34;font-size:9.5px;font-weight:800;letter-spacing:-0.2px;line-height:1.3;
+  white-space:nowrap;font-family:inherit;
+}
+.apt-gname .apt-live{margin-left:auto}
+.apt-gname .apt-live + .gu{margin-left:4px}
+.apt-live.on{padding-left:5px;animation:aptLivePulse 1.1s ease-in-out infinite}
+.apt-live.sm{font-size:9px;padding:1px 5px;margin-left:4px}
+.apt-live.fail{border-color:#EFD9C6;background:#FBEFE3;color:#A4622D;cursor:pointer}
+@keyframes aptLivePulse{0%,100%{opacity:.55}50%{opacity:1}}
+.mc-live{
+  margin:0 0 6px;padding:3px 8px;border-radius:8px;border:1px solid #DCE7C9;background:#F1F6E7;
+  color:#5C7A34;font-size:10px;font-weight:800;letter-spacing:-0.2px;text-align:center;
+  animation:aptLivePulse 1.1s ease-in-out infinite;
+}
+.apin.wait .apin-tr,.apin.wait .apin-hq{color:rgba(255,255,255,.92)}
+.apin.wait .apin-hq{color:#5B4C33}
+.apt-add-row button[data-apt-live]{border-color:#E0D6C2;background:#F6F1E5;color:#8A7A56}
+.apt-add-row button[data-apt-live]:disabled{opacity:.6}
