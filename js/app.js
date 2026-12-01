@@ -4225,32 +4225,189 @@
     openSheet('aptT');
   }
 
-  /* 단지 추가 팝업 */
+  /* ══ 🔍 전국 단지 검색 (2026-12-01 사용자 요청 #24868) ═══════════════════════════
+     · data/apt_search_index.json — 전국 27,000여 단지(단지명 · 시도/구/동 · 좌표 · 세대수 · 대표평형 · 최저호가 · 실거래)
+     · 이름 정확/앞글자/포함 → 지역(구·동) → 줄임말('마래푸') 순으로 점수를 매겨 정렬한다
+     · 여기서 담은 단지는 localStorage 에 남아 표·지도에 바로 뜨고, 지도 핀도 금색 강조로 바뀐다 */
+  var APT_IDX = { rows: null, byId: {}, loading: null, err: false };
+  var APT_IDX_URL = 'data/apt_search_index.json';
+  function aptNorm(s) { return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ''); }
+  function aptIdxLoad() {
+    if (APT_IDX.rows) return Promise.resolve(APT_IDX.rows);
+    if (APT_IDX.loading) return APT_IDX.loading;
+    APT_IDX.loading = fetch(APT_IDX_URL, { cache: 'force-cache' })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function (j) {
+        var rows = (j && j.apts ? j.apts : []).map(function (a) {
+          return { id: a[0], name: a[1] || '', sd: a[2] || '', sgg: a[3] || '', emd: a[4] || '',
+                   lat: a[5], lng: a[6], hh: a[7], p: a[8], hq: a[9], trade: a[10] };
+        });
+        rows.forEach(function (r) {
+          r.norm = aptNorm(r.name);
+          r.area = aptNorm((r.sd || '') + (r.sgg || '') + (r.emd || ''));
+          APT_IDX.byId[r.id] = r;
+        });
+        APT_IDX.rows = rows; APT_IDX.loading = null; APT_IDX.err = false;
+        return rows;
+      })
+      .catch(function () { APT_IDX.loading = null; APT_IDX.err = true; throw new Error('idx'); });
+    return APT_IDX.loading;
+  }
+  /* '마래푸' → 마포래미안푸르지오 처럼 음절을 건너뛰어 줄인 이름도 집어낸다 */
+  function aptLoose(q, name) {
+    var i = 0;
+    for (var j = 0; j < name.length && i < q.length; j++) {
+      if (name.charAt(j) === q.charAt(i)) i++;
+    }
+    return i === q.length;
+  }
+  function aptIdxSearch(q, limit) {
+    var rows = APT_IDX.rows || [];
+    var s = aptNorm(q);
+    if (!s) return [];
+    var hits = [], loose = [];
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i], nm = r.norm, sc = 0;
+      if (nm === s) sc = 100;
+      else if (nm.indexOf(s) === 0) sc = 88;
+      else if (nm.indexOf(s) >= 0) sc = 74;
+      else if (r.area.indexOf(s) >= 0) sc = 52;
+      else {
+        if (s.length >= 2 && s.length <= 14 && nm.length <= 24 && aptLoose(s, nm)) loose.push(r);
+        continue;
+      }
+      hits.push({ r: r, sc: sc + Math.min(8, (r.hh || 0) / 900) - Math.min(6, nm.length / 9) });
+    }
+    hits.sort(function (a, b) { return b.sc - a.sc || (b.r.hh || 0) - (a.r.hh || 0); });
+    var out = hits.map(function (x) { return x.r; });
+    if (out.length < 4 && loose.length) {
+      loose.sort(function (a, b) { return (b.hh || 0) - (a.hh || 0); });
+      out = out.concat(loose.slice(0, 12));
+    }
+    return out.slice(0, limit || 30);
+  }
+  function aptIsFav(id) {
+    var all = aptAll();
+    for (var i = 0; i < all.length; i++) if (all[i].id === id) return true;
+    return false;
+  }
+  function aptFavType(row) {
+    var today = (function () { var d = new Date(); return d.getFullYear() + '.' + pad(d.getMonth() + 1) + '.' + pad(d.getDate()); })();
+    return {
+      p: row.p || 0, a: null,
+      low: row.hq || null, lowN: null, second: null, secondN: null, gapPct: null, n: null,
+      trade: row.trade || null, tradeDate: null, tradeFloor: null,
+      sise: null, siseDate: null, jeonse: null, jr: null,
+      prev: null, prevDate: null,
+      first: row.hq || null, firstDate: today,
+      date: today, trades: [], ob: []
+    };
+  }
+  /* 검색 결과·지도에서 ⭐ 관심 아파트 추가 */
+  function aptFavAdd(row) {
+    if (!row || !row.id) return;
+    if (aptIsFav(row.id)) { toast('이미 관심 아파트에 있어요'); return; }
+    APT.mine.push({
+      id: row.id, name: row.name, sd: row.sd || '', gu: row.sgg || '', dong: row.emd || '',
+      hh: row.hh || null, lat: row.lat, lng: row.lng, mine: true, pct3m: null,
+      types: [aptFavType(row)]
+    });
+    APT.hidden = APT.hidden.filter(function (x) { return x !== row.id; });
+    aptSaveLocal();
+    aptRender();
+    if ($('#aptAdd') && $('#aptAdd').classList.contains('open')) aptRenderAdd($('#aptAddSearch') ? $('#aptAddSearch').value : '');
+    if (MAP.map) { MAP.plainKey = ''; aptMapBuild(); aptMapTier(); aptMapSolo(row.id); aptMapCard(row.id); }
+    toast('⭐ ' + row.name + ' 관심 아파트에 추가했어요');
+  }
+  /* 지도 카드·목록에서 ★ 관심 아파트 해제 (구독 단지는 숨김으로 보관 → 복원 가능) */
+  function aptFavRemove(id) {
+    var a = aptAll().filter(function (x) { return x.id === id; })[0];
+    if (!a) return;
+    if (a.mine) {
+      APT.mine = APT.mine.filter(function (x) { return x.id !== id; });
+      toast(a.name + ' 관심 아파트에서 지웠어요');
+    } else {
+      if (APT.hidden.indexOf(id) < 0) APT.hidden.push(id);
+      toast(a.name + ' 관심 아파트에서 숨겼어요 · + 단지 추가에서 복원');
+    }
+    aptSaveLocal();
+    if (MAP.map) { MAP.plainKey = ''; aptMapUnsolo(); aptMapBuild(); aptMapTier(); }
+    aptRender();
+    if ($('#mapCard')) { $('#mapCard').classList.remove('on'); $('#mapCard').innerHTML = ''; }
+    MAP.card = null;
+    if ($('#aptAdd') && $('#aptAdd').classList.contains('open')) aptRenderAdd($('#aptAddSearch') ? $('#aptAddSearch').value : '');
+  }
+  function aptMineLine(row) {
+    var bits = [row.sd, row.sgg, row.emd].filter(Boolean).join(' ');
+    if (row.hh) bits += (bits ? ' · ' : '') + Number(row.hh).toLocaleString() + '세대';
+    if (row.p && row.hq) bits += ' · ' + row.p + '평 ' + (row.hq / 10000).toFixed(1) + '억';
+    else if (row.p) bits += ' · ' + row.p + '평';
+    return bits;
+  }
+
+  /* 단지 추가 팝업 — ① 전국 검색 ② 내가 추가·숨긴 단지 */
   function aptRenderAdd(q) {
     q = (q || '').trim();
-    var all = aptAll();
-    var list = all.filter(function (a) {
-      var hidden = APT.hidden.indexOf(a.id) >= 0;
-      if (!hidden && !a.mine) return false;               // 이미 표에 있는 기본 단지는 숨김 상태에서만 보여 준다
-      if (q) {
-        var hay = [a.name, a.gu, a.dong, a.sd].join(' ');
-        if (hay.indexOf(q) < 0) return false;
-      }
-      return true;
-    });
-    if (!list.length) {
-      $('#aptAddList').innerHTML = '<div class="apt-empty">' + (q ? '찾는 단지가 없어요. 아래에 직접 적어 추가할 수 있어요.' : '숨긴 단지가 없어요. 새 단지는 아래에 직접 적어 주세요.') + '</div>';
-      return;
+    if (!APT_IDX.rows && !APT_IDX.err) {
+      aptIdxLoad().then(function () {
+        if ($('#aptAdd') && $('#aptAdd').classList.contains('open')) aptRenderAdd($('#aptAddSearch') ? $('#aptAddSearch').value : '');
+      }).catch(function () {
+        if ($('#aptAdd') && $('#aptAdd').classList.contains('open')) aptRenderAdd($('#aptAddSearch') ? $('#aptAddSearch').value : '');
+      });
     }
-    $('#aptAddList').innerHTML = list.map(function (a) {
-      var hidden = APT.hidden.indexOf(a.id) >= 0;
-      return '<div class="apt-add-row"><span class="nm">' + esc(a.name) + '</span>' +
-        '<span class="gu">' + esc(a.gu || '') + '</span>' +
-        (a.mine
-          ? '<button data-apt-hide="' + esc(a.id) + '">삭제</button>'
-          : '<button class="' + (hidden ? '' : 'on') + '" data-apt-restore="' + esc(a.id) + '">' + (hidden ? '복원' : '추가됨') + '</button>') +
-        '</div>';
-    }).join('');
+    var all = aptAll();
+    var html = '';
+
+    /* ── 전국 단지 검색 ── */
+    if (q) {
+      var res = APT_IDX.rows ? aptIdxSearch(q, 30) : [];
+      html += '<div class="apt-add-sec"><h4>전국 단지 <i>' + (APT_IDX.rows ? '전국 ' + APT_IDX.rows.length.toLocaleString() + '곳' : '') + '</i></h4>';
+      if (APT_IDX.err) {
+        html += '<div class="apt-empty">전국 단지 목록을 불러오지 못했어요.<br><span class="tiny">인터넷 연결을 확인하고 다시 열어 주세요.</span></div>';
+      } else if (!APT_IDX.rows) {
+        html += '<div class="apt-empty">전국 단지 목록을 불러오는 중…</div>';
+      } else if (!res.length) {
+        html += '<div class="apt-empty">‘' + esc(q) + '’ 로는 못 찾았어요.<br><span class="tiny">아래에 직접 적어 추가할 수 있어요.</span></div>';
+      } else {
+        html += res.map(function (r) {
+          var fav = aptIsFav(r.id);
+          return '<div class="apt-add-row found">' +
+            '<span class="grow"><span class="nm">' + esc(r.name) + '</span>' +
+            '<span class="gu">' + esc(aptMineLine(r)) + '</span></span>' +
+            (fav
+              ? '<button class="on done" data-apt-unfav="' + esc(r.id) + '">★ 추가됨</button>'
+              : '<button class="add" data-apt-favrow="' + esc(r.id) + '">＋ 추가</button>') +
+            '</div>';
+        }).join('');
+      }
+      html += '</div>';
+    }
+
+    /* ── 내가 추가한 단지 · 숨긴 단지 ── */
+    var mineRows = all.filter(function (a) { return a.mine; });
+    var hidRows = all.filter(function (a) { return !a.mine && APT.hidden.indexOf(a.id) >= 0; });
+    if (mineRows.length || hidRows.length) {
+      html += '<div class="apt-add-sec"><h4>내가 추가한 단지 <i>' + mineRows.length + '</i></h4>';
+      if (!mineRows.length) html += '<div class="apt-empty small">아직 없어요. 위에서 검색해 담아 보세요.</div>';
+      html += mineRows.map(function (a) {
+        return '<div class="apt-add-row"><span class="grow"><span class="nm">' + esc(a.name) + '</span>' +
+          '<span class="gu">' + esc(aptMineLine(a)) + '</span></span>' +
+          '<button data-apt-hide="' + esc(a.id) + '">삭제</button></div>';
+      }).join('');
+      if (hidRows.length) {
+        html += '<h4 class="sub">숨긴 단지 <i>' + hidRows.length + '</i></h4>' +
+          hidRows.map(function (a) {
+            return '<div class="apt-add-row"><span class="grow"><span class="nm">' + esc(a.name) + '</span>' +
+              '<span class="gu">' + esc(a.gu || a.sd || '') + '</span></span>' +
+              '<button data-apt-restore="' + esc(a.id) + '">복원</button></div>';
+          }).join('');
+      }
+      html += '</div>';
+    } else if (!q) {
+      html += '<div class="apt-empty">단지명·구·동을 검색하면 <b>전국 아파트</b>에서 바로 담을 수 있어요.<br>' +
+        '<span class="tiny">예: 은마 · 래미안 · 목동5단지 · 마래푸</span></div>';
+    }
+    $('#aptAddList').innerHTML = html;
   }
 
   function aptHide(id) {
@@ -4309,6 +4466,16 @@
     if (t.closest('#drApts')) { closeSheet('drawer'); go('apts'); return; }
     if (t.closest('#aptAddBtn')) { aptRenderAdd($('#aptAddSearch') ? $('#aptAddSearch').value : ''); openSheet('aptAdd'); return; }
     if (t.closest('#acAdd')) { aptAddMine(); return; }
+    var favB = t.closest('[data-apt-fav]');
+    if (favB) {
+      var fid = favB.getAttribute('data-apt-fav');
+      aptFavAdd(PLAIN.byId[fid] || APT_IDX.byId[fid] || null);
+      return;
+    }
+    var unfB = t.closest('[data-apt-unfav]');
+    if (unfB) { aptFavRemove(unfB.getAttribute('data-apt-unfav')); return; }
+    var rowB = t.closest('[data-apt-favrow]');
+    if (rowB) { aptFavAdd(APT_IDX.byId[rowB.getAttribute('data-apt-favrow')]); return; }
     var hideB = t.closest('[data-apt-hide]');
     if (hideB) { aptHide(hideB.getAttribute('data-apt-hide')); return; }
     var resB = t.closest('[data-apt-restore]');
@@ -4346,7 +4513,6 @@
   ];
   var MAP_TILE_A = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';                              // 한국어 지명 · 키 불필요
   var MAP_TILE_B = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
-  var OSM_OVERPASS = 'https://overpass-api.de/api/interpreter';
   var KR_BOUNDS = [[33.0, 124.4], [38.65, 131.95]];                                               // 대한민국 전체
   /* ⚙️ 관심 아파트 설정 (2026-12-01 사용자 요청) — 이 기기 localStorage */
   var APT_PREF_KEY = 'pickleOffice.aptPrefs.v1';
@@ -4709,73 +4875,99 @@
     });
   }
 
-  /* ── 일반 아파트 (화면 영역 실시간 로딩 · OpenStreetMap Overpass) ── */
+  /* ── 일반 아파트 (정적 청크 · data/map_chunks) ───────────────────────────
+     · 리치고 일반 단지 데이터를 0.1° 타일 JSON으로 쪼개 둔 것을 화면에 들어온 타일만 fetch
+       → 외부 API CORS·타임아웃 없이 GitHub Pages에서 그대로 동작
+     · 관심 단지는 금색 3단 핀, 일반 단지는 차분한 회색 핀 — 탭하면 ⭐ 관심 아파트 추가 카드 */
+  var PLAIN_T = 0.1;
+  var PLAIN = { idx: null, loadingIdx: null, tiles: {}, busy: {}, n: 0, byId: {}, ctl: 0 };
+  var PLAIN_DIR = 'data/map_chunks/';
+  function plainIdxLoad() {
+    if (PLAIN.idx) return Promise.resolve(PLAIN.idx);
+    if (PLAIN.loadingIdx) return PLAIN.loadingIdx;
+    PLAIN.loadingIdx = fetch(PLAIN_DIR + '_index.json', { cache: 'force-cache' })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function (j) { PLAIN.idx = j || { tiles: {} }; PLAIN.loadingIdx = null; return PLAIN.idx; })
+      .catch(function () { PLAIN.loadingIdx = null; PLAIN.idx = null; throw new Error('plain'); });
+    return PLAIN.loadingIdx;
+  }
+  function plainFetchTile(key) {
+    if (PLAIN.tiles[key]) return Promise.resolve(PLAIN.tiles[key]);
+    if (PLAIN.busy[key]) return PLAIN.busy[key];
+    PLAIN.busy[key] = fetch(PLAIN_DIR + key + '.json', { cache: 'force-cache' })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function (arr) {
+        var rows = (arr || []).map(function (a) {
+          return { id: a[0], name: a[1], sgg: a[2] || '', emd: a[3] || '',
+                   lat: a[4], lng: a[5], p: a[6], hq: a[7] };
+        }).filter(function (p) { return p.id && p.lat && p.lng; });
+        rows.forEach(function (p) { PLAIN.byId[p.id] = p; });
+        PLAIN.tiles[key] = rows; PLAIN.busy[key] = null;
+        return rows;
+      })
+      .catch(function () { PLAIN.tiles[key] = []; PLAIN.busy[key] = null; return []; });
+    return PLAIN.busy[key];
+  }
   function aptMapPlainDone() {
     var el = $('#mapPlainNote');
     if (!el) return;
-    if (MAP.plainState === 'loading') { el.textContent = '주변 아파트 불러오는 중…'; el.className = 'map-plain on'; return; }
-    if (MAP.plainState === 'ok') { el.textContent = '주변 일반 아파트 ' + MAP.plainN + '곳'; el.className = 'map-plain on'; return; }
-    if (MAP.plainState === 'fail') { el.textContent = '주변 일반 아파트는 공개 단지 데이터 서버 응답이 없어 못 불러왔어요'; el.className = 'map-plain on'; return; }
+    if (MAP.plainState === 'loading') { el.textContent = '주변 일반 아파트 불러오는 중…'; el.className = 'map-plain on'; return; }
+    if (MAP.plainState === 'ok') { el.textContent = '주변 일반 아파트 ' + PLAIN.n + '곳 · 단지를 탭하면 ⭐ 관심 추가'; el.className = 'map-plain on'; return; }
+    if (MAP.plainState === 'none') { el.textContent = '이 근처는 일반 단지 정보가 아직 없어요'; el.className = 'map-plain on'; return; }
+    if (MAP.plainState === 'fail') { el.textContent = '일반 아파트 목록을 불러오지 못했어요'; el.className = 'map-plain on'; return; }
     if (MAP.plainState === 'far') { el.textContent = '확대하면 주변 아파트도 함께 보여요'; el.className = 'map-plain on'; return; }
-    if (MAP.plainState === 'off') { el.className = 'map-plain'; return; }
     el.className = 'map-plain';
   }
   function aptMapPlain(want) {
     if (!MAP.plain || !MAP.map) return;
     if (!want) {
-      if (MAP.plainCtl) { try { MAP.plainCtl.abort(); } catch (e) {} MAP.plainCtl = null; }
+      PLAIN.ctl++;
       MAP.plainKey = '';
       try { MAP.plain.clearLayers(); } catch (e) {}
       if (MAP.map.hasLayer(MAP.plain)) MAP.map.removeLayer(MAP.plain);
+      PLAIN.n = 0;
       return;
     }
     if (!APT_PREF.plain) { MAP.plainState = 'off'; aptMapPlainDone(); return; }
-    if (MAP.plainDead) { MAP.plainState = 'fail'; aptMapPlainDone(); return; }
-    var b = MAP.map.getBounds().pad(0.2);
-    var spanLat = b.getNorth() - b.getSouth(), spanLng = b.getEast() - b.getWest();
-    if (spanLat > 0.25 || spanLng > 0.3 || MAP.map.getZoom() < 13) {    // 너무 넓으면 요청하지 않는다
-      MAP.plainState = 'far'; aptMapPlainDone(); return;
-    }
+    var z = MAP.map.getZoom();
+    if (z < 13) { MAP.plainState = 'far'; aptMapPlainDone(); return; }
+    var b = MAP.map.getBounds().pad(0.15);
     var key = [b.getSouth().toFixed(2), b.getWest().toFixed(2), b.getNorth().toFixed(2), b.getEast().toFixed(2)].join(',');
-    if (key === MAP.plainKey) return;
+    if (key === MAP.plainKey && (MAP.plainState === 'ok' || MAP.plainState === 'none')) return;
     MAP.plainKey = key;
-    if (MAP.plainCtl) { try { MAP.plainCtl.abort(); } catch (e) {} }
-    var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-    MAP.plainCtl = ctl;
     MAP.plainState = 'loading'; aptMapPlainDone();
-    var bb = [b.getSouth().toFixed(4), b.getWest().toFixed(4), b.getNorth().toFixed(4), b.getEast().toFixed(4)].join(',');
-    var q = '[out:json][timeout:12];(' +
-      'way["building"="apartments"]["name"](' + bb + ');' +
-      'relation["building"="apartments"]["name"](' + bb + ');' +
-      'way["landuse"="residential"]["name"](' + bb + ');' +
-      ');out center tags 260;';
-    var body = 'data=' + encodeURIComponent(q);
-    fetch(OSM_OVERPASS, {
-      method: 'POST', cache: 'no-store', signal: ctl ? ctl.signal : undefined,
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body
-    }).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
-      .then(function (j) {
-        if (MAP.plainCtl !== ctl) return;
-        var have = aptAll().filter(aptHasGeo);
-        var got = [], seen = {};
-        (j.elements || []).forEach(function (e) {
-          var t = e.tags || {}, c = e.center || {};
-          var nm = t.name;
-          if (!nm || !c.lat || !c.lon) return;
-          if (seen[nm]) return;
-          for (var i = 0; i < have.length; i++) {                 // 이미 관심 단지면 건너뛴다
-            var d = Math.abs(have[i].lat - c.lat) + Math.abs(have[i].lng - c.lon);
-            if (d < 0.0006) return;
-          }
-          seen[nm] = 1;
-          got.push({ name: nm, lat: c.lat, lng: c.lon, tags: t });
+    var seq = ++PLAIN.ctl;
+    plainIdxLoad().then(function (idx) {
+      if (seq !== PLAIN.ctl) return;
+      var tiles = idx.tiles || {};
+      var keys = [];
+      var la0 = Math.floor(b.getSouth() / PLAIN_T), la1 = Math.floor(b.getNorth() / PLAIN_T);
+      var ln0 = Math.floor(b.getWest() / PLAIN_T), ln1 = Math.floor(b.getEast() / PLAIN_T);
+      for (var la = la0; la <= la1 && keys.length < 16; la++) {
+        for (var ln = ln0; ln <= ln1 && keys.length < 16; ln++) {
+          var k = la + '_' + ln;
+          if (tiles[k]) keys.push(k);
+        }
+      }
+      if (!keys.length) { MAP.plainState = 'none'; aptMapPlainDone(); return; }
+      return Promise.all(keys.map(plainFetchTile)).then(function (sets) {
+        if (seq !== PLAIN.ctl) return;
+        var have = {};
+        aptAll().forEach(function (a) { if (APT.hidden.indexOf(a.id) < 0) have[a.id] = 1; });
+        var seen = {}, list = [];
+        sets.forEach(function (rows) {
+          (rows || []).forEach(function (p) {
+            if (have[p.id] || seen[p.id]) return;      // 이미 관심 단지면 일반 핀은 그리지 않는다
+            seen[p.id] = 1; list.push(p);
+          });
         });
-        got = got.slice(0, 160);
-        MAP.plainN = got.length;
-        MAP.plainState = 'ok'; aptMapPlainDone();
+        if (list.length > 400) list = list.slice(0, 400);
+        PLAIN.n = list.length;
+        MAP.plainState = list.length ? 'ok' : 'none';
+        aptMapPlainDone();
         try { MAP.plain.clearLayers(); } catch (e) {}
         if (!MAP.map.hasLayer(MAP.plain)) MAP.plain.addTo(MAP.map);
-        var ms = got.map(function (p) {
+        var ms = list.map(function (p) {
           var icon = L.divIcon({
             className: 'ppin-wrap',
             html: '<i></i><span>' + esc(p.name) + '</span>',
@@ -4787,13 +4979,12 @@
           return m;
         });
         try { MAP.plain.addLayers(ms); } catch (e) {}
-      })
-      .catch(function () {
-        if (MAP.plainCtl !== ctl) return;
-        MAP.plainKey = '';
-        MAP.plainDead = true;                 // 공개 데이터 서버가 응답하지 않으면 이번 세션은 그만 시도
-        MAP.plainState = 'fail'; aptMapPlainDone();
       });
+    }).catch(function () {
+      if (seq !== PLAIN.ctl) return;
+      MAP.plainKey = '';
+      MAP.plainState = 'fail'; aptMapPlainDone();
+    });
   }
 
   /* 선택한 단지를 클러스터에서 떼어 맨 위에 세운다(어느 줌에서도 보이게) */
@@ -4851,29 +5042,36 @@
       '<div class="mc-rh"><span>평형</span><span>' + (jm ? '전세 호가' : '최저 호가') + '</span><span>' + (jm ? '전세 실거래' : '실거래가') + '</span><span></span></div>' +
       rows +
       (extra > 0 ? '<div class="mc-more">외 ' + extra + '개 평형은 아래 목록에서 볼 수 있어요</div>' : '') +
+      '<button class="mc-fav on" type="button" data-apt-unfav="' + esc(a.id) + '">★ 관심 아파트 해제</button>' +
       '<div class="mc-acts">' +
         '<button class="mc-b go" type="button" data-apt-trade="' + esc(a.id) + '" data-apt-p="' + (ts[0] ? ts[0].p : '') + '">실거래 전체 보기</button>' +
         '<button class="mc-b" type="button" data-apt-map-zoom="' + esc(a.id) + '">확대</button>' +
       '</div>';
     box.classList.add('on');
   }
-  /* 일반 아파트 카드 — 시세는 리치고·네이버에서 이어 본다 */
+  /* 일반 아파트 카드 — 단지명·주소·대표 호가를 보여 주고 ⭐ 관심 아파트 추가 버튼을 크게 둔다 */
   function aptMapPlainCard(p) {
     var box = $('#mapCard');
     if (!box) return;
     MAP.card = null;
     var nm = encodeURIComponent(p.name);
+    var meta = [p.sgg, p.emd].filter(Boolean).join(' ');
+    var pi = (p.p ? p.p + '평' : '') + (p.hq != null ? (p.p ? ' · ' : '') + '최저 호가 ' + aptYo(p.hq) : '');
+    var fav = aptIsFav(p.id);
     box.innerHTML =
       '<div class="mc-h"><b>' + esc(p.name) + '</b><span class="b plain">일반 단지</span>' +
         '<button class="mc-x" id="mcClose" type="button" aria-label="요약 닫기">✕</button></div>' +
-      '<div class="mc-s">내 관심 단지가 아니에요 · 호가·실거래가는 리치고에서 이어서 볼 수 있어요</div>' +
+      '<div class="mc-s">' + esc(meta) + (pi ? ' · ' + esc(pi) : '') + '</div>' +
+      (fav
+        ? '<button class="mc-fav on" type="button" data-apt-unfav="' + esc(p.id) + '">★ 관심 아파트 해제</button>'
+        : '<button class="mc-fav" type="button" data-apt-fav="' + esc(p.id) + '">⭐ 관심 아파트 추가</button>') +
       '<div class="mc-acts">' +
-        '<a class="mc-b go" href="https://m.richgo.ai/search?keyword=' + nm + '" target="_blank" rel="noopener">리치고에서 보기</a>' +
+        '<a class="mc-b go" href="https://m.richgo.ai/realty/danji/' + encodeURIComponent(p.id) + '" target="_blank" rel="noopener">리치고에서 보기</a>' +
         '<a class="mc-b" href="https://search.naver.com/search.naver?query=' + encodeURIComponent(p.name + ' 아파트 시세') + '" target="_blank" rel="noopener">네이버 시세</a>' +
       '</div>' +
       '<div class="mc-acts"><a class="mc-b" href="https://map.kakao.com/?q=' + nm + '" target="_blank" rel="noopener">카카오맵</a></div>';
     box.classList.add('on');
-    if (MAP.map) { try { MAP.map.panInside([p.lat, p.lng], { paddingTopLeft: [24, 104], paddingBottomRight: [24, 240] }); } catch (e) {} }
+    if (MAP.map) { try { MAP.map.panInside([p.lat, p.lng], { paddingTopLeft: [24, 104], paddingBottomRight: [24, 300] }); } catch (e) {} }
   }
 
   function aptMapPick(id) {
@@ -4992,7 +5190,7 @@
       APT.loaded = false; APT.data = null;
       $('#aptTable').innerHTML = '<div class="apt-empty">새로 불러오는 중…</div>';
       aptEnsure();
-      if (MAP.map) { MAP.plainKey = ''; MAP.plainDead = false; }
+      if (MAP.map) { MAP.plainKey = ''; }
       toast('관심 아파트 데이터를 다시 불러왔어요');
       closeSheet('aptSet');
       return;

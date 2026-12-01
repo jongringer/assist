@@ -1173,6 +1173,22 @@ body.voice-on .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
 .apt-add-row{display:flex;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px solid #F4EDDF}
 .apt-add-row .nm{flex:1;min-width:0;font-size:13px;font-weight:800;color:#3E3A33;letter-spacing:-0.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .apt-add-row .gu{font-size:10.5px;font-weight:800;color:#A79F8D;flex:none}
+.apt-add-row .grow{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.apt-add-row .grow .nm{flex:none;font-size:13px;font-weight:800;color:#3E3A33;letter-spacing:-0.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.apt-add-row .grow .gu{flex:none;font-size:10.5px;font-weight:700;color:#A79F8D;letter-spacing:-0.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.apt-add-row button.add{border-color:#5F813D;background:#6E9448;color:#fff}
+.apt-add-row button.done{border-color:#E7D6B4;background:#F7EEDC;color:#A28B5C}
+.apt-add-sec{margin:0 0 14px}
+.apt-add-sec h4{margin:2px 0 4px;font-size:12px;font-weight:800;color:#8B8474;letter-spacing:-0.3px;display:flex;align-items:center;gap:6px}
+.apt-add-sec h4 i{font-style:normal;font-size:10px;font-weight:700;color:#B8AF9C}
+.apt-add-sec h4.sub{margin-top:14px}
+.apt-empty.small{padding:6px 2px;font-size:11.5px}
+.mc-fav{display:block;width:100%;margin:11px 0 8px;height:46px;border-radius:13px;cursor:pointer;
+  border:1px solid #D9B96E;background:linear-gradient(180deg,#FDF0CF,#F3DCA2);color:#6B4A10;
+  font-size:15px;font-weight:800;letter-spacing:-0.4px;
+  box-shadow:0 3px 10px rgba(190,160,90,.22)}
+.mc-fav:active{transform:scale(.985)}
+.mc-fav.on{border-color:#E3D7C0;background:#FBF7EF;color:#8A6A2A;box-shadow:none;font-size:14px}
 .apt-add-row button{flex:none;height:26px;padding:0 10px;border-radius:9px;border:1px solid #DFE7CF;background:#EDF2E1;color:#4C6B2E;font-size:11px;font-weight:800;cursor:pointer}
 .apt-add-row button.on{border-color:#E7D6B4;background:#F7EEDC;color:#A28B5C}
 .apt-add-custom{margin-top:14px;padding-top:12px;border-top:1px solid #EFE7D8}
