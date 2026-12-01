@@ -5230,8 +5230,9 @@
       var lat = o.la / o.n, lng = o.ln / o.n;
       var label = mode === 'sido' ? o.k : String(o.k).split(' ').pop();
       var sz = o.n >= 12 ? 62 : o.n >= 6 ? 56 : o.n >= 3 ? 50 : 46;
+      var bw = MAP.map.getContainer().clientWidth, bh = MAP.map.getContainer().clientHeight;
       var pt = MAP.map.project([lng, lat]);
-      for (var guard = 0; guard < 12; guard++) {
+      for (var guard = 0; guard < 24; guard++) {
         var hit = null;
         for (var i = 0; i < placed.length; i++) {
           var dx = placed[i].pt.x - pt.x, dy = placed[i].pt.y - pt.y;
@@ -5240,12 +5241,11 @@
         }
         if (!hit) break;
         var len = hit.d || 1;
-        var need = (hit.r + sz) * 0.54 - hit.d + 3;
+        var need = (hit.r + sz) * 0.54 - hit.d + 4;
         pt = { x: pt.x + hit.dx / len * need, y: pt.y + hit.dy / len * need };
+        pt.x = Math.max(sz / 2 + 8, Math.min(bw - sz / 2 - 8, pt.x));
+        pt.y = Math.max(sz / 2 + 10, Math.min(bh - sz / 2 - 30, pt.y));
       }
-      var bw = MAP.map.getContainer().clientWidth, bh = MAP.map.getContainer().clientHeight;
-      pt = { x: Math.max(sz / 2 + 8, Math.min(bw - sz / 2 - 8, pt.x)),
-             y: Math.max(sz / 2 + 10, Math.min(bh - sz / 2 - 30, pt.y)) };
       placed.push({ pt: pt, r: sz });
       var ll = MAP.map.unproject([pt.x, pt.y]);
       var cls = aptPctCls(pct);
