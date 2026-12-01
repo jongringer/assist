@@ -121,8 +121,9 @@ html.fs-xl{zoom:1.16}
 .status{
   background:#fff;border:1px solid #F4EDDF;border-radius:22px;
   padding:12px 4px 10px;margin-top:2px;
-  /* 2026-12-01 사용자 요청: 속보 줄이 길어야 하니 3번째 '브리핑' 칸만 넓게, 근무·날씨는 잘리지 않을 만큼 */
-  display:grid;grid-template-columns:1fr 0.66fr 2.25fr 1fr;
+  /* 2026-12-01 사용자 요청: 칸 순서를 종합·근무·날씨·브리핑으로 바꾸고, 속보 줄이 길어야 하니
+     맨 끝 '브리핑' 칸만 넓게. 근무·날씨는 잘리지 않을 만큼만. */
+  display:grid;grid-template-columns:1fr 0.66fr 0.92fr 2.3fr;
   box-shadow:0 8px 22px rgba(183,167,135,.13);
 }
 .st{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;cursor:pointer;border-radius:15px;transition:transform .12s ease}
@@ -135,6 +136,8 @@ a.st{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .st small{font-size:11px;color:var(--muted);letter-spacing:-0.1px;margin-top:-2px;font-weight:700;white-space:nowrap}
 .st.st-kospi small{font-size:11.5px;letter-spacing:-0.3px;font-weight:800}
 .st.st-wx small{font-size:10.5px;letter-spacing:-0.4px;font-weight:800;max-width:100%;padding:0 2px;overflow:hidden;text-overflow:ellipsis}
+/* 근무 칸 — '일근+야근대근'처럼 길어도 잘리지 않게 두 줄까지 접어 보여 준다 */
+.st.st-shift small{font-size:9.5px;line-height:1.22;letter-spacing:-0.4px;white-space:normal;word-break:keep-all;max-width:100%;padding:0 1px}
 .st.st-wx .ic svg{width:22px;height:22px}
 .st.st-kospi small span{font-weight:900}
 .ic-green{background:#DDEBCB;color:#4E7A2C}
@@ -280,6 +283,15 @@ a.st{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .badge.비번{background:#E7F0DA;color:#52722F}
 .badge.일근대근{background:#FAE0DC;color:#A3423A}
 .badge.일근휴가{background:#DDF0DC;color:#3D7A45}
+/* 2026-12-01: 날짜별 근무를 직접 고칠 수 있게 되면서 '일근+야근대근'처럼 임의 조합이 온다.
+   글자를 클래스로 쓰지 않고 성격(대근=빨강·휴가=초록·야근=주황·조근=보라·비번=연두)으로 색을 준다. */
+.badge.tone-day{background:#DCE9F8;color:#2F5E96}
+.badge.tone-night{background:#FBE6C4;color:#94641A}
+.badge.tone-early{background:#E6DEFA;color:#64459B}
+.badge.tone-off{background:#E7F0DA;color:#52722F}
+.badge.tone-ot{background:#FAE0DC;color:#A3423A}
+.badge.tone-vac{background:#DDF0DC;color:#3D7A45}
+.badge.tone-etc{background:#EFE9DC;color:#6C6455}
 .today-card .al{font-size:12.5px;color:#6F6656;font-weight:700}
 .today-card .sub{margin-top:6px;font-size:11.5px;color:#8A8375;line-height:1.45}
 
@@ -298,6 +310,84 @@ a.st{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .shift-day .d i{display:block;font-style:normal;font-size:10px;color:var(--muted);font-weight:600}
 .shift-day .t{margin-left:auto;font-size:12px;color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
 .shift-day.is-today{background:#FCF7EC;border-radius:12px;padding:9px 8px;margin:0 -8px}
+.shift-day[data-cal]{cursor:pointer}
+.shift-day[data-cal]:active{background:#FBF3E3;border-radius:12px}
+
+/* ── 달력(월 격자) + 날짜별 근무 수정 (2026-12-01) ───────────────
+   사용자 지시: "캘린더에서 근무표는 근무표 열기하면 나오는 근무를 반영해야지. 수정할 수 있게도 해줘.
+   일근+야근대근 이럴 수 있거든." — 날짜를 누르면 그날 근무를 고치는 시트가 열린다. */
+.cal-nav{display:flex;align-items:center;gap:5px}
+.cal-nav b{font-size:12.5px;font-weight:800;letter-spacing:-0.3px;color:#5C5648;min-width:76px;text-align:center}
+.cal-nav button{
+  width:26px;height:26px;border:0;border-radius:9px;background:#F4EDDF;color:#7C7566;
+  font-size:14px;font-weight:800;line-height:1;cursor:pointer;display:grid;place-items:center;
+}
+.cal-nav button:active{background:#EDE3D0}
+.cal-nav .cal-today{width:auto;padding:0 8px;font-size:10.5px;font-weight:800;letter-spacing:-0.2px}
+.cal-wd{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:0 0 4px}
+.cal-wd span{text-align:center;font-size:10px;font-weight:800;color:#A79E8B}
+.cal-wd span.sun{color:#C68074}
+.cal-wd span.sat{color:#7C93B8}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cal-cell{
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  min-height:46px;padding:3px 1px;border:1px solid transparent;border-radius:11px;
+  background:#FCF9F2;cursor:pointer;font:inherit;color:inherit;
+}
+.cal-cell.empty{background:none;cursor:default}
+.cal-cell:active{transform:scale(.96)}
+.cal-cell b{font-size:12px;font-weight:800;letter-spacing:-0.3px;line-height:1.15;color:#5C5648;font-variant-numeric:tabular-nums}
+.cal-cell.sun b{color:#B4695D}
+.cal-cell.sat b{color:#6A82A8}
+.cal-cell i{
+  display:block;font-style:normal;font-size:9px;font-weight:800;letter-spacing:-0.3px;line-height:1.15;
+  padding:1px 3px;border-radius:6px;max-width:100%;overflow:hidden;white-space:nowrap;
+}
+.cal-cell.tone-day i{background:#DCE9F8;color:#2F5E96}
+.cal-cell.tone-night i{background:#FBE6C4;color:#94641A}
+.cal-cell.tone-early i{background:#E6DEFA;color:#64459B}
+.cal-cell.tone-off i{background:#E7F0DA;color:#52722F}
+.cal-cell.tone-ot i{background:#FAE0DC;color:#A3423A}
+.cal-cell.tone-vac i{background:#DDF0DC;color:#3D7A45}
+.cal-cell.tone-etc i{background:#EFE9DC;color:#6C6455}
+.cal-cell.is-today{border-color:#C9A94E;box-shadow:0 2px 7px rgba(190,160,80,.22)}
+.cal-cell.is-today b{color:#8A6A18}
+.cal-cell.is-sel{outline:2px solid #8FAE6E;outline-offset:-1px}
+.cal-hint{margin:9px 2px 0;font-size:10.5px;color:#A29A88;line-height:1.5}
+
+/* 근무 수정 sheet */
+.se-cur{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:6px 0 2px;background:#F4EBDC;border-radius:15px;padding:11px 12px}
+.se-cur .al{font-size:12px;font-weight:700;color:#6F6656}
+.se-cur .src{margin-left:auto;font-size:10.5px;font-weight:800;color:#9C8E71}
+.se-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.se-chip{
+  border:1px solid #E9E0CC;background:#FFFDF9;border-radius:11px;padding:9px 2px;cursor:pointer;
+  font-size:11.5px;font-weight:800;letter-spacing:-0.4px;color:#5C5648;
+}
+.se-chip.on{border-color:#8FAE6E;background:#F2F7EA;color:#3F6B2C;box-shadow:0 2px 7px rgba(120,150,90,.18)}
+.se-chip.tone-ot{color:#A3423A}
+.se-chip.tone-vac{color:#3D7A45}
+.se-combo{background:#FBF5E9;border:1px solid #F1E7D2;border-radius:15px;padding:10px 11px}
+.se-combo .lbl{display:block;font-size:10px;font-weight:800;color:#A1987F}
+.se-combo .row{display:flex;gap:5px;flex-wrap:wrap;margin:5px 0 0}
+.se-combo .row button{
+  border:1px solid #E9E0CC;background:#FFFDF9;border-radius:9px;padding:6px 9px;cursor:pointer;
+  font-size:11px;font-weight:800;letter-spacing:-0.4px;color:#5C5648;
+}
+.se-combo .row button.on{border-color:#8FAE6E;background:#F2F7EA;color:#3F6B2C}
+.se-prev{display:flex;align-items:center;gap:7px;margin-top:9px}
+.se-prev .pv{font-size:11px;color:#8A8375;font-weight:700}
+.se-input{display:flex;gap:6px}
+.se-input input{
+  flex:1;min-width:0;border:1px solid #E9E0CC;background:#FFFDF9;border-radius:11px;
+  padding:10px 11px;font:inherit;font-size:13px;font-weight:700;letter-spacing:-0.3px;color:#4E4A3E;
+}
+.se-input button{
+  flex:none;border:0;border-radius:11px;padding:0 14px;background:#EEF3E2;color:#456B2C;
+  font-size:12.5px;font-weight:800;cursor:pointer;
+}
+.se-input button:active{filter:brightness(.96)}
+.se-note{margin:10px 2px 0;font-size:10.5px;color:#A29A88;line-height:1.55}
 
 .upcoming{display:flex;flex-direction:column;gap:0}
 .uc{display:flex;gap:9px;padding:9px 0;border-top:1px solid #F5EEE1}
@@ -853,13 +943,14 @@ body.voice-on .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
   perspective:130px;perspective-origin:50% 50%;
 }
 .st.st-news .nw.ctr{text-align:center}
-.st.st-news .nw.scroll{
-  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12px,#000 calc(100% - 12px),transparent 100%);
-  mask-image:linear-gradient(90deg,transparent 0,#000 12px,#000 calc(100% - 12px),transparent 100%);
+/* 2026-12-01 사용자 요청: "양옆 흐린 디졸브 말고 딱 끊어서 글자 나오게"
+   → 좌우 mask/그라데이션을 걷어 내고 overflow:hidden 경계에서 글자가 딱 끊기게 둔다. */
+.st.st-news .nw{
+  -webkit-mask-image:none;mask-image:none;
 }
 .st.st-news .nw-ln{
   display:block;height:1.5em;line-height:1.5em;text-align:inherit;
-  transform-origin:50% 50%;backface-visibility:hidden;will-change:transform,opacity;
+  will-change:transform;
 }
 .st.st-news .nw-tx{display:inline-block;white-space:nowrap;will-change:transform}
 .st{min-width:0}   /* nowrap 속보 줄이 칸 폭을 밀어내지 않게(그리드 fr 유지) */

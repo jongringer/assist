@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=54">
+<link rel="stylesheet" href="css/style.css?v=55">
 </head>
 <body>
 
@@ -75,6 +75,19 @@
     <!-- 캘린더 -->
     <section class="view" data-view="calendar">
       <div id="todayCard"></div>
+      <!-- 2026-12-01 사용자 지시: 캘린더도 근무표 열기와 같은 근무를 보여 주고, 날짜를 눌러 고칠 수 있게 -->
+      <div class="sec" id="monthSec">
+        <div class="sec-head">
+          <h3>달력</h3>
+          <span class="cal-nav">
+            <button type="button" id="calPrev" aria-label="이전 달">‹</button>
+            <b id="calMonth"></b>
+            <button type="button" id="calNext" aria-label="다음 달">›</button>
+            <button type="button" class="cal-today" id="calToday">오늘</button>
+          </span>
+        </div>
+        <div class="panel" id="calPanel"></div>
+      </div>
       <div class="sec" id="alarmSec">
         <div class="sec-head"><h3>알람</h3><span>근무</span></div>
         <div class="panel" id="alarmPanel"></div>
@@ -298,6 +311,20 @@
   </div>
 </div>
 
+<!-- 근무 수정 sheet (2026-12-01) -->
+<div class="ov" id="shiftEdit">
+  <div class="mask" data-close="shiftEdit"></div>
+  <div class="sheet-panel">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <h3>근무 수정</h3>
+      <span class="sub" id="seDate"></span>
+      <button class="close-x" data-close="shiftEdit" aria-label="닫기">✕</button>
+    </div>
+    <div id="seBody"></div>
+  </div>
+</div>
+
 <!-- 교육 sheet -->
 <div class="ov" id="edu">
   <div class="mask" data-close="edu"></div>
@@ -439,7 +466,7 @@
       <div><b>홈 화면에 앱 설치</b><span>크롬 → 오른쪽 위 메뉴 → 앱 설치</span></div>
     </button>
 
-    <p class="tiny muted" style="margin:14px 2px 0;line-height:1.6">피클 비서실 v50 · 할 일과 메모는 이 기기에만 저장됩니다.</p>
+    <p class="tiny muted" style="margin:14px 2px 0;line-height:1.6">피클 비서실 v51 · 할 일과 메모는 이 기기에만 저장됩니다.</p>
   </div>
 </div>
 
@@ -452,6 +479,6 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="js/app.js?v=51"></script>
+<script src="js/app.js?v=52"></script>
 </body>
 </html>

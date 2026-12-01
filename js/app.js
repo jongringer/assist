@@ -95,17 +95,143 @@
     t._tm = setTimeout(function () { t.classList.remove('on'); }, ms || 2000);
   }
 
+  /* ── 근무표 값 저장소 ─────────────────────────
+     2026-12-01 사용자 지시: "캘린더에서 근무표는 근무표 열기하면 나오는 근무를 반영해야지.
+     수정할 수 있게도 해줘. 일근+야근대근 이럴 수 있거든."
+     · 순서: 이 기기에서 날짜별로 직접 고친 값 → 오늘 근무 직접 지정(환경설정) →
+             근무표 열기(kbs-4shift-5855, shiftalarm)의 변경 내역 → 4조 3교대 계산
+     · 고친 값과 받아 둔 근무표는 localStorage에 남아 새로고침·앱 재실행 뒤에도 그대로다. */
+  var SHIFT_OVR_KEY = 'pickleOffice.shiftOverrides.v1';
+  var SHIFT_MASTER_KEY = 'pickleOffice.shiftMaster.v1';
+  var SHIFT_MASTER_URLS = [
+    'https://kbs-4shift-5855.surge.sh/master-shifts.json',
+    'https://raw.githubusercontent.com/jongringer/shiftalarm/main/master-shifts.json'
+  ];
+  var SHIFT_OVR = {};                                            // { 'YYYY-MM-DD': '일근+야근대근' }
+  var SHIFT_MASTER = { version: '', updatedAt: '', overrides: {}, fetchedAt: 0 };
+  (function loadShiftStores() {
+    try {
+      var a = JSON.parse(localStorage.getItem(SHIFT_OVR_KEY) || '{}');
+      if (a && typeof a === 'object') SHIFT_OVR = a;
+    } catch (e) {}
+    try {
+      var b = JSON.parse(localStorage.getItem(SHIFT_MASTER_KEY) || '{}');
+      if (b && b.overrides && typeof b.overrides === 'object') {
+        SHIFT_MASTER.version = b.version || '';
+        SHIFT_MASTER.updatedAt = b.updatedAt || '';
+        SHIFT_MASTER.overrides = b.overrides;
+        SHIFT_MASTER.fetchedAt = b.fetchedAt || 0;
+      }
+    } catch (e) {}
+  })();
+  function saveShiftOvr() { try { localStorage.setItem(SHIFT_OVR_KEY, JSON.stringify(SHIFT_OVR)); } catch (e) {} }
+  function saveShiftMaster() {
+    try { localStorage.setItem(SHIFT_MASTER_KEY, JSON.stringify(SHIFT_MASTER)); } catch (e) {}
+  }
+  /* 날짜별 근무 직접 지정 — 빈 값이면 '자동'으로 되돌린다(= 근무표 값) */
+  function shiftSetOvr(dateStr, val) {
+    if (!dateStr) return;
+    var v = String(val == null ? '' : val).replace(/\s*\+\s*/g, '+').replace(/\s+/g, ' ').trim();
+    if (!v || v === '자동' || v === 'auto') delete SHIFT_OVR[dateStr];
+    else SHIFT_OVR[dateStr] = v;
+    saveShiftOvr();
+  }
+
   /* ── 근무표 (4조 3교대) ──────────────────────── */
   function shiftOf(dateStr) {
-    if (PREFS.shift && PREFS.shift.date === dateStr) return PREFS.shift.value;
-    var s = data.shifts;
-    if (s.overrides && s.overrides[dateStr]) return s.overrides[dateStr];
+    if (SHIFT_OVR[dateStr]) return SHIFT_OVR[dateStr];                                  // 날짜별 직접 고침
+    if (PREFS.shift && PREFS.shift.date === dateStr) return PREFS.shift.value;           // 오늘 근무 직접 지정
+    if (SHIFT_MASTER.overrides[dateStr]) return SHIFT_MASTER.overrides[dateStr];          // 근무표 열기 최신 값
+    var s = data && data.shifts;
+    if (!s) return '비번';
+    if (s.overrides && s.overrides[dateStr]) return String(s.overrides[dateStr]);
     var diff = dayDiff(dateStr, s.baseDate);
     var idx = ((s.baseShiftIndex + diff) % 4 + 4) % 4;
     return s.pattern[idx];
   }
-  function alarmOf(shift) { return (data.shifts.alarmTimes && data.shifts.alarmTimes[shift]) || ''; }
-  function shiftBadge(shift) { return '<span class="badge ' + esc(shift) + '">' + esc(shift) + '</span>'; }
+  /* 근무 이름의 '성격' — 임의 조합('일근+야근대근')에도 색을 주기 위해 글자를 클래스로 쓰지 않는다 */
+  function shiftTone(s) {
+    s = String(s == null ? '' : s);
+    if (/대근/.test(s)) return 'tone-ot';
+    if (/휴가|휴무/.test(s)) return 'tone-vac';
+    if (/^야근/.test(s)) return 'tone-night';
+    if (/^조근/.test(s)) return 'tone-early';
+    if (/^비번/.test(s)) return 'tone-off';
+    if (/^일근/.test(s)) return 'tone-day';
+    return 'tone-etc';
+  }
+  function shiftBadge(shift) {
+    var s = String(shift == null ? '' : shift).trim() || '비번';
+    return '<span class="badge ' + shiftTone(s) + '" title="' + esc(s) + '">' + esc(s) + '</span>';
+  }
+  /* 달력 칸에 들어갈 짧은 이름 — 일근대근 → 일+대, 일근+야근대근 → 일+야+대 */
+  var SHIFT_SHORT = {
+    '일근': '일', '야근': '야', '조근': '조', '비번': '비',
+    '일근대근': '일+대', '야근대근': '야+대', '조근대근': '조+대',
+    '일근휴가': '일휴', '야근휴가': '야휴', '조근휴가': '조휴', '휴가': '휴', '휴무': '휴'
+  };
+  function shortShift(s) {
+    return String(s == null ? '' : s).split('+').map(function (p) {
+      p = p.trim();
+      if (!p) return '';
+      if (SHIFT_SHORT[p]) return SHIFT_SHORT[p];
+      var m = p.match(/^(일근|야근|조근)(대근|휴가)$/);
+      if (m) return SHIFT_SHORT[m[1]] + (m[2] === '대근' ? '+대' : '휴');
+      return p.slice(0, 3);
+    }).filter(Boolean).join('+');
+  }
+  /* 근무 이름에 맞는 알람 — '일근+야근대근'은 두 근무 중 이른 쪽(일근 06:00)을 알람으로 본다.
+     휴가만 있는 날은 알람 없음. */
+  function alarmOf(shift) {
+    var t = (data && data.shifts && data.shifts.alarmTimes) || {};
+    var s = String(shift == null ? '' : shift).trim();
+    if (!s) return '';
+    if (t[s] != null) return t[s];
+    var best = '';
+    s.split('+').forEach(function (p) {
+      p = p.trim();
+      if (!p) return;
+      var v = '';
+      if (t[p] != null) v = t[p];
+      else if (!/휴가/.test(p) && !/^비번/.test(p)) {
+        var m = p.match(/^(일근|야근|조근)/);
+        if (m && t[m[1]] != null) v = t[m[1]];
+      }
+      if (v && (!best || v < best)) best = v;
+    });
+    return best;
+  }
+  /* 근무표 열기(master-shifts.json) 값 반영 — 버전·갱신 시각까지 남겨 화면에 보여 준다 */
+  function shiftMasterApply(j) {
+    if (!j || !j.overrides || typeof j.overrides !== 'object') return false;
+    var o = {};
+    Object.keys(j.overrides).forEach(function (k) {
+      var v = j.overrides[k];
+      var t = (v && typeof v === 'object') ? v.shiftType : v;
+      if (t) o[k] = String(t).trim();
+    });
+    SHIFT_MASTER.version = j.version || SHIFT_MASTER.version;
+    SHIFT_MASTER.updatedAt = j.updatedAt || SHIFT_MASTER.updatedAt;
+    SHIFT_MASTER.overrides = o;
+    SHIFT_MASTER.fetchedAt = Date.now();
+    saveShiftMaster();
+    return true;
+  }
+  function shiftMasterSync() {
+    var i = 0;
+    function next() {
+      if (i >= SHIFT_MASTER_URLS.length) return;
+      var url = SHIFT_MASTER_URLS[i++] + (SHIFT_MASTER_URLS[i - 1].indexOf('?') < 0 ? '?t=' : '&t=') + Date.now();
+      withTimeout(fetch(url, { cache: 'no-store' }), 6000)
+        .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+        .then(function (j) {
+          if (!shiftMasterApply(j)) { next(); return; }
+          if (data) renderAll();                    // 근무표에 바뀐 날이 있으면 화면에 바로 반영
+        })
+        .catch(function () { next(); });
+    }
+    next();
+  }
 
   // 오늘 이후 다음 알람 (지금 시각 이후 가장 가까운 알람)
   function nextAlarm() {
@@ -820,10 +946,12 @@
       : '오늘 시황 ' + (mrow ? '<span class="' + pctClass(mrow.pct) + '">' + pctText(mrow.pct) + '</span>' : '');
     var cells = [
       { ic: ICON.sigma, tone: 'ic-green', main: '종합', sub: mkSub, act: 'market', cls: 'st-kospi' },
-      { ic: ICON.cal, tone: 'ic-blue', main: '근무', sub: esc(todayShift), act: 'shift' },
-      { ic: ICON.brief, tone: 'ic-yellow', main: '브리핑', sub: '<span class="nw-slot"></span>', act: 'brief', cls: 'st-news' },
+      { ic: ICON.cal, tone: 'ic-blue', main: '근무', sub: esc(todayShift), act: 'shift', cls: 'st-shift' },
+      /* 2026-12-01 사용자 요청: "날씨와 브리핑 순서를 바꾸자. 끝에서 밀고 들어오는 효과가 좋겠어."
+         → 종합 · 근무 · 날씨 · 브리핑 (속보 칸이 맨 오른쪽 끝) */
       { ic: wxIconHtml(), tone: 'ic-purple', main: '날씨', sub: wxBadgeText(), act: 'weather', cls: 'st-wx', tip: wxTip(),
-        href: wxUrl(wxInstantPlace()) }   // <a href>로 미리 세팅 → 누르는 순간 기다릴 것 없이 바로 열림
+        href: wxUrl(wxInstantPlace()) },   // <a href>로 미리 세팅 → 누르는 순간 기다릴 것 없이 바로 열림
+      { ic: ICON.brief, tone: 'ic-yellow', main: '브리핑', sub: '<span class="nw-slot"></span>', act: 'brief', cls: 'st-news' }
     ];
     $('#status').innerHTML = cells.map(function (c) {
       var tag = c.href ? 'a' : 'div';
@@ -1094,11 +1222,16 @@
        미터기처럼 5초마다 딸깍 딸깍 넘겨줘"
                    ② "양옆 근무랑 날씨 안겹칠 크기로 최대한 길게. 넘어가는건 스크롤 처리.
        스크롤 끝나면 뒤집어지는 효과. 속보는 3개 정도만 반복. 최신 주요 속보로"
+                   ③ "날씨와 브리핑 순서를 바꾸자. 끝에서 밀고 들어오는 효과가 좋겠어."
+                      "속보 스크롤 왼쪽 정확히 시작문구에서 멈춰서 2초 정도 후 옆으로 스크롤.
+                       양옆 흐린 디졸브 말고 딱 끊어서 글자 나오게"
      · 목록: KBS 실시간 속보 API 1순위, 실패·로딩 전엔 data.json의 kbsNews — 최신 3개만 순환.
-     · 동작: 제목이 칸보다 길면 가로로 끝까지 천천히 스크롤 → 잠깐 멈춤 → rotateX로 탁 뒤집혀 다음 속보.
-             짧으면 약 4.2초 보여 주고 뒤집는다.
-     · 뱃지 칸 폭은 .status 그리드에서 3번째 칸만 넓게(양옆 근무·날씨는 잘리지 않을 만큼) 잡았다. */
-  var NW = { i: 0, timer: null, el: null, running: false };
+     · 동작: 다음 속보가 칸 오른쪽 끝에서 밀고 들어와 왼쪽 시작 문구에 딱 붙어 2초 정지
+             → 제목이 칸보다 길면 끝까지 천천히 스크롤 → 잠깐 멈춤 → 또 다음 속보가 끝에서 들어온다.
+             짧으면 2초 정지 뒤 약 4.6초 보여 주고 다음으로 넘어간다.
+     · 좌우 흐린 디졸브(mask) 없이 overflow:hidden 경계에서 글자가 딱 끊긴다.
+     · 칸 순서는 종합 · 근무 · 날씨 · 브리핑 — 속보 칸이 맨 오른쪽 끝(넓은 칸)이다. */
+  var NW = { i: 0, timer: null, el: null, running: false, hold: 2000, slide: 420 };
   function newsList() {
     var arr = (KBS.items && KBS.items.length) ? KBS.items : ((data && data.kbsNews) || []);
     var out = [];
@@ -1112,7 +1245,6 @@
   function nwAt(ms, fn) { clearTimeout(NW.timer); NW.timer = setTimeout(fn, ms); }
   function nwBox() { return NW.el && document.body.contains(NW.el) ? NW.el : null; }
   function nwTx() { return NW.el ? NW.el.querySelector('.nw-tx') : null; }
-  function nwLine() { return NW.el ? NW.el.querySelector('.nw-ln') : null; }
   function nwSetText(t) {
     var tx = nwTx();
     if (!tx) return;
@@ -1123,7 +1255,7 @@
     tx.textContent = t;
   }
   /* 뱃지 칸 안에 속보 줄을 끼워 넣는다. #status는 30초마다 다시 그려지므로
-     같은 노드(NW.el)를 새 칸으로 옮겨 넣어 스크롤·뒤집기가 끊기지 않게 한다. */
+     같은 노드(NW.el)를 새 칸으로 옮겨 넣어 스크롤·밀어 넣기가 끊기지 않게 한다. */
   function nwMount(slot) {
     if (!slot) return;
     if (!NW.el) {
@@ -1136,67 +1268,52 @@
       nwSetText(list.length ? list[NW.i] : '속보 불러오는 중');
     }
     slot.appendChild(NW.el);
-    if (!NW.running) { NW.running = true; nwAt(900, nwCycle); }
+    if (!NW.running) { NW.running = true; nwAt(NW.hold, nwScroll); }
   }
   function paintNews() {
     if (!NW.el) return;
     var list = newsList();
     if (!list.length) return;
     NW.i = 0;
-    var ln = nwLine();
-    if (ln) {
-      ln.style.transition = 'none';
-      ln.style.transform = 'none';
-      ln.style.opacity = '1';
-    }
     if (nwBox()) nwSetText(list[0]);
     NW.running = true;
-    nwAt(900, nwCycle);
+    nwAt(NW.hold, nwScroll);                  // 첫 속보도 시작 문구에서 2초 정지
   }
-  /* 1단계: 가로 스크롤 → 다 보이면(또는 짧으면 4.2초 뒤) 2단계로 */
-  function nwCycle() {
+  /* 1단계: 왼쪽 시작 문구에서 2초 정지한 뒤 가로 스크롤 */
+  function nwScroll() {
     var box = nwBox(), tx = nwTx();
-    if (!box || !tx) { nwAt(1200, nwCycle); return; }
-    if (document.hidden) { nwAt(1200, nwCycle); return; }
+    if (!box || !tx) { nwAt(1200, nwScroll); return; }
+    if (document.hidden) { nwAt(1200, nwScroll); return; }
     var list = newsList();
-    if (list.length < 2) { nwAt(2600, nwCycle); return; }
+    if (list.length < 2) { nwAt(2600, nwScroll); return; }
     var over = Math.round(tx.scrollWidth - box.clientWidth);
     if (over > 3) {
       box.classList.remove('ctr');
-      box.classList.add('scroll');
       var dur = Math.max(2200, Math.round(over / 30 * 1000));   // 초당 30px로 천천히
       tx.style.transition = 'transform ' + dur + 'ms linear';
       tx.style.transform = 'translateX(-' + (over + 3) + 'px)';
-      nwAt(dur + 700, nwFlip);
+      nwAt(dur + 800, nwEnter);                                 // 끝에서 잠깐 멈췄다가 다음 속보
     } else {
-      box.classList.remove('scroll');
       box.classList.add('ctr');
       tx.style.transition = 'none';
       tx.style.transform = 'translateX(0)';
-      nwAt(4200, nwFlip);
+      nwAt(4600, nwEnter);
     }
   }
-  /* 2단계: 주유소 미터기처럼 rotateX로 탁 뒤집어 다음 속보 */
-  function nwFlip() {
-    var box = nwBox(), ln = nwLine();
+  /* 2단계: 다음 속보가 칸 오른쪽 끝에서 밀고 들어와 왼쪽 시작 문구에 선다 → 2초 정지 */
+  function nwEnter() {
+    var box = nwBox(), tx = nwTx();
     var list = newsList();
-    if (!box || !ln || list.length < 2) { nwAt(2000, nwCycle); return; }
+    if (!box || !tx || list.length < 2) { nwAt(1600, nwScroll); return; }
     NW.i = (NW.i + 1) % list.length;
-    ln.style.transition = 'transform .17s cubic-bezier(.55,.06,.68,.19), opacity .16s';
-    ln.style.transform = 'rotateX(86deg)';
-    ln.style.opacity = '0';
-    nwAt(180, function () {
-      nwSetText(list[NW.i]);
-      var ln2 = nwLine();
-      if (!ln2) return;
-      ln2.style.transition = 'none';
-      ln2.style.transform = 'rotateX(-86deg)';
-      void ln2.offsetHeight;
-      ln2.style.transition = 'transform .2s cubic-bezier(.16,.84,.3,1), opacity .18s';
-      ln2.style.transform = 'rotateX(0deg)';
-      ln2.style.opacity = '1';
-      nwAt(260, nwCycle);
-    });
+    var w = box.clientWidth || 120;
+    tx.style.transition = 'none';
+    tx.style.transform = 'translateX(' + w + 'px)';            // 칸 오른쪽 밖에 세워 두고
+    tx.textContent = list[NW.i];
+    void tx.offsetWidth;                                        // 위치를 먼저 그린 뒤
+    tx.style.transition = 'transform ' + NW.slide + 'ms cubic-bezier(.22,.78,.28,1)';
+    tx.style.transform = 'translateX(0)';                       // 왼쪽 시작 문구로 밀고 들어온다
+    nwAt(NW.slide + 40 + NW.hold, nwScroll);                    // 도착하고 2초 정지 뒤 스크롤
   }
 
   /* 지표 이름 → 실시간 심볼 */
@@ -1375,7 +1492,7 @@
           '<div class="tiny" style="margin-top:1px">' + esc(naMeta) + '</div>' +
           '<div class="tiny muted">' + (tmAlarm ? '다음 ' + shortDate(tm) + ' ' + tmShift + ' ' + tmAlarm : '내일은 비번') + '</div>' +
         '</div>' +
-        '<button class="pill pill-butter" id="shiftBtn">알람 열기 ▶</button>' +
+        '<button class="pill pill-butter" id="shiftBtn">알람 설정하기 ▶</button>' +
       '</article>',
 
       // 3) 연보라 — 일정 & 노트 (삼성 노트 / 앱 내 음성 메모)
@@ -1565,7 +1682,7 @@
       last = d;
       var sh = shiftOf(ds);
       var al = alarmOf(sh);
-      rows += '<div class="shift-day' + (i === 0 ? ' is-today' : '') + '">' +
+      rows += '<div class="shift-day' + (i === 0 ? ' is-today' : '') + '" data-cal="' + ds + '" role="button" tabindex="0" aria-label="' + esc(dateLabel(d) + ' ' + sh + ' 근무 수정') + '">' +
         '<div class="d">' + (i === 0 ? '오늘' : shortDate(d)) + '<i>' + (i === 0 ? dateLabel(d) : '') + '</i></div>' +
         shiftBadge(sh) +
         '<div class="t">' + (al || '—') + '</div></div>';
@@ -1573,13 +1690,153 @@
     $('#shiftPanel').innerHTML = '<div class="shift-list">' + rows + '</div>';
     if (first && last) $('#shiftRange').textContent = shortDate(first) + ' ~ ' + shortDate(last);
 
+    renderMonth();                     // 2026-12-01: 월 달력 — 날짜를 누르면 그날 근무를 고친다
+
     // 주요 일정
     $('#upcomingPanel').innerHTML = '<div class="upcoming">' + (data.upcoming || []).map(function (u) {
       return '<div class="uc"><div class="dt">' + esc(u.date) + '</div><div class="tt">' + esc(u.title) + (u.note ? '<i>' + esc(u.note) + '</i>' : '') + '</div></div>';
     }).join('') + '</div>';
 
     $('#shiftLink').innerHTML =
-      '<p style="margin:0;font-size:12.5px;line-height:1.65;color:#6F6858">일근 → 야근 → 조근 → 비번 4일 주기로 근무표를 계산합니다. 대근·휴가가 있으면 반영돼요.</p>';
+      '<p style="margin:0;font-size:12.5px;line-height:1.65;color:#6F6858">근무표 열기(kbs-4shift)의 근무를 그대로 따르고, 일근 → 야근 → 조근 → 비번 4일 주기로 계산합니다. 대근·휴가는 근무표 변경 내역을 반영해요.</p>' +
+      '<p id="shiftMasterInfo" style="margin:7px 0 0;font-size:10.5px;line-height:1.5;color:#A29A88">' + esc(shiftMasterLabel()) + '</p>' +
+      '<button class="pill pill-ghost" id="shiftMasterSync" style="margin-top:10px">근무표에서 새로 받기</button>';
+  }
+  function shiftMasterLabel() {
+    if (!SHIFT_MASTER.updatedAt && !SHIFT_MASTER.version) return '근무표에서 받아 둔 값이 아직 없어 data.json 값으로 보여 줍니다.';
+    return '근무표 ' + (SHIFT_MASTER.version ? 'v' + SHIFT_MASTER.version : '') +
+      (SHIFT_MASTER.updatedAt ? ' · ' + String(SHIFT_MASTER.updatedAt).replace(' ', ' ') : '') + ' 기준';
+  }
+
+  /* ── 렌더: 월 달력 (2026-12-01) ────────────────
+     날짜 칸을 누르면 그날 근무를 고치는 시트가 열린다. 칸에는 짧은 근무 이름을 성격별 색으로운다. */
+  var CAL = { y: null, m: null, sel: null };
+  function calEnsure() {
+    if (CAL.y != null) return;
+    var t = new Date();
+    CAL.y = t.getFullYear();
+    CAL.m = t.getMonth();
+  }
+  function renderMonth() {
+    var box = $('#calPanel');
+    if (!box) return;
+    calEnsure();
+    var y = CAL.y, m = CAL.m;
+    $('#calMonth').textContent = y + '년 ' + (m + 1) + '월';
+    var startPad = new Date(y, m, 1).getDay();
+    var days = new Date(y, m + 1, 0).getDate();
+    var todayStr = iso(new Date());
+    var html = '<div class="cal-wd">' + WD.map(function (w, i) {
+      return '<span class="' + (i === 0 ? 'sun' : i === 6 ? 'sat' : '') + '">' + w + '</span>';
+    }).join('') + '</div><div class="cal-grid">';
+    for (var p = 0; p < startPad; p++) html += '<span class="cal-cell empty"></span>';
+    for (var d = 1; d <= days; d++) {
+      var ds = y + '-' + pad(m + 1) + '-' + pad(d);
+      var sh = shiftOf(ds);
+      var dow = (startPad + d - 1) % 7;
+      var cls = 'cal-cell ' + shiftTone(sh) +
+        (ds === todayStr ? ' is-today' : '') +
+        (ds === CAL.sel ? ' is-sel' : '') +
+        (dow === 0 ? ' sun' : dow === 6 ? ' sat' : '');
+      html += '<button type="button" class="' + cls + '" data-cal="' + ds + '" aria-label="' + esc((m + 1) + '월 ' + d + '일 ' + sh + ' · 근무 수정') + '">' +
+        '<b>' + d + '</b><i>' + (String(sh).indexOf('비번') === 0 ? '비' : esc(shortShift(sh))) + '</i></button>';
+    }
+    html += '</div>';
+    html += '<p class="cal-hint">날짜를 누르면 그날 근무를 바로 고칠 수 있어요. ' +
+      (Object.keys(SHIFT_OVR).length ? '직접 고친 날 ' + Object.keys(SHIFT_OVR).length + '일.' : '') + '</p>';
+    box.innerHTML = html;
+  }
+  function calMove(delta) {
+    calEnsure();
+    var d = new Date(CAL.y, CAL.m + delta, 1);
+    CAL.y = d.getFullYear();
+    CAL.m = d.getMonth();
+    renderMonth();
+  }
+
+  /* ── 날짜별 근무 수정 시트 ────────────────────────
+     사용자 지시: "수정할 수 있게도 해줘. 일근+야근대근 이럴 수 있거든."
+     → 기본 근무 10가지 한 번에 고르기 + 조합 만들기(기본+추가) + 직접 입력 + 기본값 되돌리기. */
+  var SE = { date: '', base: '', extras: [] };
+  var SE_BASE = ['일근', '야근', '조근', '비번'];
+  var SE_EXTRA = ['야근대근', '일근대근', '조근대근', '일근휴가', '야근휴가', '조근휴가'];
+  function seComboValue() {
+    var parts = [];
+    if (SE.base) parts.push(SE.base);
+    SE.extras.forEach(function (x) { if (x && x !== SE.base) parts.push(x); });
+    return parts.join('+') || '비번';
+  }
+  function openShiftEdit(ds) {
+    if (!ds) return;
+    SE.date = ds;
+    CAL.sel = ds;
+    var d = parseISO(ds);
+    CAL.y = d.getFullYear();
+    CAL.m = d.getMonth();
+    seInitCombo(shiftOf(ds));
+    openSheet('shiftEdit');
+    renderShiftEdit();
+    renderMonth();
+  }
+  /* 지금 근무 이름을 '기본 + 더하기'로 나눠 조합 만들기 칸에 올린다 */
+  function seInitCombo(val) {
+    var parts = String(val == null ? '' : val).split('+').map(function (s) { return s.trim(); }).filter(Boolean);
+    SE.base = parts.filter(function (p) { return SE_BASE.indexOf(p) >= 0; })[0] || '';
+    SE.extras = parts.filter(function (p) { return SE_BASE.indexOf(p) < 0; });
+  }
+  function seSave(ds, val, msg) {
+    if (!ds) return;
+    shiftSetOvr(ds, val);
+    CAL.sel = ds;
+    seInitCombo(shiftOf(ds));
+    if (data) renderAll();            // 달력·홈 근무 뱃지·알람 카드·오늘·다가오는 일정까지 다시 그린다
+    renderShiftEdit();
+    toast(msg || (shiftOf(ds) + '으로 저장했어요'), 2000);
+  }
+  function renderShiftEdit() {
+    var ds = SE.date;
+    var box = $('#seBody');
+    if (!ds || !box) return;
+    var d = parseISO(ds);
+    $('#seDate').textContent = dateLabel(d);
+    var cur = shiftOf(ds);
+    var al = alarmOf(cur);
+    var mine = !!SHIFT_OVR[ds];
+
+    var html = '';
+    html += '<div class="se-cur">' + shiftBadge(cur) +
+      '<span class="al">' + (al ? '알람 ' + al : '알람 없음') + '</span>' +
+      '<span class="src">' + (mine ? '직접 고침' : '근무표') + '</span></div>';
+    html += '<div class="dr-title">한 번에 고르기</div><div class="se-grid">' +
+      ['일근', '야근', '조근', '비번', '일근대근', '야근대근', '조근대근', '일근휴가', '야근휴가', '조근휴가'].map(function (s) {
+        return '<button type="button" class="se-chip ' + shiftTone(s) + (cur === s ? ' on' : '') + '" data-se-set="' + s + '">' + s + '</button>';
+      }).join('') + '</div>';
+
+    html += '<div class="dr-title">조합 만들기</div><div class="se-combo">';
+    html += '<span class="lbl">기본 근무</span><div class="row">' +
+      SE_BASE.map(function (s) {
+        return '<button type="button" class="' + (SE.base === s ? 'on' : '') + '" data-se-base="' + s + '">' + s + '</button>';
+      }).join('') +
+      '<button type="button" class="' + (SE.base === '' ? 'on' : '') + '" data-se-base="">없음</button></div>';
+    html += '<span class="lbl" style="margin-top:8px">더하기 (여러 개 가능)</span><div class="row">' +
+      SE_EXTRA.map(function (s) {
+        return '<button type="button" class="' + (SE.extras.indexOf(s) >= 0 ? 'on' : '') + '" data-se-extra="' + s + '">' + s + '</button>';
+      }).join('') + '</div>';
+    html += '<div class="se-prev">' + shiftBadge(seComboValue()) +
+      '<span class="pv">이 조합으로</span>' +
+      '<button type="button" class="pill pill-mint" id="seSaveCombo" style="margin:0 0 0 auto;width:auto;padding:0 14px;height:32px">저장</button></div>';
+    html += '</div>';
+
+    html += '<div class="dr-title">직접 입력</div><div class="se-input">' +
+      '<input id="seText" type="text" autocomplete="off" autocapitalize="off" enterkeyhint="done" ' +
+      'placeholder="예) 일근+야근대근" value="' + esc(cur) + '" aria-label="그날 근무 직접 입력">' +
+      '<button type="button" id="seTextSave">저장</button></div>';
+
+    html += '<button class="pill pill-ghost" id="seReset" style="margin-top:12px">근무표 기본값으로 되돌리기</button>';
+    html += '<p class="se-note">' + (mine
+      ? '이 날은 직접 고친 값(' + esc(cur) + ')으로 보여 줍니다. 되돌리면 근무표 값으로 돌아가요.'
+      : '지금은 근무표 값입니다. 고치면 이 기기에 날짜별로 저장돼 달력·홈 근무·알람·할 일에 모두 반영됩니다.') + '</p>';
+    box.innerHTML = html;
   }
 
   /* ── 렌더: 인사이트 ─────────────────────────── */
@@ -2005,6 +2262,7 @@
     if (id === 'settings') fillSettings();
     if (id === 'refresh') markPrefs();
     if (id === 'tr') trRender();                       // 🗣️ 통역기 — 언어 칩·최근 통역·버튼 상태
+    if (id === 'shiftEdit') renderShiftEdit();         // 날짜별 근무 수정
     if (id === 'overview') { renderOverview(); maybeFetchKbs(90000); }
     scheduleBackGuard();
   }
@@ -2014,6 +2272,7 @@
     if (id === 'tasks') flushMemo();                // 닫기 전에 지금 칸의 글을 바로 저장
     if (id === 'tasks' && VOICE.on) vStop(false);   // 받아쓰기 중에 시트를 닫으면 멈추고 저장
     if (id === 'tr') { trCancelRec(); trSpeakStop(); }   // 통역 시트를 닫으면 듣기·읽기 모두 멈춤
+    if (id === 'shiftEdit') { CAL.sel = null; renderMonth(); }   // 달력 선택 표시를 지운다
     el.classList.remove('open');
     if (!$('.ov.open')) document.body.style.overflow = '';
     if (id === 'tasks' && data) renderHome();
@@ -2975,6 +3234,7 @@
       data = j;
       renderAll();
       refreshMarketLive(true);
+      shiftMasterSync();                 // 근무표 열기(master-shifts.json)의 최신 변경 내역을 받아 대조
     }).catch(function () {
       // 네트워크 없이 처음 열린 경우 캐시된 사본 시도
       fetch(DATA_URL).then(function (r) { return r.json(); }).then(function (j) {
@@ -2993,6 +3253,37 @@
     // 닫기
     var closer = t.closest('[data-close]');
     if (closer) { closeSheet(closer.dataset.close); return; }
+
+    // 달력(월) 이동·오늘·근무표 새로 받기 (2026-12-01)
+    if (t.closest('#calPrev')) { calMove(-1); return; }
+    if (t.closest('#calNext')) { calMove(1); return; }
+    if (t.closest('#calToday')) {
+      var td0 = new Date();
+      CAL.y = td0.getFullYear(); CAL.m = td0.getMonth(); CAL.sel = null;
+      renderMonth();
+      return;
+    }
+    if (t.closest('#shiftMasterSync')) { shiftMasterSync(); toast('근무표를 확인하는 중…', 1600); return; }
+
+    // 날짜 칸 → 그날 근무 수정 시트
+    var calEl = t.closest('[data-cal]');
+    if (calEl) { openShiftEdit(calEl.getAttribute('data-cal')); return; }
+    // 근무 수정 시트: 한 번에 고르기 · 조합 만들기 · 직접 입력 · 되돌리기
+    var seSet = t.closest('[data-se-set]');
+    if (seSet) { seSave(SE.date, seSet.getAttribute('data-se-set')); return; }
+    var seBase = t.closest('[data-se-base]');
+    if (seBase) { SE.base = seBase.getAttribute('data-se-base'); renderShiftEdit(); return; }
+    var seExtra = t.closest('[data-se-extra]');
+    if (seExtra) {
+      var ex = seExtra.getAttribute('data-se-extra');
+      var ix = SE.extras.indexOf(ex);
+      if (ix >= 0) SE.extras.splice(ix, 1); else SE.extras.push(ex);
+      renderShiftEdit();
+      return;
+    }
+    if (t.closest('#seSaveCombo')) { seSave(SE.date, seComboValue()); return; }
+    if (t.closest('#seTextSave')) { var seIn = $('#seText'); seSave(SE.date, seIn ? seIn.value : ''); return; }
+    if (t.closest('#seReset')) { seSave(SE.date, '', '근무표 기본값으로 되돌렸어요'); return; }
 
     // 메뉴
     if (t.closest('#menuBtn')) { openSheet('drawer'); return; }
@@ -3244,6 +3535,10 @@
         e.preventDefault(); addTask();
       }
       if (e.target.id === 'editInput') { e.preventDefault(); var b = $('[data-act="edit-ok"]'); if (b) b.click(); }
+      else if (e.target.id === 'seText') {
+        if (e.isComposing || e.keyCode === 229) return;      // 한글 조합 중 Enter는 글자 확정
+        e.preventDefault(); seSave(SE.date, e.target.value);
+      }
       else if (e.target.id === 'trText') {
         if (e.isComposing || e.keyCode === 229) return;
         e.preventDefault(); trTextGo();
