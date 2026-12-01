@@ -2723,9 +2723,12 @@
       if (typeof j.partner === 'string' && trLang(j.partner).c === j.partner) TR.partner = j.partner;
       if (Number(j.speed) === 0.8) TR.speed = 0.8;
       if (Array.isArray(j.order)) {                     // 사용자가 끌거나 눌러서 바꾼 언어 순서
-        var known = trAllLangs().map(function (l) { return l.c; });
-        var ord = j.order.filter(function (c, i) { return known.indexOf(c) >= 0 && j.order.indexOf(c) === i; });
-        known.forEach(function (c) { if (ord.indexOf(c) < 0) ord.push(c); });   // 새로 추가된 언어는 뒤에 붙인다
+        var base = TR_LANGS.map(function (l) { return l.c; });
+        var ord = j.order.filter(function (c, i) {
+          return trIsLang(c) && j.order.indexOf(c) === i;
+        });
+        base.forEach(function (c) { if (ord.indexOf(c) < 0) ord.push(c); });   // 기본 10개는 착에 항상 있게
+        if (ord.length > 16) ord = ord.filter(function (c) { return base.indexOf(c) >= 0; });  // 잘못 불어난 목록은 정리
         TR.order = ord;
       }
       if (Array.isArray(j.hist)) {
@@ -2938,7 +2941,7 @@
   function trPickMore(code) {
     if (!code) { trMorePaint(); return; }
     if (!trIsLang(code)) { trMorePaint(); return; }
-    if (TR.order.indexOf(code) < 0) TR.order.push(code);      // 고른 언어는 칩 뒤에 붙여 계속 쓸 수 있게
+    if (TR.order.indexOf(code) < 0 && TR.order.length < 16) TR.order.push(code);      // 고른 언어는 칩 뒤에 붙여 계속 쓸 수 있게
     TR.partner = code;
     trSave();
     trChipsPaint(); trLabels(); trPaintMic();
