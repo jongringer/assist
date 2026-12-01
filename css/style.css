@@ -1301,7 +1301,7 @@ body.voice-on .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
 .apin-wrap,.acl-wrap{background:none;border:0}
 .apin{
   position:absolute;left:50%;bottom:0;transform:translateX(-50%);
-  display:flex;flex-direction:column;align-items:stretch;width:60px;
+  display:flex;flex-direction:column;align-items:stretch;width:62px;
   filter:drop-shadow(0 5px 7px rgba(92,76,48,.30));
 }
 .apin-n{
@@ -1409,3 +1409,52 @@ body.voice-on .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
 }
 .leaflet-control-attribution a{color:#8B8474 !important}
 .leaflet-container a.leaflet-popup-close-button{color:#8B8474}
+
+/* ── 지역 상승률 버블 (구·시 / 시·도) ────────────────── */
+.bub-wrap{background:none;border:0}
+.gbub{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border-radius:50%;background:radial-gradient(circle at 40% 30%,#FFFDF9 0%,#FBF5E8 70%,#F6EEDC 100%);
+  border:2px solid #D8C08A;color:#3E3A33;
+  box-shadow:0 6px 16px rgba(92,76,48,.26),inset 0 1px 0 rgba(255,255,255,.8);
+  padding:0 4px;text-align:center;cursor:pointer;
+}
+.gbub b{font-size:10px;font-weight:800;letter-spacing:-0.4px;line-height:1.15;
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gbub .pc{font-size:11.5px;font-weight:800;letter-spacing:-0.4px;line-height:1.15;font-variant-numeric:tabular-nums}
+.gbub .n{font-size:7.5px;font-weight:800;color:#B0A794;line-height:1}
+.gbub.up{border-color:#EFB9AF;background:radial-gradient(circle at 40% 30%,#FFFDF9 0%,#FDF1EF 70%,#FBE7E3 100%)}
+.gbub.up .pc{color:#C8402F}
+.gbub.down{border-color:#B7CBE4;background:radial-gradient(circle at 40% 30%,#FFFDF9 0%,#F0F5FB 70%,#E7EFF9 100%)}
+.gbub.down .pc{color:#3A6BA8}
+.gbub.flat .pc{color:#8B8474}
+
+/* ── 일반 아파트 (관심 단지 아님) — 차분한 톤 ────────── */
+.ppin-wrap{background:none;border:0}
+.ppin-wrap i{
+  display:block;width:10px;height:10px;border-radius:50%;
+  background:#A9C4B0;border:2px solid #FFFDF9;transform:translate(-50%,-50%);
+  box-shadow:0 2px 6px rgba(70,98,44,.28);
+}
+.ppin-wrap span{
+  position:absolute;left:50%;top:5px;transform:translateX(-50%);display:none;
+  white-space:nowrap;font-size:9px;font-weight:800;letter-spacing:-0.3px;color:#5F6F63;
+  background:rgba(255,253,249,.94);border:1px solid #E2E8DC;border-radius:6px;padding:1px 4px;
+}
+.map-detail .ppin-wrap span{display:block}
+.pcl{
+  display:grid;place-items:center;border-radius:50%;
+  background:rgba(240,247,240,.95);border:1.5px solid #BCD2C3;color:#5F7A66;
+  font-size:10px;font-weight:800;box-shadow:0 3px 8px rgba(70,98,44,.20);
+}
+.map-plain{
+  position:absolute;left:9px;bottom:9px;z-index:515;display:none;
+  background:rgba(255,253,249,.94);border:1px solid #E2E8DC;border-radius:10px;
+  padding:4px 8px;font-size:9.5px;font-weight:800;color:#6B7A6E;letter-spacing:-0.2px;
+  box-shadow:0 2px 8px rgba(92,76,48,.14);
+}
+.map-plain.on{display:block}
+.map-card.on ~ .map-plain{display:none}
+.mc-h .b.star{background:#F6E8CB;color:#7A5A16}
+.mc-h .b.plain{background:#EEF3EA;color:#5F7A66}
+.mc-b[href]{display:flex;align-items:center;justify-content:center;text-decoration:none}
