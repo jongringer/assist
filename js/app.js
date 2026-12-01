@@ -5237,11 +5237,11 @@
         for (var i = 0; i < placed.length; i++) {
           var dx = placed[i].pt.x - pt.x, dy = placed[i].pt.y - pt.y;
           var d = Math.sqrt(dx * dx + dy * dy);
-          if (d < (placed[i].r + sz) * 0.54) { hit = { dx: dx, dy: dy, d: d, r: placed[i].r }; break; }
+          if (d < (placed[i].r + sz) * 0.60) { hit = { dx: dx, dy: dy, d: d, r: placed[i].r }; break; }
         }
         if (!hit) break;
         var len = hit.d || 1;
-        var need = (hit.r + sz) * 0.54 - hit.d + 4;
+        var need = (hit.r + sz) * 0.60 - hit.d + 4;
         pt = { x: pt.x + hit.dx / len * need, y: pt.y + hit.dy / len * need };
         pt.x = Math.max(sz / 2 + 8, Math.min(bw - sz / 2 - 8, pt.x));
         pt.y = Math.max(sz / 2 + 10, Math.min(bh - sz / 2 - 30, pt.y));
