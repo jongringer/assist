@@ -1478,3 +1478,35 @@ body.voice-on .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
 }
 .map-seg button.on{background:#FFFDF9;color:#3E3A33;box-shadow:0 1px 3px rgba(150,130,95,.20)}
 .map-seg button.on[data-trade="jeonse"]{background:#EEF3FA;color:#2C4C77}
+
+/* ⚙️ 관심 아파트 설정 시트 */
+.aset-blk{padding:12px 0;border-bottom:1px solid #F1EADC}
+.aset-blk:last-of-type{border-bottom:0}
+.aset-blk h4{margin:0 0 8px;font-size:12.5px;font-weight:800;color:#6B6252;letter-spacing:-0.4px}
+.aset-seg{display:flex;gap:4px;background:#F1EADB;border:1px solid #E4DAC6;border-radius:12px;padding:3px}
+.aset-seg button{flex:1;height:34px;border:0;border-radius:9px;background:transparent;color:#8B8474;
+  font-size:12.5px;font-weight:800;letter-spacing:-0.3px;cursor:pointer;font-family:inherit}
+.aset-seg button.on{background:#FFFDF9;color:#3E3A33;box-shadow:0 1px 4px rgba(150,130,95,.20)}
+.aset-seg button.on[data-aset-trade="jeonse"]{background:#EEF3FA;color:#2C4C77}
+.aset-blk .tiny{margin:7px 2px 0;line-height:1.6}
+.aset-row{display:flex;align-items:center;gap:10px;padding:7px 0}
+.aset-row .lb{flex:1;min-width:0}
+.aset-row .lb b{display:block;font-size:13px;font-weight:800;color:#3E3A33;letter-spacing:-0.4px}
+.aset-row .lb span{display:block;margin-top:1px;font-size:10.5px;font-weight:700;color:#A39983}
+.aset-sw{
+  flex:none;width:46px;height:27px;border-radius:14px;border:1px solid #E0D6C2;background:#EDE6D7;
+  position:relative;cursor:pointer;transition:background .18s,border-color .18s;padding:0;
+}
+.aset-sw::after{
+  content:'';position:absolute;left:2px;top:2px;width:21px;height:21px;border-radius:50%;
+  background:#FFFDF9;box-shadow:0 1px 3px rgba(120,100,62,.30);transition:transform .18s;
+}
+.aset-sw.on{background:#CFE1BD;border-color:#BBD2A5}
+.aset-sw.on::after{transform:translateX(19px)}
+.aset-link{
+  display:flex;align-items:center;width:100%;height:42px;margin-bottom:6px;padding:0 12px;
+  border-radius:12px;border:1px solid #EDE4D3;background:#FFFDF9;color:#4A4436;
+  font-size:12.5px;font-weight:800;letter-spacing:-0.3px;cursor:pointer;font-family:inherit;text-align:left;
+}
+.aset-link span{margin-left:auto;color:#B8B09E}
+.aset-link:active{background:#F7F1E4}

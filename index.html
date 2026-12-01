@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=68">
+<link rel="stylesheet" href="css/style.css?v=69">
 </head>
 <body>
 
@@ -287,6 +287,55 @@
 </div>
 
 <!-- 🏠 관심 아파트 · 실거래가 상세 sheet (2026-12-01) -->
+<!-- ⚙️ 관심 아파트 설정 sheet (2026-12-01) — 관심 아파트 화면에서만 열린다 -->
+<div class="ov" id="aptSet">
+  <div class="mask" data-close="aptSet"></div>
+  <div class="sheet-panel">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <h3>⚙️ 관심 아파트 설정</h3>
+      <span class="sub">지도·목록에 바로 적용돼요</span>
+      <button class="close-x" data-close="aptSet" aria-label="닫기">✕</button>
+    </div>
+
+    <div class="aset-blk">
+      <h4>기본 거래 유형</h4>
+      <div class="aset-seg" id="asetTrade">
+        <button type="button" data-aset-trade="meme">매매</button>
+        <button type="button" data-aset-trade="jeonse">전월세</button>
+      </div>
+      <p class="tiny muted">지도 핀과 단지 카드가 선택한 거래 유형의 호가·실거래가로 바뀌어요.</p>
+    </div>
+
+    <div class="aset-blk">
+      <div class="aset-row">
+        <div class="lb"><b>지도에 일반 아파트 표시</b><span>끄면 구독 86단지만 보여요</span></div>
+        <button class="aset-sw" type="button" id="asetPlain" aria-label="지도에 일반 아파트 표시"></button>
+      </div>
+      <div class="aset-row">
+        <div class="lb"><b>관심 평형 우선 표시</b><span>핀·목록에서 대표 평형을 먼저</span></div>
+        <button class="aset-sw" type="button" id="asetFav" aria-label="관심 평형 우선 표시"></button>
+      </div>
+    </div>
+
+    <div class="aset-blk">
+      <h4>지도 기본 보기 수준</h4>
+      <div class="aset-seg" id="asetLevel">
+        <button type="button" data-aset-level="gu">구 단위 뷰</button>
+        <button type="button" data-aset-level="apt">단지 상세 뷰</button>
+      </div>
+      <p class="tiny muted">📍·단지명을 눌렀을 때 이 수준으로 지도가 열려요.</p>
+    </div>
+
+    <div class="aset-blk">
+      <button class="aset-link" type="button" id="asetManage">구독 단지 관리 · 숨긴 단지 복원 <span>→</span></button>
+      <button class="aset-link" type="button" id="asetRefresh">관심 아파트 데이터 새로고침 <span>↻</span></button>
+      <button class="aset-link" type="button" id="asetMap">🗺️ 지도 바로 열기 <span>→</span></button>
+    </div>
+    <p class="tiny muted" style="margin:8px 2px 0;line-height:1.6">값은 이 기기에 저장돼요. 호가·실거래가는 매일 06:00 자동 갱신됩니다.</p>
+  </div>
+</div>
+
 <!-- 🗺️ 관심 아파트 지도 sheet (2026-12-01) — 리치고 스타일 호가·실거래가 핀 -->
 <div class="ov" id="aptMap">
   <div class="mask" data-close="aptMap"></div>
@@ -609,6 +658,6 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="js/app.js?v=68"></script>
+<script src="js/app.js?v=69"></script>
 </body>
 </html>
