@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"><title>OSM test</title>
+<style>body{font:13px/1.6 monospace;padding:10px;white-space:pre-wrap}</style></head><body>
+<div id="out">testing…</div>
+<script>
+var bbox = '37.5130,126.8700,37.5450,126.9000';
+var q = '[out:json][timeout:10];(way["building"="apartments"]["name"]('+bbox+'););out center tags 60;';
+var out = document.getElementById('out');
+out.textContent = '';
+function line(s){ out.textContent += s + '\n'; }
+async function tryOne(name, url, opt){
+  var t0 = performance.now();
+  try {
+    var ctl = new AbortController();
+    var to = setTimeout(function(){ctl.abort();}, 16000);
+    var r = await fetch(url, Object.assign({cache:'no-store', signal: ctl.signal}, opt));
+    clearTimeout(to);
+    var txt = await r.text();
+    var n = -1;
+    try { n = (JSON.parse(txt).elements||[]).length; } catch(e) {}
+    line(name + ' → HTTP ' + r.status + ' · ' + Math.round(performance.now()-t0) + 'ms · elements=' + n + ' · ' + txt.slice(0,80).replace(/\s+/g,' '));
+  } catch(e) {
+    line(name + ' → FAIL ' + Math.round(performance.now()-t0) + 'ms · ' + e);
+  }
+}
+(async function(){
+  await tryOne('de-POST', 'https://overpass-api.de/api/interpreter', {method:'POST', body:'data='+encodeURIComponent(q), headers:{'Content-Type':'application/x-www-form-urlencoded'}});
+  await tryOne('de-GET', 'https://overpass-api.de/api/interpreter?data='+encodeURIComponent(q), {method:'GET'});
+  await tryOne('kumi-POST', 'https://overpass.kumi.systems/api/interpreter', {method:'POST', body:'data='+encodeURIComponent(q), headers:{'Content-Type':'application/x-www-form-urlencoded'}});
+  await tryOne('coffee-GET', 'https://overpass.private.coffee/api/interpreter?data='+encodeURIComponent(q), {method:'GET'});
+  line('done');
+})();
+</script></body></html>
