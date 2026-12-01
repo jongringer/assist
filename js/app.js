@@ -5258,7 +5258,8 @@
       el.addEventListener('click', function () {
         try {
           if (mode === 'sido') {
-            MAP.map.fitBounds(lngLatBox(o.apts), { padding: { top: 46, bottom: 70, left: 34, right: 34 }, maxZoom: 11, duration: 600 });
+            var bb = lngLatBox(o.apts);
+            MAP.map.flyTo({ center: [(bb[0][0] + bb[1][0]) / 2, (bb[0][1] + bb[1][1]) / 2], zoom: 11, duration: 600 });
           } else {
             MAP.map.flyTo({ center: [lng, lat], zoom: 14, duration: 420 });
           }
