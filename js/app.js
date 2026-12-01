@@ -1682,7 +1682,7 @@
       last = d;
       var sh = shiftOf(ds);
       var al = alarmOf(sh);
-      rows += '<div class="shift-day' + (i === 0 ? ' is-today' : '') + '" data-cal="' + ds + '" role="button" tabindex="0" aria-label="' + esc(dateLabel(d) + ' ' + sh + ' 근무 수정') + '">' +
+      rows += '<div class="shift-day ' + shiftTone(sh) + (i === 0 ? ' is-today' : '') + '" data-cal="' + ds + '" role="button" tabindex="0" aria-label="' + esc(dateLabel(d) + ' ' + sh + ' 근무 수정') + '">' +
         '<div class="d">' + (i === 0 ? '오늘' : shortDate(d)) + '<i>' + (i === 0 ? dateLabel(d) : '') + '</i></div>' +
         shiftBadge(sh) +
         '<div class="t">' + (al || '—') + '</div></div>';
@@ -1807,12 +1807,22 @@
     html += '<div class="se-cur">' + shiftBadge(cur) +
       '<span class="al">' + (al ? '알람 ' + al : '알람 없음') + '</span>' +
       '<span class="src">' + (mine ? '직접 고침' : '근무표') + '</span></div>';
-    html += '<div class="dr-title">한 번에 고르기</div><div class="se-grid">' +
-      ['일근', '야근', '조근', '비번', '일근대근', '야근대근', '조근대근', '일근휴가', '야근휴가', '조근휴가'].map(function (s) {
+
+    /* 2026-12-01 사용자 지시: "일근 조근 야근 버튼을 눌러서 수정가능하게. 선택 또는 직접입력으로."
+       → 기본 근무 네 칸을 크게 두고, 누르면 그 자리에서 저장한다. */
+    html += '<span class="se-lab">근무 선택 · 누르면 바로 저장</span>';
+    html += '<div class="se-grid se-grid4">' +
+      ['일근', '조근', '야근', '비번'].map(function (s) {
         return '<button type="button" class="se-chip ' + shiftTone(s) + (cur === s ? ' on' : '') + '" data-se-set="' + s + '">' + s + '</button>';
       }).join('') + '</div>';
 
-    html += '<div class="dr-title">조합 만들기</div><div class="se-combo">';
+    html += '<span class="se-lab" style="margin-top:12px">대근 · 휴가 (한 번에)</span>';
+    html += '<div class="se-grid">' +
+      ['일근대근', '야근대근', '조근대근', '일근휴가', '야근휴가', '조근휴가'].map(function (s) {
+        return '<button type="button" class="se-chip ' + shiftTone(s) + (cur === s ? ' on' : '') + '" data-se-set="' + s + '">' + s + '</button>';
+      }).join('') + '</div>';
+
+    html += '<div class="dr-title">조합 만들기 (일근+야근대근)</div><div class="se-combo">';
     html += '<span class="lbl">기본 근무</span><div class="row">' +
       SE_BASE.map(function (s) {
         return '<button type="button" class="' + (SE.base === s ? 'on' : '') + '" data-se-base="' + s + '">' + s + '</button>';

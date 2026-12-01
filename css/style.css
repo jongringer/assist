@@ -312,6 +312,10 @@ a.st{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .shift-day.is-today{background:#FCF7EC;border-radius:12px;padding:9px 8px;margin:0 -8px}
 .shift-day[data-cal]{cursor:pointer}
 .shift-day[data-cal]:active{background:#FBF3E3;border-radius:12px}
+/* 2026-12-01 사용자 지시: "캘린더 근무 대근은 바탕이 빨간색."
+   → 대근이 하나라도 들어간 날은 근무표 행 바탕을 빨강으로 칠한다 */
+.shift-day.tone-ot{background:#FDEDEA;border-radius:12px;padding:9px 8px;margin:0 -8px;border-top-color:#F6DAD5}
+.shift-day.tone-ot.is-today{background:#FBE1DC}
 
 /* ── 달력(월 격자) + 날짜별 근무 수정 (2026-12-01) ───────────────
    사용자 지시: "캘린더에서 근무표는 근무표 열기하면 나오는 근무를 반영해야지. 수정할 수 있게도 해줘.
@@ -350,8 +354,12 @@ a.st{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .cal-cell.tone-ot i{background:#FAE0DC;color:#A3423A}
 .cal-cell.tone-vac i{background:#DDF0DC;color:#3D7A45}
 .cal-cell.tone-etc i{background:#EFE9DC;color:#6C6455}
+.cal-cell.tone-ot{background:#FBE2DE;border-color:#F3C8C0}
+.cal-cell.tone-ot b{color:#93362E}
+.cal-cell.tone-ot i{background:#C4453B;color:#FFF3F1}
 .cal-cell.is-today{border-color:#C9A94E;box-shadow:0 2px 7px rgba(190,160,80,.22)}
 .cal-cell.is-today b{color:#8A6A18}
+.cal-cell.tone-ot.is-today{border-color:#C4453B}
 .cal-cell.is-sel{outline:2px solid #8FAE6E;outline-offset:-1px}
 .cal-hint{margin:9px 2px 0;font-size:10.5px;color:#A29A88;line-height:1.5}
 
@@ -360,6 +368,10 @@ a.st{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .se-cur .al{font-size:12px;font-weight:700;color:#6F6656}
 .se-cur .src{margin-left:auto;font-size:10.5px;font-weight:800;color:#9C8E71}
 .se-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+/* 기본 근무 네 칸은 크게 — 일근·조근·야근·비번을 눌러 바로 고른다 */
+.se-grid.se-grid4{grid-template-columns:repeat(4,1fr);gap:6px}
+.se-grid4 .se-chip{padding:12px 2px;font-size:13px;border-radius:13px}
+.se-lab{display:block;margin:0 2px 5px;font-size:10.5px;font-weight:800;color:#9C9484;letter-spacing:0.2px}
 .se-chip{
   border:1px solid #E9E0CC;background:#FFFDF9;border-radius:11px;padding:9px 2px;cursor:pointer;
   font-size:11.5px;font-weight:800;letter-spacing:-0.4px;color:#5C5648;
