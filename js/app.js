@@ -4508,12 +4508,12 @@
       var byP = {};
       types.forEach(function (t) { byP[t.p] = t; });
       var jobs = [early.then(function (pp) {
-        if (!pp) return false;
-        var tp = (pp.tradeFacts || {}).pyeong || (pp.priceSnapshot || {}).pyeong;
-        var t = byP[tp];
-        if (!t) return false;
-        aptLiveMerge(t, pp);
-        return true;
+        var tp = pp ? ((pp.tradeFacts || {}).pyeong || (pp.priceSnapshot || {}).pyeong) : null;
+        var t = tp != null ? byP[tp] : null;
+        if (t) { aptLiveMerge(t, pp); return true; }
+        var g = byP[guess];            // 대표 평형 페이지가 실패했으면 그 평형만 다시 시도한다
+        if (!g) return false;
+        return aptLivePage(id, guess).then(function (pp2) { aptLiveMerge(g, pp2); return true; }).catch(function () { return false; });
       })];
       types.forEach(function (t) {
         if (t.p === guess) return;
