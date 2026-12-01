@@ -1617,6 +1617,9 @@
     if (ymd === kstYmd(new Date())) return '오늘';
     if (ymd === kstYmd(new Date(Date.now() - 86400000))) return '어제';
     try {
+      if (d.getFullYear() !== new Date().getFullYear()) {
+        return d.toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: 'numeric', day: 'numeric' });
+      }
       return d.toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric' });
     } catch (e) { return ymd.slice(5).replace('-', '/'); }
   }
