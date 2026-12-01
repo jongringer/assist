@@ -4102,10 +4102,12 @@
     var show = rows.slice(0, 3);
     box.innerHTML = '<h4><span class="dot"></span>급매 추정 · 2위보다 5% 이상 싼 단독 저가</h4>' +
       show.map(function (r) {
+        /* 2026-12-01 사용자 지적: 좁은 화면에서 '평'·'억'·'낮음'이 줄바꿈으로 밀리지 않게
+           윗줄(단지명+평형 | 가격)과 아랫줄(2위 대비)로 나눠 그린다 */
         return '<div class="row" data-apt-open="' + esc(r.a.id) + '" data-apt-p="' + r.t.p + '">' +
-          '<b>' + esc(r.a.name) + ' ' + r.t.p + '평</b>' +
-          '<span class="p">' + aptYo(r.t.low) + '</span>' +
-          '<span class="s">· 2위 ' + aptYo(r.t.second) + '보다 ' + r.t.gapPct.toFixed(1) + '% 낮음</span></div>';
+          '<span class="r1"><b class="nm">' + esc(r.a.name) + ' <i>' + r.t.p + '평</i></b>' +
+          '<span class="p">' + aptYo(r.t.low) + '</span></span>' +
+          '<span class="r2">2위 ' + aptYo(r.t.second) + '보다 ' + r.t.gapPct.toFixed(1) + '% 낮음</span></div>';
       }).join('') +
       (rows.length > show.length
         ? '<button class="more" id="aptDealMore">' + (APT.dealOnly ? '전체 보기' : '급매 ' + rows.length + '건 모두 보기 →') + '</button>'

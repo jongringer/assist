@@ -1203,3 +1203,15 @@ body.voice-on .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
 .apt-r .c.trade .pr{color:#1D4ED8;font-weight:800}
 .apt-r .c.trade .dt{color:#5B7FD4}
 .apt-r .c.trade{text-decoration:none}
+/* 급매 박스: 좁은 화면·큰 글씨에서도 '평/억/낮음'이 줄바꿈되지 않게 (2026-12-01 사용자 지적) */
+.apt-deal .row{display:block;padding:6px 0;border-bottom:0}
+.apt-deal .row .r1{display:flex;align-items:baseline;gap:8px}
+.apt-deal .row .nm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-size:12.5px;font-weight:800;color:#4A4436;letter-spacing:-0.4px}
+.apt-deal .row .nm i{font-style:normal;font-size:11px;font-weight:800;color:#8B7A57;white-space:nowrap;margin-left:2px}
+.apt-deal .row .p{flex:none;white-space:nowrap;font-size:13.5px;font-weight:800;color:#A2651A;font-variant-numeric:tabular-nums}
+.apt-deal .row .r2{display:block;margin-top:2px;font-size:11px;font-weight:700;color:#9A8B6E;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-0.2px}
+/* 가격·수치 칸은 어디서도 줄바꿈 금지 */
+.apt-r .c,.apt-r .c.low,.apt-r .c.trade .pr,.apt-r .c.trade .dt{white-space:nowrap}
+.apt-move .vv{white-space:nowrap}
