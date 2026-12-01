@@ -122,7 +122,7 @@ html.fs-xl{zoom:1.16}
   background:#fff;border:1px solid #F4EDDF;border-radius:22px;
   padding:12px 4px 10px;margin-top:2px;
   /* 2026-12-01 사용자 요청: 속보 줄이 길어야 하니 3번째 '브리핑' 칸만 넓게, 근무·날씨는 잘리지 않을 만큼 */
-  display:grid;grid-template-columns:1fr 0.72fr 2.12fr 1fr;
+  display:grid;grid-template-columns:1fr 0.66fr 2.25fr 1fr;
   box-shadow:0 8px 22px rgba(183,167,135,.13);
 }
 .st{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;cursor:pointer;border-radius:15px;transition:transform .12s ease}
@@ -836,7 +836,7 @@ body.voice-on .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
    사용자 요청: "양옆 근무랑 날씨 안겹칠 크기로 최대한 길게. 넘어가는건 스크롤 처리.
    스크롤 끝나면 뒤집어지는 효과. 속보는 3개 정도만 반복" */
 .st.st-news small{
-  font-size:10px;line-height:1.5;letter-spacing:-0.35px;font-weight:800;color:#6E6656;
+  font-size:10.5px;line-height:1.5;letter-spacing:-0.4px;font-weight:800;color:#5C5646;
   white-space:nowrap;width:100%;padding:0;margin-top:-1px;overflow:visible;text-overflow:clip;
 }
 .st.st-news .nw{
