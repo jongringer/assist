@@ -11,5 +11,21 @@
 </head>
 <body>
   <div class="frame"><iframe src="./" title="피클비서실"></iframe></div>
+<script>
+  var f = document.querySelector('iframe');
+  f.addEventListener('load', function () {
+    var d = f.contentDocument;
+    setTimeout(function () {
+      var btn = d.querySelector('#menuBtn');
+      if (btn) btn.click();
+      if (location.hash === '#bottom') {
+        setTimeout(function () {
+          var p = d.querySelector('.drawer-panel');
+          if (p) p.scrollTop = p.scrollHeight;
+        }, 500);
+      }
+    }, 1200);
+  });
+</script>
 </body>
 </html>
