@@ -1469,3 +1469,12 @@ body.voice-on .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
 .apt-r.fav .c.low{color:#3E3A33}
 .apt-gname b[data-apt-map]{cursor:pointer}
 .apt-gname b[data-apt-map]:active{color:#8A5A1E}
+
+/* 매매 / 전월세 토글 */
+.map-seg{display:flex;flex:none;background:#F1EADB;border:1px solid #E4DAC6;border-radius:10px;padding:2px;gap:1px}
+.map-seg button{
+  height:24px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:#9C9484;
+  font-size:11px;font-weight:800;letter-spacing:-0.3px;cursor:pointer;font-family:inherit;
+}
+.map-seg button.on{background:#FFFDF9;color:#3E3A33;box-shadow:0 1px 3px rgba(150,130,95,.20)}
+.map-seg button.on[data-trade="jeonse"]{background:#EEF3FA;color:#2C4C77}

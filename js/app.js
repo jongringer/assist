@@ -4351,8 +4351,9 @@
     map: null, tiles: null, cluster: null, plain: null, bubbles: null,
     all: {}, solo: null, focusId: null, card: null, ready: false, loading: null,
     tileFb: false, mode: '', plainCtl: null, plainKey: '', plainState: '', plainN: 0,
-    pinTimer: null, hintN: 0
+    pinTimer: null, hintN: 0, trade: 'meme'          // 'meme' 매매 | 'jeonse' 전월세
   };
+  var MAP_TITLE = { meme: '', jeonse: '전세' };
 
   /* ── 라이브러리 지연 로드 (처음 지도를 열 때만 CDN에서 받는다) ── */
   function mapAddCss(href) {
@@ -4419,23 +4420,46 @@
     return null;
   }
 
+  /* 거래유형(매매/전월세)에 따라 핀·카드에 쓸 값 고르기 */
+  function aptTradeVals(t) {
+    if (!t) return { low: null, trade: null, date: null };
+    if (MAP.trade === 'jeonse') {
+      var jl = t.jLow != null ? t.jLow : (t.jeonse != null ? t.jeonse : null);
+      return { low: jl, trade: (t.jTrade != null ? t.jTrade : null), date: t.jTradeDate || null };
+    }
+    return { low: t.low, trade: t.trade, date: t.tradeDate };
+  }
+  function aptRepTrade(a, rep) {
+    if (MAP.trade !== 'jeonse') return (rep && rep.trade != null) ? rep : aptLatestTrade(a);
+    if (rep && rep.jTrade != null) return rep;
+    var best = null;
+    (a.types || []).forEach(function (t) {
+      if (t.jTrade == null) return;
+      if (!best || String(t.jTradeDate || '') > String(best.jTradeDate || '')) best = t;
+    });
+    return best;
+  }
+
   /* ── 3단 핀 (평형 / 실거래가 파랑 / 호가 베이지) ── */
   function aptPinHtml(a) {
     var rep = aptRep(a);
-    var tr = (rep && rep.trade != null) ? rep : aptLatestTrade(a);
-    var low = rep ? rep.low : null;
-    var pyeong = rep ? rep.p : (tr ? tr.p : '');
+    var tr = aptRepTrade(a, rep);
+    var v = aptTradeVals(rep || tr || null);
+    var low = v.low;
+    var jm = MAP.trade === 'jeonse';
+    var pyeong = rep ? rep.p : (tr ? (tr.p || tr.pyeong) : '');
     if (low == null) {
-      var l = (a.types || []).filter(function (t) { return t.low != null; })[0];
-      if (l) { low = l.low; if (!pyeong) pyeong = l.p; }
+      var l = (a.types || []).filter(function (t) { return aptTradeVals(t).low != null; })[0];
+      if (l) { low = aptTradeVals(l).low; if (!pyeong) pyeong = l.p; }
     }
+    var tv = tr ? aptTradeVals(tr).trade : null;
     var deal = aptIsDeal(a);
     var cls = 'apin' + (a.home ? ' home' : '') + (deal ? ' deal' : '');
     return '<div class="' + cls + '">' +
       '<div class="apin-n">' + esc(a.name) + (a.home ? ' 🏠' : '') + '</div>' +
       '<div class="apin-body">' +
-        '<div class="apin-p">' + (pyeong ? pyeong + '평' : '평형') + '</div>' +
-        '<div class="apin-tr">' + (tr ? aptPinYo(tr.trade) : '-') + '</div>' +
+        '<div class="apin-p">' + (jm ? '전세 ' : '') + (pyeong ? pyeong + '평' : '평형') + '</div>' +
+        '<div class="apin-tr">' + (tv != null ? aptPinYo(tv) : '-') + '</div>' +
         '<div class="apin-hq">' + aptPinYo(low) + '</div>' +
         (deal ? '<em class="apin-dl">급매</em>' : '') +
       '</div>' +
@@ -4773,12 +4797,14 @@
     MAP.card = id;
     var ts = (a.types || []).slice(0, 4);
     var deals = (a.types || []).filter(function (t) { return t.gapPct != null && t.gapPct >= 5; });
+    var jm = MAP.trade === 'jeonse';
     var rows = ts.map(function (t) {
+      var v = aptTradeVals(t);
       var dl = t.gapPct != null && t.gapPct >= 5;
       return '<button class="mc-r" data-apt-trade="' + esc(a.id) + '" data-apt-p="' + t.p + '">' +
         '<span class="p">' + t.p + '평</span>' +
-        '<span class="hq">' + aptYo(t.low) + '</span>' +
-        '<span class="tr">' + (t.trade != null ? aptYo(t.trade) : '<i>실거래 없음</i>') + '</span>' +
+        '<span class="hq">' + aptYo(v.low) + '</span>' +
+        '<span class="tr">' + (v.trade != null ? aptYo(v.trade) : '<i>실거래 없음</i>') + '</span>' +
         '<em class="' + (dl ? 'dl' : '') + '">' + (dl ? '급매' : '') + '</em>' +
         '</button>';
     }).join('');
@@ -4792,7 +4818,7 @@
         '<button class="mc-x" id="mcClose" type="button" aria-label="요약 닫기">✕</button></div>' +
       '<div class="mc-s">' + esc(meta) + (a.hh ? ' · ' + Number(a.hh).toLocaleString() + '세대' : '') +
         (a.pct3m ? ' · 3개월 ' + esc(a.pct3m) : '') + '</div>' +
-      '<div class="mc-rh"><span>평형</span><span>최저 호가</span><span>실거래가</span><span></span></div>' +
+      '<div class="mc-rh"><span>평형</span><span>' + (jm ? '전세 호가' : '최저 호가') + '</span><span>' + (jm ? '전세 실거래' : '실거래가') + '</span><span></span></div>' +
       rows +
       (extra > 0 ? '<div class="mc-more">외 ' + extra + '개 평형은 아래 목록에서 볼 수 있어요</div>' : '') +
       '<div class="mc-acts">' +
@@ -4922,6 +4948,20 @@
     var pinB = t.closest('[data-apt-map]');
     if (pinB) { aptMapFocusFromList(pinB.getAttribute('data-apt-map')); return; }
     if (t.closest('#mcClose')) { var c = $('#mapCard'); if (c) { c.classList.remove('on'); c.innerHTML = ''; } MAP.card = null; return; }
+    var segB = t.closest('[data-trade]');
+    if (segB) {
+      var tr = segB.getAttribute('data-trade');
+      if (tr !== MAP.trade) {
+        MAP.trade = tr;
+        $$('#mapSeg button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-trade') === tr); });
+        var keep = MAP.card || MAP.focusId;
+        aptMapBuild();
+        aptMapTier();
+        if (keep && MAP.all[keep]) { aptMapSolo(keep); aptMapCard(keep); }
+        toast(tr === 'jeonse' ? '전월세(전세) 기준으로 보여요' : '매매 기준으로 보여요');
+      }
+      return;
+    }
     if (t.closest('#mapKr')) { aptMapKorea(); return; }
     if (t.closest('#mapZoomIn')) { if (MAP.map) MAP.map.zoomIn(1); return; }
     if (t.closest('#mapZoomOut')) { if (MAP.map) MAP.map.zoomOut(1); return; }

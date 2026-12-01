@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=67">
+<link rel="stylesheet" href="css/style.css?v=68">
 </head>
 <body>
 
@@ -298,12 +298,13 @@
       <button class="close-x" data-close="aptMap" aria-label="닫기">✕</button>
     </div>
     <div class="map-legend">
+      <div class="map-seg" id="mapSeg">
+        <button type="button" data-trade="meme" class="on">매매</button>
+        <button type="button" data-trade="jeonse">전월세</button>
+      </div>
       <span class="lg tr"><i></i>실거래가</span>
       <span class="lg hq"><i></i>호가</span>
-      <span class="lg dl"><i></i>급매 추정</span>
-      <span class="lg hm"><i></i>거주 단지</span>
-      <span class="sp"></span>
-      <span class="tip">핀치로 확대·축소</span>
+      <span class="lg dl"><i></i>급매</span>
     </div>
     <div class="map-wrap" id="mapWrap">
       <div id="aptMapEl"></div>
@@ -608,6 +609,6 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="js/app.js?v=67"></script>
+<script src="js/app.js?v=68"></script>
 </body>
 </html>
