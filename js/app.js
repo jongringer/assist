@@ -375,7 +375,7 @@
     saveTasks(store, quiet === false ? false : true);
     var st = $('#memoState');
     if (st) st.textContent = '방금 저장';
-    renderMemos();
+    if (!memoSkipRender) renderMemos();
     if (quiet === false) toast('메모를 위에 한 줄로 저장했어요', 1800);
     return true;
   }
@@ -2310,15 +2310,26 @@
   function trVoices() {
     try {
       var vs = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
-      if (vs && vs.length) TR_VOICES = vs;
+      if (vs && vs.length) {
+        TR_VOICES = vs;
+        if ($('#trVoiceHint')) trVoiceHint();   // 음성 목록이 늦게 와도 안내를 바로 맞춘다
+      }
     } catch (e) {}
+  }
+  /* 기기에 그 언어 음성이 없으면 발음이 어색해진다 — 조용히 실패하느니 한 줄로 알려 준다 */
+  function trVoiceHint() {
+    var el = $('#trVoiceHint');
+    if (!el) return;
+    var L = trLang();
+    var none = TR_VOICES.length > 0 && !trVoiceFor(L.bcp);
+    el.hidden = !none;
+    if (none) el.textContent = '이 기기에는 ' + L.ko + ' 음성이 설치되어 있지 않아 발음이 어색할 수 있어요. (기기 설정 → 언어 및 입력 → 텍스트 음성 변환)';
   }
   if (window.speechSynthesis) {
     trVoices();
     try { window.speechSynthesis.addEventListener('voiceschanged', trVoices); }
     catch (e) { window.speechSynthesis.onvoiceschanged = trVoices; }
-  }
-  function trVoiceFor(tag) {
+  }  function trVoiceFor(tag) {
     var want = String(tag || '').toLowerCase().replace('_', '-');
     var pre = want.split('-')[0], loose = null;
     TR_VOICES.forEach(function (v) {
@@ -2368,6 +2379,7 @@
     if (sp) Array.prototype.forEach.call(sp.querySelectorAll('button'), function (b) {
       b.classList.toggle('on', Number(b.getAttribute('data-trspeed')) === (TR.speed === 0.8 ? 0.8 : 1));
     });
+    trVoiceHint();
   }
   function trPaintMine() {
     var s = $('#trMineSrc'), o = $('#trMineOut');
@@ -2990,6 +3002,10 @@
         if (id === 'draft') {
           var mf = $('#memo');
           mtext = mf ? String(mf.value || '') : '';
+          if (!mtext.trim()) {                       // 칸이 이미 '내 메모'로 확정된 직후라면 방금 저장된 첫 줄을 쓴다
+            var mt = (store.memos || [])[0];
+            mtext = mt ? String(mt.text || '') : '';
+          }
         } else {
           var mm = (store.memos || []).filter(function (m) { return m.id === id; })[0];
           mtext = mm ? String(mm.text || '') : '';
@@ -3089,13 +3105,32 @@
 
   /* 메모 칸을 벗어나면(다른 곳을 누르거나 키보드를 내리면) 그 글을 '내 메모' 한 줄로 확정 저장합니다. */
   var memoDiscard = false;
+  var memoTapAction = false;   // 입력 중 줄의 🗣️/✕을 누른 순간 — 저장은 하되 목록을 다시 그리지 않아 이번 탭이 사라지지 않게 한다
+  var memoSkipRender = false;
   document.addEventListener('pointerdown', function (e) {
-    if (e.target && e.target.closest && e.target.closest('#memoClear')) memoDiscard = true;   // 휴지통는 저장 않고 버림
+    var t0 = e.target;
+    if (!t0 || !t0.closest) return;
+    memoTapAction = false;
+    if (t0.closest('#memoClear')) { memoDiscard = true; return; }   // 휴지통은 저장 않고 버림
+    var rowBtn = t0.closest('#memoList .memo-item [data-act]');
+    if (!rowBtn) return;
+    if (rowBtn.getAttribute('data-act') === 'memo-del' && rowBtn.getAttribute('data-id') === 'draft') {
+      memoDiscard = true;                     // '입력 중' 줄의 ✕는 저장하지 않고 버림
+      return;
+    }
+    memoTapAction = true;
   }, true);
   document.addEventListener('focusout', function (e) {
     if (!e.target || e.target.id !== 'memo') return;
     if (VOICE.on && VOICE.target === 'memo') return;   // 받아쓰기 중에는 말이 끝날 때 한 번에 저장
     if (memoDiscard) { memoDiscard = false; return; }
+    if (memoTapAction) {                     // 목록의 버튼을 누른 탭: 저장하고도 다시 그리지 않는다
+      memoTapAction = false;
+      memoSkipRender = true;
+      commitMemo(true);
+      memoSkipRender = false;
+      return;
+    }
     commitMemo(true);
   });
 
@@ -3144,7 +3179,9 @@
       translate: trTranslate,
       speak: trSpeak,
       state: function () { return { partner: TR.partner, speed: TR.speed, mine: TR.mine, theirs: TR.theirs, hist: TR.hist.length }; },
-      say: trSayMine
+      say: trSayMine,
+      hear: trSayTheirs,
+      pick: trPick
     }
   };
   setInterval(renderSession, 60000);

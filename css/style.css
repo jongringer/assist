@@ -824,3 +824,9 @@ body.voice-on .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
   white-space:nowrap;margin:-2px 0;
 }
 .tg .memo-tr-b:active{transform:scale(.94);background:#FBEFD2}
+.tr-voicehint{
+  margin:8px 0 0;padding:7px 10px;border-radius:10px;
+  background:#FCF0DC;border:1px solid #F3E0BD;color:#8A6A2C;
+  font-size:10.5px;font-weight:700;line-height:1.5;word-break:keep-all;
+}
+.tr-voicehint[hidden]{display:none}
