@@ -821,7 +821,7 @@
     var cells = [
       { ic: ICON.sigma, tone: 'ic-green', main: '종합', sub: mkSub, act: 'market', cls: 'st-kospi' },
       { ic: ICON.cal, tone: 'ic-blue', main: '근무', sub: esc(todayShift), act: 'shift' },
-      { ic: ICON.brief, tone: 'ic-yellow', main: '브리핑', sub: '브리핑', act: 'brief' },
+      { ic: ICON.brief, tone: 'ic-yellow', main: '브리핑', sub: newsCell(), act: 'brief', cls: 'st-news' },
       { ic: wxIconHtml(), tone: 'ic-purple', main: '날씨', sub: wxBadgeText(), act: 'weather', cls: 'st-wx', tip: wxTip(),
         href: wxUrl(wxInstantPlace()) }   // <a href>로 미리 세팅 → 누르는 순간 기다릴 것 없이 바로 열림
     ];
@@ -1082,9 +1082,67 @@
   function maybeFetchKbs(maxAge) {
     if (Date.now() - KBS.at < (maxAge || 120000)) return;
     fetchKbs().then(function () {
+      paintNews();                                  // 홈 '브리핑' 뱃지의 속보 줄도 새 속보로
       var ov = $('#overview');
       if (ov && ov.classList.contains('open')) renderOverview();
     }).catch(function () {});
+  }
+
+  /* ── 홈 '브리핑' 뱃지의 KBS 속보 미터기 ────────────────
+     2026-12-01 사용자 요청: "브리핑 이모티콘 아래 브리핑 반복은 뭐야. 속보를 예전 주유소 미터기처럼
+     5초마다 딸깍 딸깍 넘겨줘" → 중복 부제('브리핑')를 없애고 그 자리에 KBS 최신 속보 제목이
+     5초마다 한 줄씩 위로 딸깍 넘어간다. 목록은 실시간 KBS API 1순위, 실패·로딩 전엔 data.json의 kbsNews. */
+  var NEWS = { i: 0, timer: null };
+  function newsList() {
+    var arr = (KBS.items && KBS.items.length) ? KBS.items : ((data && data.kbsNews) || []);
+    var out = [];
+    arr.forEach(function (n) {
+      var t = String((n && (n.t || n.title)) || '').trim();
+      t = t.replace(/^\s*[\[【(]\s*속보\s*[\]】)]?\s*/, '').replace(/\s+/g, ' ').trim();
+      if (t) out.push(t);
+    });
+    return out;
+  }
+  function newsCell() {
+    var list = newsList();
+    if (!list.length) return '<span class="nw"><span class="nw-ln nw-wait">속보 불러오는 중</span></span>';
+    if (NEWS.i >= list.length) NEWS.i = 0;
+    return '<span class="nw"><span class="nw-ln">' + esc(list[NEWS.i]) + '</span></span>';
+  }
+  function paintNews() {
+    var box = document.querySelector('#status .nw');
+    if (!box) return;
+    var list = newsList();
+    if (!list.length) return;
+    if (NEWS.i >= list.length) NEWS.i = 0;
+    box.innerHTML = '<span class="nw-ln">' + esc(list[NEWS.i]) + '</span>';
+  }
+  /* 딸깍 — 지금 줄이 위로 빠져나가고 다음 줄이 아래에서 올라와 자리를 잡는다(0.3s) */
+  function newsFlip() {
+    if (document.hidden) return;
+    var box = document.querySelector('#status .nw');
+    if (!box) return;
+    var list = newsList();
+    if (list.length < 2) return;
+    var cur = box.querySelector('.nw-ln');
+    if (!cur) { paintNews(); return; }
+    NEWS.i = (NEWS.i + 1) % list.length;
+    var next = document.createElement('span');
+    next.className = 'nw-ln in';
+    next.textContent = list[NEWS.i];
+    box.appendChild(next);
+    void box.offsetHeight;               // 다음 줄을 아래에 머물게 해 둔 뒤에
+    cur.classList.add('out');
+    next.classList.remove('in');         // 아래 → 제자리로 올려 보낸다
+    setTimeout(function () {
+      Array.prototype.slice.call(box.querySelectorAll('.nw-ln')).forEach(function (el) {
+        if (el !== next && el.parentNode) el.parentNode.removeChild(el);
+      });
+    }, 380);
+  }
+  function newsStart() {
+    if (NEWS.timer) return;
+    NEWS.timer = setInterval(newsFlip, 5000);
   }
 
   /* 지표 이름 → 실시간 심볼 */
@@ -3146,6 +3204,7 @@
   if (/[?&]blink=1/.test(location.search)) document.body.classList.add('blink-demo');
   boot();
   maybeFetchKbs(0);
+  newsStart();
   startLiveTimer();
   gpsRefreshQuiet();                                                            // 위치를 허용한 기기면 조용히 현재 위치 반영
   setInterval(function () { fetchWeather().catch(function () {}); gpsRefreshQuiet(); }, 300000);  // 5분마다 기온·위치 자동 갱신
