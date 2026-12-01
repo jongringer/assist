@@ -4338,7 +4338,7 @@
     if ($('#aptAdd') && $('#aptAdd').classList.contains('open')) aptRenderAdd($('#aptAddSearch') ? $('#aptAddSearch').value : '');
   }
   function aptMineLine(row) {
-    var bits = [row.sd, row.sgg, row.emd].filter(Boolean).join(' ');
+    var bits = [row.sd || '', row.sgg || row.gu || '', row.emd || row.dong || ''].filter(Boolean).join(' ');
     if (row.hh) bits += (bits ? ' · ' : '') + Number(row.hh).toLocaleString() + '세대';
     if (row.p && row.hq) bits += ' · ' + row.p + '평 ' + (row.hq / 10000).toFixed(1) + '억';
     else if (row.p) bits += ' · ' + row.p + '평';
