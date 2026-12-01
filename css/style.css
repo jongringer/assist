@@ -496,6 +496,10 @@ a.st{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .task .acts{display:flex;gap:2px;margin-left:2px}
 .task .acts button{background:none;border:0;width:26px;height:26px;border-radius:9px;color:#B5AC9A;display:grid;place-items:center;cursor:pointer}
 .task .acts button:active{background:#F1EADB}
+/* 2026-12-01 사용자 요청: "저장된 일정도 선택해서 지울 수 있게" — 자동 일정 줄 끝 삭제 버튼(내 메모 ✕와 같은 결) */
+.task .acts .dtx{width:26px;height:26px;border-radius:50%;border:1px solid #E7DECB;background:#F3EDE0;color:#7C7466;padding:0;margin:0;transition:transform .12s ease,color .12s ease,background .12s ease}
+.task .acts .dtx:active{transform:scale(.9);color:#C05148;background:#FCEDE9}
+.tg .restore-auto{font-size:10.5px;color:#8FA46C;padding:2px 4px;text-decoration:underline;text-underline-offset:2px}
 .task-edit{display:flex;gap:6px;width:100%}
 .task-edit input{flex:1;height:38px;border-radius:11px;border:1px solid #E2D6BF;padding:0 11px;font-size:14.5px;background:#fff;outline:none}
 .task-edit button{height:38px;padding:0 13px;border-radius:11px;border:0;font-size:13px;font-weight:800;cursor:pointer}

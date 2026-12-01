@@ -9,6 +9,7 @@
   var DATA_URL = 'data.json';
   var TASKS_KEY = 'pickleOffice.tasks.v1';
   var AUTODONE_KEY = 'pickleOffice.autoDone.v1';
+  var AUTODEL_KEY = 'pickleOffice.autoHidden.v1';   // 지운 자동 일정(숨김) 키 → 지운 시각(ms)
   var NOTE_KEY = 'pickleOffice.note.v1';
   var PREFS_KEY = 'pickleOffice.prefs.v2';
 
@@ -162,8 +163,40 @@
     try { localStorage.setItem(AUTODONE_KEY, JSON.stringify(o)); } catch (e) {}
   }
 
-  // 근무표 + 주요 일정 → 자동 할 일
-  function autoTasks() {
+  /* ── 지운 자동 일정(오늘·다가오는 일정) ─────────────
+     2026-12-01 사용자 요청: "저장된 일정도 선택해서 지울 수 있게 해줘"
+     · 삭제한 일정의 키를 이 기기에 남겨, 새로고침하거나 다음 날 data.json이 갱신돼도 다시 뜨지 않게 한다.
+     · 기록이 무한히 쌓이지 않도록 60일이 지난 키는 버린다(같은 날짜 키가 먼 훗날 다른 일정까지 가리는 일도 막는다). */
+  function loadAutoHidden() {
+    var o = {};
+    try { o = JSON.parse(localStorage.getItem(AUTODEL_KEY) || '{}') || {}; } catch (e) { o = {}; }
+    var cut = Date.now() - 60 * 24 * 3600 * 1000, changed = false;
+    Object.keys(o).forEach(function (k) { if (!(Number(o[k]) > cut)) { delete o[k]; changed = true; } });
+    if (changed) saveAutoHidden(o);
+    return o;
+  }
+  function saveAutoHidden(o) {
+    try { localStorage.setItem(AUTODEL_KEY, JSON.stringify(o)); } catch (e) {}
+  }
+  function hideAutoTask(key) {
+    if (!key) return;
+    var o = loadAutoHidden(); o[key] = Date.now(); saveAutoHidden(o);
+  }
+  /* '지운 일정 되살리기' — 지금 목록에 다시 나올 수 있는 일정의 숨김 기록만 지운다. */
+  function restoreAutoTasks() {
+    var o = loadAutoHidden();
+    autoTasks(true).forEach(function (a) { delete o[a.key]; });
+    saveAutoHidden(o);
+  }
+  /* 일정 제목이 같으면 같은 키가 되도록 짧은 해시를 붙인다(data.json의 배열 순서가 바뀌어도 같은 일정은 같은 키). */
+  function autoKey(s) {
+    var h = 0, str = String(s || '');
+    for (var i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0;
+    return (h >>> 0).toString(36);
+  }
+
+  // 근무표 + 주요 일정 → 자동 할 일 (includeHidden=true면 지운 일정도 포함해서 돌려준다)
+  function autoTasks(includeHidden) {
     var out = [];
     var today = new Date();
     var todayStr = iso(today);
@@ -174,11 +207,12 @@
       var al = alarmOf(sh);
       var who = i === 0 ? '오늘' : (i === 1 ? '내일' : shortDate(d));
       if (sh === '비번') {
-        if (i === 0) out.push({ id: 'shift-' + ds, text: '오늘은 비번 — 푹 쉬기', tag: '근무', kind: 'shift' });
+        if (i === 0) out.push({ id: 'shift-' + ds, key: 'shift-' + ds, text: '오늘은 비번 — 푹 쉬기', tag: '근무', kind: 'shift' });
         continue;
       }
       out.push({
         id: 'shift-' + ds,
+        key: 'shift-' + ds,
         text: who + ' ' + sh + (al ? ' · 알람 ' + al : ''),
         tag: '근무',
         kind: 'shift'
@@ -195,12 +229,17 @@
       if (diff === 0) {
         out.push({
           id: 'cal-' + mm + '-' + dd + '-' + idx,
+          key: 'cal-' + mm + '-' + dd + '-' + autoKey(u.title),
           text: '오늘 ' + u.title + (u.note ? ' · ' + u.note : ''),
           tag: '일정',
           kind: 'auto'
         });
       }
     });
+    if (!includeHidden) {
+      var hid = loadAutoHidden();
+      out = out.filter(function (a) { return !hid[a.key]; });
+    }
     return out;
   }
 
@@ -1723,14 +1762,17 @@
   /* ── 렌더: 할 일 sheet ──────────────────────── */
   function renderTasks() {
     var store = loadTasks();
-    var autos = autoTasks();
+    var autosAll = autoTasks(true);                   // 지운 일정까지 포함해 계산해서 '되살리기' 여부를 안다
+    var hid = loadAutoHidden();
+    var autos = autosAll.filter(function (a) { return !hid[a.key]; });
     var autoDone = loadAutoDone();
     /* 2026-12-01 사용자 요청: "저장된 메모와 내할일 위치가 바뀌었어. 저장된 메모는 맨아래 메모 입력란 바로 위에 노출되게 서로 위치 바꿔줘"
        → 순서: 할 일 입력란 · 내 할 일 · 오늘·다가오는 일정 · 내 메모(index.html에서 아래로 옮김) · 메모 적기 */
     var autoBox = [];                                // 오늘·다가오는 일정(근무표·일정 자동)
     var mineBox = [];                                // 내 할 일(직접 적은 체크리스트)
 
-    autoBox.push('<div class="tg"><h4>오늘 · 다가오는 일정</h4><span class="cnt">근무표·일정 자동</span><span class="sp"></span></div>');
+    autoBox.push('<div class="tg"><h4>오늘 · 다가오는 일정</h4><span class="cnt">근무표·일정 자동</span><span class="sp"></span>' +
+      (autos.length < autosAll.length ? '<button class="restore-auto" type="button" data-act="restore-auto">지운 일정 되살리기</button>' : '') + '</div>');
     autos.forEach(function (a) {
       var done = a.kind === 'shift' ? !!autoDone[a.id] : false;
       autoBox.push(
@@ -1739,6 +1781,7 @@
             '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></button>' +
           '<div class="body"><div class="tx">' + esc(a.text) + '</div>' +
             '<div class="meta"><span class="tagx ' + (a.kind === 'shift' ? 'shift' : 'auto') + '">' + esc(a.tag) + '</span></div></div>' +
+          '<div class="acts"><button class="dtx" data-act="del-auto" data-id="' + esc(a.key) + '" aria-label="이 일정 지우기" title="이 일정 지우기"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
         '</div>');
     });
 
@@ -2492,6 +2535,13 @@
         saveTasks(store, true); renderTasks(); renderHome();
       } else if (a === 'tgl-auto') {
         var ad = loadAutoDone(); ad[id] = !ad[id]; saveAutoDone(ad); renderTasks(); renderHome(); saveTasks(store, true);
+      } else if (a === 'del-auto') {
+        // 저장된 일정(오늘·다가오는 일정) 하나를 지운다 — 키를 이 기기에 남겨 새로고침·data.json 갱신 뒤에도 다시 뜨지 않게 한다
+        hideAutoTask(id);
+        var ad2 = loadAutoDone(); if (ad2[id]) { delete ad2[id]; saveAutoDone(ad2); }
+        saveTasks(store, true); renderTasks(); renderHome(); toast('일정을 지웠어요');
+      } else if (a === 'restore-auto') {
+        restoreAutoTasks(); saveTasks(store, true); renderTasks(); renderHome(); toast('지운 일정을 되살렸어요');
       } else if (a === 'del') {
         store.items = store.items.filter(function (it) { return it.id !== id; });
         saveTasks(store); renderTasks(); renderHome(); toast('지웠어요');
