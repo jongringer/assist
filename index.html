@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=64">
+<link rel="stylesheet" href="css/style.css?v=66">
 </head>
 <body>
 
@@ -126,6 +126,7 @@
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.4"/><path d="M15.8 15.8 21 21"/></svg>
           <input id="aptSearch" type="search" placeholder="단지명 · 지역 검색" autocomplete="off" aria-label="단지명이나 지역으로 검색">
         </div>
+        <button class="apt-map-btn" id="aptMapBtn" type="button" aria-label="관심 아파트 지도 보기">🗺️ 지도</button>
         <button class="apt-add-btn" id="aptAddBtn" type="button">+ 단지 추가</button>
       </div>
       <div class="apt-chips" id="aptGuChips"></div>
@@ -286,6 +287,43 @@
 </div>
 
 <!-- 🏠 관심 아파트 · 실거래가 상세 sheet (2026-12-01) -->
+<!-- 🗺️ 관심 아파트 지도 sheet (2026-12-01) — 리치고 스타일 호가·실거래가 핀 -->
+<div class="ov" id="aptMap">
+  <div class="mask" data-close="aptMap"></div>
+  <div class="sheet-panel mapp">
+    <div class="grab"></div>
+    <div class="map-head">
+      <h3>🗺️ 관심 아파트 지도</h3>
+      <span class="sub" id="aptMapSub"></span>
+      <button class="close-x" data-close="aptMap" aria-label="닫기">✕</button>
+    </div>
+    <div class="map-legend">
+      <span class="lg tr"><i></i>실거래가</span>
+      <span class="lg hq"><i></i>호가</span>
+      <span class="lg dl"><i></i>급매 추정</span>
+      <span class="lg hm"><i></i>거주 단지</span>
+      <span class="sp"></span>
+      <span class="tip">핀치로 확대·축소</span>
+    </div>
+    <div class="map-wrap" id="mapWrap">
+      <div id="aptMapEl"></div>
+      <button id="mapKr" type="button">🇰🇷 전국 보기</button>
+      <div class="map-ctrl">
+        <button id="mapZoomIn" type="button" aria-label="확대">+</button>
+        <button id="mapZoomOut" type="button" aria-label="축소">−</button>
+      </div>
+      <div class="map-hint" id="aptMapHint">확대하면 단지별 평형·호가·실거래가가 보여요</div>
+      <div class="map-card" id="mapCard"></div>
+      <div class="map-load on" id="mapLoad">지도를 준비하는 중…</div>
+      <div class="map-err" id="mapErr">
+        <b>지도를 불러오지 못했어요</b>
+        <span>인터넷 연결을 확인하고 다시 시도해 주세요.</span>
+        <button id="mapRetry" type="button">다시 시도</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="ov" id="aptT">
   <div class="mask" data-close="aptT"></div>
   <div class="sheet-panel">
@@ -569,6 +607,6 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="js/app.js?v=65"></script>
+<script src="js/app.js?v=66"></script>
 </body>
 </html>
