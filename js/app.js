@@ -1754,7 +1754,7 @@
         (ds === CAL.sel ? ' is-sel' : '') +
         (dow === 0 ? ' sun' : dow === 6 ? ' sat' : '');
       html += '<button type="button" class="' + cls + '" data-cal="' + ds + '" aria-label="' + esc((m + 1) + '월 ' + d + '일 ' + sh + ' · 근무 수정') + '">' +
-        '<b>' + d + '</b><i>' + (String(sh).indexOf('비번') === 0 ? '비' : esc(shortShift(sh))) + '</i></button>';
+        '<b>' + d + '</b><i>' + esc(shortShift(sh)) + '</i></button>';
     }
     html += '</div>';
     html += '<p class="cal-hint">날짜를 누르면 그날 근무를 바로 고칠 수 있어요. ' +
