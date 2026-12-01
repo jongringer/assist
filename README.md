@@ -47,6 +47,20 @@
   - `pickleOffice.note.v1` — 사람이 읽는 마크다운 노트(`- [ ]`, `- [x]`)
 - 근무표와 오늘 일정은 자동 항목으로 목록에 함께 나옵니다(체크 상태만 저장).
 
+
+## 🏠 관심 아파트 (2026-12-01)
+
+리치고 구독 단지(기본 86곳)의 **평형별 매매 최저 호가·2위 호가·실거래가**를 한 화면에 모읍니다.
+좌측 삼선(≡) 서랍 메뉴의 **관심 아파트** 또는 홈의 🏠 카드로 열립니다.
+
+- 데이터: `data/apartments.json` (평형별 `low`(최저 호가)·`second`(2위 호가)·`gapPct`(2위 대비 %)·`trade`/`trades`(실거래)·`prev`/`first`(전일·첫 조회 스냅샷))
+- 구독 단지 목록: `data/apartments_ids.txt` (id|단지명|동|3개월 호가증감률)
+- 갱신: `python3 scripts/update_apartments.py` — 수집·병합·`data.json`(거주 단지 `homeApt`) 갱신·push 까지. 매일 06:00 `my-day-preparation` 루틴에서 실행
+- 화면: 요약 KPI(상승/하락/보합/급매 추정) → 많이 오른·내린 곳 → 🟠 급매 추정(2위보다 5% 이상 싼 단독 저가) → 단지별 표(타입·최저가·실거래가·전일 대비·첫 조회 대비)
+- 실거래가 셀을 누르면 그 평형의 최근 실거래 내역(계약일·가격·층·전용면적) 팝업이 열립니다
+- 거주 단지(목동신시가지6단지)는 표 맨 위에 `거주` 배지로 고정되고, `data.json` 의 `homeApt` 로 홈 브리핑 바·오늘의 브리핑 시트 맨 앞에 표시됩니다
+- 단지 숨기기(✕)·복원·직접 추가는 이 기기 `localStorage`(`pickleOffice.aptHidden.v1`·`pickleOffice.aptMine.v1`)에 저장됩니다
+
 ## 파일
 
 ```
@@ -54,6 +68,7 @@ index.html        화면 뼈대
 css/style.css     디자인(크림 톤·파스텔 카드)
 js/app.js         데이터 렌더링·근무 계산·할 일 저장·시트/드로어
 data.json         매일 06:00 갱신되는 데이터
+data/apartments.json  🏠 관심 아파트(구독 단지 호가·실거래)
 manifest.json     PWA 설정(피클 비서실, standalone)
 sw.js             서비스워커(데이터·페이지 네트워크 우선, 이미지 캐시 우선)
 img/              방 일러스트와 카드 일러스트

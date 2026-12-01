@@ -3964,10 +3964,13 @@
     });
   }
   function aptHasPrev() {
+    /* 값이 하나라도 움직였을 때만 '전일 대비' 모드. 첫 수집·보합만 있으면 3개월 호가증감률을 보여 준다 */
     var all = aptAll();
     for (var i = 0; i < all.length; i++) {
       var ts = all[i].types || [];
-      for (var j = 0; j < ts.length; j++) if (ts[j].prev != null && ts[j].low != null) return true;
+      for (var j = 0; j < ts.length; j++) {
+        if (ts[j].prev != null && ts[j].low != null && ts[j].low !== ts[j].prev) return true;
+      }
     }
     return false;
   }
@@ -4140,17 +4143,21 @@
         if (hasPrev && t.prev != null && t.low != null) {
           var df = t.low - t.prev;
           var pc = t.prev ? df / t.prev * 100 : 0;
-          d1 = '<span class="c d ' + (df > 0 ? 'up' : df < 0 ? 'down' : 'zero') + '">' +
-            '<span class="v">' + (df === 0 ? '0' : (df > 0 ? '▲' : '▼') + Math.abs(df / 10000).toFixed(2)) + '</span>' +
-            (df ? '<span class="p">' + (pc > 0 ? '+' : '') + pc.toFixed(1) + '%</span>' : '') + '</span>';
+          d1 = df === 0
+            ? '<span class="c d zero">-</span>'
+            : '<span class="c d ' + (df > 0 ? 'up' : 'down') + '">' +
+              '<span class="v">' + (df > 0 ? '▲' : '▼') + Math.abs(df / 10000).toFixed(2) + '</span>' +
+              '<span class="p">' + (pc > 0 ? '+' : '') + pc.toFixed(1) + '%</span></span>';
         }
         var d2 = '<span class="c d zero">-</span>';
         if (t.first != null && t.low != null) {
           var df2 = t.low - t.first;
           var pc2 = t.first ? df2 / t.first * 100 : 0;
-          d2 = '<span class="c d ' + (df2 > 0 ? 'up' : df2 < 0 ? 'down' : 'zero') + '">' +
-            '<span class="v">' + (df2 === 0 ? '0' : (df2 > 0 ? '▲' : '▼') + Math.abs(df2 / 10000).toFixed(2)) + '</span>' +
-            (df2 ? '<span class="p">' + (pc2 > 0 ? '+' : '') + pc2.toFixed(1) + '%</span>' : '') + '</span>';
+          d2 = df2 === 0
+            ? '<span class="c d zero">-</span>'
+            : '<span class="c d ' + (df2 > 0 ? 'up' : 'down') + '">' +
+              '<span class="v">' + (df2 > 0 ? '▲' : '▼') + Math.abs(df2 / 10000).toFixed(2) + '</span>' +
+              '<span class="p">' + (pc2 > 0 ? '+' : '') + pc2.toFixed(1) + '%</span></span>';
         }
         return '<div class="apt-r">' +
           '<span class="c t">' + t.p + '평</span>' +
