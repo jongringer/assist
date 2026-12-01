@@ -5175,8 +5175,8 @@
       if (p1 !== p2) return p1 - p2;
       return (m2.a.hh || 0) - (m1.a.hh || 0);
     });
-    var minGap = zoom >= 17 ? 104 : zoom >= 16 ? 114 : zoom >= 15 ? 122 : 126;
-    var cap = zoom >= 17 ? 20 : zoom >= 16 ? 18 : 16;
+    var minGap = zoom >= 17 ? 84 : zoom >= 16 ? 88 : zoom >= 15 ? 92 : 96;
+    var cap = zoom >= 17 ? 22 : zoom >= 16 ? 20 : 18;
     var placed = [], show = [], hide = [];
     for (var i = 0; i < list.length; i++) {
       var o = list[i];

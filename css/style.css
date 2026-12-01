@@ -1651,3 +1651,9 @@ body.voice-on .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
 
 /* 버블은 원 안쪽만 탭되게 (사각 모서리가 옆 버블을 가리지 않도록) */
 .gbub{clip-path:circle(50%)}
+
+/* 이름표는 확대(단지 상세)에서만 — 리치고처럼 카드만 보이게 */
+.rl-name{display:none}
+.map-detail .rl-name,
+.rl-mk.home .rl-name,
+.rl-mk.focus .rl-name{display:block}
