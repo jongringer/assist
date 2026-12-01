@@ -2326,15 +2326,19 @@
      · 마지막 상대 언어·재생 속도·최근 통역 12줄은 이 기기에만 저장(localStorage). */
   var TR_KEY = 'pickleOffice.tr.v1';
   var TR_LANGS = [
-    { c: 'ja',    ko: '일본어',   flag: '🇯🇵', bcp: 'ja-JP' },
-    { c: 'en',    ko: '영어',     flag: '🇺🇸', bcp: 'en-US' },
-    { c: 'zh-CN', ko: '중국어',   flag: '🇨🇳', bcp: 'zh-CN' },
-    { c: 'vi',    ko: '베트남어', flag: '🇻🇳', bcp: 'vi-VN' },
-    { c: 'th',    ko: '태국어',   flag: '🇹🇭', bcp: 'th-TH' },
-    { c: 'es',    ko: '스페인어', flag: '🇪🇸', bcp: 'es-ES' }
+    { c: 'ja',    ko: '일본어',       flag: '🇯🇵', bcp: 'ja-JP' },
+    { c: 'en',    ko: '영어',         flag: '🇺🇸', bcp: 'en-US' },
+    { c: 'zh-CN', ko: '중국어',       flag: '🇨🇳', bcp: 'zh-CN' },
+    { c: 'vi',    ko: '베트남어',     flag: '🇻🇳', bcp: 'vi-VN' },
+    { c: 'th',    ko: '태국어',       flag: '🇹🇭', bcp: 'th-TH' },
+    { c: 'es',    ko: '스페인어',     flag: '🇪🇸', bcp: 'es-ES' },
+    { c: 'fr',    ko: '프랑스어',     flag: '🇫🇷', bcp: 'fr-FR' },
+    { c: 'de',    ko: '독일어',       flag: '🇩🇪', bcp: 'de-DE' },
+    { c: 'id',    ko: '인도네시아어', flag: '🇮🇩', bcp: 'id-ID' }
   ];
   var TR = {
-    partner: 'ja', speed: 1, recOn: false, mode: '', rec: null, said: '',
+    partner: 'ja', speed: 1, recOn: false, mode: '', rec: null, said: '', dragAt: 0,
+    order: TR_LANGS.map(function (l) { return l.c; }),
     mine: { src: '', out: '', busy: false },
     theirs: { src: '', out: '', busy: false, lang: 'ja' },
     hist: [], cache: {}
@@ -2345,6 +2349,12 @@
       if (!j || typeof j !== 'object') return;
       if (typeof j.partner === 'string' && trLang(j.partner).c === j.partner) TR.partner = j.partner;
       if (Number(j.speed) === 0.8) TR.speed = 0.8;
+      if (Array.isArray(j.order)) {                     // 사용자가 끌어서 바꾼 언어 순서
+        var known = TR_LANGS.map(function (l) { return l.c; });
+        var ord = j.order.filter(function (c, i) { return known.indexOf(c) >= 0 && j.order.indexOf(c) === i; });
+        known.forEach(function (c) { if (ord.indexOf(c) < 0) ord.push(c); });   // 새로 추가된 언어는 뒤에 붙인다
+        TR.order = ord;
+      }
       if (Array.isArray(j.hist)) {
         TR.hist = j.hist.filter(function (x) {
           return x && x.out && (x.dir === 'out' || x.dir === 'in');
@@ -2354,7 +2364,7 @@
   })();
   function trSave() {
     try {
-      localStorage.setItem(TR_KEY, JSON.stringify({ partner: TR.partner, speed: TR.speed, hist: TR.hist.slice(0, 12) }));
+      localStorage.setItem(TR_KEY, JSON.stringify({ partner: TR.partner, speed: TR.speed, order: TR.order, hist: TR.hist.slice(0, 12) }));
     } catch (e) {}
   }
   function trLang(code) {
@@ -2477,11 +2487,65 @@
   function trChipsPaint() {
     var box = $('#trChips');
     if (!box) return;
-    box.innerHTML = TR_LANGS.map(function (l) {
+    box.innerHTML = TR.order.map(function (code) {
+      var l = trLang(code);
       return '<button type="button" class="tr-chip' + (l.c === TR.partner ? ' on' : '') + '" data-trlang="' + l.c + '">' +
         '<span>' + l.flag + '</span>' + esc(l.ko) + '</button>';
     }).join('');
   }
+  /* 언어 칩 순서 바꾸기 — 손가락/마우스로 끌면 그 자리로 옮겨지고, 놓으면 이 기기에 저장된다.
+     2026-12-01 사용자 요청: "통역기 언어 위치 끌어서 바꿀수 있게 해주고 프랑스어 독일어 인도네시아어 추가" */
+  (function trDragSetup() {
+    var box = $('#trChips');
+    if (!box) return;
+    var D = { on: false, el: null, x: 0, y: 0, moved: false };
+    function orderSync() {
+      TR.order = Array.prototype.map.call(box.querySelectorAll('.tr-chip'), function (b) {
+        return b.getAttribute('data-trlang');
+      });
+    }
+    box.addEventListener('pointerdown', function (e) {
+      var chip = e.target && e.target.closest ? e.target.closest('.tr-chip') : null;
+      if (!chip) return;
+      D.on = true; D.el = chip; D.x = e.clientX; D.y = e.clientY; D.moved = false;
+    });
+    box.addEventListener('pointermove', function (e) {
+      if (!D.on || !D.el) return;
+      if (!D.moved) {
+        if (Math.abs(e.clientX - D.x) + Math.abs(e.clientY - D.y) < 10) return;   // 살짝 흔들린 것은 탭으로 본다
+        D.moved = true;
+        D.el.classList.add('drag');
+        box.classList.add('sorting');
+        try { box.setPointerCapture(e.pointerId); } catch (x) {}
+      }
+      e.preventDefault();
+      var over = document.elementFromPoint(e.clientX, e.clientY);
+      var tgt = over && over.closest ? over.closest('.tr-chip') : null;
+      if (!tgt || tgt === D.el) return;
+      var r = tgt.getBoundingClientRect();
+      var after = e.clientX > r.left + r.width / 2;
+      if (after ? D.el.nextElementSibling !== tgt : tgt.nextElementSibling !== D.el) {
+        box.insertBefore(D.el, after ? tgt.nextSibling : tgt);
+        orderSync();
+      }
+    });
+    function done() {
+      if (!D.on) return;
+      D.on = false;
+      var moved = D.moved;
+      if (D.el) D.el.classList.remove('drag');
+      box.classList.remove('sorting');
+      D.el = null; D.moved = false;
+      if (moved) {
+        orderSync();
+        trSave();
+        TR.dragAt = Date.now();     // 바로 뒤따르는 click이 언어 선택으로 처리되지 않게
+        toast('언어 순서를 저장했어요', 1500);
+      }
+    }
+    box.addEventListener('pointerup', done);
+    box.addEventListener('pointercancel', done);
+  })();
   function trLabels() {
     var L = trLang(), F = trLang(TR.theirs.lang);
     var sub = $('#trSub'); if (sub) sub.textContent = '한국어 ↔ ' + L.ko;
@@ -3135,7 +3199,11 @@
     var t = e.target;
     if (t.closest('#drTr')) { closeSheet('drawer'); openTr(''); return; }
     var chip = t.closest('[data-trlang]');
-    if (chip) { trPick(chip.getAttribute('data-trlang')); return; }
+    if (chip) {
+      if (Date.now() - (TR.dragAt || 0) < 500) return;   // 방금 끌어서 옮긴 것이면 선택하지 않는다
+      trPick(chip.getAttribute('data-trlang'));
+      return;
+    }
     var spd = t.closest('[data-trspeed]');
     if (spd) { trSpeedSet(spd.getAttribute('data-trspeed')); return; }
     if (t.closest('#trMineMic')) { trRec('mine'); return; }

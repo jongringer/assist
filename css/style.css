@@ -721,15 +721,23 @@ body.voice-on .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
 .tr-lang-row{display:flex;align-items:center;gap:8px;margin-top:7px;min-width:0}
 .tr-lang-lbl{flex:none;width:52px;font-size:10.5px;font-weight:800;color:#9C9484;letter-spacing:0.2px}
 .tr-fixed{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:800;color:#46622C;background:#E9F1E1;border:1px solid #DCE8CF;border-radius:11px;padding:5px 11px;letter-spacing:-0.3px}
-.tr-chips{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 0 3px;scrollbar-width:none;min-width:0}
-.tr-chips::-webkit-scrollbar{display:none}
+.tr-lang-head{display:flex;align-items:baseline;gap:6px;margin:10px 0 5px}
+.tr-lang-tip{font-size:9.5px;font-weight:700;color:#B0A794;letter-spacing:-0.2px}
+/* 2026-12-01 사용자 요청: 언어가 9개로 늘어 두 줄 이상으로 접히고, 끌어서 순서를 바꾼다 */
+.tr-chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 2px;min-width:0}
 .tr-chip{
   flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;cursor:pointer;
   border:1px solid #EAE2D2;background:#FFFDF9;color:#6B6556;border-radius:11px;
-  padding:6px 10px;font-size:12.5px;font-weight:800;letter-spacing:-0.3px;white-space:nowrap;
-  transition:background .16s,border-color .16s,transform .12s;
+  padding:6px 9px;font-size:12px;font-weight:800;letter-spacing:-0.3px;white-space:nowrap;
+  transition:background .16s,border-color .16s,transform .12s,box-shadow .12s;
+  touch-action:none;-webkit-user-select:none;user-select:none;
 }
 .tr-chip:active{transform:scale(.96)}
+.tr-chip.drag{
+  transform:scale(1.07);z-index:4;position:relative;
+  box-shadow:0 6px 16px rgba(170,140,90,.30);border-color:#E7BE62;background:#FFF7E4;
+}
+.tr-chips.sorting .tr-chip{transition:background .16s,border-color .16s,box-shadow .12s}
 .tr-chip.on{background:#F8D98E;border-color:#EFC96F;color:#6B4E12;box-shadow:0 2px 8px rgba(190,160,80,.22)}
 
 .tr-card{border-radius:20px;padding:13px 14px 13px;margin-top:12px;border:1px solid transparent}
