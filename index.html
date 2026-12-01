@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=59">
+<link rel="stylesheet" href="css/style.css?v=60">
 </head>
 <body>
 
@@ -64,6 +64,12 @@
         <span class="qt"><b>통역기</b><span>말하면 바로 통역해 스피커로 들려줘요</span></span>
         <span class="qg">열기 →</span>
       </button>
+      <!-- 2026-12-01 사용자 요청: 홈에서도 바로 여는 🏠 관심 아파트 -->
+      <button class="quick apt" id="quickApt" type="button" data-go="apts" aria-label="관심 아파트 열기">
+        <span class="qi">🏠</span>
+        <span class="qt"><b>관심 아파트</b><span id="quickAptSub">구독 단지 매매 호가 · 급매 추정</span></span>
+        <span class="qg">열기 →</span>
+      </button>
       <div class="grid" id="grid"></div>
     </section>
 
@@ -109,6 +115,36 @@
       <div class="sec">
         <div class="panel" id="shiftLink"></div>
       </div>
+    </section>
+
+    <!-- 🏠 관심 아파트 (2026-12-01) -->
+    <section class="view" data-view="apts">
+      <div class="apt-head">
+        <h2 class="apt-title" id="aptTitle">구독 아파트 <b id="aptCount">86</b>개 단지 매매 호가</h2>
+        <div class="apt-sub"><span id="aptBaseDate">불러오는 중…</span></div>
+      </div>
+      <div class="apt-kpi" id="aptKpi"></div>
+      <div class="apt-note" id="aptNote">1층·탑층·저/고층 제외 · 단위 억원</div>
+
+      <div class="apt-tools">
+        <div class="apt-search-wrap">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.4"/><path d="M15.8 15.8 21 21"/></svg>
+          <input id="aptSearch" type="search" placeholder="단지명 · 지역 검색" autocomplete="off" aria-label="단지명이나 지역으로 검색">
+        </div>
+        <button class="apt-add-btn" id="aptAddBtn" type="button">+ 단지 추가</button>
+      </div>
+      <div class="apt-chips" id="aptGuChips"></div>
+
+      <div class="apt-sec" id="aptUpSec"></div>
+      <div class="apt-sec" id="aptDownSec"></div>
+
+      <div class="apt-deal" id="aptDealBox"></div>
+
+      <div class="apt-tablehead">
+        <span>타입</span><span>최저가</span><span>실거래가</span><span>전일 대비</span><span>첫 조회 대비</span>
+      </div>
+      <div class="apt-table" id="aptTable"></div>
+      <div class="apt-foot" id="aptFoot"></div>
     </section>
 
     <!-- 인사이트 -->
@@ -176,6 +212,11 @@
     <div class="dr-link" id="drTr" role="button">
       <span class="di" style="font-size:17px">🗣️</span>
       <div><b>통역기</b><span>한국어 ↔ 내가 남긴 언어 칩 · 밀면 지워져요</span></div>
+    </div>
+    <!-- 2026-12-01 사용자 요청: 좌측 삼선 서랍 메뉴에 🏠 관심 아파트 -->
+    <div class="dr-link" id="drApts" role="button">
+      <span class="di" style="font-size:17px">🏠</span>
+      <div><b>관심 아파트</b><span>구독 단지 매매 호가 · 실거래가 · 급매 추정</span></div>
     </div>
     <div class="dr-link" id="drTasks" role="button">
       <span class="di">
@@ -245,6 +286,49 @@
       <button class="mic-fab" id="memoMic" type="button" aria-label="말로 메모 적기" aria-pressed="false" title="말로 적기">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.6" width="6" height="11" rx="3"/><path d="M5.6 11.2a6.4 6.4 0 0 0 12.8 0"/><path d="M12 17.6V21M9.2 21h5.6"/></svg>
       </button>
+    </div>
+  </div>
+</div>
+
+<!-- 🏠 관심 아파트 · 실거래가 상세 sheet (2026-12-01) -->
+<div class="ov" id="aptT">
+  <div class="mask" data-close="aptT"></div>
+  <div class="sheet-panel">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <h3 id="aptTTitle">실거래가</h3>
+      <span class="sub" id="aptTSub"></span>
+      <button class="close-x" data-close="aptT" aria-label="닫기">✕</button>
+    </div>
+    <div id="aptTBody"></div>
+  </div>
+</div>
+
+<!-- 🏠 관심 아파트 · 단지 추가 sheet (2026-12-01) -->
+<div class="ov" id="aptAdd">
+  <div class="mask" data-close="aptAdd"></div>
+  <div class="sheet-panel">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <h3>단지 추가</h3>
+      <span class="sub">구독 단지에서 고르거나 직접 적어요</span>
+      <button class="close-x" data-close="aptAdd" aria-label="닫기">✕</button>
+    </div>
+    <div class="apt-search-wrap wide">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.4"/><path d="M15.8 15.8 21 21"/></svg>
+      <input id="aptAddSearch" type="search" placeholder="단지명 · 구 · 동으로 찾기" autocomplete="off" aria-label="추가할 단지 찾기">
+    </div>
+    <div id="aptAddList"></div>
+    <div class="apt-add-custom">
+      <h4>직접 적어 추가</h4>
+      <input id="acName" type="text" placeholder="단지명 (예: 목동신시가지7단지)" autocomplete="off">
+      <div class="ac-row">
+        <input id="acGu" type="text" placeholder="시/구 (예: 서울 양천구)" autocomplete="off">
+        <input id="acPyeong" type="number" inputmode="numeric" placeholder="평형 (예: 34)">
+        <input id="acLow" type="number" inputmode="decimal" step="0.01" placeholder="최저 호가(억)">
+      </div>
+      <button class="pill pill-mint" id="acAdd" type="button">추가하기</button>
+      <p class="tiny muted">직접 추가한 단지는 이 기기에만 저장되고, 아침 자동 갱신에는 들어가지 않아요.</p>
     </div>
   </div>
 </div>
@@ -477,7 +561,7 @@
       <div><b>홈 화면에 앱 설치</b><span>크롬 → 오른쪽 위 메뉴 → 앱 설치</span></div>
     </button>
 
-    <p class="tiny muted" style="margin:14px 2px 0;line-height:1.6">피클 비서실 v53 · 할 일과 메모는 이 기기에만 저장됩니다.</p>
+    <p class="tiny muted" style="margin:14px 2px 0;line-height:1.6">피클 비서실 v54 · 할 일과 메모는 이 기기에만 저장됩니다.</p>
   </div>
 </div>
 
@@ -490,6 +574,6 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="js/app.js?v=61"></script>
+<script src="js/app.js?v=62"></script>
 </body>
 </html>

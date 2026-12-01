@@ -64,7 +64,7 @@
   var memoEditing = false;
   var memoDirty = false;        // 메모 칸에 적은 뒤 저장(디바운스) 전인지 — 시트를 닫거나 나갈 때 flush
 
-  var VIEW_TITLE = { home: '피클 비서실', market: '시황', calendar: '캘린더', insights: '인사이트' };
+  var VIEW_TITLE = { home: '피클 비서실', market: '시황', calendar: '캘린더', insights: '인사이트', apts: '관심 아파트' };
 
   /* ── 작은 도우미 ───────────────────────────── */
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -1240,6 +1240,8 @@
     var kbs = (KBS.items && KBS.items.length) ? KBS.items : ((data && data.kbsNews) || []);
     var news = (data && data.news) || [];
     var i;
+    /* 맨 앞에는 '내 집' 소식 — 목동6단지(거주) 호가·실거래·재건축 뉴스 (2026-12-01 사용자 요청) */
+    if (data && data.homeApt && data.homeApt.line) add(data.homeApt.line);
     for (i = 0; i < kbs.length && out.length < 3; i++) add(kbs[i] && (kbs[i].t || kbs[i].title));
     for (i = 0; i < news.length && out.length < 5; i++) add(news[i] && (news[i].title || news[i].t));
     for (i = 3; i < kbs.length && out.length < 5; i++) add(kbs[i] && (kbs[i].t || kbs[i].title));
@@ -2122,6 +2124,22 @@
     };
   }
 
+  /* 🏠 내 집(목동6단지) 요약 — 브리핑 상단 (2026-12-01 사용자 요청) */
+  function briefHomeAptHtml() {
+    var h = data && data.homeApt;
+    if (!h) return '';
+    var rows = (h.rows || []).map(function (r) {
+      return '<div class="kv"><span>' + esc(r.k) + '</span><b>' + esc(r.v) + '</b></div>';
+    }).join('');
+    var news = (h.news || []).map(function (n) {
+      return '<div class="kv"><span><a href="' + esc(n.url || '#') + '" target="_blank" rel="noopener">' + esc(n.title) + '</a></span></div>';
+    }).join('');
+    return '<div class="brief-blk brief-home"><h5>🏠 ' + esc(h.name || '내 집') + ' 소식</h5>' +
+      '<p>' + esc(h.line || '') + '</p>' + rows + news +
+      (h.note ? '<p style="margin-top:6px;font-size:11px;color:#8A8375">' + esc(h.note) + '</p>' : '') +
+      '</div>';
+  }
+
   function renderBrief() {
     var d = new Date();
     var todayShift = shiftOf(iso(d));
@@ -2161,6 +2179,8 @@
       '<div class="brief-blk"><h5>📈 시황 요약</h5>' + marketHtml +
         '<p style="margin-top:8px;font-size:11.5px;color:#8A8375">' + esc(bm.asOf) +
         (hasGoldSpot ? ' · 금 현물 등락률은 COMEX 선물 기준' : '') + '</p></div>' +
+
+      briefHomeAptHtml() +
 
       '<div class="brief-blk"><h5>🗞 오늘의 뉴스</h5><p>' +
         (data.news || []).slice(0, 3).map(function (n) { return '· ' + esc(n.title); }).join('<br>') +
@@ -2358,6 +2378,7 @@
     $$('.nav-item').forEach(function (b) { b.classList.toggle('on', b.dataset.go === view); });
     $('#brandText').textContent = VIEW_TITLE[view] || '피클 비서실';
     if (!opts.keepSheet) closeAll();
+    if (view === 'apts') aptEnsure();          // 🏠 관심 아파트는 처음 열 때 데이터를 받아 온다
     window.scrollTo({ top: 0, behavior: 'auto' });
     if (view === 'calendar' && opts.focus === 'alarm') {
       setTimeout(function () {
@@ -3897,6 +3918,400 @@
       navigator.serviceWorker.register('sw.js').catch(function () {});
     });
   }
+
+  /* ══ 🏠 관심 아파트 (2026-12-01 사용자 요청) ═══════════════════════════════
+     · data/apartments.json (매일 06:00 갱신) — 구독 86단지 · 평형별 최저 호가/2위 호가/실거래가
+     · 전일 대비·첫 조회 대비는 파일에 담긴 prev/first 스냅샷으로 계산한다
+     · 숨김·직접 추가는 이 기기 localStorage에 저장 (새로고침해도 유지)
+     · 뒤로가기는 기존 통합 규칙(모든 화면 → 홈 복귀)을 그대로 따른다 */
+  var APT_HIDE_KEY = 'pickleOffice.aptHidden.v1';
+  var APT_MY_KEY = 'pickleOffice.aptMine.v1';
+  var APT = {
+    data: null, loaded: false, loading: false,
+    q: '', gu: '', dealOnly: false,
+    hidden: [], mine: [],
+    openId: null, openPyeong: null
+  };
+  (function () {
+    try { var h = JSON.parse(localStorage.getItem(APT_HIDE_KEY) || '[]'); if (Array.isArray(h)) APT.hidden = h; } catch (e) {}
+    try { var m = JSON.parse(localStorage.getItem(APT_MY_KEY) || '[]'); if (Array.isArray(m)) APT.mine = m; } catch (e) {}
+  })();
+  function aptSaveLocal() {
+    try { localStorage.setItem(APT_HIDE_KEY, JSON.stringify(APT.hidden)); } catch (e) {}
+    try { localStorage.setItem(APT_MY_KEY, JSON.stringify(APT.mine)); } catch (e) {}
+  }
+  function aptEok(v) { return v == null ? null : v / 10000; }
+  function aptYo(v) { return v == null ? '-' : (v / 10000).toFixed(2) + '억'; }
+  function aptEokTxt(v, d) { return v == null ? '-' : v.toFixed(d == null ? 2 : d) + '억'; }
+
+  function aptAll() {
+    var base = (APT.data && APT.data.apts) ? APT.data.apts.slice() : [];
+    return base.concat(APT.mine);
+  }
+  function aptVisible() {
+    var q = (APT.q || '').trim();
+    return aptAll().filter(function (a) {
+      if (APT.hidden.indexOf(a.id) >= 0) return false;
+      if (APT.gu && (a.gu || '') !== APT.gu) return false;
+      if (q) {
+        var hay = [a.name, a.gu, a.dong, a.sd].join(' ');
+        if (hay.indexOf(q) < 0) return false;
+      }
+      if (APT.dealOnly) {
+        return (a.types || []).some(function (t) { return t.gapPct != null && t.gapPct >= 5; });
+      }
+      return true;
+    });
+  }
+  function aptHasPrev() {
+    var all = aptAll();
+    for (var i = 0; i < all.length; i++) {
+      var ts = all[i].types || [];
+      for (var j = 0; j < ts.length; j++) if (ts[j].prev != null && ts[j].low != null) return true;
+    }
+    return false;
+  }
+  function aptPctNum(s) {
+    if (s == null) return null;
+    var m = String(s).replace(/[^0-9.\-]/g, '');
+    if (m === '' || m === '-') return null;
+    var n = parseFloat(m);
+    return isNaN(n) ? null : n;
+  }
+
+  function aptEnsure() {
+    if (APT.loaded || APT.loading) { if (APT.loaded) aptRender(); return; }
+    APT.loading = true;
+    $('#aptTable').innerHTML = '<div class="apt-empty">불러오는 중…</div>';
+    fetch('data/apartments.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function (j) {
+        APT.data = j; APT.loaded = true; APT.loading = false;
+        aptRender();
+      })
+      .catch(function () {
+        APT.loading = false;
+        $('#aptTable').innerHTML = '<div class="apt-empty">관심 아파트 데이터를 불러오지 못했어요.<br>잠시 후 새로고침해 주세요.</div>';
+        $('#aptBaseDate').textContent = '데이터 없음';
+      });
+  }
+
+  function aptRender() {
+    if (!APT.data && !APT.mine.length) { aptEnsure(); return; }
+    var d = APT.data || {};
+    var vis = aptVisible();
+    var all = aptAll();
+    $('#aptCount').textContent = String(all.length);
+    var sub = (d.baseDateLabel || '') + (d.source ? ' · ' + d.source : '');
+    $('#aptBaseDate').textContent = sub || '기준일 없음';
+    $('#aptNote').textContent = '1층·탑층·저/고층 제외 · 단위 억원 · 전일 대비는 매일 06:00 갱신';
+    var sub2 = $('#quickAptSub');
+    if (sub2) sub2.textContent = '구독 ' + all.length + '단지 · 최저 호가·급매 추정';
+
+    aptRenderKpi(vis);
+    aptRenderMoves(vis);
+    aptRenderDeals(vis);
+    aptRenderGuChips();
+    aptRenderTable(vis);
+    var ha = all.filter(function (x) { return x.home; })[0];
+    if (ha) {
+      var hp = (ha.types || []).filter(function (t) { return t.low != null; })[0];
+      $('#aptNote').textContent = '🏠 거주 단지 ' + ha.name + (hp ? ' · ' + hp.p + '평 최저 ' + aptYo(hp.low) : '') +
+        ' 을 맨 위에 고정 · 1층·탑층·저/고층 제외 · 단위 억원';
+    }
+    $('#aptFoot').innerHTML = '기준일 <b>' + esc(d.baseDateLabel || '-') + '</b> · 출처 <b>' + esc(d.source || '리치고') +
+      '</b><br>최저가·2위 호가는 매매 매물 호가(리치고), 실거래가는 국토교통부 신고 기준이에요. 급매 추정은 최저 호가가 2위 호가보다 5% 이상 싼 경우예요. 단지·평형별 매물 사정에 따라 실제와 다를 수 있습니다.' +
+      (d.firstSeenAt ? '<br>첫 조회 ' + esc(d.firstSeenAt) + ' · 첫 조회 대비는 그날 값과 비교한 값이에요.' : '');
+  }
+
+  function aptRenderKpi(vis) {
+    var prevMode = aptHasPrev();
+    var up = 0, down = 0, same = 0, deal = 0;
+    vis.forEach(function (a) {
+      var t = (a.types || [])[0];
+      var v = null;
+      if (prevMode && t) v = (t.prev != null && t.low != null) ? t.low - t.prev : 0;
+      else v = aptPctNum(a.pct3m);
+      if (v == null) same++; else if (v > 0) up++; else if (v < 0) down++; else same++;
+      deal += (a.types || []).filter(function (x) { return x.gapPct != null && x.gapPct >= 5; }).length;
+    });
+    var lbl = prevMode ? ['상승', '하락', '보합'] : ['3개월↑', '3개월↓', '보합'];
+    $('#aptKpi').innerHTML =
+      '<div class="k up"><span class="lb">' + lbl[0] + '</span><span class="vl">' + up + '곳</span></div>' +
+      '<div class="k down"><span class="lb">' + lbl[1] + '</span><span class="vl">' + down + '곳</span></div>' +
+      '<div class="k same"><span class="lb">' + lbl[2] + '</span><span class="vl">' + same + '곳</span></div>' +
+      '<div class="k deal"><span class="lb">급매 추정</span><span class="vl">' + deal + '건</span></div>';
+  }
+
+  function aptRenderMoves(vis) {
+    var prevMode = aptHasPrev();
+    var rows = [];
+    vis.forEach(function (a) {
+      if (prevMode) {
+        (a.types || []).forEach(function (t) {
+          if (t.prev == null || t.low == null) return;
+          var diff = t.low - t.prev;
+          if (!diff) return;
+          rows.push({ a: a, t: t, v: diff, p: t.prev ? diff / t.prev * 100 : 0 });
+        });
+      } else {
+        var p = aptPctNum(a.pct3m);
+        if (p == null || p === 0) return;
+        rows.push({ a: a, t: (a.types || [])[0], v: p, p: p, onlyPct: true });
+      }
+    });
+    rows.sort(function (x, y) { return Math.abs(y.p) - Math.abs(x.p); });
+    var ups = rows.filter(function (r) { return r.p > 0; }).slice(0, 3);
+    var dns = rows.filter(function (r) { return r.p < 0; }).slice(0, 3);
+    var upTitle = prevMode ? '많이 오른 곳' : '최근 3개월 많이 오른 곳';
+    var dnTitle = prevMode ? '많이 내린 곳' : '최근 3개월 많이 내린 곳';
+    var asTxt = prevMode ? '전일 대비' : '3개월 호가증감률';
+
+    function line(r) {
+      var sign = r.p > 0 ? '+' : '';
+      var val = r.onlyPct ? sign + r.p.toFixed(1) + '%' : (r.v > 0 ? '▲' : '▼') + Math.abs(r.v / 10000).toFixed(2) + '억';
+      var pct = r.onlyPct ? '' : '<span class="vv">' + (r.p > 0 ? '+' : '') + r.p.toFixed(1) + '%</span>';
+      return '<div class="apt-move" data-apt-open="' + esc(r.a.id) + '" data-apt-p="' + (r.t ? r.t.p : '') + '">' +
+        '<span class="nm">' + esc(r.a.name) + (r.t ? '<i>' + r.t.p + '평</i>' : '') + '</span>' +
+        '<span class="vv ' + (r.p > 0 ? 'up' : 'down') + '">' + val + '</span>' + pct + '</div>';
+    }
+    $('#aptUpSec').innerHTML = '<div class="apt-sec-h up"><span class="tri">▲</span>' + upTitle +
+      '<span class="sp"></span><span class="as">' + asTxt + '</span></div>' +
+      (ups.length ? ups.map(line).join('') : '<div class="apt-empty">오른 곳 없음</div>');
+    $('#aptDownSec').innerHTML = '<div class="apt-sec-h down"><span class="tri">▼</span>' + dnTitle +
+      '<span class="sp"></span><span class="as">' + asTxt + '</span></div>' +
+      (dns.length ? dns.map(line).join('') : '<div class="apt-empty">내린 곳 없음</div>');
+  }
+
+  function aptRenderDeals(vis) {
+    var rows = [];
+    vis.forEach(function (a) {
+      (a.types || []).forEach(function (t) {
+        if (t.gapPct != null && t.gapPct >= 5) rows.push({ a: a, t: t });
+      });
+    });
+    rows.sort(function (x, y) { return y.t.gapPct - x.t.gapPct; });
+    var box = $('#aptDealBox');
+    if (!rows.length) {
+      box.innerHTML = '<h4><span class="dot"></span>급매 추정 · 2위보다 5% 이상 싼 단독 저가</h4><div class="empty">해당 단지가 없어요</div>';
+      return;
+    }
+    var show = rows.slice(0, 3);
+    box.innerHTML = '<h4><span class="dot"></span>급매 추정 · 2위보다 5% 이상 싼 단독 저가</h4>' +
+      show.map(function (r) {
+        return '<div class="row" data-apt-open="' + esc(r.a.id) + '" data-apt-p="' + r.t.p + '">' +
+          '<b>' + esc(r.a.name) + ' ' + r.t.p + '평</b>' +
+          '<span class="p">' + aptYo(r.t.low) + '</span>' +
+          '<span class="s">· 2위 ' + aptYo(r.t.second) + '보다 ' + r.t.gapPct.toFixed(1) + '% 낮음</span></div>';
+      }).join('') +
+      (rows.length > show.length
+        ? '<button class="more" id="aptDealMore">' + (APT.dealOnly ? '전체 보기' : '급매 ' + rows.length + '건 모두 보기 →') + '</button>'
+        : '<button class="more" id="aptDealMore">' + (APT.dealOnly ? '전체 보기' : '') + '</button>');
+  }
+
+  function aptRenderGuChips() {
+    var cnt = {};
+    aptAll().forEach(function (a) {
+      if (APT.hidden.indexOf(a.id) >= 0) return;
+      var g = a.gu || '기타';
+      cnt[g] = (cnt[g] || 0) + 1;
+    });
+    var gus = Object.keys(cnt).sort(function (x, y) { return cnt[y] - cnt[x]; }).slice(0, 12);
+    var html = '<button class="apt-chip' + (APT.gu === '' ? ' on' : '') + '" data-apt-gu="">전체</button>';
+    html += gus.map(function (g) {
+      return '<button class="apt-chip' + (APT.gu === g ? ' on' : '') + '" data-apt-gu="' + esc(g) + '">' + esc(g) + ' ' + cnt[g] + '</button>';
+    }).join('');
+    $('#aptGuChips').innerHTML = html;
+  }
+
+  function aptRenderTable(vis) {
+    if (!vis.length) {
+      $('#aptTable').innerHTML = '<div class="apt-empty">조건에 맞는 단지가 없어요.<br><span class="tiny">검색어를 지우거나 숨긴 단지를 복원해 보세요.</span></div>';
+      return;
+    }
+    var hasPrev = aptHasPrev();
+    var html = vis.map(function (a) {
+      var rows = (a.types || []).map(function (t) {
+        var dealCls = (t.gapPct != null && t.gapPct >= 5) ? ' deal' : '';
+        var tr = '<div class="c trade' + (t.trade ? '' : ' none') + '" data-apt-trade="' + esc(a.id) + '" data-apt-p="' + t.p + '">' +
+          '<span class="pr">' + (t.trade ? aptYo(t.trade) : '실거래 없음') + '</span>' +
+          (t.tradeDate ? '<span class="dt">' + esc(t.tradeDate.slice(5)) + '</span>' : '') + '</div>';
+        var d1 = '<span class="c d zero">-</span>';
+        if (hasPrev && t.prev != null && t.low != null) {
+          var df = t.low - t.prev;
+          var pc = t.prev ? df / t.prev * 100 : 0;
+          d1 = '<span class="c d ' + (df > 0 ? 'up' : df < 0 ? 'down' : 'zero') + '">' +
+            '<span class="v">' + (df === 0 ? '0' : (df > 0 ? '▲' : '▼') + Math.abs(df / 10000).toFixed(2)) + '</span>' +
+            (df ? '<span class="p">' + (pc > 0 ? '+' : '') + pc.toFixed(1) + '%</span>' : '') + '</span>';
+        }
+        var d2 = '<span class="c d zero">-</span>';
+        if (t.first != null && t.low != null) {
+          var df2 = t.low - t.first;
+          var pc2 = t.first ? df2 / t.first * 100 : 0;
+          d2 = '<span class="c d ' + (df2 > 0 ? 'up' : df2 < 0 ? 'down' : 'zero') + '">' +
+            '<span class="v">' + (df2 === 0 ? '0' : (df2 > 0 ? '▲' : '▼') + Math.abs(df2 / 10000).toFixed(2)) + '</span>' +
+            (df2 ? '<span class="p">' + (pc2 > 0 ? '+' : '') + pc2.toFixed(1) + '%</span>' : '') + '</span>';
+        }
+        return '<div class="apt-r">' +
+          '<span class="c t">' + t.p + '평</span>' +
+          '<span class="c low' + dealCls + '" title="' + (t.a ? '전용 ' + esc(t.a) + '㎡ · ' : '') + '매물 ' + (t.n || 0) + '개">' + aptYo(t.low) + '</span>' +
+          tr + d1 + d2 + '</div>';
+      }).join('');
+      var mine = a.mine ? '<span class="gu" style="color:#A9793A">직접 추가</span>' : '';
+      var homeB = a.home ? '<span class="apt-homeb">거주</span>' : '';
+      return '<div class="apt-group' + (a.home ? ' home' : '') + '">' +
+        '<div class="apt-gname"><b>' + esc(a.name) + '</b>' + homeB + mine +
+        '<span class="gu">' + esc(a.gu || '') + '</span>' +
+        '<button class="hide" data-apt-hide="' + esc(a.id) + '" aria-label="' + esc(a.name) + ' 숨기기">✕</button></div>' +
+        rows + '</div>';
+    }).join('');
+    $('#aptTable').innerHTML = html;
+  }
+
+  /* 실거래가 상세 팝업 */
+  function aptOpenTrades(id, p) {
+    var a = aptAll().filter(function (x) { return x.id === id; })[0];
+    if (!a) return;
+    var t = (a.types || []).filter(function (x) { return String(x.p) === String(p); })[0] || (a.types || [])[0];
+    if (!t) return;
+    APT.openId = id; APT.openPyeong = t.p;
+    var trs = t.trades || [];
+    $('#aptTTitle').textContent = a.name + ' ' + t.p + '평 실거래';
+    $('#aptTSub').textContent = (a.gu || '') + ' · ' + (t.a ? '전용 ' + t.a + '㎡ · ' : '') + trs.length + '건';
+    var body =
+      '<div class="apt-t-sum">' +
+      '<div><span class="lb">최저 호가</span><span class="vl">' + aptYo(t.low) + '<small> ' + (t.lowN || 0) + '건</small></span></div>' +
+      '<div><span class="lb">2위 호가</span><span class="vl">' + aptYo(t.second) + '</span></div>' +
+      '<div><span class="lb">최근 실거래</span><span class="vl">' + aptYo(t.trade) + '<small> ' + (t.tradeDate ? t.tradeDate.slice(5) : '') + '</small></span></div>' +
+      '</div>';
+    if (t.gapPct != null && t.gapPct >= 5) {
+      body += '<div class="apt-deal" style="margin:0 0 12px"><h4><span class="dot"></span>급매 추정</h4><div class="row"><b>2위 호가보다 ' +
+        t.gapPct.toFixed(1) + '% 낮은 매물</b><span class="p">' + aptYo(t.low) + '</span></div></div>';
+    }
+    if (!trs.length) {
+      body += '<div class="apt-empty">최근 실거래 내역이 없어요.</div>';
+    } else {
+      body += '<div class="apt-t-row h"><span>계약일</span><span class="pr">가격</span><span class="fl">층</span><span class="ar">전용면적</span></div>' +
+        trs.map(function (x) {
+          return '<div class="apt-t-row"><span>' + esc(x.d || '-') + '</span>' +
+            '<span class="pr">' + aptYo(x.p) + '</span>' +
+            '<span class="fl">' + (x.f == null ? '-' : x.f + '층') + '</span>' +
+            '<span class="ar">' + (x.a ? esc(x.a) + '㎡' : '-') + '</span></div>';
+        }).join('');
+    }
+    body += '<p class="apt-t-note">국토교통부 실거래 신고 기준(최근 3년 중 최근 ' + trs.length + '건)이에요. 직거래·해제 거래가 섞여 있을 수 있어요.' +
+      (t.sise ? '<br>리치고 시세 ' + aptYo(t.sise) + (t.siseDate ? ' (' + esc(t.siseDate) + ')' : '') : '') +
+      (t.jr ? ' · 전세가율 ' + t.jr.toFixed(0) + '%' : '') + '</p>';
+    $('#aptTBody').innerHTML = body;
+    openSheet('aptT');
+  }
+
+  /* 단지 추가 팝업 */
+  function aptRenderAdd(q) {
+    q = (q || '').trim();
+    var all = aptAll();
+    var list = all.filter(function (a) {
+      var hidden = APT.hidden.indexOf(a.id) >= 0;
+      if (!hidden && !a.mine) return false;               // 이미 표에 있는 기본 단지는 숨김 상태에서만 보여 준다
+      if (q) {
+        var hay = [a.name, a.gu, a.dong, a.sd].join(' ');
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    });
+    if (!list.length) {
+      $('#aptAddList').innerHTML = '<div class="apt-empty">' + (q ? '찾는 단지가 없어요. 아래에 직접 적어 추가할 수 있어요.' : '숨긴 단지가 없어요. 새 단지는 아래에 직접 적어 주세요.') + '</div>';
+      return;
+    }
+    $('#aptAddList').innerHTML = list.map(function (a) {
+      var hidden = APT.hidden.indexOf(a.id) >= 0;
+      return '<div class="apt-add-row"><span class="nm">' + esc(a.name) + '</span>' +
+        '<span class="gu">' + esc(a.gu || '') + '</span>' +
+        (a.mine
+          ? '<button data-apt-hide="' + esc(a.id) + '">삭제</button>'
+          : '<button class="' + (hidden ? '' : 'on') + '" data-apt-restore="' + esc(a.id) + '">' + (hidden ? '복원' : '추가됨') + '</button>') +
+        '</div>';
+    }).join('');
+  }
+
+  function aptHide(id) {
+    var a = aptAll().filter(function (x) { return x.id === id; })[0];
+    if (a && a.mine) {
+      APT.mine = APT.mine.filter(function (x) { return x.id !== id; });
+      toast('직접 추가한 단지를 지웠어요');
+    } else {
+      if (APT.hidden.indexOf(id) < 0) APT.hidden.push(id);
+      toast((a ? a.name : '단지') + ' 숨김 · 서랍 → 관심 아파트 → + 단지 추가에서 복원');
+    }
+    aptSaveLocal();
+    aptRender();
+    if ($('#aptAdd') && $('#aptAdd').classList.contains('open')) aptRenderAdd($('#aptAddSearch') ? $('#aptAddSearch').value : '');
+  }
+  function aptRestore(id) {
+    APT.hidden = APT.hidden.filter(function (x) { return x !== id; });
+    aptSaveLocal();
+    aptRender();
+    aptRenderAdd($('#aptAddSearch') ? $('#aptAddSearch').value : '');
+    toast('다시 표에 넣었어요');
+  }
+
+  function aptAddMine() {
+    var nm = ($('#acName') || {}).value ? $('#acName').value.trim() : '';
+    if (!nm) { toast('단지명을 적어 주세요'); return; }
+    var gu = ($('#acGu') && $('#acGu').value || '').trim();
+    var p = parseInt(($('#acPyeong') && $('#acPyeong').value) || '', 10);
+    var low = parseFloat(($('#acLow') && $('#acLow').value) || '');
+    var today = (function () { var d = new Date(); return d.getFullYear() + '.' + pad(d.getMonth() + 1) + '.' + pad(d.getDate()); })();
+    var type = {
+      p: isNaN(p) ? 0 : p, a: null,
+      low: isNaN(low) ? null : Math.round(low * 10000),
+      lowN: null, second: null, secondN: null, gapPct: null, n: null,
+      trade: null, tradeDate: null, tradeFloor: null,
+      sise: null, siseDate: null, jeonse: null, jr: null,
+      prev: null, prevDate: null,
+      first: isNaN(low) ? null : Math.round(low * 10000), firstDate: today,
+      date: today, trades: [], ob: []
+    };
+    APT.mine.push({
+      id: 'mine_' + Date.now(), name: nm, gu: gu, dong: '', sd: '',
+      mine: true, pct3m: null, types: [type]
+    });
+    aptSaveLocal();
+    ['acName', 'acGu', 'acPyeong', 'acLow'].forEach(function (k) { var el = $('#' + k); if (el) el.value = ''; });
+    aptRender();
+    aptRenderAdd($('#aptAddSearch') ? $('#aptAddSearch').value : '');
+    toast(nm + ' 추가했어요');
+  }
+
+  /* 이벤트 */
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest('#drApts')) { closeSheet('drawer'); go('apts'); return; }
+    if (t.closest('#aptAddBtn')) { aptRenderAdd($('#aptAddSearch') ? $('#aptAddSearch').value : ''); openSheet('aptAdd'); return; }
+    if (t.closest('#acAdd')) { aptAddMine(); return; }
+    var hideB = t.closest('[data-apt-hide]');
+    if (hideB) { aptHide(hideB.getAttribute('data-apt-hide')); return; }
+    var resB = t.closest('[data-apt-restore]');
+    if (resB) { aptRestore(resB.getAttribute('data-apt-restore')); return; }
+    var guB = t.closest('[data-apt-gu]');
+    if (guB) { APT.gu = guB.getAttribute('data-apt-gu') || ''; aptRender(); return; }
+    if (t.closest('#aptDealMore')) {
+      APT.dealOnly = !APT.dealOnly; aptRender();
+      if (APT.dealOnly) { var tb = $('.apt-tablehead'); if (tb) tb.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      return;
+    }
+    var tradeB = t.closest('[data-apt-trade]');
+    if (tradeB) { aptOpenTrades(tradeB.getAttribute('data-apt-trade'), tradeB.getAttribute('data-apt-p')); return; }
+    var openB = t.closest('[data-apt-open]');
+    if (openB) { aptOpenTrades(openB.getAttribute('data-apt-open'), openB.getAttribute('data-apt-p')); return; }
+  });
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (!t || !t.id) return;
+    if (t.id === 'aptSearch') { APT.q = t.value || ''; aptRender(); }
+    if (t.id === 'aptAddSearch') aptRenderAdd(t.value || '');
+  });
 
   applyPrefs();
   markPrefs();
