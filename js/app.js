@@ -218,19 +218,16 @@
     return true;
   }
   function shiftMasterSync() {
-    var i = 0;
-    function next() {
-      if (i >= SHIFT_MASTER_URLS.length) return;
-      var url = SHIFT_MASTER_URLS[i++] + (SHIFT_MASTER_URLS[i - 1].indexOf('?') < 0 ? '?t=' : '&t=') + Date.now();
-      withTimeout(fetch(url, { cache: 'no-store' }), 6000)
+    /* 1순위: 근무표 열기 사이트(surge)의 master-shifts.json — 이 사이트에는 CORS 머리가 없어
+       프록시를 경유해야 읽힌다. 2순위: 저장소의 같은 파일(CORS 허용, 직접). */
+    proxyGet(SHIFT_MASTER_URLS[0], 7000).then(function (j) {
+      if (!shiftMasterApply(j)) throw new Error('bad master');
+      if (data) renderAll();
+    }).catch(function () {
+      return withTimeout(fetch(SHIFT_MASTER_URLS[1] + '?t=' + Date.now(), { cache: 'no-store' }), 6000)
         .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
-        .then(function (j) {
-          if (!shiftMasterApply(j)) { next(); return; }
-          if (data) renderAll();                    // 근무표에 바뀐 날이 있으면 화면에 바로 반영
-        })
-        .catch(function () { next(); });
-    }
-    next();
+        .then(function (j) { if (shiftMasterApply(j) && data) renderAll(); });
+    }).catch(function () {});
   }
 
   // 오늘 이후 다음 알람 (지금 시각 이후 가장 가까운 알람)
