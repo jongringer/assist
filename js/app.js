@@ -2643,7 +2643,7 @@
      · 음성: SpeechRecognition(내 말 ko-KR / 상대 말 선택 언어) · speechSynthesis(선택 언어·한국어).
      · 마지막 상대 언어·재생 속도·최근 통역 12줄은 이 기기에만 저장(localStorage). */
   var TR_KEY = 'pickleOffice.tr.v1';
-  /* 칩으로 바로 보이는 기본 10개 언어 (2026-12-01 이탈리아어 추가) */
+  /* 칩으로 바로 보이는 기본 12개 언어 (2026-12-01 이탈리아어·러시아어·몽골어 추가) */
   var TR_LANGS = [
     { c: 'ja',    ko: '일본어',       flag: '🇯🇵', bcp: 'ja-JP' },
     { c: 'en',    ko: '영어',         flag: '🇺🇸', bcp: 'en-US' },
@@ -2654,13 +2654,14 @@
     { c: 'fr',    ko: '프랑스어',     flag: '🇫🇷', bcp: 'fr-FR' },
     { c: 'de',    ko: '독일어',       flag: '🇩🇪', bcp: 'de-DE' },
     { c: 'id',    ko: '인도네시아어', flag: '🇮🇩', bcp: 'id-ID' },
-    { c: 'it',    ko: '이탈리아어',   flag: '🇮🇹', bcp: 'it-IT' }
+    { c: 'it',    ko: '이탈리아어',   flag: '🇮🇹', bcp: 'it-IT' },
+    { c: 'ru',    ko: '러시아어',     flag: '🇷🇺', bcp: 'ru-RU' },
+    { c: 'mn',    ko: '몽골어',       flag: '🇲🇳', bcp: 'mn-MN' }
   ];
   /* 칩에 없는 언어는 '🌍 다른 언어 직접 선택'에서 고른다 (2026-12-01 사용자 요청).
      고르면 그 언어가 칩 뒤에 붙어 바로 통역·음성 인식·스피커로 쓰인다. */
   var TR_MORE = [
     { c: 'pt',    ko: '포르투갈어',     flag: '🇵🇹', bcp: 'pt-PT' },
-    { c: 'ru',    ko: '러시아어',       flag: '🇷🇺', bcp: 'ru-RU' },
     { c: 'ar',    ko: '아랍어',         flag: '🇸🇦', bcp: 'ar-SA' },
     { c: 'hi',    ko: '힌디어',         flag: '🇮🇳', bcp: 'hi-IN' },
     { c: 'tr',    ko: '터키어',         flag: '🇹🇷', bcp: 'tr-TR' },
@@ -2671,7 +2672,6 @@
     { c: 'he',    ko: '히브리어',       flag: '🇮🇱', bcp: 'he-IL' },
     { c: 'ms',    ko: '말레이어',       flag: '🇲🇾', bcp: 'ms-MY' },
     { c: 'tl',    ko: '필리핀어',       flag: '🇵🇭', bcp: 'fil-PH' },
-    { c: 'mn',    ko: '몽골어',         flag: '🇲🇳', bcp: 'mn-MN' },
     { c: 'uk',    ko: '우크라이나어',   flag: '🇺🇦', bcp: 'uk-UA' },
     { c: 'cs',    ko: '체코어',         flag: '🇨🇿', bcp: 'cs-CZ' },
     { c: 'hu',    ko: '헝가리어',       flag: '🇭🇺', bcp: 'hu-HU' },
@@ -2727,7 +2727,7 @@
         var ord = j.order.filter(function (c, i) {
           return trIsLang(c) && j.order.indexOf(c) === i;
         });
-        base.forEach(function (c) { if (ord.indexOf(c) < 0) ord.push(c); });   // 기본 10개는 착에 항상 있게
+        base.forEach(function (c) { if (ord.indexOf(c) < 0) ord.push(c); });   // 기본 12개는 칩에 항상 있게
         if (ord.length > 16) ord = ord.filter(function (c) { return base.indexOf(c) >= 0; });  // 잘못 불어난 목록은 정리
         TR.order = ord;
       }
