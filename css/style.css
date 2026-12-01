@@ -121,9 +121,9 @@ html.fs-xl{zoom:1.16}
 .status{
   background:#fff;border:1px solid #F4EDDF;border-radius:22px;
   padding:12px 4px 10px;margin-top:2px;
-  /* 2026-12-01 사용자 요청: 칸 순서를 종합·근무·날씨·브리핑으로 바꾸고, 속보 줄이 길어야 하니
-     맨 끝 '브리핑' 칸만 넓게. 근무·날씨는 잘리지 않을 만큼만. */
-  display:grid;grid-template-columns:1fr 0.66fr 0.92fr 2.3fr;
+  /* 2026-12-01 사용자 요청: "날씨까지 세개 여유있게 두고, 브리핑은 아랫줄 별도로."
+     → 상단은 종합·근무·날씨 3칸만 고르게. 브리핑은 주가지수 위 별도 뉴스 바(.newsbar) */
+  display:grid;grid-template-columns:repeat(3,1fr);
   box-shadow:0 8px 22px rgba(183,167,135,.13);
 }
 .st{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;cursor:pointer;border-radius:15px;transition:transform .12s ease}
@@ -137,7 +137,7 @@ a.st{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .st.st-kospi small{font-size:11.5px;letter-spacing:-0.3px;font-weight:800}
 .st.st-wx small{font-size:10.5px;letter-spacing:-0.4px;font-weight:800;max-width:100%;padding:0 2px;overflow:hidden;text-overflow:ellipsis}
 /* 근무 칸 — '일근+야근대근'처럼 길어도 잘리지 않게 두 줄까지 접어 보여 준다 */
-.st.st-shift small{font-size:9.5px;line-height:1.22;letter-spacing:-0.4px;white-space:normal;word-break:keep-all;max-width:100%;padding:0 1px}
+.st.st-shift small{font-size:10px;line-height:1.25;letter-spacing:-0.4px;white-space:normal;word-break:keep-all;max-width:100%;padding:0 4px}
 .st.st-wx .ic svg{width:22px;height:22px}
 .st.st-kospi small span{font-weight:900}
 .ic-green{background:#DDEBCB;color:#4E7A2C}
@@ -943,31 +943,48 @@ body.voice-on .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
 }
 .tr-voicehint[hidden]{display:none}
 
-/* ── 홈 3번째 '브리핑' 뱃지 — KBS 속보 미터기 (2026-12-01) ─────────
-   사용자 요청: "양옆 근무랑 날씨 안겹칠 크기로 최대한 길게. 넘어가는건 스크롤 처리.
-   스크롤 끝나면 뒤집어지는 효과. 속보는 3개 정도만 반복" */
-.st.st-news small{
-  font-size:10.5px;line-height:1.5;letter-spacing:-0.4px;font-weight:800;color:#5C5646;
-  white-space:nowrap;width:100%;padding:0;margin-top:-1px;overflow:visible;text-overflow:clip;
+/* ── 브리핑 바 — KBS 속보·주요뉴스 미터기 (2026-12-01) ─────────
+   사용자 요청: "날씨까지 세개 여유있게 두고, 브리핑은 아랫줄 별도로. 주가지수 위에."
+   → 상단 뱃지 줄은 종합·근무·날씨 3칸. 브리핑은 주가지수 티커 바로 위 가로 바에서
+     왼쪽 첫 글자 2초 정지 → 가로 스크롤 → 끝나고 1초 → 계수기처럼 앞뒷면 뒤집혀 다음 뉴스.
+   양옆 흐린 디졸브(mask) 없이 overflow:hidden 경계에서 글자가 딱 끊긴다. */
+.newsbar{
+  display:flex;align-items:center;gap:9px;width:100%;
+  margin-top:10px;padding:9px 12px;border:1px solid #F3E3B6;border-radius:16px;
+  background:#FFF8E4;cursor:pointer;text-align:left;font:inherit;color:inherit;
+  box-shadow:0 4px 14px rgba(183,167,135,.10);
+  -webkit-tap-highlight-color:transparent;
 }
-.st.st-news .nw{
-  position:relative;display:block;width:100%;height:1.5em;overflow:hidden;
+.newsbar:active{filter:brightness(.98)}
+.newsbar .nb-lb{
+  display:flex;align-items:center;gap:5px;flex:none;
+  font-size:11.5px;font-weight:800;color:#8A6413;letter-spacing:-0.3px;
+}
+.newsbar .nb-ic{
+  width:22px;height:22px;border-radius:50%;background:#FBE7B4;
+  display:grid;place-items:center;font-size:11.5px;
+}
+.newsbar .nb-body{
+  flex:1;min-width:0;position:relative;display:block;height:1.5em;overflow:hidden;
   perspective:130px;perspective-origin:50% 50%;
 }
-.st.st-news .nw.ctr{text-align:center}
-/* 2026-12-01 사용자 요청: "양옆 흐린 디졸브 말고 딱 끊어서 글자 나오게"
-   → 좌우 mask/그라데이션을 걷어 내고 overflow:hidden 경계에서 글자가 딱 끊기게 둔다. */
-.st.st-news .nw{
+.newsbar .nb-body .nw{
+  display:block;width:100%;height:1.5em;overflow:hidden;
   -webkit-mask-image:none;mask-image:none;
 }
-.st.st-news .nw-ln{
-  display:block;height:1.5em;line-height:1.5em;text-align:inherit;
+.newsbar .nb-body .nw-ln{
+  display:block;height:1.5em;line-height:1.5em;
   transform-origin:50% 50%;backface-visibility:hidden;will-change:transform,opacity;
 }
-.st.st-news .nw-tx{display:inline-block;white-space:nowrap;will-change:transform}
-.st{min-width:0}   /* nowrap 속보 줄이 칸 폭을 밀어내지 않게(그리드 fr 유지) */
+.newsbar .nb-body .nw-tx{
+  display:inline-block;white-space:nowrap;
+  font-size:12px;font-weight:800;letter-spacing:-0.4px;color:#4F4A3C;
+  will-change:transform;
+}
+.newsbar .nb-go{margin-left:auto;flex:none;font-size:10.5px;font-weight:800;color:#B7A87E}
+.st{min-width:0}
 /* 칸이 좁은 기기에서도 부제가 옆 칸을 침범하지 않게 */
-.status .st:not(.st-news) small{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.status .st small{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 @media (prefers-reduced-motion:reduce){
-  .st.st-news .nw-ln{transition:none!important}
+  .newsbar .nb-body .nw-ln{transition:none!important}
 }

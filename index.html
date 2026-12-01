@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=56">
+<link rel="stylesheet" href="css/style.css?v=57">
 </head>
 <body>
 
@@ -51,6 +51,12 @@
         </div>
       </div>
       <div class="status" id="status"></div>
+      <!-- 2026-12-01 사용자 지시: 브리핑은 상단 뱃지에서 빼고, 주가지수 바로 위 별도 바에 -->
+      <button class="newsbar" id="newsBar" type="button" data-sheet="brief" aria-label="속보·주요뉴스 · 브리핑 열기">
+        <span class="nb-lb"><span class="nb-ic">📋</span>브리핑</span>
+        <span class="nb-body"></span>
+        <span class="nb-go">열기</span>
+      </button>
       <div class="ticker" id="ticker"></div>
       <!-- 2026-12-01 사용자 요청: 급할 때 한 번에 여는 통역기 -->
       <button class="quick" id="quickTr" type="button" data-sheet="tr" aria-label="통역기 열기">
@@ -479,6 +485,6 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="js/app.js?v=53"></script>
+<script src="js/app.js?v=54"></script>
 </body>
 </html>

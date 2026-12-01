@@ -944,12 +944,9 @@
     var cells = [
       { ic: ICON.sigma, tone: 'ic-green', main: '종합', sub: mkSub, act: 'market', cls: 'st-kospi' },
       { ic: ICON.cal, tone: 'ic-blue', main: '근무', sub: esc(todayShift), act: 'shift', cls: 'st-shift' },
-      /* 2026-12-01 사용자 요청: "날씨와 브리핑 순서를 바꾸자. 끝에서 밀고 들어오는 효과가 좋겠어."
-         → 종합 · 근무 · 날씨 · 브리핑 (속보 칸이 맨 오른쪽 끝) */
       { ic: wxIconHtml(), tone: 'ic-purple', main: '날씨', sub: wxBadgeText(), act: 'weather', cls: 'st-wx', tip: wxTip(),
-        href: wxUrl(wxInstantPlace()) },   // <a href>로 미리 세팅 → 누르는 순간 기다릴 것 없이 바로 열림
-      { ic: ICON.brief, tone: 'ic-yellow', main: '브리핑', sub: '<span class="nw-slot"></span>', act: 'brief', cls: 'st-news' }
-    ];
+        href: wxUrl(wxInstantPlace()) }   // <a href>로 미리 세팅 → 누르는 순간 기다릴 것 없이 바로 열림
+    ];   // 2026-12-01 사용자 지시: 상단은 종합·근무·날씨 3칸, 브리핑은 주가지수 위 별도 바
     $('#status').innerHTML = cells.map(function (c) {
       var tag = c.href ? 'a' : 'div';
       var attrs = ' class="st' + (c.cls ? ' ' + c.cls : '') + (c.act ? '' : ' static') + '"' +
@@ -960,7 +957,7 @@
       return '<' + tag + attrs + '>' +
         '<span class="ic ' + c.tone + '">' + c.ic + '</span><b>' + esc(c.main) + '</b><small>' + c.sub + '</small></' + tag + '>';
     }).join('');
-    nwMount($('#status .nw-slot'));      // 속보 미터기는 같은 노드를 옮겨 애니메이션이 끊기지 않게
+    nwMount($('#newsBar .nb-body'));      // 속보·주요뉴스 미터기는 같은 노드를 옮겨 애니메이션이 끊기지 않게
   }
 
   function renderTicker() {
@@ -1231,13 +1228,21 @@
      · 칸 순서는 종합 · 근무 · 날씨 · 브리핑 — 속보 칸이 맨 오른쪽 끝(넓은 칸)이다. */
   var NW = { i: 0, timer: null, el: null, running: false, hold: 2000, raf: 0 };
   function newsList() {
-    var arr = (KBS.items && KBS.items.length) ? KBS.items : ((data && data.kbsNews) || []);
+    /* 2026-12-01 사용자 지시: "뉴스 속보와 주요뉴스 5개 정도 반복하고."
+       → KBS 속보 3건까지 + 주요뉴스 2건까지 묶어 최대 5건을 순환(부족하면 서로 채운다). */
     var out = [];
-    for (var i = 0; i < arr.length && out.length < 3; i++) {
-      var t = String((arr[i] && (arr[i].t || arr[i].title)) || '').trim();
+    function add(v) {
+      if (out.length >= 5) return;
+      var t = String(v == null ? '' : v).trim();
       t = t.replace(/^\s*[\[【(]\s*속보\s*[\]】)]?\s*/, '').replace(/\s+/g, ' ').trim();
       if (t && out.indexOf(t) < 0) out.push(t);
     }
+    var kbs = (KBS.items && KBS.items.length) ? KBS.items : ((data && data.kbsNews) || []);
+    var news = (data && data.news) || [];
+    var i;
+    for (i = 0; i < kbs.length && out.length < 3; i++) add(kbs[i] && (kbs[i].t || kbs[i].title));
+    for (i = 0; i < news.length && out.length < 5; i++) add(news[i] && (news[i].title || news[i].t));
+    for (i = 3; i < kbs.length && out.length < 5; i++) add(kbs[i] && (kbs[i].t || kbs[i].title));
     return out;
   }
   function nwAt(ms, fn) { clearTimeout(NW.timer); NW.timer = setTimeout(fn, ms); }
