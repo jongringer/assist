@@ -3963,6 +3963,14 @@
       return true;
     });
   }
+  /* 관심(대표) 평형 — 리치고 공개 데이터에 평형 단위 즐겨찾기가 없어
+     isFavPyeong 이 있으면 그것을, 없으면 세대수 최다(types[0]) 평형을 표시한다 */
+  function aptFavPyeong(a, t) {
+    if (!t) return false;
+    if (t.isFavPyeong) return true;
+    var ts = (a.types || []);
+    return ts.length > 1 && ts[0] === t && !ts.some(function (x) { return x.isFavPyeong; });
+  }
   function aptHasPrev() {
     /* 값이 하나라도 움직였을 때만 '전일 대비' 모드. 첫 수집·보합만 있으면 3개월 호가증감률을 보여 준다 */
     var all = aptAll();
@@ -4160,15 +4168,16 @@
               '<span class="v">' + (df2 > 0 ? '▲' : '▼') + Math.abs(df2 / 10000).toFixed(2) + '</span>' +
               '<span class="p">' + (pc2 > 0 ? '+' : '') + pc2.toFixed(1) + '%</span></span>';
         }
-        return '<div class="apt-r">' +
-          '<span class="c t">' + t.p + '평</span>' +
+        var fav = aptFavPyeong(a, t);
+        return '<div class="apt-r' + (fav ? ' fav' : '') + '">' +
+          '<span class="c t">' + (fav ? '<i class="fv">★</i>' : '') + t.p + '평</span>' +
           '<span class="c low' + dealCls + '" title="' + (t.a ? '전용 ' + esc(t.a) + '㎡ · ' : '') + '매물 ' + (t.n || 0) + '개">' + aptYo(t.low) + '</span>' +
           tr + d1 + d2 + '</div>';
       }).join('');
       var mine = a.mine ? '<span class="gu" style="color:#A9793A">직접 추가</span>' : '';
       var homeB = a.home ? '<span class="apt-homeb">거주</span>' : '';
       return '<div class="apt-group' + (a.home ? ' home' : '') + '">' +
-        '<div class="apt-gname"><b>' + esc(a.name) + '</b>' + homeB + mine +
+        '<div class="apt-gname"><b data-apt-map="' + esc(a.id) + '" title="지도에서 보기">' + esc(a.name) + '</b>' + homeB + mine +
         '<span class="gu">' + esc(a.gu || '') + '</span>' +
         '<button class="mapb" data-apt-map="' + esc(a.id) + '" aria-label="' + esc(a.name) + ' 지도에서 보기">📍</button>' +
         '<button class="hide" data-apt-hide="' + esc(a.id) + '" aria-label="' + esc(a.name) + ' 숨기기">✕</button></div>' +
@@ -4385,8 +4394,10 @@
   }
 
   /* ── 핀에 쓸 값 고르기 ── */
-  function aptRep(a) {                       // 대표 평형 = 세대수 최다(types[0]) 중 호가 있는 것
+  function aptRep(a) {                       // 대표 평형 = 관심 평형 → 세대수 최다(types[0]) 중 호가 있는 것
     var ts = (a.types || []);
+    var fav = ts.filter(function (t) { return t.isFavPyeong; });
+    if (fav.length) return fav[0];
     var wl = ts.filter(function (t) { return t.low != null; });
     return wl[0] || ts[0] || null;
   }
@@ -4602,12 +4613,31 @@
       var p = aptPctOf(a);
       if (p != null) { o.ps += p; o.pn++; }
     });
-    Object.keys(g).forEach(function (k) {
+    var placed = [];
+    Object.keys(g).sort(function (x, y) { return g[y].n - g[x].n; }).forEach(function (k) {
       var o = g[k];
       var pct = o.pn ? o.ps / o.pn : null;
       var lat = o.la / o.n, lng = o.ln / o.n;
       var label = mode === 'sido' ? o.k : String(o.k).split(' ').pop();
       var sz = o.n >= 12 ? 66 : o.n >= 6 ? 60 : o.n >= 3 ? 54 : 48;
+      /* 버블이 겹치면 조금씩 밀어 낸다(서울·경기 같이 붙어 있는 경우) */
+      var pt = MAP.map.latLngToContainerPoint([lat, lng]);
+      for (var guard = 0; guard < 12; guard++) {
+        var hit = null;
+        for (var i = 0; i < placed.length; i++) {
+          var d = placed[i].pt.distanceTo(pt);
+          if (d < (placed[i].r + sz) * 0.46) { hit = placed[i]; break; }
+        }
+        if (!hit) break;
+        var dx = pt.x - hit.pt.x, dy = pt.y - hit.pt.y;
+        var len = Math.sqrt(dx * dx + dy * dy) || 1;
+        if (len < 1) { dx = 1; dy = -1; len = 1.414; }
+        var need = (hit.r + sz) * 0.46 - d + 3;
+        pt = L.point(pt.x + dx / len * need, pt.y + dy / len * need);
+      }
+      placed.push({ pt: pt, r: sz });
+      var ll = MAP.map.containerPointToLatLng(pt);
+      lat = ll.lat; lng = ll.lng;
       var cls = aptPctCls(pct);
       var icon = L.divIcon({
         className: 'bub-wrap',
@@ -4633,7 +4663,7 @@
     if (!el) return;
     if (MAP.plainState === 'loading') { el.textContent = '주변 아파트 불러오는 중…'; el.className = 'map-plain on'; return; }
     if (MAP.plainState === 'ok') { el.textContent = '주변 일반 아파트 ' + MAP.plainN + '곳'; el.className = 'map-plain on'; return; }
-    if (MAP.plainState === 'fail') { el.textContent = '주변 아파트 정보를 못 받았어요(OSM 응답 없음)'; el.className = 'map-plain on'; return; }
+    if (MAP.plainState === 'fail') { el.textContent = '주변 일반 아파트는 공개 단지 데이터 서버 응답이 없어 못 불러왔어요'; el.className = 'map-plain on'; return; }
     if (MAP.plainState === 'far') { el.textContent = '확대하면 주변 아파트도 함께 보여요'; el.className = 'map-plain on'; return; }
     el.className = 'map-plain';
   }
@@ -4646,6 +4676,7 @@
       if (MAP.map.hasLayer(MAP.plain)) MAP.map.removeLayer(MAP.plain);
       return;
     }
+    if (MAP.plainDead) { MAP.plainState = 'fail'; aptMapPlainDone(); return; }
     var b = MAP.map.getBounds().pad(0.2);
     var spanLat = b.getNorth() - b.getSouth(), spanLng = b.getEast() - b.getWest();
     if (spanLat > 0.25 || spanLng > 0.3 || MAP.map.getZoom() < 13) {    // 너무 넓으면 요청하지 않는다
@@ -4706,6 +4737,7 @@
       .catch(function () {
         if (MAP.plainCtl !== ctl) return;
         MAP.plainKey = '';
+        MAP.plainDead = true;                 // 공개 데이터 서버가 응답하지 않으면 이번 세션은 그만 시도
         MAP.plainState = 'fail'; aptMapPlainDone();
       });
   }
@@ -4820,7 +4852,7 @@
     var vis = aptAll().filter(function (a) { return aptHasGeo(a) && APT.hidden.indexOf(a.id) < 0; });
     var m = id ? MAP.all[id] : null;
     if (m) {
-      map.setView([m.__apt.lat, m.__apt.lng], 14, { animate: false });
+      map.setView([m.__apt.lat, m.__apt.lng], 14.5, { animate: false });
       aptMapSolo(m.__apt.id);
       aptMapCard(m.__apt.id);
     } else if (APT.gu) {

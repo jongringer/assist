@@ -1458,3 +1458,14 @@ body.voice-on .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
 .mc-h .b.star{background:#F6E8CB;color:#7A5A16}
 .mc-h .b.plain{background:#EEF3EA;color:#5F7A66}
 .mc-b[href]{display:flex;align-items:center;justify-content:center;text-decoration:none}
+
+/* 관심(대표) 평형 행 강조 — 연한 금색 하이라이트 + 왼쪽 띠 + ★ */
+.apt-r.fav{
+  background:linear-gradient(90deg,#FDF6E4 0%,#FEFBF3 72%,rgba(254,251,243,0) 100%);
+  box-shadow:inset 3px 0 0 #E8C983;
+}
+.apt-r.fav .c.t{color:#8A5A1E;font-weight:800}
+.apt-r.fav .c.t .fv{font-style:normal;color:#D9A32C;font-size:10px;margin-right:2px;vertical-align:1px}
+.apt-r.fav .c.low{color:#3E3A33}
+.apt-gname b[data-apt-map]{cursor:pointer}
+.apt-gname b[data-apt-map]:active{color:#8A5A1E}
