@@ -2335,7 +2335,9 @@
     if (VOICE.on) vStop(false);
     if (TR.recOn) trCancelRec();
     trSpeakStop();
+    var hadShiftEdit = $('#shiftEdit') && $('#shiftEdit').classList.contains('open');
     $$('.ov.open').forEach(function (o) { o.classList.remove('open'); });
+    if (hadShiftEdit) { CAL.sel = null; renderMonth(); }   // 달력 선택 표시도 같이 지운다
     document.body.style.overflow = '';
     scheduleBackGuard();
   }
