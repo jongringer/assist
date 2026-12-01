@@ -4735,7 +4735,8 @@
     MAP.plain = L.markerClusterGroup({
       showCoverageOnHover: false, spiderfyOnMaxZoom: false, zoomToBoundsOnClick: true,
       removeOutsideVisibleBounds: true, animate: true, chunkedLoading: true,
-      maxClusterRadius: function (z) { return z >= 16 ? 34 : 52; },
+      disableClusteringAtZoom: 15,            // 동네 수준(15+)에서는 단지명 핀을 그대로 보여 준다
+      maxClusterRadius: function (z) { return z >= 15 ? 30 : 52; },
       iconCreateFunction: plainClusterIcon
     });
     MAP.bubbles = L.layerGroup().addTo(map);
