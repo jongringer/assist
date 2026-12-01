@@ -962,7 +962,7 @@ body.voice-on .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
 }
 .st.st-news .nw-ln{
   display:block;height:1.5em;line-height:1.5em;text-align:inherit;
-  will-change:transform;
+  transform-origin:50% 50%;backface-visibility:hidden;will-change:transform,opacity;
 }
 .st.st-news .nw-tx{display:inline-block;white-space:nowrap;will-change:transform}
 .st{min-width:0}   /* nowrap 속보 줄이 칸 폭을 밀어내지 않게(그리드 fr 유지) */

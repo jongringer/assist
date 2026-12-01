@@ -1222,13 +1222,14 @@
                    ③ "날씨와 브리핑 순서를 바꾸자. 끝에서 밀고 들어오는 효과가 좋겠어."
                       "속보 스크롤 왼쪽 정확히 시작문구에서 멈춰서 2초 정도 후 옆으로 스크롤.
                        양옆 흐린 디졸브 말고 딱 끊어서 글자 나오게"
+                   ④ "브리핑 스크롤 끝나고 1초 머물자. 그리고 다음꺼 나오는것도 밀고 들어오는게 아니라
+                       뒤집히는 효과. 계수기처럼. 앞뒷면 뒤집기 효과"
      · 목록: KBS 실시간 속보 API 1순위, 실패·로딩 전엔 data.json의 kbsNews — 최신 3개만 순환.
-     · 동작: 다음 속보가 칸 오른쪽 끝에서 밀고 들어와 왼쪽 시작 문구에 딱 붙어 2초 정지
-             → 제목이 칸보다 길면 끝까지 천천히 스크롤 → 잠깐 멈춤 → 또 다음 속보가 끝에서 들어온다.
-             짧으면 2초 정지 뒤 약 4.6초 보여 주고 다음으로 넘어간다.
+     · 동작: 왼쪽 첫 글자에서 2초 정지 → 제목이 칸보다 길면 끝까지 천천히 스크롤 → 끝나고 1초 머묾
+             → 계수기처럼 rotateX로 앞뒷면이 착 뒤집혀 다음 속보가 왼쪽 첫 글자 자리에 선다(짧은 제목은 4초).
      · 좌우 흐린 디졸브(mask) 없이 overflow:hidden 경계에서 글자가 딱 끊긴다.
      · 칸 순서는 종합 · 근무 · 날씨 · 브리핑 — 속보 칸이 맨 오른쪽 끝(넓은 칸)이다. */
-  var NW = { i: 0, timer: null, el: null, running: false, hold: 2000, slide: 420, raf: 0 };
+  var NW = { i: 0, timer: null, el: null, running: false, hold: 2000, raf: 0 };
   function newsList() {
     var arr = (KBS.items && KBS.items.length) ? KBS.items : ((data && data.kbsNews) || []);
     var out = [];
@@ -1242,6 +1243,7 @@
   function nwAt(ms, fn) { clearTimeout(NW.timer); NW.timer = setTimeout(fn, ms); }
   function nwBox() { return NW.el && document.body.contains(NW.el) ? NW.el : null; }
   function nwTx() { return NW.el ? NW.el.querySelector('.nw-tx') : null; }
+  function nwLine() { return NW.el ? NW.el.querySelector('.nw-ln') : null; }
   /* 움직임은 CSS transition 대신 rAF로 직접 그린다.
      #status는 30초마다(실시간 갱신 때도) 다시 그려져 이 노드를 새 칸으로 옮기는데,
      옮길 때 CSS transition은 끊겨 끝자리로 건너뛰어 버린다. rAF는 그대로 이어진다. */
@@ -1306,29 +1308,49 @@
       box.classList.remove('ctr');
       var dur = Math.max(2200, Math.round(over / 30 * 1000));   // 초당 30px로 천천히
       nwMove(0, -(over + 3), dur);
-      nwAt(dur + 800, nwEnter);                                 // 끝에서 잠깐 멈췄다가 다음 속보
+      nwAt(dur + 1000, nwFlip);                                 // 스크롤 끝나고 1초 머물다 뒤집기
     } else {
       box.classList.add('ctr');
       nwStopAnim();
       tx.style.transition = 'none';
       tx.style.transform = 'translateX(0)';
-      nwAt(4600, nwEnter);
+      nwAt(4000, nwFlip);                                       // 짧은 제목은 4초 보여 주고 뒤집기
     }
   }
-  /* 2단계: 다음 속보가 칸 오른쪽 끝에서 밀고 들어와 왼쪽 시작 문구에 선다 → 2초 정지 */
-  function nwEnter() {
-    var box = nwBox(), tx = nwTx();
-    var list = newsList();
-    if (!box || !tx || list.length < 2) { nwAt(1600, nwScroll); return; }
+  /* 2단계: 계수기(주유소 미터기)처럼 앞뒷면을 위아래로 착 뒤집어 다음 속보
+     2026-12-01 사용자 지시: "다음꺼 나오는것도 밀고 들어오는게 아니라 뒤집히는 효과. 계수기처럼.
+     앞뒷면 뒤집기 효과" → rotateX 3D 플립으로 바꾸고, 스크롤 끝나고 1초 머무게 한다. */
+  function nwFlip() {
+    var box = nwBox(), ln = nwLine(), list = newsList();
+    if (!box || !ln || list.length < 2) { nwAt(1600, nwScroll); return; }
     NW.i = (NW.i + 1) % list.length;
-    var w = box.clientWidth || 120;
+    nwRotate(0, 88, 170, function () {                       // 앞면이 위로 접혀 사라지고
+      nwStopAnim();
+      var tx = nwTx();
+      if (tx) {
+        tx.style.transition = 'none';
+        tx.style.transform = 'translateX(0)';                // 새 속보는 왼쪽 첫 글자 자리에 선다
+        tx.textContent = list[NW.i];
+      }
+      var ln2 = nwLine();
+      if (!ln2) { nwAt(NW.hold, nwScroll); return; }
+      void ln2.offsetWidth;
+      nwRotate(-88, 0, 200, function () { nwAt(NW.hold, nwScroll); });   // 뒷면이 아래에서 펼쳐지며 도착 → 2초 정지
+    });
+  }
+  function nwRotate(from, to, dur, cb) {
     nwStopAnim();
-    tx.style.transition = 'none';
-    tx.style.transform = 'translateX(' + w + 'px)';            // 칸 오른쪽 밖에 세워 두고
-    tx.textContent = list[NW.i];
-    void tx.offsetWidth;
-    nwMove(w, 0, NW.slide);                                     // 왼쪽 시작 문구로 밀고 들어온다
-    nwAt(NW.slide + 40 + NW.hold, nwScroll);                    // 도착하고 2초 정지 뒤 스크롤
+    var ln = nwLine();
+    if (!ln) { if (cb) cb(); return; }
+    var t0 = performance.now();
+    (function step() {
+      var k = Math.min(1, (performance.now() - t0) / dur);
+      var e = from + (to - from) * (from < to ? k * k : 1 - (1 - k) * (1 - k));
+      ln.style.transform = 'rotateX(' + e.toFixed(1) + 'deg)';
+      ln.style.opacity = String(Math.max(0, 1 - Math.abs(e) / 92).toFixed(3));
+      if (k < 1) NW.raf = requestAnimationFrame(step);
+      else { NW.raf = 0; if (cb) cb(); }
+    })();
   }
 
   /* 지표 이름 → 실시간 심볼 */
@@ -3202,6 +3224,14 @@
     return withTimeout(fetch(DATA_URL + '?t=' + Date.now(), { cache: 'no-store' }), 8000)
       .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); });
   }
+  /* data.json에 근무표 사본(shifts.master)이 실려 있으면 — 06:00 갱신 루틴이 surge 원본을 받아 넣을 수 있다.
+     네트워크로 받은 값(SHIFT_MASTER)과 비교해 더 새것만 쓴다. */
+  function shiftApplyDataMaster(j) {
+    var m = j && j.shifts && j.shifts.master;
+    if (!m || !m.overrides) return;
+    if (SHIFT_MASTER.updatedAt && m.updatedAt && String(m.updatedAt) < String(SHIFT_MASTER.updatedAt)) return;
+    shiftMasterApply(m);
+  }
 
   function renderAll() {
     renderStatus();
@@ -3257,6 +3287,7 @@
   function boot() {
     loadData().then(function (j) {
       data = j;
+      shiftApplyDataMaster(j);           // data.json에 실린 근무표 사본이 더 새로우면 그 값을 쓴다
       renderAll();
       refreshMarketLive(true);
       shiftMasterSync();                 // 근무표 열기(master-shifts.json)의 최신 변경 내역을 받아 대조
