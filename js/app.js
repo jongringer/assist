@@ -4552,7 +4552,7 @@
       if (String(a.id).indexOf('mine_') === 0) return false;   // 직접 입력한 단지(리치고 id 없음)는 제외
       if (!a.liveAt) return true;
       var has = (a.types || []).some(function (t) { return (t.trades || []).length > 0; });
-      if (!has) return true;
+      if (!has) return (now - a.liveAt) > 3600 * 1000;      // 실거래가 아예 없는 단지는 1시간에 한 번만 다시 본다
       return (now - a.liveAt) > 6 * 3600 * 1000 && a.live !== 2;   // 6시간 지나면 한 번 더
     });
     if (!list.length) return;
