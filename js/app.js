@@ -5218,8 +5218,8 @@
     var g = {};
     list.forEach(function (a) {
       var k = mode === 'sido' ? (a.sd || '기타') : (a.gu || a.sd || '기타');
-      var o = g[k] || (g[k] = { k: k, n: 0, la: 0, ln: 0, ps: 0, pn: 0 });
-      o.n++; o.la += a.lat; o.ln += a.lng;
+      var o = g[k] || (g[k] = { k: k, n: 0, la: 0, ln: 0, ps: 0, pn: 0, apts: [] });
+      o.n++; o.la += a.lat; o.ln += a.lng; o.apts.push(a);
       var p = aptPctOf(a);
       if (p != null) { o.ps += p; o.pn++; }
     });
@@ -5256,9 +5256,13 @@
         '<span class="pc">' + aptPctText(pct) + '</span>' +
         '<span class="n">' + o.n + '단지</span>';
       el.addEventListener('click', function () {
-        var target = mode === 'sido' ? 11 : 14;
-        try { MAP.map.flyTo({ center: [lng, lat], zoom: target, duration: 380 }); }
-        catch (e) { MAP.map.jumpTo({ center: [lng, lat], zoom: target }); }
+        try {
+          if (mode === 'sido') {
+            MAP.map.fitBounds(lngLatBox(o.apts), { padding: { top: 46, bottom: 70, left: 34, right: 34 }, maxZoom: 11, duration: 600 });
+          } else {
+            MAP.map.flyTo({ center: [lng, lat], zoom: 14, duration: 420 });
+          }
+        } catch (e) { MAP.map.jumpTo({ center: [lng, lat], zoom: mode === 'sido' ? 11 : 14 }); }
       });
       var mk = new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat([ll.lng, ll.lat]).addTo(MAP.map);
       MAP.bubbles.push(mk);
