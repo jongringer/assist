@@ -2724,6 +2724,7 @@
       var j = JSON.parse(localStorage.getItem(TR_KEY) || '{}');
       if (!j || typeof j !== 'object') return;
       if (typeof j.partner === 'string' && trLang(j.partner).c === j.partner) TR.partner = j.partner;
+      TR.theirs.lang = TR.partner;                      // '상대 말' 카드 방향 표시를 지난 번 상대 언어로
       if (Number(j.speed) === 0.8) TR.speed = 0.8;
       if (Array.isArray(j.order)) {                     // 사용자가 끌거나 눌러서 바꾼 언어 순서
         var base = TR_LANGS.map(function (l) { return l.c; });
