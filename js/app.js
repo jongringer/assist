@@ -4885,7 +4885,7 @@
   function plainIdxLoad() {
     if (PLAIN.idx) return Promise.resolve(PLAIN.idx);
     if (PLAIN.loadingIdx) return PLAIN.loadingIdx;
-    PLAIN.loadingIdx = fetch(PLAIN_DIR + '_index.json', { cache: 'force-cache' })
+    PLAIN.loadingIdx = fetch(PLAIN_DIR + 'manifest.json', { cache: 'force-cache' })
       .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
       .then(function (j) { PLAIN.idx = j || { tiles: {} }; PLAIN.loadingIdx = null; return PLAIN.idx; })
       .catch(function () { PLAIN.loadingIdx = null; PLAIN.idx = null; throw new Error('plain'); });
