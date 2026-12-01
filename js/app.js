@@ -4483,6 +4483,11 @@
     if (String(a.id).indexOf('mine_') === 0) return Promise.resolve(false);   // 직접 입력한 단지는 리치고 id가 없다
     a.live = 1;
     aptLiveRepaint(id);
+    /* 대표 평형은 onepage와 동시에 출발 — 첫 줄이 가장 먼저 채워진다 */
+    var guess = (a.types && a.types[0] && a.types[0].p) ? a.types[0].p : 0;
+    var early = guess
+      ? aptLivePage(id, guess).catch(function () { return null; })
+      : Promise.resolve(null);
     var task = aptLiveOnepage(id).then(function (op) {
       var types = aptLiveTypes(op, a.types);
       if (!types.length) throw new Error('no-types');
@@ -4500,9 +4505,21 @@
       var r3 = hs.openGoodMemeMinPrice3mAgoRate;
       if (r3 != null) a.pct3m = Number(r3).toFixed(1) + '%';
       aptLiveRepaint(id);
-      return Promise.all(types.map(function (t) {
-        return aptLivePage(id, t.p).then(function (pp) { aptLiveMerge(t, pp); return true; }).catch(function () { return false; });
-      }));
+      var byP = {};
+      types.forEach(function (t) { byP[t.p] = t; });
+      var jobs = [early.then(function (pp) {
+        if (!pp) return false;
+        var tp = (pp.tradeFacts || {}).pyeong || (pp.priceSnapshot || {}).pyeong;
+        var t = byP[tp];
+        if (!t) return false;
+        aptLiveMerge(t, pp);
+        return true;
+      })];
+      types.forEach(function (t) {
+        if (t.p === guess) return;
+        jobs.push(aptLivePage(id, t.p).then(function (pp) { aptLiveMerge(t, pp); return true; }).catch(function () { return false; }));
+      });
+      return Promise.all(jobs);
     }).then(function (okList) {
       var ok = okList.filter(Boolean).length;
       a.liveAt = Date.now();
