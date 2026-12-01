@@ -1648,3 +1648,6 @@ body.voice-on .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
 #mapKr:active{background:#F4EFE4}
 .map-ctrl button{border:1px solid #E3DCCB;background:rgba(255,255,255,.96);
   box-shadow:0 2px 8px rgba(60,60,55,.14);color:#3F4A5C}
+
+/* 버블은 원 안쪽만 탭되게 (사각 모서리가 옆 버블을 가리지 않도록) */
+.gbub{clip-path:circle(50%)}

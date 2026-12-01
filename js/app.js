@@ -5236,11 +5236,11 @@
         for (var i = 0; i < placed.length; i++) {
           var dx = placed[i].pt.x - pt.x, dy = placed[i].pt.y - pt.y;
           var d = Math.sqrt(dx * dx + dy * dy);
-          if (d < (placed[i].r + sz) * 0.46) { hit = { dx: dx, dy: dy, d: d, r: placed[i].r }; break; }
+          if (d < (placed[i].r + sz) * 0.54) { hit = { dx: dx, dy: dy, d: d, r: placed[i].r }; break; }
         }
         if (!hit) break;
         var len = hit.d || 1;
-        var need = (hit.r + sz) * 0.46 - hit.d + 3;
+        var need = (hit.r + sz) * 0.54 - hit.d + 3;
         pt = { x: pt.x + hit.dx / len * need, y: pt.y + hit.dy / len * need };
       }
       var bw = MAP.map.getContainer().clientWidth, bh = MAP.map.getContainer().clientHeight;
