@@ -4983,8 +4983,8 @@
           });
           list = list.slice(0, 400);
         }
-        var placed = [], keep = [], MINP = 30;
-        for (var pi = 0; pi < list.length && keep.length < 140; pi++) {
+        var placed = [], keep = [], MINP = 46;
+        for (var pi = 0; pi < list.length && keep.length < 110; pi++) {
           var ppt = MAP.map.latLngToContainerPoint([list[pi].lat, list[pi].lng]);
           var okp = true;
           for (var pj = 0; pj < placed.length; pj++) {

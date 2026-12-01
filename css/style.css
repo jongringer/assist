@@ -1184,7 +1184,7 @@ body.voice-on .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
 .apt-add-sec h4.sub{margin-top:14px}
 .apt-empty.small{padding:6px 2px;font-size:11.5px}
 .mc-fav{display:block;width:100%;margin:11px 0 8px;height:46px;border-radius:13px;cursor:pointer;
-  border:1px solid #D9B96E;background:linear-gradient(180deg,#FDF0CF,#F3DCA2);color:#6B4A10;
+  border:1px solid #DCC79A;background:linear-gradient(180deg,#FBF2DC,#F0E1C1);color:#6B4A10;
   font-size:15px;font-weight:800;letter-spacing:-0.4px;
   box-shadow:0 3px 10px rgba(190,160,90,.22)}
 .mc-fav:active{transform:scale(.985)}
@@ -1417,7 +1417,7 @@ body.voice-on .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
 .mc-acts{display:flex;gap:6px;margin-top:9px}
 .mc-b{flex:1;height:34px;border-radius:11px;border:1px solid #E2D8C3;background:#FBF7EF;color:#5A5343;
   font-size:12px;font-weight:800;letter-spacing:-0.3px;cursor:pointer;font-family:inherit}
-.mc-b.go{background:#1D4ED8;border-color:#1E40AF;color:#fff}
+.mc-b.go{background:#2B2A26;border-color:#232220;color:#FFF9EC}
 .mc-b:active{transform:scale(.98)}
 
 /* Leaflet 기본 요소를 크림 톤에 맞춤 */
@@ -1473,7 +1473,7 @@ body.voice-on .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
 .map-plain.on{display:block}
 .map-card.on ~ .map-plain{display:none}
 .mc-h .b.star{background:#F6E8CB;color:#7A5A16}
-.mc-h .b.plain{background:#EEF3EA;color:#5F7A66}
+.mc-h .b.plain{background:#F1EDE3;color:#6B6252}
 .mc-b[href]{display:flex;align-items:center;justify-content:center;text-decoration:none}
 
 /* 관심(대표) 평형 행 강조 — 연한 금색 하이라이트 + 왼쪽 띠 + ★ */
