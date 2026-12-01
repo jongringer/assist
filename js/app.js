@@ -4735,8 +4735,7 @@
     MAP.plain = L.markerClusterGroup({
       showCoverageOnHover: false, spiderfyOnMaxZoom: false, zoomToBoundsOnClick: true,
       removeOutsideVisibleBounds: true, animate: true, chunkedLoading: true,
-      disableClusteringAtZoom: 15,            // 동네 수준(15+)에서는 단지명 핀을 그대로 보여 준다
-      maxClusterRadius: function (z) { return z >= 15 ? 30 : 52; },
+      maxClusterRadius: function (z) { return z >= 15 ? 0 : 52; },   // 동네 수준(15+)에서는 단지명 핀을 그대로
       iconCreateFunction: plainClusterIcon
     });
     MAP.bubbles = L.layerGroup().addTo(map);
@@ -4934,12 +4933,12 @@
     if (z < 13) { MAP.plainState = 'far'; aptMapPlainDone(); return; }
     var b = MAP.map.getBounds().pad(0.15);
     var key = [b.getSouth().toFixed(2), b.getWest().toFixed(2), b.getNorth().toFixed(2), b.getEast().toFixed(2)].join(',');
-    if (key === MAP.plainKey && (MAP.plainState === 'ok' || MAP.plainState === 'none')) return;
+    if (key === MAP.plainKey && (MAP.plainState === 'ok' || MAP.plainState === 'none')) return; 
     MAP.plainKey = key;
     MAP.plainState = 'loading'; aptMapPlainDone();
     var seq = ++PLAIN.ctl;
     plainIdxLoad().then(function (idx) {
-      if (seq !== PLAIN.ctl) return;
+      if (seq !== PLAIN.ctl) return; 
       var tiles = idx.tiles || {};
       var keys = [];
       var la0 = Math.floor(b.getSouth() / PLAIN_T), la1 = Math.floor(b.getNorth() / PLAIN_T);
@@ -4955,14 +4954,25 @@
         if (seq !== PLAIN.ctl) return;
         var have = {};
         aptAll().forEach(function (a) { if (APT.hidden.indexOf(a.id) < 0) have[a.id] = 1; });
+        var vb = MAP.map.getBounds().pad(0.25);
+        var center = MAP.map.getCenter();
         var seen = {}, list = [];
         sets.forEach(function (rows) {
           (rows || []).forEach(function (p) {
             if (have[p.id] || seen[p.id]) return;      // 이미 관심 단지면 일반 핀은 그리지 않는다
+            if (!vb.contains([p.lat, p.lng])) return;  // 지금 화면 밖 단지는 먼저 걸러 낸다
             seen[p.id] = 1; list.push(p);
           });
         });
-        if (list.length > 400) list = list.slice(0, 400);
+        /* 화면 안 단지가 너무 많으면 중심에 가까운 순으로 잘라 그리기 부담을 낮춘다 */
+        if (list.length > 400) {
+          list.sort(function (a, b2) {
+            var da = Math.abs(a.lat - center.lat) + Math.abs(a.lng - center.lng);
+            var db = Math.abs(b2.lat - center.lat) + Math.abs(b2.lng - center.lng);
+            return da - db;
+          });
+          list = list.slice(0, 400);
+        }
         PLAIN.n = list.length;
         MAP.plainState = list.length ? 'ok' : 'none';
         aptMapPlainDone();
@@ -4972,7 +4982,7 @@
           var icon = L.divIcon({
             className: 'ppin-wrap',
             html: '<i></i><span>' + esc(p.name) + '</span>',
-            iconSize: [0, 0], iconAnchor: [0, 0]
+            iconSize: [14, 14], iconAnchor: [7, 7]
           });
           var m = L.marker([p.lat, p.lng], { icon: icon, keyboard: false, title: p.name });
           m.__plain = p;
@@ -5265,6 +5275,16 @@
     weatherState: function () { return { key: WX.key, name: WX.name, temp: WX.temp, src: WX.src, loadKey: WX.loadKey }; },
     weatherUrl: function () { return wxUrl(wxPlaceNow()); },
     refreshWeather: function () { return fetchWeather(); },
+    plain: function () {
+      var ls = MAP.plain ? MAP.plain.getLayers() : [];
+      var b = ls.length ? L.latLngBounds(ls.map(function (m) { return m.getLatLng(); })) : null;
+      var mb = MAP.map ? MAP.map.getBounds() : null;
+      var inb = b && mb ? ls.filter(function (m) { return mb.contains(m.getLatLng()); }).length : null;
+      return { n: PLAIN.n, state: MAP.plainState, onMap: MAP.map ? MAP.map.hasLayer(MAP.plain) : null, layers: ls.length,
+               dataBox: b ? [b.getSouth().toFixed(3), b.getWest().toFixed(3), b.getNorth().toFixed(3), b.getEast().toFixed(3)] : null,
+               mapBox: mb ? [mb.getSouth().toFixed(3), mb.getWest().toFixed(3), mb.getNorth().toFixed(3), mb.getEast().toFixed(3)] : null,
+               inView: inb, zoom: MAP.map ? MAP.map.getZoom() : null };
+    },
     tr: {
       translate: trTranslate,
       speak: trSpeak,
