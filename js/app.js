@@ -1506,8 +1506,9 @@
       return '<div class="al"><span>' + s + '</span><b>' + alarmOf(s) + '</b></div>';
     }).join('');
 
+    var eduList = (data && data.education) || [];
     var grid = [
-      // 1) 연두 — 오늘의 교육 (TED 1 · AI 소식 3 · IT 신기술 1 · 경제·역사·과학 3 = 8편, 매일 06:00 갱신)
+      // 1) 연두 — 오늘의 교육 (TED 1 · AI 소식 3 · IT 신기술 1 · 경제·역사·과학 · 독서, 매일 06:00 갱신)
       '<article class="card card-mint">' +
         '<div class="card-head">' +
           '<span class="ci">' + eduCapOutline() + '</span>' +
@@ -1515,9 +1516,9 @@
         '</div>' +
         eduCapSvg(46) +
         '<div class="card-body">' +
-          '<div class="edu-card-t">오늘의 추천 8편</div>' +
+          '<div class="edu-card-t">오늘의 추천 ' + (eduList.length || 8) + '편</div>' +
           '<div class="tiny muted edu-card-s">매일 6시 갱신</div>' +
-          '<div class="edu-card-c">TED · AI 3 · IT · 교양 3</div>' +
+          '<div class="edu-card-c">TED · AI · IT · 교양 · 독서</div>' +
         '</div>' +
         '<button class="pill pill-mint" data-sheet="edu">교육 보기 →</button>' +
       '</article>',
