@@ -823,8 +823,34 @@ body.voice-on .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
 .tr-lang-row{display:flex;align-items:center;gap:8px;margin-top:7px;min-width:0}
 .tr-lang-lbl{flex:none;width:52px;font-size:10.5px;font-weight:800;color:#9C9484;letter-spacing:0.2px}
 .tr-fixed{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:800;color:#46622C;background:#E9F1E1;border:1px solid #DCE8CF;border-radius:11px;padding:5px 11px;letter-spacing:-0.3px}
-.tr-lang-head{display:flex;align-items:baseline;gap:6px;margin:10px 0 5px}
-.tr-lang-tip{font-size:9.5px;font-weight:700;color:#B0A794;letter-spacing:-0.2px}
+.tr-lang-head{display:flex;align-items:center;gap:6px;margin:10px 0 5px}
+.tr-lang-tip{font-size:9.5px;font-weight:700;color:#B0A794;letter-spacing:-0.2px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tr-lang-tip.on{color:#8A6A1C}
+/* ⇄ 순서 바꾸기 — 누르는 방식이 끌기보다 확실하다 (2026-12-01 사용자 요청) */
+.tr-swap{
+  flex:none;margin-left:auto;height:26px;padding:0 9px;border-radius:9px;cursor:pointer;
+  border:1px solid #EAE2D2;background:#FFFDF9;color:#8C8474;
+  font:inherit;font-size:10.5px;font-weight:800;letter-spacing:-0.3px;white-space:nowrap;
+  transition:background .14s,border-color .14s,color .14s;
+}
+.tr-swap:active{transform:scale(.96)}
+.tr-swap.on{background:#F8D98E;border-color:#EFC96F;color:#6B4E12;box-shadow:0 2px 8px rgba(190,160,80,.18)}
+.tr-more-row{margin-top:6px}
+.tr-more-row select{
+  width:100%;height:34px;border-radius:11px;border:1px dashed #E3D6BC;background:#FFFDF8;
+  color:#6B6556;font:inherit;font-size:12px;font-weight:800;letter-spacing:-0.3px;
+  padding:0 10px;outline:none;-webkit-appearance:none;appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,#B5AB94 50%),linear-gradient(135deg,#B5AB94 50%,transparent 50%);
+  background-position:calc(100% - 15px) 15px,calc(100% - 10px) 15px;
+  background-size:5px 5px,5px 5px;background-repeat:no-repeat;
+}
+.tr-more-row select:focus{border-color:#C7D8B0;box-shadow:0 0 0 3px rgba(150,180,120,.16)}
+.tr-chips.swap .tr-chip{border-style:dashed;border-color:#E4D3A8;background:#FFFBF0}
+.tr-chips.swap .tr-chip.on{border-style:solid}
+.tr-chip.pick{
+  background:#EAF2E2;border-color:#9FBF7C;border-style:solid;color:#3E5A26;
+  box-shadow:0 0 0 3px rgba(150,180,120,.22);transform:scale(1.03);
+}
 /* 2026-12-01 사용자 요청: 언어가 9개로 늘어 두 줄 이상으로 접히고, 끌어서 순서를 바꾼다 */
 .tr-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 0 2px;min-width:0}
 .tr-chip{

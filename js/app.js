@@ -1600,7 +1600,9 @@
     { cat: 'TED', name: 'TED 최신', num: '1', note: '오늘 볼 강연 한 편' },
     { cat: 'AI 소식', name: 'AI 최근 소식', num: '2', note: '요즘 AI 흐름' },
     { cat: 'IT 신기술', name: 'IT기기 신기술', num: '3', note: '새로 나온 기기·기술' },
-    { cat: '경제·역사·과학', name: '경제·역사·과학 학습', num: '4', note: 'BODA · 제목없음TV' }
+    { cat: '경제·역사·과학', name: '경제·역사·과학 학습', num: '4', note: 'BODA · 제목없음TV · 지구본연구소' },
+    /* 2026-12-01 사용자 요청: "교육에 독서 넣자. 유튜브 책 읽어주기 넣어주면 됨." */
+    { cat: '독서', name: '독서 · 유튜브 책 읽어주기', num: '5', note: '책 낭독 · 오디오북' }
   ];
   function kstYmd(d) {
     try { return d.toLocaleDateString('en-CA', { timeZone: 'Asia/Seoul' }); }
@@ -1659,6 +1661,8 @@
     body.innerHTML = html;
     var sub = $('#eduSub');
     if (sub) sub.textContent = '추천 ' + list.length + '편 · 매일 6시 갱신';
+    var hero = $('#eduHeroTitle');
+    if (hero) hero.textContent = '오늘의 추천 ' + list.length + '편';
   }
 
   /* ── 렌더: 시황 ─────────────────────────────── */
@@ -2638,6 +2642,7 @@
      · 음성: SpeechRecognition(내 말 ko-KR / 상대 말 선택 언어) · speechSynthesis(선택 언어·한국어).
      · 마지막 상대 언어·재생 속도·최근 통역 12줄은 이 기기에만 저장(localStorage). */
   var TR_KEY = 'pickleOffice.tr.v1';
+  /* 칩으로 바로 보이는 기본 10개 언어 (2026-12-01 이탈리아어 추가) */
   var TR_LANGS = [
     { c: 'ja',    ko: '일본어',       flag: '🇯🇵', bcp: 'ja-JP' },
     { c: 'en',    ko: '영어',         flag: '🇺🇸', bcp: 'en-US' },
@@ -2647,10 +2652,64 @@
     { c: 'es',    ko: '스페인어',     flag: '🇪🇸', bcp: 'es-ES' },
     { c: 'fr',    ko: '프랑스어',     flag: '🇫🇷', bcp: 'fr-FR' },
     { c: 'de',    ko: '독일어',       flag: '🇩🇪', bcp: 'de-DE' },
-    { c: 'id',    ko: '인도네시아어', flag: '🇮🇩', bcp: 'id-ID' }
+    { c: 'id',    ko: '인도네시아어', flag: '🇮🇩', bcp: 'id-ID' },
+    { c: 'it',    ko: '이탈리아어',   flag: '🇮🇹', bcp: 'it-IT' }
   ];
+  /* 칩에 없는 언어는 '🌍 다른 언어 직접 선택'에서 고른다 (2026-12-01 사용자 요청).
+     고르면 그 언어가 칩 뒤에 붙어 바로 통역·음성 인식·스피커로 쓰인다. */
+  var TR_MORE = [
+    { c: 'pt',    ko: '포르투갈어',     flag: '🇵🇹', bcp: 'pt-PT' },
+    { c: 'ru',    ko: '러시아어',       flag: '🇷🇺', bcp: 'ru-RU' },
+    { c: 'ar',    ko: '아랍어',         flag: '🇸🇦', bcp: 'ar-SA' },
+    { c: 'hi',    ko: '힌디어',         flag: '🇮🇳', bcp: 'hi-IN' },
+    { c: 'tr',    ko: '터키어',         flag: '🇹🇷', bcp: 'tr-TR' },
+    { c: 'nl',    ko: '네덜란드어',     flag: '🇳🇱', bcp: 'nl-NL' },
+    { c: 'pl',    ko: '폴란드어',       flag: '🇵🇱', bcp: 'pl-PL' },
+    { c: 'sv',    ko: '스웨덴어',       flag: '🇸🇪', bcp: 'sv-SE' },
+    { c: 'el',    ko: '그리스어',       flag: '🇬🇷', bcp: 'el-GR' },
+    { c: 'he',    ko: '히브리어',       flag: '🇮🇱', bcp: 'he-IL' },
+    { c: 'ms',    ko: '말레이어',       flag: '🇲🇾', bcp: 'ms-MY' },
+    { c: 'tl',    ko: '필리핀어',       flag: '🇵🇭', bcp: 'fil-PH' },
+    { c: 'mn',    ko: '몽골어',         flag: '🇲🇳', bcp: 'mn-MN' },
+    { c: 'uk',    ko: '우크라이나어',   flag: '🇺🇦', bcp: 'uk-UA' },
+    { c: 'cs',    ko: '체코어',         flag: '🇨🇿', bcp: 'cs-CZ' },
+    { c: 'hu',    ko: '헝가리어',       flag: '🇭🇺', bcp: 'hu-HU' },
+    { c: 'da',    ko: '덴마크어',       flag: '🇩🇰', bcp: 'da-DK' },
+    { c: 'nb',    ko: '노르웨이어',     flag: '🇳🇴', bcp: 'nb-NO' },
+    { c: 'fi',    ko: '핀란드어',       flag: '🇫🇮', bcp: 'fi-FI' },
+    { c: 'zh-TW', ko: '대만어(번체)',   flag: '🇹🇼', bcp: 'zh-TW' },
+    { c: 'km',    ko: '크메르어',       flag: '🇰🇭', bcp: 'km-KH' },
+    { c: 'my',    ko: '미얀마어',       flag: '🇲🇲', bcp: 'my-MM' },
+    { c: 'fa',    ko: '페르시아어',     flag: '🇮🇷', bcp: 'fa-IR' },
+    { c: 'ro',    ko: '루마니아어',     flag: '🇷🇴', bcp: 'ro-RO' },
+    { c: 'bg',    ko: '불가리아어',     flag: '🇧🇬', bcp: 'bg-BG' },
+    { c: 'sr',    ko: '세르비아어',     flag: '🇷🇸', bcp: 'sr-RS' },
+    { c: 'hr',    ko: '크로아티아어',   flag: '🇭🇷', bcp: 'hr-HR' },
+    { c: 'sk',    ko: '슬로바키아어',   flag: '🇸🇰', bcp: 'sk-SK' },
+    { c: 'lt',    ko: '리투아니아어',   flag: '🇱🇹', bcp: 'lt-LT' },
+    { c: 'lv',    ko: '라트비아어',     flag: '🇱🇻', bcp: 'lv-LV' },
+    { c: 'et',    ko: '에스토니아어',   flag: '🇪🇪', bcp: 'et-EE' },
+    { c: 'sl',    ko: '슬로베니아어',   flag: '🇸🇮', bcp: 'sl-SI' },
+    { c: 'ca',    ko: '카탈루냐어',     flag: '🏴', bcp: 'ca-ES' },
+    { c: 'az',    ko: '아제르바이잔어', flag: '🇦🇿', bcp: 'az-AZ' },
+    { c: 'ka',    ko: '조지아어',       flag: '🇬🇪', bcp: 'ka-GE' },
+    { c: 'kk',    ko: '카자흐어',       flag: '🇰🇿', bcp: 'kk-KZ' },
+    { c: 'uz',    ko: '우즈베크어',     flag: '🇺🇿', bcp: 'uz-UZ' },
+    { c: 'ne',    ko: '네팔어',         flag: '🇳🇵', bcp: 'ne-NP' },
+    { c: 'si',    ko: '신할라어',       flag: '🇱🇰', bcp: 'si-LK' },
+    { c: 'bn',    ko: '벵골어',         flag: '🇧🇩', bcp: 'bn-BD' },
+    { c: 'ur',    ko: '우르두어',       flag: '🇵🇰', bcp: 'ur-PK' },
+    { c: 'ta',    ko: '타밀어',         flag: '🇮🇳', bcp: 'ta-IN' },
+    { c: 'te',    ko: '텔루구어',       flag: '🇮🇳', bcp: 'te-IN' },
+    { c: 'ml',    ko: '말라얄람어',     flag: '🇮🇳', bcp: 'ml-IN' },
+    { c: 'sw',    ko: '스와힐리어',     flag: '🇰🇪', bcp: 'sw-KE' },
+    { c: 'am',    ko: '암하라어',       flag: '🇪🇹', bcp: 'am-ET' },
+    { c: 'af',    ko: '아프리칸스어',   flag: '🇿🇦', bcp: 'af-ZA' }
+  ];
+  function trAllLangs() { return TR_LANGS.concat(TR_MORE); }
   var TR = {
     partner: 'ja', speed: 1, recOn: false, mode: '', rec: null, said: '', dragAt: 0,
+    swap: false, swapPick: '',
     order: TR_LANGS.map(function (l) { return l.c; }),
     mine: { src: '', out: '', busy: false },
     theirs: { src: '', out: '', busy: false, lang: 'ja' },
@@ -2662,8 +2721,8 @@
       if (!j || typeof j !== 'object') return;
       if (typeof j.partner === 'string' && trLang(j.partner).c === j.partner) TR.partner = j.partner;
       if (Number(j.speed) === 0.8) TR.speed = 0.8;
-      if (Array.isArray(j.order)) {                     // 사용자가 끌어서 바꾼 언어 순서
-        var known = TR_LANGS.map(function (l) { return l.c; });
+      if (Array.isArray(j.order)) {                     // 사용자가 끌거나 눌러서 바꾼 언어 순서
+        var known = trAllLangs().map(function (l) { return l.c; });
         var ord = j.order.filter(function (c, i) { return known.indexOf(c) >= 0 && j.order.indexOf(c) === i; });
         known.forEach(function (c) { if (ord.indexOf(c) < 0) ord.push(c); });   // 새로 추가된 언어는 뒤에 붙인다
         TR.order = ord;
@@ -2682,8 +2741,14 @@
   }
   function trLang(code) {
     var c = String(code == null ? TR.partner : code);
-    for (var i = 0; i < TR_LANGS.length; i++) if (TR_LANGS[i].c === c) return TR_LANGS[i];
+    var all = trAllLangs();
+    for (var i = 0; i < all.length; i++) if (all[i].c === c) return all[i];
     return TR_LANGS[0];
+  }
+  function trIsLang(code) {
+    var all = trAllLangs();
+    for (var i = 0; i < all.length; i++) if (all[i].c === code) return true;
+    return false;
   }
 
   /* 번역 — 키 없는 무료 엔드포인트만 쓴다. 같은 글은 다시 부르지 않는다(캐시). */
@@ -2800,11 +2865,85 @@
   function trChipsPaint() {
     var box = $('#trChips');
     if (!box) return;
+    box.classList.toggle('swap', !!TR.swap);
     box.innerHTML = TR.order.map(function (code) {
       var l = trLang(code);
-      return '<button type="button" class="tr-chip' + (l.c === TR.partner ? ' on' : '') + '" data-trlang="' + l.c + '">' +
+      return '<button type="button" class="tr-chip' + (l.c === TR.partner ? ' on' : '') +
+        (TR.swap && TR.swapPick === l.c ? ' pick' : '') + '" data-trlang="' + l.c + '">' +
         '<span>' + l.flag + '</span>' + esc(l.ko) + '</button>';
     }).join('');
+    trSwapPaint();
+    trMorePaint();
+  }
+  /* ⇄ 순서 바꾸기 — 2026-12-01 사용자 요청: "언어 순서 내맘대로 배치하게 눌러서 옮길 수 있게"
+     모바일에서 끌기는 잘 안 먹히므로, 바꿀 두 언어를 차례로 누르면 자리가 맞바뀌고 바로 저장된다. */
+  function trSwapPaint() {
+    var btn = $('#trSwapBtn'), tip = $('#trSwapHint');
+    if (btn) {
+      btn.classList.toggle('on', !!TR.swap);
+      btn.textContent = TR.swap ? '✓ 완료' : '⇄ 순서 바꾸기';
+      btn.setAttribute('aria-pressed', TR.swap ? 'true' : 'false');
+    }
+    if (tip) {
+      tip.textContent = TR.swap
+        ? (TR.swapPick ? trLang(TR.swapPick).flag + ' ' + trLang(TR.swapPick).ko + ' — 바꿀 짝을 누르세요' : '바꿀 언어 두 개를 차례로 누르세요')
+        : '끌어서 순서 바꾸기';
+      tip.classList.toggle('on', !!TR.swap);
+    }
+  }
+  function trSwapToggle() {
+    TR.swap = !TR.swap;
+    TR.swapPick = '';
+    trChipsPaint();
+    if (TR.swap) toast('바꿀 언어 두 개를 차례로 누르세요', 2400);
+  }
+  function trChipTap(code) {
+    if (!trIsLang(code)) return;
+    if (!TR.swap) { trPick(code); return; }
+    if (!TR.swapPick) {
+      TR.swapPick = code;
+      trChipsPaint();
+      return;
+    }
+    if (TR.swapPick === code) {           // 같은 것을 다시 누르면 선택 해제
+      TR.swapPick = '';
+      trChipsPaint();
+      return;
+    }
+    var a = TR.order.indexOf(TR.swapPick), b = TR.order.indexOf(code);
+    if (a < 0 || b < 0) { TR.swapPick = ''; trChipsPaint(); return; }
+    var tmp = TR.order[a]; TR.order[a] = TR.order[b]; TR.order[b] = tmp;
+    TR.swapPick = '';
+    trSave();
+    trChipsPaint();
+    toast('언어 순서를 바꿨어요 · ✓ 완료를 누르면 끝', 2000);
+  }
+  /* 🌍 다른 언어 직접 선택 — 칩에 없는 전세계 언어를 고르면 칩 뒤에 붙어 바로 쓰인다. */
+  function trMorePaint() {
+    var sel = $('#trMore');
+    if (!sel) return;
+    if (!sel.options.length) {
+      var h = ['<option value="">🌍 다른 언어 직접 선택</option>', '<optgroup label="칩에 없는 언어">'];
+      TR_MORE.forEach(function (l) {
+        h.push('<option value="' + l.c + '">' + l.flag + ' ' + esc(l.ko) + '</option>');
+      });
+      h.push('</optgroup>');
+      sel.innerHTML = h.join('');
+    }
+    var inMore = false;
+    for (var i = 0; i < TR_MORE.length; i++) if (TR_MORE[i].c === TR.partner) inMore = true;
+    sel.value = inMore ? TR.partner : '';
+  }
+  function trPickMore(code) {
+    if (!code) { trMorePaint(); return; }
+    if (!trIsLang(code)) { trMorePaint(); return; }
+    if (TR.order.indexOf(code) < 0) TR.order.push(code);      // 고른 언어는 칩 뒤에 붙여 계속 쓸 수 있게
+    TR.partner = code;
+    trSave();
+    trChipsPaint(); trLabels(); trPaintMic();
+    toast('🌍 ' + trLang(code).ko + '(으)로 통역해요', 1800);
+    if (TR.mine.src) trSayMine(TR.mine.src);
+    else trPaintMine();
   }
   /* 언어 칩 순서 바꾸기 — 손가락/마우스로 끌면 그 자리로 옮겨지고, 놓으면 이 기기에 저장된다.
      2026-12-01 사용자 요청: "통역기 언어 위치 끌어서 바꿀수 있게 해주고 프랑스어 독일어 인도네시아어 추가" */
@@ -2818,6 +2957,7 @@
       });
     }
     box.addEventListener('pointerdown', function (e) {
+      if (TR.swap) return;                       // 순서 바꾸기 모드에서는 누르기로만 옮긴다
       var chip = e.target && e.target.closest ? e.target.closest('.tr-chip') : null;
       if (!chip) return;
       D.on = true; D.el = chip; D.x = e.clientX; D.y = e.clientY; D.moved = false;
@@ -3555,9 +3695,10 @@
     var chip = t.closest('[data-trlang]');
     if (chip) {
       if (Date.now() - (TR.dragAt || 0) < 500) return;   // 방금 끌어서 옮긴 것이면 선택하지 않는다
-      trPick(chip.getAttribute('data-trlang'));
+      trChipTap(chip.getAttribute('data-trlang'));
       return;
     }
+    if (t.closest('#trSwapBtn')) { trSwapToggle(); return; }
     var spd = t.closest('[data-trspeed]');
     if (spd) { trSpeedSet(spd.getAttribute('data-trspeed')); return; }
     if (t.closest('#trMineMic')) { trRec('mine'); return; }
@@ -3582,6 +3723,10 @@
     }
     var rb = t.closest('[data-trplay]');
     if (rb) { trReplay(Number(rb.getAttribute('data-trplay'))); return; }
+  });
+  /* 🌍 통역기 '다른 언어 직접 선택' — 고르는 즉시 그 언어로 통역한다 */
+  document.addEventListener('change', function (e) {
+    if (e.target && e.target.id === 'trMore') trPickMore(String(e.target.value || ''));
   });
 
   document.addEventListener('keydown', function (e) {

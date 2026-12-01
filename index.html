@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=57">
+<link rel="stylesheet" href="css/style.css?v=58">
 </head>
 <body>
 
@@ -175,7 +175,7 @@
     <div class="dr-title">앱</div>
     <div class="dr-link" id="drTr" role="button">
       <span class="di" style="font-size:17px">🗣️</span>
-      <div><b>통역기</b><span>한국어 ↔ 일본어·영어·중국어 · 메모 통역</span></div>
+      <div><b>통역기</b><span>한국어 ↔ 10개 언어 · 다른 언어 직접 선택</span></div>
     </div>
     <div class="dr-link" id="drTasks" role="button">
       <span class="di">
@@ -267,9 +267,13 @@
       </div>
       <div class="tr-lang-head">
         <span class="tr-lang-lbl">상대 언어</span>
-        <span class="tr-lang-tip">끌어서 순서 바꾸기</span>
+        <span class="tr-lang-tip" id="trSwapHint">끌어서 순서 바꾸기</span>
+        <button class="tr-swap" id="trSwapBtn" type="button" aria-pressed="false">⇄ 순서 바꾸기</button>
       </div>
       <div class="tr-chips" id="trChips"></div>
+      <div class="tr-more-row">
+        <select id="trMore" aria-label="칩에 없는 다른 언어 직접 고르기"></select>
+      </div>
       <p class="tr-voicehint" id="trVoiceHint" hidden></p>
     </div>
 
@@ -349,8 +353,8 @@
         <circle cx="20.9" cy="14" r="1.15" fill="#E5BA4E"/>
       </svg>
       <div class="edu-hero-t">
-        <b>오늘의 추천 8편</b>
-        <span>TED 최신 · AI 소식 3편 · IT 신기술 · 경제·역사·과학 3편</span>
+        <b id="eduHeroTitle">오늘의 추천 8편</b>
+        <span id="eduHeroSub">TED 최신 · AI 소식 3편 · IT 신기술 · 경제·역사·과학 학습 · 독서(책 읽어주기)</span>
       </div>
     </div>
     <div id="eduBody"></div>
@@ -472,7 +476,7 @@
       <div><b>홈 화면에 앱 설치</b><span>크롬 → 오른쪽 위 메뉴 → 앱 설치</span></div>
     </button>
 
-    <p class="tiny muted" style="margin:14px 2px 0;line-height:1.6">피클 비서실 v51 · 할 일과 메모는 이 기기에만 저장됩니다.</p>
+    <p class="tiny muted" style="margin:14px 2px 0;line-height:1.6">피클 비서실 v52 · 할 일과 메모는 이 기기에만 저장됩니다.</p>
   </div>
 </div>
 
@@ -485,6 +489,6 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="js/app.js?v=55"></script>
+<script src="js/app.js?v=58"></script>
 </body>
 </html>
