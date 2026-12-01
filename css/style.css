@@ -1195,3 +1195,7 @@ body.voice-on .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
 .brief-blk.brief-home .kv{padding:3px 0}
 .brief-blk.brief-home .kv span{color:#8B7B5D}
 .brief-blk.brief-home .kv b{color:#4A4436;font-weight:800}
+/* 실거래 상세 sheet 제목이 좁은 화면에서 두 줄로 깨지지 않게 */
+#aptT .sheet-head{align-items:flex-start}
+#aptT .sheet-head h3{flex:1;min-width:0;font-size:17px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#aptT .sheet-head .sub{flex:none;white-space:nowrap;font-size:10.5px;padding-top:3px}
