@@ -3458,6 +3458,16 @@
     location.href = SHIFT_URL;                      // 새 창이 막히면 이 탭에서 연다
   }
 
+  /* ── 🤖 AI 자동매매 성과판 ─────────────────────
+     2026-12-01 사용자 요청: "피클 비서실 3선 메뉴에 AI 자동매매 넣자. 수익률 가끔 확인하게."
+     autostock 성과판(공개 대시보드)을 새 탭으로 열고 피클비서실 탭은 그대로 둔다. */
+  var AUTOSTOCK_URL = 'https://jongringer.github.io/autostock/';
+  function openAutoStock() {
+    var w = window.open(AUTOSTOCK_URL, '_blank');
+    if (w) { try { w.opener = null; } catch (e) {} return; }
+    location.href = AUTOSTOCK_URL;                  // 새 탭이 막히면 이 탭에서 연다
+  }
+
   /* ── 데이터 로드 ────────────────────────────── */
   function withTimeout(p, ms) {
     return Promise.race([p, new Promise(function (_, rej) { setTimeout(function () { rej(new Error('timeout')); }, ms); })]);
@@ -3492,7 +3502,7 @@
       var nm = serviceLabel(s.name);
       var isShift = s.icon === 'alarm' || /근무|알람/.test(s.name);
       return '<a class="dr-link" href="' + esc(isShift ? SHIFT_URL : s.url) + '" target="_blank" rel="noopener">' +
-        '<span class="di">' + iconFor(s.icon) + '</span>' +
+        '<span class="di' + iconTone(s.icon) + '">' + iconFor(s.icon) + '</span>' +
         '<div><b>' + esc(nm) + '</b><span>' + esc(s.desc) + '</span></div>' +
         '<span class="go"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></a>';
     }).join('');
@@ -3512,6 +3522,13 @@
     }
     return s;
   }
+
+  /* 서랍 아이콘 배지 톤 (2026-12-01 사용자 요청: 전부 은은한 칼라) — styles.css의 .c-* 클래스와 짝 */
+  var ICON_TONE = {
+    tv: 'blue', chart: 'sage', pen: 'terra', thread: 'plum', alarm: 'mustard',
+    spark: 'rose', bot: 'indigo', cap: 'sage', home: 'apricot', globe: 'teal'
+  };
+  function iconTone(k) { return ICON_TONE[k] ? ' c-' + ICON_TONE[k] : ''; }
 
   function iconFor(k) {
     var s = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">';
@@ -3688,6 +3705,14 @@
 
     // 제미나이
     if (t.closest('#geminiBtn')) { window.open(data.links.gemini, '_blank', 'noopener'); return; }
+
+    // 🤖 AI 자동매매 성과판 (2026-12-01 사용자 요청 — 새 탭으로 열고 서랍만 닫는다)
+    if (t.closest('#drAuto')) {
+      e.preventDefault();
+      closeSheet('drawer');
+      openAutoStock();
+      return;
+    }
 
     // 브리핑 sheet 안의 시황 이동
     if (t.closest('[data-close-sheet]')) { closeSheet('brief'); go('market'); return; }

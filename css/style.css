@@ -495,6 +495,20 @@ a.st{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .dr-link b{display:block;font-size:13.5px;font-weight:800;letter-spacing:-0.4px}
 .dr-link span{display:block;font-size:10.5px;color:var(--muted);margin-top:1px}
 .dr-link .go{margin-left:auto;color:#B8B09E}
+/* 2026-12-01 사용자 요청: "전부 은은한 칼라들을 넣어주소" —
+   삼선 서랍 모든 항목 아이콘을 크림 톤과 어울리는 은은한 파스텔 배지로 통일 (원색 금지) */
+.dr-link .di.c-indigo{background:#E4E7F2;color:#525E86}
+.dr-link .di.c-blue{background:#DFEAF0;color:#3E6376}
+.dr-link .di.c-sage{background:#E4ECDC;color:#566B45}
+.dr-link .di.c-terra{background:#F3E2D6;color:#8A5A3C}
+.dr-link .di.c-plum{background:#EAE3F0;color:#67547E}
+.dr-link .di.c-mustard{background:#F4EACD;color:#86702E}
+.dr-link .di.c-rose{background:#F2E0DF;color:#8A5652}
+.dr-link .di.c-teal{background:#DDEBE7;color:#3F6B60}
+.dr-link .di.c-apricot{background:#F6E7D3;color:#8B6034}
+.dr-link .di.c-slate{background:#E7E9E4;color:#5F6558}
+.dr-link .di.c-olive{background:#EBEBDD;color:#6A6B4E}
+.dr-link .di.c-sand{background:#F0E7D6;color:#7E7259}
 
 /* ── 종합 overview ─────────────────────── */
 .ovw{max-height:94vh}
