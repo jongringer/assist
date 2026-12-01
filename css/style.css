@@ -1569,3 +1569,82 @@ body.voice-on .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
 .apin.wait .apin-hq{color:#5B4C33}
 .apt-add-row button[data-apt-live]{border-color:#E0D6C2;background:#F6F1E5;color:#8A7A56}
 .apt-add-row button[data-apt-live]:disabled{opacity:.6}
+
+/* ══════════════════════════════════════════════════════════════
+   🗺️ 관심 아파트 지도 — 리치고·카카오 스타일 (2026-12-02 대개편)
+   · 아이보리 벡터 바탕 · 지하철 노선/역 · 학교 · 흰 말풍선 단지 카드
+   ══════════════════════════════════════════════════════════════ */
+.map-wrap{background:#F8F5EE;border-color:#E7DFCF;box-shadow:inset 0 1px 3px rgba(150,130,95,.08)}
+#aptMapEl{background:#F8F5EE}
+.maplibregl-map{font-family:'Pretendard Variable',Pretendard,-apple-system,'Malgun Gothic',sans-serif}
+.maplibregl-ctrl-attrib{
+  background:rgba(255,253,249,.82) !important;color:#A79E8C !important;border-radius:8px 0 0 0;
+  font-size:8.5px !important;font-weight:700;padding:0 5px !important;
+}
+.maplibregl-ctrl-attrib a{color:#9A917F !important}
+.maplibregl-ctrl-attrib.maplibregl-compact{width:22px;height:22px;min-height:22px;border-radius:50%}
+.maplibregl-ctrl-attrib.maplibregl-compact-show{width:auto;height:auto;border-radius:8px}
+.maplibregl-ctrl-top-right .maplibregl-ctrl{margin:4px 6px 0 0}
+.maplibregl-marker{z-index:2}
+
+/* ── 관심 단지 말풍선 카드 ───────────────────────────────── */
+.rl-mk{
+  display:flex;flex-direction:column;align-items:center;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;
+  filter:drop-shadow(0 2px 4px rgba(24,36,58,.20));
+  transition:transform .12s ease;
+}
+.rl-mk:active{transform:translateY(-1px) scale(.985)}
+.rl-name{
+  max-width:128px;margin-bottom:2px;padding:1.5px 7px;border-radius:8px;
+  background:#FFFFFF;border:1px solid #DCE3ED;color:#26303E;
+  font-size:9.5px;font-weight:800;letter-spacing:-.35px;line-height:1.5;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.rl-card{
+  width:74px;background:#FFFFFF;border:1px solid #DCE2EC;border-radius:7px;overflow:hidden;
+  text-align:center;
+}
+.rl-top{
+  background:#E2ECFD;color:#1B2A46;font-size:10px;font-weight:800;letter-spacing:-.3px;
+  line-height:1;padding:4px 0 3.5px;
+}
+.rl-row{
+  display:flex;align-items:center;justify-content:center;gap:2px;
+  font-size:10.5px;font-weight:800;line-height:1.15;letter-spacing:-.45px;
+  padding:2px 0 1px;font-variant-numeric:tabular-nums;
+}
+.rl-row em{font-style:normal;font-size:7.5px;font-weight:700;color:#9AA3B3;letter-spacing:0}
+.rl-row.hq b{color:#1B2331;font-weight:800}
+.rl-row.tr{padding-bottom:3.5px}
+.rl-row.tr b{color:#2F6BE0;font-weight:800}
+.rl-tail{
+  width:0;height:0;margin-top:-1px;
+  border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid #FFFFFF;
+}
+.rl-mk.home .rl-card{border-color:#D8B978;box-shadow:0 0 0 1px rgba(200,164,86,.35)}
+.rl-mk.home .rl-top{background:#FBEFD4;color:#6B4A10}
+.rl-mk.home .rl-name{border-color:#E0C896;background:#FFFBF1}
+.rl-mk.focus{z-index:9 !important;filter:drop-shadow(0 4px 10px rgba(24,36,58,.32))}
+.rl-mk.focus .rl-card{border-color:#2F6BE0;box-shadow:0 0 0 2px rgba(47,107,224,.35)}
+.rl-mk.focus .rl-tail{border-top-color:#FFFFFF}
+.rl-mk.focus .rl-name{border-color:#2F6BE0;color:#12203A}
+
+/* ── 지도 하단 카드의 이동 버튼 (리치고 · 네이버 · 카카오) ── */
+.mc-links{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}
+.mc-links .mc-b{height:36px;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.mc-links .mc-b.go{background:#2B2A26;border-color:#232220;color:#FFF9EC}
+.mc-fav{height:34px;margin:6px 0 0;font-size:12px;border-radius:10px;
+  border:1px solid #E7DCC8;background:#FBF7EF;color:#8A7A56;box-shadow:none;font-weight:800}
+.mc-fav.on{border-color:#E7DCC8;background:#FBF7EF;color:#8A7A56}
+.mc-fav::before{content:''}
+.map-card{padding-bottom:11px}
+.map-plain{bottom:24px}
+.map-card.on ~ .map-plain{display:none}
+
+/* 지도 상단 '전국 보기' · 확대 버튼 — 흰 칩 */
+#mapKr{border:1px solid #E3DCCB;background:rgba(255,255,255,.96);color:#3F4A5C;
+  box-shadow:0 2px 8px rgba(60,60,55,.14);font-weight:800}
+#mapKr:active{background:#F4EFE4}
+.map-ctrl button{border:1px solid #E3DCCB;background:rgba(255,255,255,.96);
+  box-shadow:0 2px 8px rgba(60,60,55,.14);color:#3F4A5C}
