@@ -5246,6 +5246,8 @@
         pt.x = Math.max(sz / 2 + 8, Math.min(bw - sz / 2 - 8, pt.x));
         pt.y = Math.max(sz / 2 + 10, Math.min(bh - sz / 2 - 30, pt.y));
       }
+      pt.x = Math.max(sz / 2 + 8, Math.min(bw - sz / 2 - 8, pt.x));
+      pt.y = Math.max(sz / 2 + 10, Math.min(bh - sz / 2 - 30, pt.y));
       placed.push({ pt: pt, r: sz });
       var ll = MAP.map.unproject([pt.x, pt.y]);
       var cls = aptPctCls(pct);
