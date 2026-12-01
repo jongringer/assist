@@ -4346,6 +4346,7 @@
         if (v == null) reject(new Error('relay')); else resolve(v);
       }
       APT_LIVE_RELAYS.forEach(function (r, i) {
+        var delay = stagger[i] == null ? 5200 : stagger[i];      // stagger[0]=0 → 즉시(0 || 5200 은 5200이라 쓰면 안 된다)
         setTimeout(function () {
           if (settled) return;
           started++;
@@ -4365,7 +4366,7 @@
               failed++;
               if (started === APT_LIVE_RELAYS.length && failed >= started && !settled) done(null);
             });
-        }, stagger[i] || 5200);
+        }, delay);
       });
     });
   }
