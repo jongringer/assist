@@ -2943,6 +2943,7 @@
     if (!trIsLang(code)) { trMorePaint(); return; }
     if (TR.order.indexOf(code) < 0 && TR.order.length < 16) TR.order.push(code);      // 고른 언어는 칩 뒤에 붙여 계속 쓸 수 있게
     TR.partner = code;
+    TR.theirs.lang = code;
     trSave();
     trChipsPaint(); trLabels(); trPaintMic();
     toast('🌍 ' + trLang(code).ko + '(으)로 통역해요', 1800);
@@ -3241,6 +3242,7 @@
   function trPick(code) {
     if (!code || trLang(code).c !== code || TR.partner === code) return;
     TR.partner = code;
+    TR.theirs.lang = code;          // '상대 말' 카드의 방향 표시(🇵🇹 → 🇰🇷)도 같이 바뀐다
     trSave();
     trChipsPaint(); trLabels(); trPaintMic();
     if (TR.mine.src) trSayMine(TR.mine.src);   // 이미 옮긴 말은 새 언어로 다시 옮겨 바로 들려준다
