@@ -121,7 +121,8 @@ html.fs-xl{zoom:1.16}
 .status{
   background:#fff;border:1px solid #F4EDDF;border-radius:22px;
   padding:12px 4px 10px;margin-top:2px;
-  display:grid;grid-template-columns:repeat(4,1fr);
+  /* 2026-12-01 사용자 요청: 속보 줄이 길어야 하니 3번째 '브리핑' 칸만 넓게, 근무·날씨는 잘리지 않을 만큼 */
+  display:grid;grid-template-columns:1fr 0.72fr 2.12fr 1fr;
   box-shadow:0 8px 22px rgba(183,167,135,.13);
 }
 .st{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;cursor:pointer;border-radius:15px;transition:transform .12s ease}
@@ -832,23 +833,28 @@ body.voice-on .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
 .tr-voicehint[hidden]{display:none}
 
 /* ── 홈 3번째 '브리핑' 뱃지 — KBS 속보 미터기 (2026-12-01) ─────────
-   사용자 요청: "브리핑 이모티콘 아래 브리핑 반복은 뭐야. 속보를 예전 주유소 미터기처럼
-   5초마다 딸깍 딸깍 넘겨줘" → 부제 자리에 최신 속보 제목이 2줄로 보이고 5초마다 위로 넘어간다. */
+   사용자 요청: "양옆 근무랑 날씨 안겹칠 크기로 최대한 길게. 넘어가는건 스크롤 처리.
+   스크롤 끝나면 뒤집어지는 효과. 속보는 3개 정도만 반복" */
 .st.st-news small{
-  font-size:9.5px;line-height:1.3;letter-spacing:-0.35px;font-weight:800;color:#7A7161;
-  white-space:normal;width:100%;padding:0 1px;margin-top:-1px;
+  font-size:10px;line-height:1.5;letter-spacing:-0.35px;font-weight:800;color:#6E6656;
+  white-space:nowrap;width:100%;padding:0;margin-top:-1px;overflow:visible;text-overflow:clip;
 }
-.st.st-news .nw{position:relative;display:block;width:100%;height:2.6em;overflow:hidden}
+.st.st-news .nw{
+  position:relative;display:block;width:100%;height:1.5em;overflow:hidden;
+  perspective:130px;perspective-origin:50% 50%;
+}
+.st.st-news .nw.ctr{text-align:center}
+.st.st-news .nw.scroll{
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 7px,#000 calc(100% - 7px),transparent 100%);
+  mask-image:linear-gradient(90deg,transparent 0,#000 7px,#000 calc(100% - 7px),transparent 100%);
+}
 .st.st-news .nw-ln{
-  position:absolute;left:0;right:0;top:0;
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
-  word-break:keep-all;text-align:center;
-  transition:transform .3s cubic-bezier(.5,.02,.2,1),opacity .26s ease;
-  will-change:transform,opacity;
+  display:block;height:1.5em;line-height:1.5em;text-align:inherit;
+  transform-origin:50% 50%;backface-visibility:hidden;will-change:transform,opacity;
 }
-.st.st-news .nw-ln.in{transform:translateY(100%);opacity:0;transition:none}
-.st.st-news .nw-ln.out{transform:translateY(-100%);opacity:0}
-.st.st-news .nw-ln.nw-wait{color:#A79F8E;font-weight:700}
+.st.st-news .nw-tx{display:inline-block;white-space:nowrap;will-change:transform}
+/* 칸이 좁은 기기에서도 부제가 옆 칸을 침범하지 않게 */
+.status .st:not(.st-news) small{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 @media (prefers-reduced-motion:reduce){
-  .st.st-news .nw-ln{transition:none}
+  .st.st-news .nw-ln{transition:none!important}
 }

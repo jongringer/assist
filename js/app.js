@@ -821,7 +821,7 @@
     var cells = [
       { ic: ICON.sigma, tone: 'ic-green', main: '종합', sub: mkSub, act: 'market', cls: 'st-kospi' },
       { ic: ICON.cal, tone: 'ic-blue', main: '근무', sub: esc(todayShift), act: 'shift' },
-      { ic: ICON.brief, tone: 'ic-yellow', main: '브리핑', sub: newsCell(), act: 'brief', cls: 'st-news' },
+      { ic: ICON.brief, tone: 'ic-yellow', main: '브리핑', sub: '<span class="nw-slot"></span>', act: 'brief', cls: 'st-news' },
       { ic: wxIconHtml(), tone: 'ic-purple', main: '날씨', sub: wxBadgeText(), act: 'weather', cls: 'st-wx', tip: wxTip(),
         href: wxUrl(wxInstantPlace()) }   // <a href>로 미리 세팅 → 누르는 순간 기다릴 것 없이 바로 열림
     ];
@@ -835,6 +835,7 @@
       return '<' + tag + attrs + '>' +
         '<span class="ic ' + c.tone + '">' + c.ic + '</span><b>' + esc(c.main) + '</b><small>' + c.sub + '</small></' + tag + '>';
     }).join('');
+    nwMount($('#status .nw-slot'));      // 속보 미터기는 같은 노드를 옮겨 애니메이션이 끊기지 않게
   }
 
   function renderTicker() {
@@ -1089,60 +1090,113 @@
   }
 
   /* ── 홈 '브리핑' 뱃지의 KBS 속보 미터기 ────────────────
-     2026-12-01 사용자 요청: "브리핑 이모티콘 아래 브리핑 반복은 뭐야. 속보를 예전 주유소 미터기처럼
-     5초마다 딸깍 딸깍 넘겨줘" → 중복 부제('브리핑')를 없애고 그 자리에 KBS 최신 속보 제목이
-     5초마다 한 줄씩 위로 딸깍 넘어간다. 목록은 실시간 KBS API 1순위, 실패·로딩 전엔 data.json의 kbsNews. */
-  var NEWS = { i: 0, timer: null };
+     2026-12-01 사용자 요청 ① "브리핑 이모티콘 아래 브리핑 반복은 뭐야. 속보를 예전 주유소
+       미터기처럼 5초마다 딸깍 딸깍 넘겨줘"
+                   ② "양옆 근무랑 날씨 안겹칠 크기로 최대한 길게. 넘어가는건 스크롤 처리.
+       스크롤 끝나면 뒤집어지는 효과. 속보는 3개 정도만 반복. 최신 주요 속보로"
+     · 목록: KBS 실시간 속보 API 1순위, 실패·로딩 전엔 data.json의 kbsNews — 최신 3개만 순환.
+     · 동작: 제목이 칸보다 길면 가로로 끝까지 천천히 스크롤 → 잠깐 멈춤 → rotateX로 탁 뒤집혀 다음 속보.
+             짧으면 약 4.2초 보여 주고 뒤집는다.
+     · 뱃지 칸 폭은 .status 그리드에서 3번째 칸만 넓게(양옆 근무·날씨는 잘리지 않을 만큼) 잡았다. */
+  var NW = { i: 0, timer: null, el: null, running: false };
   function newsList() {
     var arr = (KBS.items && KBS.items.length) ? KBS.items : ((data && data.kbsNews) || []);
     var out = [];
-    arr.forEach(function (n) {
-      var t = String((n && (n.t || n.title)) || '').trim();
+    for (var i = 0; i < arr.length && out.length < 3; i++) {
+      var t = String((arr[i] && (arr[i].t || arr[i].title)) || '').trim();
       t = t.replace(/^\s*[\[【(]\s*속보\s*[\]】)]?\s*/, '').replace(/\s+/g, ' ').trim();
-      if (t) out.push(t);
-    });
+      if (t && out.indexOf(t) < 0) out.push(t);
+    }
     return out;
   }
-  function newsCell() {
+  function nwAt(ms, fn) { clearTimeout(NW.timer); NW.timer = setTimeout(fn, ms); }
+  function nwBox() { return NW.el && document.body.contains(NW.el) ? NW.el : null; }
+  function nwTx() { return NW.el ? NW.el.querySelector('.nw-tx') : null; }
+  function nwLine() { return NW.el ? NW.el.querySelector('.nw-ln') : null; }
+  function nwSetText(t) {
+    var tx = nwTx();
+    if (!tx) return;
     var list = newsList();
-    if (!list.length) return '<span class="nw"><span class="nw-ln nw-wait">속보 불러오는 중</span></span>';
-    if (NEWS.i >= list.length) NEWS.i = 0;
-    return '<span class="nw"><span class="nw-ln">' + esc(list[NEWS.i]) + '</span></span>';
+    if (NW.i >= list.length) NW.i = 0;
+    tx.style.transition = 'none';
+    tx.style.transform = 'translateX(0)';
+    tx.textContent = t;
+  }
+  /* 뱃지 칸 안에 속보 줄을 끼워 넣는다. #status는 30초마다 다시 그려지므로
+     같은 노드(NW.el)를 새 칸으로 옮겨 넣어 스크롤·뒤집기가 끊기지 않게 한다. */
+  function nwMount(slot) {
+    if (!slot) return;
+    if (!NW.el) {
+      NW.el = document.createElement('span');
+      NW.el.className = 'nw';
+      NW.el.innerHTML = '<span class="nw-ln"><span class="nw-tx"></span></span>';
+    }
+    if (!NW.running) {
+      var list = newsList();
+      nwSetText(list.length ? list[NW.i] : '속보 불러오는 중');
+    }
+    slot.appendChild(NW.el);
+    if (!NW.running) { NW.running = true; nwAt(900, nwCycle); }
   }
   function paintNews() {
-    var box = document.querySelector('#status .nw');
-    if (!box) return;
+    if (!NW.el) return;
     var list = newsList();
     if (!list.length) return;
-    if (NEWS.i >= list.length) NEWS.i = 0;
-    box.innerHTML = '<span class="nw-ln">' + esc(list[NEWS.i]) + '</span>';
+    NW.i = 0;
+    var ln = nwLine();
+    if (ln) {
+      ln.style.transition = 'none';
+      ln.style.transform = 'none';
+      ln.style.opacity = '1';
+    }
+    if (nwBox()) nwSetText(list[0]);
+    NW.running = true;
+    nwAt(900, nwCycle);
   }
-  /* 딸깍 — 지금 줄이 위로 빠져나가고 다음 줄이 아래에서 올라와 자리를 잡는다(0.3s) */
-  function newsFlip() {
-    if (document.hidden) return;
-    var box = document.querySelector('#status .nw');
-    if (!box) return;
+  /* 1단계: 가로 스크롤 → 다 보이면(또는 짧으면 4.2초 뒤) 2단계로 */
+  function nwCycle() {
+    var box = nwBox(), tx = nwTx();
+    if (!box || !tx) { nwAt(1200, nwCycle); return; }
+    if (document.hidden) { nwAt(1200, nwCycle); return; }
     var list = newsList();
-    if (list.length < 2) return;
-    var cur = box.querySelector('.nw-ln');
-    if (!cur) { paintNews(); return; }
-    NEWS.i = (NEWS.i + 1) % list.length;
-    var next = document.createElement('span');
-    next.className = 'nw-ln in';
-    next.textContent = list[NEWS.i];
-    box.appendChild(next);
-    void box.offsetHeight;               // 다음 줄을 아래에 머물게 해 둔 뒤에
-    cur.classList.add('out');
-    next.classList.remove('in');         // 아래 → 제자리로 올려 보낸다
-    setTimeout(function () {
-      Array.prototype.slice.call(box.querySelectorAll('.nw-ln')).forEach(function (el) {
-        if (el !== next && el.parentNode) el.parentNode.removeChild(el);
-      });
-    }, 380);
+    if (list.length < 2) { nwAt(2600, nwCycle); return; }
+    var over = Math.round(tx.scrollWidth - box.clientWidth);
+    if (over > 3) {
+      box.classList.remove('ctr');
+      box.classList.add('scroll');
+      var dur = Math.max(2200, Math.round(over / 30 * 1000));   // 초당 30px로 천천히
+      tx.style.transition = 'transform ' + dur + 'ms linear';
+      tx.style.transform = 'translateX(-' + (over + 3) + 'px)';
+      nwAt(dur + 700, nwFlip);
+    } else {
+      box.classList.remove('scroll');
+      box.classList.add('ctr');
+      tx.style.transition = 'none';
+      tx.style.transform = 'translateX(0)';
+      nwAt(4200, nwFlip);
+    }
   }
-  function newsStart() {
-    if (NEWS.timer) return;
-    NEWS.timer = setInterval(newsFlip, 5000);
+  /* 2단계: 주유소 미터기처럼 rotateX로 탁 뒤집어 다음 속보 */
+  function nwFlip() {
+    var box = nwBox(), ln = nwLine();
+    var list = newsList();
+    if (!box || !ln || list.length < 2) { nwAt(2000, nwCycle); return; }
+    NW.i = (NW.i + 1) % list.length;
+    ln.style.transition = 'transform .17s cubic-bezier(.55,.06,.68,.19), opacity .16s';
+    ln.style.transform = 'rotateX(86deg)';
+    ln.style.opacity = '0';
+    nwAt(180, function () {
+      nwSetText(list[NW.i]);
+      var ln2 = nwLine();
+      if (!ln2) return;
+      ln2.style.transition = 'none';
+      ln2.style.transform = 'rotateX(-86deg)';
+      void ln2.offsetHeight;
+      ln2.style.transition = 'transform .2s cubic-bezier(.16,.84,.3,1), opacity .18s';
+      ln2.style.transform = 'rotateX(0deg)';
+      ln2.style.opacity = '1';
+      nwAt(260, nwCycle);
+    });
   }
 
   /* 지표 이름 → 실시간 심볼 */
@@ -3204,7 +3258,6 @@
   if (/[?&]blink=1/.test(location.search)) document.body.classList.add('blink-demo');
   boot();
   maybeFetchKbs(0);
-  newsStart();
   startLiveTimer();
   gpsRefreshQuiet();                                                            // 위치를 허용한 기기면 조용히 현재 위치 반영
   setInterval(function () { fetchWeather().catch(function () {}); gpsRefreshQuiet(); }, 300000);  // 5분마다 기온·위치 자동 갱신
