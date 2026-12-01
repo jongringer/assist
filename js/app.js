@@ -4008,9 +4008,6 @@
     var sub = (d.baseDateLabel || '') + (d.source ? ' · ' + d.source : '');
     $('#aptBaseDate').textContent = sub || '기준일 없음';
     $('#aptNote').textContent = '1층·탑층·저/고층 제외 · 단위 억원 · 전일 대비는 매일 06:00 갱신';
-    var sub2 = $('#quickAptSub');
-    if (sub2) sub2.textContent = '구독 ' + all.length + '단지 · 최저 호가·급매 추정';
-
     aptRenderKpi(vis);
     aptRenderMoves(vis);
     aptRenderDeals(vis);
