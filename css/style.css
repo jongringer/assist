@@ -835,9 +835,9 @@ body.voice-on .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
 }
 .tr-swap:active{transform:scale(.96)}
 .tr-swap.on{background:#F8D98E;border-color:#EFC96F;color:#6B4E12;box-shadow:0 2px 8px rgba(190,160,80,.18)}
-.tr-more-row{margin-top:6px}
+.tr-more-row{display:flex;gap:6px;align-items:center;margin-top:6px}
 .tr-more-row select{
-  width:100%;height:34px;border-radius:11px;border:1px dashed #E3D6BC;background:#FFFDF8;
+  flex:1;min-width:0;width:100%;height:34px;border-radius:11px;border:1px dashed #E3D6BC;background:#FFFDF8;
   color:#6B6556;font:inherit;font-size:12px;font-weight:800;letter-spacing:-0.3px;
   padding:0 10px;outline:none;-webkit-appearance:none;appearance:none;
   background-image:linear-gradient(45deg,transparent 50%,#B5AB94 50%),linear-gradient(135deg,#B5AB94 50%,transparent 50%);
@@ -845,6 +845,13 @@ body.voice-on .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
   background-size:5px 5px,5px 5px;background-repeat:no-repeat;
 }
 .tr-more-row select:focus{border-color:#C7D8B0;box-shadow:0 0 0 3px rgba(150,180,120,.16)}
+/* 기본 12개 복원 — 밀어서 지운 언어를 한 번에 되살린다 (2026-12-01) */
+.tr-reset{
+  flex:none;height:34px;padding:0 9px;border-radius:11px;cursor:pointer;white-space:nowrap;
+  border:1px dashed #E3D6BC;background:#FFFDF8;color:#8C7440;
+  font:inherit;font-size:10px;font-weight:800;letter-spacing:-0.3px;
+}
+.tr-reset:active{transform:scale(.96)}
 .tr-chips.swap .tr-chip{border-style:dashed;border-color:#E4D3A8;background:#FFFBF0}
 .tr-chips.swap .tr-chip.on{border-style:solid}
 .tr-chip.pick{
@@ -859,9 +866,17 @@ body.voice-on .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
   border:1px solid #EAE2D2;background:#FFFDF9;color:#6B6556;border-radius:11px;
   padding:7px 6px;font-size:11.5px;font-weight:800;letter-spacing:-0.4px;white-space:nowrap;
   transition:background .16s,border-color .16s,transform .12s,box-shadow .12s;
-  touch-action:none;-webkit-user-select:none;user-select:none;
+  touch-action:pan-y;-webkit-user-select:none;user-select:none;
 }
 .tr-chip:active{transform:scale(.96)}
+/* 2026-12-01 사용자 요청: "눌러서 옆으로 밀어내면 지워지게" — 가로로 밀면 칩이 따라오고, 놓으면 사라진다 */
+.tr-chips.swiping .tr-chip{transition:none}
+.tr-chip.swiping{
+  position:relative;z-index:3;transition:none;
+  box-shadow:0 6px 16px rgba(170,140,90,.24);border-color:#E7BE62;background:#FFF9EA;
+}
+.tr-chip.will-del{border-color:#E0A79B;background:#FFF0EC;color:#A8503F;box-shadow:0 6px 16px rgba(200,120,100,.20)}
+.tr-chip.gone{transition:transform .18s ease-out,opacity .18s ease-out;opacity:0;pointer-events:none}
 .tr-chip.drag{
   transform:scale(1.07);z-index:4;position:relative;
   box-shadow:0 6px 16px rgba(170,140,90,.30);border-color:#E7BE62;background:#FFF7E4;

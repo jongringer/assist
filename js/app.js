@@ -2714,11 +2714,12 @@
   var TR = {
     partner: 'ja', speed: 1, recOn: false, mode: '', rec: null, said: '', dragAt: 0,
     swap: false, swapPick: '',
-    order: TR_LANGS.map(function (l) { return l.c; }),
+    order: TR_LANGS.map(function (l) { return l.c; }),   // 지금 칩에 보이는 언어 — 밀어서 지우면 여기서 빠진다
     mine: { src: '', out: '', busy: false },
     theirs: { src: '', out: '', busy: false, lang: 'ja' },
     hist: [], cache: {}
   };
+  TR.MAX = 16;
   (function () {
     try {
       var j = JSON.parse(localStorage.getItem(TR_KEY) || '{}');
@@ -2726,14 +2727,12 @@
       if (typeof j.partner === 'string' && trLang(j.partner).c === j.partner) TR.partner = j.partner;
       TR.theirs.lang = TR.partner;                      // '상대 말' 카드 방향 표시를 지난 번 상대 언어로
       if (Number(j.speed) === 0.8) TR.speed = 0.8;
-      if (Array.isArray(j.order)) {                     // 사용자가 끌거나 눌러서 바꾼 언어 순서
-        var base = TR_LANGS.map(function (l) { return l.c; });
+      if (Array.isArray(j.order)) {                     // 내가 남긴 칩 목록 — 옆으로 밀어 지운 언어는 빠진 채로 유지된다
         var ord = j.order.filter(function (c, i) {
           return trIsLang(c) && j.order.indexOf(c) === i;
         });
-        base.forEach(function (c) { if (ord.indexOf(c) < 0) ord.push(c); });   // 기본 12개는 칩에 항상 있게
-        if (ord.length > 16) ord = ord.filter(function (c) { return base.indexOf(c) >= 0; });  // 잘못 불어난 목록은 정리
-        TR.order = ord;
+        if (ord.length) TR.order = ord;
+        if (TR.order.indexOf(TR.partner) < 0) TR.order.unshift(TR.partner);   // 고른 상대 언어는 칩에 꼭 보이게
       }
       if (Array.isArray(j.hist)) {
         TR.hist = j.hist.filter(function (x) {
@@ -2882,6 +2881,7 @@
     }).join('');
     trSwapPaint();
     trMorePaint();
+    trResetPaint();
   }
   /* ⇄ 순서 바꾸기 — 2026-12-01 사용자 요청: "언어 순서 내맘대로 배치하게 눌러서 옮길 수 있게"
      모바일에서 끌기는 잘 안 먹히므로, 바꿀 두 언어를 차례로 누르면 자리가 맞바뀌고 바로 저장된다. */
@@ -2895,7 +2895,7 @@
     if (tip) {
       tip.textContent = TR.swap
         ? (TR.swapPick ? trLang(TR.swapPick).flag + ' ' + trLang(TR.swapPick).ko + ' — 바꿀 짝을 누르세요' : '바꿀 언어 두 개를 차례로 누르세요')
-        : '끌어서 순서 바꾸기';
+        : '언어를 옆으로 밀면 지워져요';
       tip.classList.toggle('on', !!TR.swap);
     }
   }
@@ -2926,26 +2926,38 @@
     trChipsPaint();
     toast('언어 순서를 바꿨어요 · ✓ 완료를 누르면 끝', 2000);
   }
-  /* 🌍 다른 언어 직접 선택 — 칩에 없는 전세계 언어를 고르면 칩 뒤에 붙어 바로 쓰인다. */
+  /* 🌍 다른 언어 직접 선택 — 칩에 없는 전세계 언어를 고르면 칩 뒤에 붙어 바로 쓰인다.
+     옆으로 밀어 지운 언어도 여기 남아 있어 눌러서 바로 되살린다 (2026-12-01 사용자 요청). */
   function trMorePaint() {
     var sel = $('#trMore');
     if (!sel) return;
-    if (!sel.options.length) {
-      var h = ['<option value="">🌍 다른 언어 직접 선택</option>', '<optgroup label="칩에 없는 언어">'];
-      TR_MORE.forEach(function (l) {
+    var rest = trAllLangs().filter(function (l) { return TR.order.indexOf(l.c) < 0; });
+    var h = ['<option value="">🌍 다른 언어 직접 선택</option>'];
+    function group(label, list) {
+      if (!list.length) return;
+      h.push('<optgroup label="' + label + '">');
+      list.forEach(function (l) {
         h.push('<option value="' + l.c + '">' + l.flag + ' ' + esc(l.ko) + '</option>');
       });
       h.push('</optgroup>');
-      sel.innerHTML = h.join('');
     }
-    var inMore = false;
-    for (var i = 0; i < TR_MORE.length; i++) if (TR_MORE[i].c === TR.partner) inMore = true;
-    sel.value = inMore ? TR.partner : '';
+    group('지운 언어 · 다시 넣기', rest.filter(function (l) { return TR_LANGS.indexOf(l) >= 0; }));
+    group('그 외 언어', rest.filter(function (l) { return TR_LANGS.indexOf(l) < 0; }));
+    if (!rest.length) h.push('<option value="" disabled>지금 모든 언어가 칩에 있어요</option>');
+    sel.innerHTML = h.join('');
+    sel.value = '';
   }
   function trPickMore(code) {
     if (!code) { trMorePaint(); return; }
     if (!trIsLang(code)) { trMorePaint(); return; }
-    if (TR.order.indexOf(code) < 0 && TR.order.length < 16) TR.order.push(code);      // 고른 언어는 칩 뒤에 붙여 계속 쓸 수 있게
+    if (TR.order.indexOf(code) < 0) {
+      if (TR.order.length >= TR.MAX) {
+        toast('칩은 ' + TR.MAX + '개까지예요. 안 쓰는 언어를 옆으로 밀어 지워 주세요', 3000);
+        trMorePaint();
+        return;
+      }
+      TR.order.push(code);      // 고른 언어는 칩 뒤에 붙여 계속 쓸 수 있게
+    }
     TR.partner = code;
     TR.theirs.lang = code;
     trSave();
@@ -2954,59 +2966,110 @@
     if (TR.mine.src) trSayMine(TR.mine.src);
     else trPaintMine();
   }
-  /* 언어 칩 순서 바꾸기 — 손가락/마우스로 끌면 그 자리로 옮겨지고, 놓으면 이 기기에 저장된다.
-     2026-12-01 사용자 요청: "통역기 언어 위치 끌어서 바꿀수 있게 해주고 프랑스어 독일어 인도네시아어 추가" */
-  (function trDragSetup() {
+  /* 기본 12개 복원 — 밀어서 지운 기본 언어를 한 번에 되살린다. 직접 더한 언어는 뒤에 그대로 둔다. */
+  function trResetPaint() {
+    var btn = $('#trReset');
+    if (!btn) return;
+    var missing = false;
+    TR_LANGS.forEach(function (l) { if (TR.order.indexOf(l.c) < 0) missing = true; });
+    btn.hidden = !missing;
+  }
+  function trResetBase() {
+    var base = TR_LANGS.map(function (l) { return l.c; });
+    var extra = TR.order.filter(function (c) { return base.indexOf(c) < 0; });
+    TR.order = base.concat(extra).slice(0, Math.max(TR.MAX, base.length));
+    if (TR.order.indexOf(TR.partner) < 0) { TR.partner = TR.order[0]; TR.theirs.lang = TR.partner; }
+    TR.swapPick = '';
+    trSave();
+    trChipsPaint(); trLabels(); trPaintMic();
+    toast('기본 12개 언어 칩을 되살렸어요', 2000);
+  }
+  /* 칩 하나를 목록에서 지운다 — 지금 고른 언어였으면 남은 첫 언어로 바꾼다. */
+  function trChipDelete(code) {
+    var i = TR.order.indexOf(code);
+    if (i < 0) return;
+    if (TR.order.length <= 1) { toast('언어 칩은 최소 한 개는 남겨 둬요', 2200); trChipsPaint(); return; }
+    var L = trLang(code);
+    TR.order.splice(i, 1);
+    var switched = false;
+    if (TR.partner === code) { TR.partner = TR.order[0]; TR.theirs.lang = TR.partner; switched = true; }
+    if (TR.swapPick === code) TR.swapPick = '';
+    trSave();
+    trChipsPaint(); trLabels(); trPaintMic();
+    toast('🗑 ' + L.flag + ' ' + L.ko + ' 칩을 지웠어요' +
+      (switched ? ' · ' + trLang().flag + ' ' + trLang().ko + '(으)로 바꿨어요' : ' · 🌍 다른 언어에서 다시 넣을 수 있어요'), 2600);
+    if (switched) {
+      if (TR.mine.src) trSayMine(TR.mine.src); else trPaintMine();
+    }
+  }
+  /* 칩을 옆으로 밀어 지우기 (2026-12-01 사용자 요청: "눌러서 옆으로 밀어내면 지워지게 해줘").
+     · 일반 상태: 가로로 뚜렷하게(48px 이상, 세로 이동의 1.4배 이상) 밀었을 때만 지운다 — 세로 스크롤·단순 탭과 헷갈리지 않게.
+     · ⇄ 순서 바꾸기 모드: 두 언어를 눌러 자리를 바꾸는 탭만 받는다(밀기는 무시).
+     · 칩 끌어서 순서 바꾸기는 ⇄ 버튼 몫으로 넘기고, 끌기는 '밀어서 지우기'에 내줬다. */
+  (function trSwipeSetup() {
     var box = $('#trChips');
     if (!box) return;
-    var D = { on: false, el: null, x: 0, y: 0, moved: false };
-    function orderSync() {
-      TR.order = Array.prototype.map.call(box.querySelectorAll('.tr-chip'), function (b) {
-        return b.getAttribute('data-trlang');
-      });
+    var TH = 48;                                   // 지우기로 보는 가로 이동 거리
+    var S = { on: false, el: null, code: '', x: 0, y: 0, dx: 0, dy: 0, pid: null, decided: false };
+    function clearInline(el) {
+      if (!el) return;
+      el.style.transform = '';
+      el.classList.remove('swiping', 'will-del');
+    }
+    function settle(commit) {
+      var el = S.el, code = S.code, dx = S.dx || 0, moved = S.decided;
+      S.on = false; S.el = null; S.code = ''; S.decided = false; S.pid = null;
+      box.classList.remove('swiping');
+      if (!el) return;
+      if (!moved || !commit) { clearInline(el); return; }
+      TR.dragAt = Date.now();                      // 놓은 뒤 따라오는 tap이 언어 선택으로 처리되지 않게
+      el.classList.remove('swiping', 'will-del');
+      el.classList.add('gone');
+      el.style.transform = 'translateX(' + (dx < 0 ? -1 : 1) * Math.max(140, Math.abs(dx) + 40) + 'px)';
+      setTimeout(function () { trChipDelete(code); }, 160);
     }
     box.addEventListener('pointerdown', function (e) {
-      if (TR.swap) return;                       // 순서 바꾸기 모드에서는 누르기로만 옮긴다
+      if (TR.swap) return;                         // 순서 바꾸기 모드에서는 누르기만
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
       var chip = e.target && e.target.closest ? e.target.closest('.tr-chip') : null;
       if (!chip) return;
-      D.on = true; D.el = chip; D.x = e.clientX; D.y = e.clientY; D.moved = false;
+      var code = chip.getAttribute('data-trlang') || '';
+      if (!code) return;
+      S.on = true; S.el = chip; S.code = code; S.x = e.clientX; S.y = e.clientY;
+      S.dx = 0; S.dy = 0; S.pid = e.pointerId; S.decided = false;
     });
     box.addEventListener('pointermove', function (e) {
-      if (!D.on || !D.el) return;
-      if (!D.moved) {
-        if (Math.abs(e.clientX - D.x) + Math.abs(e.clientY - D.y) < 10) return;   // 살짝 흔들린 것은 탭으로 본다
-        D.moved = true;
-        D.el.classList.add('drag');
-        box.classList.add('sorting');
+      if (!S.on || !S.el || e.pointerId !== S.pid) return;
+      var dx = e.clientX - S.x, dy = e.clientY - S.y;
+      if (!S.decided) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;         // 탭인지 밀기인지 아직 모를 만큼 작다
+        if (Math.abs(dy) >= Math.abs(dx)) {                       // 세로로 움직였으면 스크롤에 맡긴다
+          clearInline(S.el);
+          S.on = false; S.el = null; S.code = ''; S.pid = null;
+          return;
+        }
+        S.decided = true;
         try { box.setPointerCapture(e.pointerId); } catch (x) {}
+        S.el.classList.add('swiping');
+        box.classList.add('swiping');
       }
-      e.preventDefault();
-      var over = document.elementFromPoint(e.clientX, e.clientY);
-      var tgt = over && over.closest ? over.closest('.tr-chip') : null;
-      if (!tgt || tgt === D.el) return;
-      var r = tgt.getBoundingClientRect();
-      var after = e.clientX > r.left + r.width / 2;
-      if (after ? D.el.nextElementSibling !== tgt : tgt.nextElementSibling !== D.el) {
-        box.insertBefore(D.el, after ? tgt.nextSibling : tgt);
-        orderSync();
-      }
+      S.dx = dx; S.dy = dy;
+      S.el.style.transform = 'translateX(' + dx + 'px)';
+      var ok = Math.abs(dx) >= TH && Math.abs(dx) > Math.abs(dy) * 1.4 && TR.order.length > 1;
+      S.el.classList.toggle('will-del', ok);
     });
-    function done() {
-      if (!D.on) return;
-      D.on = false;
-      var moved = D.moved;
-      if (D.el) D.el.classList.remove('drag');
-      box.classList.remove('sorting');
-      D.el = null; D.moved = false;
-      if (moved) {
-        orderSync();
-        trSave();
-        TR.dragAt = Date.now();     // 바로 뒤따르는 click이 언어 선택으로 처리되지 않게
-        toast('언어 순서를 저장했어요', 1500);
+    box.addEventListener('pointerup', function (e) {
+      if (!S.on || e.pointerId !== S.pid) return;
+      var pass = Math.abs(S.dx) >= TH && Math.abs(S.dx) > Math.abs(S.dy) * 1.4;
+      if (pass && TR.order.length <= 1) {
+        settle(false);
+        toast('언어 칩은 최소 한 개는 남겨 둬요', 2200);
+        return;
       }
-    }
-    box.addEventListener('pointerup', done);
-    box.addEventListener('pointercancel', done);
+      settle(!!pass);
+    });
+    box.addEventListener('pointercancel', function () { if (S.on) settle(false); });
+    window.addEventListener('blur', function () { if (S.on) settle(false); });
   })();
   function trLabels() {
     var L = trLang(), F = trLang(TR.theirs.lang);
@@ -3709,6 +3772,7 @@
       return;
     }
     if (t.closest('#trSwapBtn')) { trSwapToggle(); return; }
+    if (t.closest('#trReset')) { trResetBase(); return; }
     var spd = t.closest('[data-trspeed]');
     if (spd) { trSpeedSet(spd.getAttribute('data-trspeed')); return; }
     if (t.closest('#trMineMic')) { trRec('mine'); return; }
