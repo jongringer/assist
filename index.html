@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=44">
+<link rel="stylesheet" href="css/style.css?v=45">
 </head>
 <body>
 
@@ -52,6 +52,12 @@
       </div>
       <div class="status" id="status"></div>
       <div class="ticker" id="ticker"></div>
+      <!-- 2026-12-01 사용자 요청: 급할 때 한 번에 여는 통역기 -->
+      <button class="quick" id="quickTr" type="button" data-sheet="tr" aria-label="통역기 열기">
+        <span class="qi">🗣️</span>
+        <span class="qt"><b>통역기</b><span>말하면 바로 통역해 스피커로 들려줘요</span></span>
+        <span class="qg">열기 →</span>
+      </button>
       <div class="grid" id="grid"></div>
     </section>
 
@@ -148,6 +154,10 @@
     <div class="dr-title">서비스 바로가기</div>
     <div id="drawerLinks"></div>
     <div class="dr-title">앱</div>
+    <div class="dr-link" id="drTr" role="button">
+      <span class="di" style="font-size:17px">🗣️</span>
+      <div><b>통역기</b><span>한국어 ↔ 일본어·영어·중국어 · 메모 통역</span></div>
+    </div>
     <div class="dr-link" id="drTasks" role="button">
       <span class="di">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2.4"/><path d="M9 4V2.8h6V4"/><path d="M8.6 10.4l1.3 1.3 2.4-2.4M8.6 15.4l1.3 1.3 2.4-2.4"/><path d="M14.6 11h1.6M14.6 16h1.6"/></svg>
@@ -210,13 +220,79 @@
     <!-- 2026-12-01 사용자 요청: 내 할 일을 입력란 바로 아래로, 내 메모를 맨 아래 '메모 적기' 바로 위로 맞바꿈 -->
     <div id="taskList"></div>
     <div id="memoList"></div>
-    <div class="tg"><h4>메모 적기</h4><span class="sp"></span><button class="memo-del" id="memoClear" type="button" aria-label="메모 칸 비우기" title="메모 칸 비우기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M9.5 7V4.6h5V7M7 7l.8 12.4h8.4L17 7"/><path d="M10.2 10.6v5.6M13.8 10.6v5.6"/></svg></button><span class="cnt" id="memoState"></span></div>
+    <div class="tg"><h4>메모 적기</h4><span class="sp"></span><button class="memo-tr-b" id="memoTrBtn" type="button" aria-label="이 메모를 통역해 듣기" title="통역해서 들려주기">🌐 통역·듣기</button><button class="memo-del" id="memoClear" type="button" aria-label="메모 칸 비우기" title="메모 칸 비우기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M9.5 7V4.6h5V7M7 7l.8 12.4h8.4L17 7"/><path d="M10.2 10.6v5.6M13.8 10.6v5.6"/></svg></button><span class="cnt" id="memoState"></span></div>
     <div class="memo-wrap">
       <textarea class="memo" id="memo" placeholder="적어 두고 다른 곳을 누르면 위 '내 메모'에 한 줄로 저장돼요. 🎤 마이크로 말해도 돼요."></textarea>
       <button class="mic-fab" id="memoMic" type="button" aria-label="말로 메모 적기" aria-pressed="false" title="말로 적기">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.6" width="6" height="11" rx="3"/><path d="M5.6 11.2a6.4 6.4 0 0 0 12.8 0"/><path d="M12 17.6V21M9.2 21h5.6"/></svg>
       </button>
     </div>
+  </div>
+</div>
+
+<!-- 🗣️ 통역기 sheet (2026-12-01) -->
+<div class="ov" id="tr">
+  <div class="mask" data-close="tr"></div>
+  <div class="sheet-panel trp">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <h3>🗣️ 통역기</h3>
+      <span class="sub" id="trSub">한국어 ↔ 일본어</span>
+      <button class="close-x" data-close="tr" aria-label="닫기">✕</button>
+    </div>
+
+    <div class="tr-lang">
+      <div class="tr-lang-row">
+        <span class="tr-lang-lbl">내 언어</span>
+        <span class="tr-fixed">🇰🇷 한국어</span>
+      </div>
+      <div class="tr-lang-row">
+        <span class="tr-lang-lbl">상대 언어</span>
+        <div class="tr-chips" id="trChips"></div>
+      </div>
+    </div>
+
+    <!-- 내 말 → 상대 언어 (번역 + 스피커) -->
+    <section class="tr-card mint" id="trMineCard">
+      <div class="tr-ch">
+        <span class="tr-tag">내 말</span>
+        <span class="tr-to" id="trToLabel">→ 🇯🇵 일본어</span>
+        <div class="tr-speed" id="trSpeed">
+          <button type="button" data-trspeed="1" class="on">보통</button>
+          <button type="button" data-trspeed="0.8">천천히</button>
+        </div>
+      </div>
+      <div class="tr-src" id="trMineSrc"></div>
+      <div class="tr-out ph" id="trMineOut">말하거나 적으면 여기에 번역돼요</div>
+      <div class="tr-btns">
+        <button class="tr-mic mint" id="trMineMic" type="button">🎤 한국어로 말하기</button>
+        <button class="tr-ghost" id="trMineAgain" type="button">🔊 다시 듣기</button>
+      </div>
+      <div class="tr-input">
+        <input id="trText" type="text" placeholder="적어서 번역하기" enterkeyhint="done" autocomplete="off" autocapitalize="off" aria-label="번역할 말 적기">
+        <button id="trGo" type="button">번역</button>
+      </div>
+      <button class="tr-link" id="trMemoPick" type="button">📝 내 메모에서 불러오기</button>
+      <div class="tr-memos" id="trMemos" hidden></div>
+    </section>
+
+    <!-- 상대 말 → 원문 + 한국어 -->
+    <section class="tr-card lav" id="trTheirsCard">
+      <div class="tr-ch">
+        <span class="tr-tag">상대 말</span>
+        <span class="tr-to" id="trFromLabel">🇯🇵 → 🇰🇷</span>
+      </div>
+      <div class="tr-src big" id="trTheirsSrc"></div>
+      <div class="tr-out ph" id="trTheirsOut">상대가 말하면 원문과 한국어 번역이 여기에 나와요</div>
+      <div class="tr-btns">
+        <button class="tr-mic lav" id="trTheirsMic" type="button">🎤 일본어로 말하기</button>
+        <button class="tr-ghost" id="trTheirsAgain" type="button">🔊 한국어 듣기</button>
+      </div>
+    </section>
+
+    <div class="tr-hh"><h4>최근 통역</h4><span class="sp"></span><button type="button" id="trHistClear">지우기</button></div>
+    <div class="tr-hist" id="trHist"></div>
+    <p class="tiny muted" style="margin:12px 2px 0;line-height:1.6">Google 번역(무료)으로 바로 옮기고 기기의 음성 엔진으로 읽어 줍니다. 고른 상대 언어는 다음에 열 때도 그대로예요.</p>
   </div>
 </div>
 
@@ -361,7 +437,7 @@
       <div><b>홈 화면에 앱 설치</b><span>크롬 → 오른쪽 위 메뉴 → 앱 설치</span></div>
     </button>
 
-    <p class="tiny muted" style="margin:14px 2px 0;line-height:1.6">피클 비서실 v49 · 할 일과 메모는 이 기기에만 저장됩니다.</p>
+    <p class="tiny muted" style="margin:14px 2px 0;line-height:1.6">피클 비서실 v50 · 할 일과 메모는 이 기기에만 저장됩니다.</p>
   </div>
 </div>
 
@@ -374,6 +450,6 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="js/app.js?v=46"></script>
+<script src="js/app.js?v=47"></script>
 </body>
 </html>

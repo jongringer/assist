@@ -326,6 +326,7 @@
                    : '<span class="tagx">' + (m.migrated ? '이전 메모' : '메모') + '</span>') +
           (when ? '<span class="memo-when">' + esc(when) + '</span>' : '') +
         '</div></div>' +
+      '<button class="memo-tr" data-act="memo-tr" data-id="' + esc(m.id) + '" aria-label="이 메모 통역해 듣기" title="선택한 언어로 통역해 들려주기">🗣️</button>' +
       '<button class="memo-x" data-act="memo-del" data-id="' + esc(m.id) + '" aria-label="이 메모 지우기">✕</button>' +
     '</div>';
   }
@@ -340,6 +341,7 @@
     var openId = (box.querySelector('.memo-item.open') || {}).dataset;
     var h = [];
     h.push('<div class="tg"><h4>내 메모</h4><span class="cnt">' + (memos.length ? memos.length + '줄' : '없음') + '</span><span class="sp"></span></div>');
+    /* 2026-12-01: 메모 한 줄마다 🗣️ 통역(선택 언어로 번역 + 스피커) 버튼 */
     if (draft) h.push(memoRowHtml({ id: 'draft', text: draft }, true));
     memos.forEach(function (m) { h.push(memoRowHtml(m, false)); });
     if (!draft && !memos.length) h.push('<div class="empty memo-empty">아직 저장된 메모가 없어요.<br>아래 <b>메모 적기</b> 칸에 적으면 여기에 한 줄씩 쌓여요.</div>');
@@ -1890,6 +1892,7 @@
     if (id === 'edu') renderEdu();
     if (id === 'settings') fillSettings();
     if (id === 'refresh') markPrefs();
+    if (id === 'tr') trRender();                       // 🗣️ 통역기 — 언어 칩·최근 통역·버튼 상태
     if (id === 'overview') { renderOverview(); maybeFetchKbs(90000); }
     scheduleBackGuard();
   }
@@ -1898,6 +1901,7 @@
     if (!el) return;
     if (id === 'tasks') flushMemo();                // 닫기 전에 지금 칸의 글을 바로 저장
     if (id === 'tasks' && VOICE.on) vStop(false);   // 받아쓰기 중에 시트를 닫으면 멈추고 저장
+    if (id === 'tr') { trCancelRec(); trSpeakStop(); }   // 통역 시트를 닫으면 듣기·읽기 모두 멈춤
     el.classList.remove('open');
     if (!$('.ov.open')) document.body.style.overflow = '';
     if (id === 'tasks' && data) renderHome();
@@ -1906,6 +1910,8 @@
   function closeAll() {
     flushMemo();
     if (VOICE.on) vStop(false);
+    if (TR.recOn) trCancelRec();
+    trSpeakStop();
     $$('.ov.open').forEach(function (o) { o.classList.remove('open'); });
     document.body.style.overflow = '';
     scheduleBackGuard();
@@ -2199,6 +2205,408 @@
     vStart('memo');
   }
 
+  /* ── 🗣️ 통역기 — 메모 통역·스피커 재생 + 양방향 실시간 통역 ──────────
+     2026-12-01 사용자 요청: "내가 메모적기로 말을 하고 저장한 것을 내가 선택한 언어로 통역해서
+     스피커로 들려줄 수 있게 해줘. 급할 때 이 기능을 쓰고싶어. 상대방도 말을 하면 그 내용이 나타나고
+     한글로 즉시 번역되었으면 좋겠어. 네가 적당한 통역어플을 초이스해서 지금 쓰는 이 포맷에 맞게."
+     · 번역: Google 무료 엔드포인트(client=gtx) 1순위 → clients5 → MyMemory 폴백. 키 없이 HTTPS에서 동작.
+     · 음성: SpeechRecognition(내 말 ko-KR / 상대 말 선택 언어) · speechSynthesis(선택 언어·한국어).
+     · 마지막 상대 언어·재생 속도·최근 통역 12줄은 이 기기에만 저장(localStorage). */
+  var TR_KEY = 'pickleOffice.tr.v1';
+  var TR_LANGS = [
+    { c: 'ja',    ko: '일본어',   flag: '🇯🇵', bcp: 'ja-JP' },
+    { c: 'en',    ko: '영어',     flag: '🇺🇸', bcp: 'en-US' },
+    { c: 'zh-CN', ko: '중국어',   flag: '🇨🇳', bcp: 'zh-CN' },
+    { c: 'vi',    ko: '베트남어', flag: '🇻🇳', bcp: 'vi-VN' },
+    { c: 'th',    ko: '태국어',   flag: '🇹🇭', bcp: 'th-TH' },
+    { c: 'es',    ko: '스페인어', flag: '🇪🇸', bcp: 'es-ES' }
+  ];
+  var TR = {
+    partner: 'ja', speed: 1, recOn: false, mode: '', rec: null, said: '',
+    mine: { src: '', out: '', busy: false },
+    theirs: { src: '', out: '', busy: false, lang: 'ja' },
+    hist: [], cache: {}
+  };
+  (function () {
+    try {
+      var j = JSON.parse(localStorage.getItem(TR_KEY) || '{}');
+      if (!j || typeof j !== 'object') return;
+      if (typeof j.partner === 'string' && trLang(j.partner).c === j.partner) TR.partner = j.partner;
+      if (Number(j.speed) === 0.8) TR.speed = 0.8;
+      if (Array.isArray(j.hist)) {
+        TR.hist = j.hist.filter(function (x) {
+          return x && x.out && (x.dir === 'out' || x.dir === 'in');
+        }).slice(0, 12);
+      }
+    } catch (e) {}
+  })();
+  function trSave() {
+    try {
+      localStorage.setItem(TR_KEY, JSON.stringify({ partner: TR.partner, speed: TR.speed, hist: TR.hist.slice(0, 12) }));
+    } catch (e) {}
+  }
+  function trLang(code) {
+    var c = String(code == null ? TR.partner : code);
+    for (var i = 0; i < TR_LANGS.length; i++) if (TR_LANGS[i].c === c) return TR_LANGS[i];
+    return TR_LANGS[0];
+  }
+
+  /* 번역 — 키 없는 무료 엔드포인트만 쓴다. 같은 글은 다시 부르지 않는다(캐시). */
+  function trJson(url, ms) {
+    return withTimeout(fetch(url, { cache: 'no-store' }), ms || 8000).then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    });
+  }
+  function trApiGtx(text, from, to) {
+    var u = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=' + encodeURIComponent(from) +
+      '&tl=' + encodeURIComponent(to) + '&dt=t&q=' + encodeURIComponent(text);
+    return trJson(u).then(function (j) {
+      if (!j || !Array.isArray(j[0])) throw new Error('gtx shape');
+      var out = j[0].map(function (seg) { return (seg && seg[0]) ? seg[0] : ''; }).join('');
+      if (!String(out).trim()) throw new Error('gtx empty');
+      return out;
+    });
+  }
+  function trApiClients(text, from, to) {
+    var u = 'https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=' + encodeURIComponent(from) +
+      '&tl=' + encodeURIComponent(to) + '&q=' + encodeURIComponent(text);
+    return trJson(u).then(function (j) {
+      var out = '';
+      if (Array.isArray(j) && typeof j[0] === 'string') out = j[0];
+      else if (Array.isArray(j) && Array.isArray(j[0])) out = j[0].join(' ');
+      else if (j && typeof j.sentences === 'object' && j.sentences) out = j.sentences.map(function (s) { return s.trans || ''; }).join('');
+      if (!String(out).trim()) throw new Error('clients empty');
+      return out;
+    });
+  }
+  function trApiMyMemory(text, from, to) {
+    var u = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(text) +
+      '&langpair=' + encodeURIComponent(from + '|' + to);
+    return trJson(u).then(function (j) {
+      var out = j && j.responseData && j.responseData.translatedText;
+      if (!out || !String(out).trim()) throw new Error('mm empty');
+      if (/MYMEMORY WARNING/i.test(String(out))) throw new Error('mm quota');
+      return out;
+    });
+  }
+  function trTranslate(text, from, to) {
+    var key = from + '>' + to + '>' + text;
+    if (TR.cache[key]) return Promise.resolve(TR.cache[key]);
+    var chain = [trApiGtx, trApiClients, trApiMyMemory];
+    function attempt(i) {
+      if (i >= chain.length) return Promise.reject(new Error('translate failed'));
+      return chain[i](text, from, to).catch(function () { return attempt(i + 1); });
+    }
+    return attempt(0).then(function (out) {
+      out = String(out).trim();
+      TR.cache[key] = out;
+      return out;
+    });
+  }
+
+  /* 스피커 — 기기 음성 엔진(speechSynthesis). 상대 언어 음성 → 없으면 기본 음성. */
+  var TR_VOICES = [];
+  function trVoices() {
+    try {
+      var vs = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+      if (vs && vs.length) TR_VOICES = vs;
+    } catch (e) {}
+  }
+  if (window.speechSynthesis) {
+    trVoices();
+    try { window.speechSynthesis.addEventListener('voiceschanged', trVoices); }
+    catch (e) { window.speechSynthesis.onvoiceschanged = trVoices; }
+  }
+  function trVoiceFor(tag) {
+    var want = String(tag || '').toLowerCase().replace('_', '-');
+    var pre = want.split('-')[0], loose = null;
+    TR_VOICES.forEach(function (v) {
+      var l = String(v.lang || '').toLowerCase().replace('_', '-');
+      if (l === want) { if (!loose || loose.lang !== want) loose = v; }
+      else if (!loose && l.indexOf(pre) === 0) loose = v;
+    });
+    return !loose ? null : loose;
+  }
+  function trSpeak(text, tag) {
+    text = String(text || '').trim();
+    if (!text) return;
+    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+      toast('이 브라우저는 음성 재생을 지원하지 않아요. 크롬에서 열어 주세요', 3200);
+      return;
+    }
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = tag;
+    u.rate = TR.speed === 0.8 ? 0.8 : 1;
+    u.pitch = 1;
+    var v = trVoiceFor(tag);
+    if (v) { try { u.voice = v; } catch (e) {} }
+    u.onerror = function (ev) {
+      var err = (ev && ev.error) || '';
+      if (err && err !== 'interrupted' && err !== 'canceled') toast('음성 재생이 막혔어요. 기기 음성 설정을 확인해 주세요', 3000);
+    };
+    try { window.speechSynthesis.speak(u); } catch (e) {}
+  }
+  function trSpeakStop() { try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {} }
+
+  /* 화면 그리기 */
+  function trChipsPaint() {
+    var box = $('#trChips');
+    if (!box) return;
+    box.innerHTML = TR_LANGS.map(function (l) {
+      return '<button type="button" class="tr-chip' + (l.c === TR.partner ? ' on' : '') + '" data-trlang="' + l.c + '">' +
+        '<span>' + l.flag + '</span>' + esc(l.ko) + '</button>';
+    }).join('');
+  }
+  function trLabels() {
+    var L = trLang(), F = trLang(TR.theirs.lang);
+    var sub = $('#trSub'); if (sub) sub.textContent = '한국어 ↔ ' + L.ko;
+    var to = $('#trToLabel'); if (to) to.textContent = '→ ' + L.flag + ' ' + L.ko;
+    var from = $('#trFromLabel'); if (from) from.textContent = F.flag + ' → 🇰🇷';
+    var sp = $('#trSpeed');
+    if (sp) Array.prototype.forEach.call(sp.querySelectorAll('button'), function (b) {
+      b.classList.toggle('on', Number(b.getAttribute('data-trspeed')) === (TR.speed === 0.8 ? 0.8 : 1));
+    });
+  }
+  function trPaintMine() {
+    var s = $('#trMineSrc'), o = $('#trMineOut');
+    if (s) s.textContent = TR.mine.src || '';
+    if (o) {
+      o.textContent = TR.mine.out || (TR.mine.busy ? '번역 중…' : '말하거나 적으면 여기에 번역돼요');
+      o.classList.toggle('ph', !TR.mine.out);
+    }
+    var again = $('#trMineAgain'); if (again) again.disabled = !TR.mine.out;
+    var card = $('#trMineCard'); if (card) card.classList.toggle('busy', !!TR.mine.busy);
+  }
+  function trPaintTheirs() {
+    var s = $('#trTheirsSrc'), o = $('#trTheirsOut');
+    if (s) s.textContent = TR.theirs.src || '';
+    if (o) {
+      o.textContent = TR.theirs.out || (TR.theirs.busy ? '번역 중…' : '상대가 말하면 원문과 한국어 번역이 여기에 나와요');
+      o.classList.toggle('ph', !TR.theirs.out);
+    }
+    var again = $('#trTheirsAgain'); if (again) again.disabled = !TR.theirs.out;
+    var card = $('#trTheirsCard'); if (card) card.classList.toggle('busy', !!TR.theirs.busy);
+  }
+  function trPaintMic() {
+    var m = $('#trMineMic'), t = $('#trTheirsMic'), L = trLang();
+    if (m) {
+      var on1 = TR.recOn && TR.mode === 'mine';
+      m.classList.toggle('rec', on1);
+      m.textContent = on1 ? '● 듣는 중 · 탭하면 멈춤' : '🎤 한국어로 말하기';
+    }
+    if (t) {
+      var on2 = TR.recOn && TR.mode === 'theirs';
+      t.classList.toggle('rec', on2);
+      t.textContent = on2 ? '● 듣는 중 · 탭하면 멈춤' : '🎤 ' + L.ko + '로 말하기';
+    }
+  }
+  function trPaintHist() {
+    var box = $('#trHist');
+    if (!box) return;
+    if (!TR.hist.length) {
+      box.innerHTML = '<div class="empty">아직 주고받은 통역이 없어요.<br>위에서 말하면 여기에 하나씩 쌓여요.</div>';
+      return;
+    }
+    box.innerHTML = TR.hist.map(function (h, i) {
+      var p = trLang(h.lang || TR.partner);
+      var fl = h.dir === 'out' ? '🇰🇷→' + p.flag : p.flag + '→🇰🇷';
+      return '<div class="tr-hi">' +
+        '<span class="fl">' + fl + '</span>' +
+        '<div class="b"><b>' + esc(h.out) + '</b><span class="s">' + esc(h.src) + '</span></div>' +
+        '<button class="rb" type="button" data-trplay="' + i + '" aria-label="다시 듣기">🔊</button>' +
+      '</div>';
+    }).join('');
+  }
+  function trRender() {
+    trChipsPaint(); trLabels(); trPaintMic();
+    trPaintMine(); trPaintTheirs(); trPaintHist();
+    var mn = $('#trMemos'); if (mn) { mn.hidden = true; mn.innerHTML = ''; }
+  }
+
+  /* 내 말 → 상대 언어 번역 + 자동 스피커 */
+  function trSayMine(text) {
+    text = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!text) { toast('먼저 말하거나 적어 주세요', 2000); return; }
+    var L = trLang();
+    TR.mine.src = text;
+    TR.mine.out = '';
+    TR.mine.busy = true;
+    trPaintMine();
+    trTranslate(text, 'ko', L.c).then(function (out) {
+      if (TR.mine.src !== text) return;                // 그사이 다른 말을 했으면 버린다
+      TR.mine.busy = false;
+      TR.mine.out = out;
+      trPaintMine();
+      trPush('out', text, out, L.c);
+      trSpeak(out, L.bcp);                             // 자동으로 스피커 출력
+    }).catch(function () {
+      if (TR.mine.src !== text) return;
+      TR.mine.busy = false;
+      trPaintMine();
+      toast('번역에 연결하지 못했어요. 잠시 뒤 다시 해 주세요', 3600);
+    });
+  }
+  /* 상대 말 → 원문 표시 + 한국어 즉시 번역 (한국어는 버튼으로 듣기) */
+  function trSayTheirs(text) {
+    text = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!text) { toast('먼저 상대방 말을 들어 주세요', 2000); return; }
+    var L = trLang();
+    TR.theirs.src = text;
+    TR.theirs.out = '';
+    TR.theirs.busy = true;
+    TR.theirs.lang = L.c;
+    trPaintTheirs(); trLabels();
+    trTranslate(text, L.c, 'ko').then(function (out) {
+      if (TR.theirs.src !== text) return;
+      TR.theirs.busy = false;
+      TR.theirs.out = out;
+      trPaintTheirs();
+      trPush('in', text, out, L.c);
+    }).catch(function () {
+      if (TR.theirs.src !== text) return;
+      TR.theirs.busy = false;
+      trPaintTheirs();
+      toast('번역에 연결하지 못했어요. 잠시 뒤 다시 해 주세요', 3600);
+    });
+  }
+  function trPush(dir, src, out, lang) {
+    if (!out) return;
+    TR.hist.unshift({ dir: dir, src: src, out: out, lang: lang || TR.partner, at: Date.now() });
+    if (TR.hist.length > 12) TR.hist.length = 12;
+    trSave(); trPaintHist();
+  }
+  function trReplay(i) {
+    var h = TR.hist[i];
+    if (!h) return;
+    if (h.dir === 'out') trSpeak(h.out, trLang(h.lang).bcp);
+    else trSpeak(h.out, 'ko-KR');
+  }
+
+  /* 음성 인식 — 한 번 누르고 한 턴씩. 말이 끝나면 저절로 멈춰 번역한다. */
+  function trFinishRec(manual) {
+    var said = String(TR.said || '').trim();
+    var mode = TR.mode;
+    TR.recOn = false;
+    if (TR.rec) {
+      try { TR.rec.onend = null; TR.rec.onerror = null; TR.rec.onresult = null; TR.rec.stop(); }
+      catch (e) { try { TR.rec.abort(); } catch (e2) {} }
+    }
+    TR.rec = null;
+    trPaintMic();
+    if (said) { if (mode === 'mine') trSayMine(said); else trSayTheirs(said); }
+    else if (manual) toast('아직 들은 말이 없어요. 다시 눌러 말해 주세요', 2400);
+  }
+  function trCancelRec() {
+    TR.recOn = false; TR.said = '';
+    if (TR.rec) {
+      try { TR.rec.onend = null; TR.rec.onerror = null; TR.rec.onresult = null; TR.rec.stop(); }
+      catch (e) { try { TR.rec.abort(); } catch (e2) {} }
+    }
+    TR.rec = null;
+    trPaintMic();
+  }
+  function trRec(mode) {
+    if (TR.recOn && TR.mode === mode) { trFinishRec(true); return; }   // 같은 버튼을 다시 누르면 지금까지 들은 말로 마무리
+    var C = srCtor();
+    if (!C) { toast('이 브라우저는 음성 인식을 지원하지 않아요. 크롬 앱에서 열어 주세요', 3600); return; }
+    if (VOICE.on) vStop(true);        // 메모 받아쓰기와 마이크를 동시에 쓰지 않는다
+    trCancelRec();
+    var L = trLang();
+    var rec = new C();
+    rec.lang = mode === 'mine' ? 'ko-KR' : L.bcp;
+    rec.continuous = false;
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+    TR.rec = rec; TR.recOn = true; TR.mode = mode; TR.said = '';
+    if (mode === 'mine') { TR.mine.src = ''; TR.mine.out = ''; trPaintMine(); }
+    else { TR.theirs.src = ''; TR.theirs.out = ''; trPaintTheirs(); }
+    trPaintMic();
+    rec.onresult = function (e) {
+      var fin = '', itr = '';
+      for (var i = 0; i < e.results.length; i++) {
+        var r = e.results[i];
+        var txt = (r && r[0] && r[0].transcript) ? r[0].transcript : '';
+        if (r.isFinal) fin = vJoin(fin, txt); else itr = vJoin(itr, txt);
+      }
+      TR.said = vJoin(fin, itr);
+      if (mode === 'mine') { TR.mine.src = TR.said; trPaintMine(); }
+      else { TR.theirs.src = TR.said; TR.theirs.lang = L.c; trPaintTheirs(); }
+    };
+    rec.onerror = function (e) {
+      var err = (e && e.error) || '';
+      if (err === 'aborted') return;
+      var msg = '음성 인식을 시작하지 못했어요';
+      if (err === 'no-speech') {
+        TR.recOn = false; TR.rec = null; trPaintMic();
+        toast('목소리가 안 들렸어요. 마이크를 다시 눌러 주세요', 2600);
+        return;
+      }
+      if (err === 'not-allowed' || err === 'service-not-allowed') msg = '마이크 권한이 꺼져 있어요. 크롬 주소창 옆 자물쇠 → 마이크 “허용”으로 바꿔 주세요';
+      else if (err === 'audio-capture') msg = '마이크를 찾을 수 없어요. 다른 앱이 마이크를 쓰고 있지 않은지 확인해 주세요';
+      else if (err === 'network') msg = '음성 인식 서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요';
+      trCancelRec();
+      toast(msg, 4400);
+    };
+    rec.onend = function () {
+      if (!TR.recOn) return;
+      trFinishRec(false);
+    };
+    try { rec.start(); } catch (e) {
+      trCancelRec();
+      toast('음성 인식을 시작하지 못했어요', 3000);
+    }
+  }
+
+  /* 열기 · 메모 연동 */
+  function openTr(text) {
+    openSheet('tr');                 // 안에서 trRender()가 그린다
+    if (text && String(text).trim()) {
+      setTimeout(function () { trSayMine(String(text).trim()); }, 80);   // 열자마자 번역 + 스피커
+    }
+  }
+  function trTextGo() {
+    var el = $('#trText');
+    var v = el ? String(el.value || '').trim() : '';
+    if (!v) {
+      toast('번역할 말을 먼저 적어 주세요', 2000);
+      if (el) { try { el.focus(); } catch (e) {} }
+      return;
+    }
+    if (el) el.value = '';
+    trSayMine(v);
+  }
+  function trMemoList() {
+    var box = $('#trMemos');
+    if (!box) return;
+    if (!box.hidden) { box.hidden = true; box.innerHTML = ''; return; }
+    var store = loadTasks();
+    var memos = (store.memos || []).filter(function (m) { return String(m.text || '').trim(); }).slice(0, 8);
+    var draftEl = $('#memo');
+    var draft = draftEl ? String(draftEl.value || '').trim() : '';
+    var h = [];
+    if (draft) h.push('<button type="button" class="tr-memo" data-trmemo="' + esc(draft) + '">' + esc(draft) + '</button>');
+    memos.forEach(function (m) {
+      h.push('<button type="button" class="tr-memo" data-trmemo="' + esc(m.text) + '">' + esc(m.text) + '</button>');
+    });
+    box.innerHTML = h.length ? h.join('') : '<div class="empty">저장된 메모가 없어요.<br>메모를 적어 두면 여기서 골라 통역해요.</div>';
+    box.hidden = false;
+  }
+  function trPick(code) {
+    if (!code || trLang(code).c !== code || TR.partner === code) return;
+    TR.partner = code;
+    trSave();
+    trChipsPaint(); trLabels(); trPaintMic();
+    if (TR.mine.src) trSayMine(TR.mine.src);   // 이미 옮긴 말은 새 언어로 다시 옮겨 바로 들려준다
+    else trPaintMine();
+  }
+  function trSpeedSet(v) {
+    TR.speed = Number(v) === 0.8 ? 0.8 : 1;
+    trSave(); trLabels();
+    toast(TR.speed === 0.8 ? '천천히(0.8배)로 읽어요' : '보통 속도로 읽어요', 1600);
+  }
+
   /* ── 피클 앱 열기 ──────────────────────────── */
   // 'pickle://' 스킴으로 피클 앱을 바로 연다. 열리지 않으면 가벼운 안내만 남긴다.
   var PICKLE_SCHEME = 'pickle://';
@@ -2461,6 +2869,14 @@
 
     if (t.closest('#memoClear')) { clearMemo(); return; }
 
+    // 2026-12-01: 메모 적기 칸의 글을 통역해 들려주기 (칸이 비어 있으면 통역기만 연다)
+    if (t.closest('#memoTrBtn')) {
+      var mtx = $('#memo') ? String($('#memo').value || '') : '';
+      closeSheet('tasks');
+      openTr(mtx);
+      return;
+    }
+
     // 음성 받아쓰기(마이크)
     if (t.closest('#voiceStop')) { vStop(true); return; }
     if (t.closest('#memoMic')) { vStart('memo'); return; }
@@ -2568,9 +2984,54 @@
         // blur 저장으로 목록이 새로 그려졌을 수 있으니 id로 다시 찾아 토글한다
         var row = document.querySelector('#memoList .memo-item[data-mid="' + (act.dataset.mid || '') + '"]') || act;
         if (document.body.contains(row)) row.classList.toggle('open');   // 한 줄 → 전체 펼치기
+      } else if (a === 'memo-tr') {
+        // 2026-12-01: 메모 한 줄의 🗣️ — 선택한 상대 언어로 번역해 스피커로 바로 읽어 준다
+        var mtext = '';
+        if (id === 'draft') {
+          var mf = $('#memo');
+          mtext = mf ? String(mf.value || '') : '';
+        } else {
+          var mm = (store.memos || []).filter(function (m) { return m.id === id; })[0];
+          mtext = mm ? String(mm.text || '') : '';
+        }
+        if (!String(mtext).trim()) { toast('통역할 메모가 비어 있어요', 2000); return; }
+        closeSheet('tasks');
+        openTr(mtext);
       }
       return;
     }
+  });
+
+  /* 🗣️ 통역기 조작 (2026-12-01) — 위 기본 클릭 처리와 겹치지 않는 요소만 받는다 */
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (t.closest('#drTr')) { closeSheet('drawer'); openTr(''); return; }
+    var chip = t.closest('[data-trlang]');
+    if (chip) { trPick(chip.getAttribute('data-trlang')); return; }
+    var spd = t.closest('[data-trspeed]');
+    if (spd) { trSpeedSet(spd.getAttribute('data-trspeed')); return; }
+    if (t.closest('#trMineMic')) { trRec('mine'); return; }
+    if (t.closest('#trTheirsMic')) { trRec('theirs'); return; }
+    if (t.closest('#trMineAgain')) { trSpeak(TR.mine.out, trLang(TR.partner).bcp); return; }
+    if (t.closest('#trTheirsAgain')) { trSpeak(TR.theirs.out, 'ko-KR'); return; }
+    if (t.closest('#trGo')) { trTextGo(); return; }
+    if (t.closest('#trMemoPick')) { trMemoList(); return; }
+    var mi = t.closest('[data-trmemo]');
+    if (mi) {
+      var mv = mi.getAttribute('data-trmemo') || '';
+      var mb = $('#trMemos');
+      if (mb) { mb.hidden = true; mb.innerHTML = ''; }
+      var tx = $('#trText'); if (tx) tx.value = '';
+      trSayMine(mv);
+      return;
+    }
+    if (t.closest('#trHistClear')) {
+      if (!TR.hist.length) { toast('지울 통역 기록이 없어요', 1600); return; }
+      TR.hist = []; trSave(); trPaintHist(); toast('통역 기록을 지웠어요');
+      return;
+    }
+    var rb = t.closest('[data-trplay]');
+    if (rb) { trReplay(Number(rb.getAttribute('data-trplay'))); return; }
   });
 
   document.addEventListener('keydown', function (e) {
@@ -2586,7 +3047,11 @@
         if (e.shiftKey) return;
         e.preventDefault(); addTask();
       }
-      else if (e.target.id === 'editInput') { e.preventDefault(); var b = $('[data-act="edit-ok"]'); if (b) b.click(); }
+      if (e.target.id === 'editInput') { e.preventDefault(); var b = $('[data-act="edit-ok"]'); if (b) b.click(); }
+      else if (e.target.id === 'trText') {
+        if (e.isComposing || e.keyCode === 229) return;
+        e.preventDefault(); trTextGo();
+      }
     }
   });
 
@@ -2674,7 +3139,13 @@
     gpsRefresh: gpsRefreshQuiet,
     weatherState: function () { return { key: WX.key, name: WX.name, temp: WX.temp, src: WX.src, loadKey: WX.loadKey }; },
     weatherUrl: function () { return wxUrl(wxPlaceNow()); },
-    refreshWeather: function () { return fetchWeather(); }
+    refreshWeather: function () { return fetchWeather(); },
+    tr: {
+      translate: trTranslate,
+      speak: trSpeak,
+      state: function () { return { partner: TR.partner, speed: TR.speed, mine: TR.mine, theirs: TR.theirs, hist: TR.hist.length }; },
+      say: trSayMine
+    }
   };
   setInterval(renderSession, 60000);
 
