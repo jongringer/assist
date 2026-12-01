@@ -1260,9 +1260,8 @@ body.voice-on .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
 .leaflet-tile-pane{filter:grayscale(1) brightness(1.1) contrast(.84) sepia(.08)}   /* 배경은 은은한 회색·아이보리로 */
 .map-legend .lg{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .map-legend .lg i{width:10px;height:10px;border-radius:4px;display:block;border:1px solid transparent}
-.map-legend .lg.hq i{background:#F3ECE0;border-color:#D6C7B2}
-.map-legend .lg.tr i{background:#FFFDF9;border-color:#C9BFAE;position:relative}
-.map-legend .lg.tr i::after{content:'';position:absolute;inset:2px;border-radius:2px;background:#223A5E}
+.map-legend .lg.tr i{background:#1D4ED8;border-color:#1D4ED8}
+.map-legend .lg.hq i{background:#EFE6D5;border-color:#C9B79A}
 .map-legend .lg.dl i{background:#FBE3BC;border-color:#E6C382}
 .map-legend .lg.hm i{background:#F6DFC0;border-color:#CB9F52}
 .map-legend .sp{flex:1}
@@ -1323,40 +1322,44 @@ body.voice-on .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
   filter:drop-shadow(0 3px 6px rgba(70,62,45,.20));
 }
 .apin-n{
-  display:none;align-self:center;max-width:152px;margin-bottom:3px;padding:2px 7px;border-radius:8px;
-  background:rgba(255,253,249,.97);border:1px solid #E2D8C3;color:#3E3A33;
+  display:block;align-self:center;max-width:126px;margin-bottom:3px;padding:2px 7px;border-radius:8px;
+  background:#FFFFFF;border:1px solid #9DBEF5;color:#111827;
   font-size:10px;font-weight:800;letter-spacing:-0.3px;line-height:1.35;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  box-shadow:0 2px 7px rgba(15,23,42,.30);
 }
 .map-detail .apin-n,.apin.focus .apin-n{display:block}
 .apin-body{
   position:relative;display:flex;flex-direction:column;overflow:hidden;
-  border-radius:9px;border:1px solid #DCD3C1;background:#FFFDF9;
+  border-radius:9px;border:1px solid #A9BDE2;background:#FFFDF9;
+  box-shadow:0 3px 9px rgba(15,23,42,.26);
 }
 .apin-p{
-  background:#F8F3E8;color:#8A7C60;border-bottom:1px solid #EDE3D2;
-  font-size:8.5px;font-weight:800;letter-spacing:-0.3px;line-height:1;
+  background:#F4EEE0;color:#111827;border-bottom:1px solid #E4D9C4;
+  font-size:9px;font-weight:800;letter-spacing:-0.3px;line-height:1;
   padding:3px 0 2px;text-align:center;white-space:nowrap;overflow:hidden;
 }
 .apin-tr{
-  background:#FFFDF9;color:#223A5E;border-bottom:1px solid #F0E8D8;
+  background:#1D4ED8;color:#FFFFFF;border-bottom:1px solid rgba(255,255,255,.22);
   font-size:11px;font-weight:800;letter-spacing:-0.5px;line-height:1.2;
-  font-variant-numeric:tabular-nums;white-space:nowrap;text-align:center;padding:2px 0;
+  font-variant-numeric:tabular-nums;white-space:nowrap;text-align:center;padding:2.5px 0;
 }
 .apin-tr i,.apin-hq i{font-style:normal;font-size:7.5px;font-weight:800;color:#B3A992;margin-right:2px;letter-spacing:0}
+.apin-tr i{color:rgba(255,255,255,.85)}
 .apin-hq{
-  background:#F7F1E3;color:#5A4A2E;
-  font-size:10.5px;font-weight:800;letter-spacing:-0.5px;line-height:1.2;
-  font-variant-numeric:tabular-nums;white-space:nowrap;text-align:center;padding:2px 0 3px;
+  background:#EFE6D5;color:#1F1A14;
+  font-size:11px;font-weight:800;letter-spacing:-0.5px;line-height:1.2;
+  font-variant-numeric:tabular-nums;white-space:nowrap;text-align:center;padding:2.5px 0 3.5px;
 }
+.apin-hq i{color:#7C6A4C}
 .apin-tail{
-  align-self:center;width:9px;height:9px;margin-top:-5px;background:#F7F1E3;
-  border-right:1px solid #DCD3C1;border-bottom:1px solid #DCD3C1;
+  align-self:center;width:9px;height:9px;margin-top:-5px;background:#EFE6D5;
+  border-right:1px solid #C9BCA4;border-bottom:1px solid #C9BCA4;
   transform:rotate(45deg);border-bottom-right-radius:2px;
 }
-.apin.home .apin-body{border-color:#8E7A50;box-shadow:0 0 0 1.5px rgba(142,122,80,.28)}
-.apin.home .apin-n{font-weight:800;color:#3E3A33}
-.apin.home .apin-tail{border-right-color:#8E7A50;border-bottom-color:#8E7A50}
+.apin.home .apin-body{border-color:#B8892F;box-shadow:0 0 0 2px rgba(197,150,45,.42),0 3px 10px rgba(15,23,42,.30)}
+.apin.home .apin-n{border-color:#D9B45C;background:#FFF8E7;font-weight:800;color:#111827}
+.apin.home .apin-tail{border-right-color:#B8892F;border-bottom-color:#B8892F}
 .apin-dl{
   position:absolute;right:-3px;top:-7px;font-style:normal;z-index:2;
   background:#E8A33C;color:#fff;font-size:7.5px;font-weight:800;letter-spacing:-0.2px;
@@ -1365,7 +1368,7 @@ body.voice-on .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
 .apin.focus{z-index:600 !important}
 .apin.focus .apin-body{border-color:#3E3A33;box-shadow:0 0 0 2px rgba(62,58,51,.22),0 5px 12px rgba(62,58,51,.20)}
 .apin.focus .apin-tail{border-right-color:#3E3A33;border-bottom-color:#3E3A33}
-.apin.focus .apin-n{border-color:#DCD3C1;background:#FFFDF9;color:#3E3A33}
+.apin.focus .apin-n{border-color:#111827;background:#FFFFFF;color:#111827}
 .apin.focus .apin-tr{font-size:12px;padding:3px 0}
 .apin.focus .apin-hq{font-size:13px;padding:3px 0 4px}
 
@@ -1376,8 +1379,8 @@ body.voice-on .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
   background:rgba(255,253,249,.98);
   box-shadow:0 3px 9px rgba(92,76,48,.18);
 }
-.acl b{font-size:13px;font-weight:800;line-height:1;letter-spacing:-0.5px;font-variant-numeric:tabular-nums}
-.acl span{font-size:8px;font-weight:800;line-height:1;margin-top:2px;color:#8A7443;letter-spacing:-0.3px;
+.acl b{font-size:13px;font-weight:800;line-height:1;letter-spacing:-0.5px;font-variant-numeric:tabular-nums;color:#0F172A}
+.acl span{font-size:8px;font-weight:800;line-height:1;margin-top:2px;color:#3F4A5C;letter-spacing:-0.3px;
   max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}
 .acl.hasdeal{border-color:#C9BFAE;background:#FFFDF9}
 
@@ -1442,21 +1445,24 @@ body.voice-on .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
   max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gbub .pc{font-size:11.5px;font-weight:800;letter-spacing:-0.4px;line-height:1.15;font-variant-numeric:tabular-nums}
 .gbub .n{font-size:7.5px;font-weight:800;color:#B0A794;line-height:1}
-.gbub.up .pc{color:#C4593F}
-.gbub.down .pc{color:#3A6BA8}
+.gbub.up .pc{color:#DC2626}
+.gbub.down .pc{color:#2563EB}
 .gbub.flat .pc{color:#8B8474}
+.gbub.up{border-color:#F1C4B8;background:rgba(255,251,250,.98)}
+.gbub.down{border-color:#BFD3F5;background:rgba(250,252,255,.98)}
 
 /* ── 일반 아파트 (관심 단지 아님) — 차분한 톤 ────────── */
 .ppin-wrap{background:none;border:0}
 .ppin-wrap i{
-  display:block;width:9px;height:9px;border-radius:50%;
-  background:#9AA6A8;border:2px solid #FFFDF9;transform:translate(-50%,-50%);
-  box-shadow:0 1px 4px rgba(60,60,55,.24);
+  display:block;width:11px;height:11px;border-radius:50%;
+  background:#1E293B;border:2px solid #FFFDF9;transform:translate(-50%,-50%);
+  box-shadow:0 1px 5px rgba(15,23,42,.50);
 }
 .ppin-wrap span{
-  position:absolute;left:50%;top:5px;transform:translateX(-50%);display:none;
-  white-space:nowrap;font-size:9px;font-weight:800;letter-spacing:-0.3px;color:#6B7375;
-  background:rgba(255,253,249,.94);border:1px solid #E3DED2;border-radius:6px;padding:1px 4px;
+  position:absolute;left:50%;top:6px;transform:translateX(-50%);display:none;
+  white-space:nowrap;font-size:10px;font-weight:800;letter-spacing:-0.3px;color:#111827;
+  background:rgba(255,253,249,.97);border:1px solid #C7D2E4;border-radius:6px;padding:1px 5px;
+  box-shadow:0 1px 5px rgba(15,23,42,.22);
 }
 .map-detail .ppin-wrap span{display:block}
 .pcl{

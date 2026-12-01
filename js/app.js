@@ -4796,7 +4796,7 @@
       if (p1 !== p2) return p1 - p2;
       return (m2.__apt.hh || 0) - (m1.__apt.hh || 0);
     });
-    var minGap = zoom >= 16 ? 92 : zoom >= 15 ? 104 : zoom >= 14 ? 112 : 120;
+    var minGap = zoom >= 16 ? 100 : zoom >= 15 ? 112 : zoom >= 14 ? 124 : 132;   // 단지명 배지까지 겹치지 않게
     var cap = zoom >= 16 ? 18 : zoom >= 15 ? 16 : 14;
     var placed = [], show = [], hide = [];
     for (var i = 0; i < list.length; i++) {
