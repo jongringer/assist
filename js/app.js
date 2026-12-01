@@ -266,7 +266,7 @@
   }
   /* ── 메모 목록(내 메모) ───────────────────
      2026-11-30 사용자 요청: "메모 저장되면 위에 메모 한줄 생기고 x 버튼 끝에 있어야하지않나?"
-     · 저장된 메모는 시트 위쪽 '내 메모'에 한 줄씩 쌓이고, 각 줄 끝 ✕로 하나씩 지운다.
+     · 저장된 메모는 시트 맨 아래 '메모 적기' 칸 바로 위 '내 메모'에 한 줄씩 쌓이고, 각 줄 끝 ✕로 하나씩 지운다.
      · 메모 칸에 쓰고 있는 글은 '입력 중' 줄로 바로 위에 미리 비친다. */
   function memoWhen(m) {
     if (!m.createdAt) return '';
@@ -1725,11 +1725,15 @@
     var store = loadTasks();
     var autos = autoTasks();
     var autoDone = loadAutoDone();
-    var box = [];
-    box.push('<div class="tg"><h4>오늘 · 다가오는 일정</h4><span class="cnt">근무표·일정 자동</span><span class="sp"></span></div>');
+    /* 2026-12-01 사용자 요청: "저장된 메모와 내할일 위치가 바뀌었어. 저장된 메모는 맨아래 메모 입력란 바로 위에 노출되게 서로 위치 바꿔줘"
+       → 순서: 할 일 입력란 · 내 할 일 · 오늘·다가오는 일정 · 내 메모(index.html에서 아래로 옮김) · 메모 적기 */
+    var autoBox = [];                                // 오늘·다가오는 일정(근무표·일정 자동)
+    var mineBox = [];                                // 내 할 일(직접 적은 체크리스트)
+
+    autoBox.push('<div class="tg"><h4>오늘 · 다가오는 일정</h4><span class="cnt">근무표·일정 자동</span><span class="sp"></span></div>');
     autos.forEach(function (a) {
       var done = a.kind === 'shift' ? !!autoDone[a.id] : false;
-      box.push(
+      autoBox.push(
         '<div class="task' + (done ? ' done' : '') + '" data-auto="' + esc(a.id) + '">' +
           '<button class="ck" data-act="tgl-auto" data-id="' + esc(a.id) + '" aria-label="체크">' +
             '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></button>' +
@@ -1739,13 +1743,13 @@
     });
 
     var mine = store.items;
-    box.push('<div class="tg"><h4>내 할 일</h4><span class="cnt">' + mine.filter(function (t) { return !t.done; }).length + '개 남음</span><span class="sp"></span></div>');
+    mineBox.push('<div class="tg"><h4>내 할 일</h4><span class="cnt">' + mine.filter(function (t) { return !t.done; }).length + '개 남음</span><span class="sp"></span></div>');
     if (!mine.length) {
-      box.push('<div class="empty">아직 적어 둔 할 일이 없어요.<br>위에 한 줄 적으면 바로 저장됩니다.</div>');
+      mineBox.push('<div class="empty">아직 적어 둔 할 일이 없어요.<br>위에 한 줄 적으면 바로 저장됩니다.</div>');
     }
     mine.forEach(function (t) {
       if (editingId === t.id) {
-        box.push(
+        mineBox.push(
           '<div class="task" data-id="' + esc(t.id) + '"><div class="body">' +
             '<div class="task-edit">' +
               '<input type="text" id="editInput" value="' + esc(t.text) + '">' +
@@ -1754,7 +1758,7 @@
             '</div></div></div>');
         return;
       }
-      box.push(
+      mineBox.push(
         '<div class="task' + (t.done ? ' done' : '') + '" data-id="' + esc(t.id) + '">' +
           '<button class="ck" data-act="tgl" data-id="' + esc(t.id) + '" aria-label="체크">' +
             '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></button>' +
@@ -1767,10 +1771,10 @@
         '</div>');
     });
 
-    $('#taskList').innerHTML = box.join('');
+    $('#taskList').innerHTML = mineBox.concat(autoBox).join('');
     var memo = $('#memo');
     if (memo && !memoEditing && !memoDirty) memo.value = store.memo || '';
-    renderMemos();                                   // 위쪽 '내 메모' 목록(입력 중 줄 포함)
+    renderMemos();                                   // '메모 적기' 칸 바로 위 '내 메모' 목록(입력 중 줄 포함)
     $('#tasksSub').textContent = '자동 저장 · 노트 형식';
     var d = new Date();
     $('#memoState').textContent = store.updatedAt ? '방금 전 저장' : '자동 저장';
