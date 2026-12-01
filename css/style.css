@@ -1322,7 +1322,7 @@ body.voice-on .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
   filter:drop-shadow(0 3px 6px rgba(70,62,45,.20));
 }
 .apin-n{
-  display:block;align-self:center;max-width:126px;margin-bottom:3px;padding:2px 7px;border-radius:8px;
+  display:block;align-self:center;max-width:140px;margin-bottom:3px;padding:2px 7px;border-radius:8px;
   background:#FFFFFF;border:1px solid #9DBEF5;color:#111827;
   font-size:10px;font-weight:800;letter-spacing:-0.3px;line-height:1.35;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;

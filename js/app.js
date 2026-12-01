@@ -4775,13 +4775,37 @@
       aptMapBubbles(mode);
     }
     aptMapLegend(mode);
+    setTimeout(aptMapFitLabels, 60);
+  }
+
+  /* ── 단지명 배지가 지도 가장자리에서 잘리지 않게 좌우로 밀어 넣는다 ── */
+  function aptMapFitLabels() {
+    if (!MAP.map) return;
+    var box = MAP.map.getContainer().getBoundingClientRect();
+    var ctrl = box && document.querySelector('.map-ctrl') ? document.querySelector('.map-ctrl').getBoundingClientRect() : null;
+    var kr = document.getElementById('mapKr') ? document.getElementById('mapKr').getBoundingClientRect() : null;
+    var pad = 6, els = document.querySelectorAll('#aptMapEl .apin-n');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      el.style.transform = '';
+      var r = el.getBoundingClientRect();
+      if (!r.width) continue;
+      var leftLimit = box.left + pad, rightLimit = box.right - pad;
+      /* 확대·축소 버튼, 전국 보기 버튼과 겹치면 그 옆까지만 */
+      if (ctrl && r.top < ctrl.bottom + 4 && r.bottom > ctrl.top - 4) rightLimit = Math.min(rightLimit, ctrl.left - 6);
+      if (kr && r.top < kr.bottom + 4 && r.bottom > kr.top - 4) leftLimit = Math.max(leftLimit, kr.right + 6);
+      var dx = 0;
+      if (r.left < leftLimit) dx = leftLimit - r.left;
+      else if (r.right > rightLimit) dx = rightLimit - r.right;
+      if (dx) el.style.transform = 'translateX(' + Math.round(dx) + 'px)';
+    }
   }
 
   /* 관심 단지 핀 — 화면에 보이면서 서로 겹치지 않는 것만 올린다(겹침 방지 + 뷰포트 컬링)
      · 거주(★)·급매·세대수 큰 단지를 먼저 놓고, 일정 간격(px) 안에 이미 놓인 핀이 있으면 건너뛴다 */
   function aptMapCull() {
     if (!MAP.map || !MAP.cluster) return;
-    var b = MAP.map.getBounds().pad(0.12);
+    var b = MAP.map.getBounds().pad(0.02);   // 화면 밖 핀이 반쯤 잘려 보이지 않게
     var zoom = MAP.map.getZoom();
     var list = [];
     Object.keys(MAP.all).forEach(function (id) {
@@ -5144,11 +5168,11 @@
       var g = vis.filter(function (a) { return a.gu === APT.gu; });
       if (g.length) {
         map.fitBounds(L.latLngBounds(g.map(function (a) { return [a.lat, a.lng]; })),
-          { padding: [46, 46], maxZoom: 14, animate: false });
+          { paddingTopLeft: [58, 58], paddingBottomRight: [58, 96], maxZoom: 14, animate: false });
       } else aptMapKorea();
     } else if (vis.length) {
       map.fitBounds(L.latLngBounds(vis.map(function (a) { return [a.lat, a.lng]; })),
-        { padding: [38, 38], maxZoom: 11, animate: false });
+        { paddingTopLeft: [48, 48], paddingBottomRight: [48, 84], maxZoom: 11, animate: false });
     } else aptMapKorea();
     aptMapTier();
   }
