@@ -5077,7 +5077,7 @@
       id: 'sch-ico', type: 'symbol', source: 'schools', minzoom: 14.0,
       layout: {
         'icon-image': 'sch-cap', 'icon-anchor': 'bottom', 'icon-offset': [0, -1],
-        'icon-size': ['interpolate', ['linear'], ['zoom'], 13.8, 0.44, 16, 0.56, 18, 0.66],
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 13.6, 0.42, 16, 0.56, 18, 0.66],
         'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-padding': 2
       }
     });
@@ -5085,7 +5085,7 @@
       id: 'sch-name', type: 'symbol', source: 'schools', minzoom: 14.0,
       layout: {
         'text-field': ['get', 'n'], 'text-font': ['Noto Sans Regular'],
-        'text-size': ['interpolate', ['linear'], ['zoom'], 13.8, 9.5, 16, 11, 18, 12],
+        'text-size': ['interpolate', ['linear'], ['zoom'], 13.6, 9.5, 16, 11, 18, 12],
         'text-offset': [0, 0.15], 'text-anchor': 'top', 'text-max-width': 7, 'text-padding': 3,
         'text-allow-overlap': false
       },
@@ -5165,7 +5165,7 @@
       var o = MAP.all[id];
       if (MAP.solo && MAP.solo.id === id) return;
       var pt = map.project([o.a.lng, o.a.lat]);
-      if (pt.x < -64 || pt.y < -82 || pt.x > box.width + 64 || pt.y > box.height + 26) return;
+      if (pt.x < 58 || pt.y < 92 || pt.x > box.width - 66 || pt.y > box.height - 26) return;
       o.pt = pt;
       list.push(o);
     });
@@ -5243,6 +5243,9 @@
         var need = (hit.r + sz) * 0.46 - hit.d + 3;
         pt = { x: pt.x + hit.dx / len * need, y: pt.y + hit.dy / len * need };
       }
+      var bw = MAP.map.getContainer().clientWidth, bh = MAP.map.getContainer().clientHeight;
+      pt = { x: Math.max(sz / 2 + 8, Math.min(bw - sz / 2 - 8, pt.x)),
+             y: Math.max(sz / 2 + 10, Math.min(bh - sz / 2 - 30, pt.y)) };
       placed.push({ pt: pt, r: sz });
       var ll = MAP.map.unproject([pt.x, pt.y]);
       var cls = aptPctCls(pct);
