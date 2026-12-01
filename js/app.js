@@ -1231,7 +1231,7 @@
              짧으면 2초 정지 뒤 약 4.6초 보여 주고 다음으로 넘어간다.
      · 좌우 흐린 디졸브(mask) 없이 overflow:hidden 경계에서 글자가 딱 끊긴다.
      · 칸 순서는 종합 · 근무 · 날씨 · 브리핑 — 속보 칸이 맨 오른쪽 끝(넓은 칸)이다. */
-  var NW = { i: 0, timer: null, el: null, running: false, hold: 2000, slide: 420 };
+  var NW = { i: 0, timer: null, el: null, running: false, hold: 2000, slide: 420, raf: 0 };
   function newsList() {
     var arr = (KBS.items && KBS.items.length) ? KBS.items : ((data && data.kbsNews) || []);
     var out = [];
@@ -1245,11 +1245,29 @@
   function nwAt(ms, fn) { clearTimeout(NW.timer); NW.timer = setTimeout(fn, ms); }
   function nwBox() { return NW.el && document.body.contains(NW.el) ? NW.el : null; }
   function nwTx() { return NW.el ? NW.el.querySelector('.nw-tx') : null; }
+  /* 움직임은 CSS transition 대신 rAF로 직접 그린다.
+     #status는 30초마다(실시간 갱신 때도) 다시 그려져 이 노드를 새 칸으로 옮기는데,
+     옮길 때 CSS transition은 끊겨 끝자리로 건너뛰어 버린다. rAF는 그대로 이어진다. */
+  function nwStopAnim() { if (NW.raf) { cancelAnimationFrame(NW.raf); NW.raf = 0; } }
+  function nwMove(from, to, dur, cb) {
+    nwStopAnim();
+    var tx = nwTx();
+    if (!tx) { if (cb) cb(); return; }
+    var t0 = performance.now();
+    (function step() {
+      var k = Math.min(1, (performance.now() - t0) / dur);
+      tx.style.transition = 'none';
+      tx.style.transform = 'translateX(' + (from + (to - from) * k).toFixed(2) + 'px)';
+      if (k < 1) NW.raf = requestAnimationFrame(step);
+      else { NW.raf = 0; if (cb) cb(); }
+    })();
+  }
   function nwSetText(t) {
     var tx = nwTx();
     if (!tx) return;
     var list = newsList();
     if (NW.i >= list.length) NW.i = 0;
+    nwStopAnim();
     tx.style.transition = 'none';
     tx.style.transform = 'translateX(0)';
     tx.textContent = t;
@@ -1290,11 +1308,11 @@
     if (over > 3) {
       box.classList.remove('ctr');
       var dur = Math.max(2200, Math.round(over / 30 * 1000));   // 초당 30px로 천천히
-      tx.style.transition = 'transform ' + dur + 'ms linear';
-      tx.style.transform = 'translateX(-' + (over + 3) + 'px)';
+      nwMove(0, -(over + 3), dur);
       nwAt(dur + 800, nwEnter);                                 // 끝에서 잠깐 멈췄다가 다음 속보
     } else {
       box.classList.add('ctr');
+      nwStopAnim();
       tx.style.transition = 'none';
       tx.style.transform = 'translateX(0)';
       nwAt(4600, nwEnter);
@@ -1307,12 +1325,12 @@
     if (!box || !tx || list.length < 2) { nwAt(1600, nwScroll); return; }
     NW.i = (NW.i + 1) % list.length;
     var w = box.clientWidth || 120;
+    nwStopAnim();
     tx.style.transition = 'none';
     tx.style.transform = 'translateX(' + w + 'px)';            // 칸 오른쪽 밖에 세워 두고
     tx.textContent = list[NW.i];
-    void tx.offsetWidth;                                        // 위치를 먼저 그린 뒤
-    tx.style.transition = 'transform ' + NW.slide + 'ms cubic-bezier(.22,.78,.28,1)';
-    tx.style.transform = 'translateX(0)';                       // 왼쪽 시작 문구로 밀고 들어온다
+    void tx.offsetWidth;
+    nwMove(w, 0, NW.slide);                                     // 왼쪽 시작 문구로 밀고 들어온다
     nwAt(NW.slide + 40 + NW.hold, nwScroll);                    // 도착하고 2초 정지 뒤 스크롤
   }
 
