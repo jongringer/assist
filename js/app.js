@@ -5120,7 +5120,7 @@
 
   function aptMapMode(z) {
     if (z >= 13.2) return 'pin';
-    if (z >= 10.2) return 'gu';
+    if (z >= 9.8) return 'gu';
     return 'sido';
   }
 
@@ -5130,7 +5130,7 @@
     var el = $('#aptMapEl');
     if (el) el.classList.toggle('map-detail', z >= 15.6);
     var hint = $('#aptMapHint');
-    if (hint) hint.classList.toggle('on', z < 13.2 && z >= 10.2);
+    if (hint) hint.classList.toggle('on', z < 13.2 && z >= 9.8);
 
     var mode = aptMapMode(z);
     MAP.mode = mode;
