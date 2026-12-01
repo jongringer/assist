@@ -1208,7 +1208,7 @@ body.voice-on .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
 .apt-deal .row .r1{display:flex;align-items:baseline;gap:8px}
 .apt-deal .row .nm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
   font-size:12.5px;font-weight:800;color:#4A4436;letter-spacing:-0.4px}
-.apt-deal .row .nm i{font-style:normal;font-size:11px;font-weight:800;color:#8B7A57;white-space:nowrap;margin-left:2px}
+.apt-deal .row .nm i{display:inline;font-style:normal;font-size:11px;font-weight:800;color:#8B7A57;white-space:nowrap;margin-left:2px}
 .apt-deal .row .p{flex:none;white-space:nowrap;font-size:13.5px;font-weight:800;color:#A2651A;font-variant-numeric:tabular-nums}
 .apt-deal .row .r2{display:block;margin-top:2px;font-size:11px;font-weight:700;color:#9A8B6E;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-0.2px}
