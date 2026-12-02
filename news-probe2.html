@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>news probe2</title>
+<style>body{font:12px/1.5 monospace;padding:10px;white-space:pre-wrap}</style>
+</head><body>
+<h3>probe2</h3>
+<pre id="out">running…</pre>
+<script>
+var NAVER = 'https://news.naver.com/main/list.naver?mode=LSD&mid=sec';
+var DAUM  = 'https://news.daum.net/';
+var enc = encodeURIComponent;
+var CASES = [
+  ['jina_hdr_html', NAVER, {headers:{'x-return-format':'html'}}, 'html'],
+  ['jina_hdr_htmlD', DAUM, {headers:{'x-return-format':'html'}}, 'html'],
+  ['jina_resp_html', NAVER, {headers:{'x-respond-with':'html'}}, 'html'],
+  ['codetabs_slash', 'https://api.codetabs.com/v1/proxy/?quest=' + enc(NAVER), {}, 'html'],
+  ['cors_eu', 'https://cors.eu.org/' + NAVER, {}, 'html'],
+  ['cors_sh', 'https://proxy.cors.sh/' + NAVER, {}, 'html'],
+  ['isomorphic', 'https://cors.isomorphic-git.org/' + NAVER, {}, 'html'],
+  ['allolongs', 'https://api.allorigins.win/raw?url=' + enc(NAVER), {}, 'html'],
+  ['allolongD', 'https://api.allorigins.win/raw?url=' + enc(DAUM), {}, 'html'],
+  ['corsfix2', 'https://proxy.corsfix.com/?' + enc(NAVER), {headers:{'Origin':'https://jongringer.github.io'}}, 'html'],
+  ['whatever2', 'https://www.whateverorigin.org/get?url=' + enc(NAVER), {}, 'html']
+];
+var lines=[];function log(s){lines.push(s);document.getElementById('out').textContent=lines.join('\n');}
+function grab(u, opt, ms){
+  var ctl=new AbortController(); var to=setTimeout(function(){ctl.abort();},ms);
+  var t0=performance.now();
+  var o = Object.assign({signal:ctl.signal, redirect:'follow'}, opt||{});
+  return fetch(u,o).then(function(r){return r.text().then(function(t){return {st:r.status,len:t.length,ms:Math.round(performance.now()-t0),t:t};});})
+   .then(function(v){clearTimeout(to);return v;},function(e){clearTimeout(to);return {err:String(e&&e.message||e),ms:Math.round(performance.now()-t0)};});
+}
+(async function(){
+  for (var i=0;i<CASES.length;i++){
+    var name=CASES[i][0], u=CASES[i][1], opt=CASES[i][2];
+    var o = await grab(u,opt,45000);
+    if(o.err){ log(name.padEnd(16)+'ERR('+o.err.slice(0,50)+') '+o.ms+'ms'); continue; }
+    var navMark = o.t.indexOf('list_title')>=0 || o.t.indexOf('right_dailyList')>=0;
+    var daumMark = o.t.indexOf('item_newsheadline2')>=0;
+    var head = o.t.replace(/\s+/g,' ').slice(0,90);
+    log(name.padEnd(16)+o.st+'/'+o.len+'/'+(navMark?'NAVER_HIT':daumMark?'DAUM_HIT':'miss')+'/'+o.ms+'ms :: '+head);
+  }
+  log('DONE');
+})();
+</script>
+</body></html>
