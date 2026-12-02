@@ -1197,8 +1197,37 @@
       });
     }
     $('#ticker').innerHTML = pick.map(function (t) {
-      return '<div class="tk"><span>' + esc(t.k) + '</span><b class="' + pctClass(t.p) + '">' + pctText(t.p) + '</b></div>';
+      var kind = t.k === '코스피' ? 'kr' : (t.k === '나스닥' ? 'us' : 'btc');
+      var ss = tickerSession(kind);
+      return '<div class="tk"><span>' + esc(t.k) + '</span><b class="' + pctClass(t.p) + '">' + pctText(t.p) + '</b>' +
+        '<em class="tk-st tk-' + ss.key + '"><i class="tk-dot"></i>' + ss.label + '</em></div>';
     }).join('');
+  }
+
+  /* ── 지수 아래 장 상태 표기 (2026-12-03 사용자 지시) ─────────────
+     "지수 아래 코스피는 장전 / 나스닥은 장마감 / 비트코인은 실시간 이렇게 표기.
+      장 개시하면 장중으로 변경. 장중일 때 점멸 효과"
+       · 코스피(Asia/Seoul) : 평일 09:00~15:30 장중 · 00:00~08:59 장전 · 그 밖·주말 장마감
+       · 나스닥(America/New_York): 평일 09:30~16:00 장중 · 04:00~09:29 장전(프리마켓) · 그 밖·주말 장마감
+       · 비트코인 : 24시간 거래라 항상 실시간
+     서머타임은 Intl 시간대 계산이라 자동 반영되고, 네이버 장 상태(LIVE_KR)가 있으면 휴장·조기마감을 따른다. */
+  function tickerState(kind, t, liveSt, liveSeen) {
+    if (kind === 'btc') return { key: 'live', label: '실시간' };
+    if (!t || t.wd === 0 || t.wd === 6) return { key: 'closed', label: '장마감' };
+    var m = t.mins;
+    var isOpen = kind === 'kr' ? (m >= 540 && m <= 930) : (m >= 570 && m < 960);
+    var isPre = kind === 'kr' ? (m < 540) : (m >= 240 && m < 570);
+    var st = String(liveSt || '').toUpperCase();
+    var seenFresh = liveSeen && (Date.now() - liveSeen) < 15 * 60000;   // 15분 안에 받은 장 상태만 믿는다
+    if (seenFresh && st === 'OPEN') return { key: 'open', label: '장중' };
+    if (seenFresh && st === 'CLOSE' && isOpen) return { key: 'closed', label: '장마감' };  // 휴장일·조기마감
+    if (isOpen) return { key: 'open', label: '장중' };
+    if (isPre) return { key: 'pre', label: '장전' };
+    return { key: 'closed', label: '장마감' };
+  }
+  function tickerSession(kind) {
+    var t = kind === 'btc' ? null : tzParts(kind === 'kr' ? 'Asia/Seoul' : 'America/New_York');
+    return tickerState(kind, t, LIVE_KR.status, LIVE_KR.seen);
   }
 
   /* ── 장 상태 (KST 기준 자동 계산) ───────────── */
@@ -1347,6 +1376,7 @@
         LIVE[code] = { px: px, chg: chg, prev: (diff != null ? px - diff : null) };
         if (row.marketStatus) LIVE_KR.status = String(row.marketStatus);
         if (row.localTradedAt) LIVE_KR.at = row.localTradedAt;
+        LIVE_KR.seen = Date.now();          // 지수 아래 '장중/장마감' 판정이 오래된 상태를 믿지 않게
         n++;
       });
       if (!n) throw new Error('no naver rows');
@@ -7239,6 +7269,7 @@
   setInterval(function () { fetchWeather().catch(function () {}); gpsRefreshQuiet(); }, 300000);  // 5분마다 기온·위치 자동 갱신
   setInterval(function () {
     if (data) renderStatus();            // 종합(코스피↔나스닥)·근무 뱃지도 30초마다 갱신
+    if (data) renderTicker();            // 지수 아래 장전→장중(점멸)→장마감 표기도 30초마다
     paintWeatherBadge();
   }, 30000);                                                                  // 현재 시각·근무 경계 갱신
   document.addEventListener('visibilitychange', function () {
@@ -7259,6 +7290,13 @@
     drawerOrder: drOrderKeys,                  // 점검용 — 서랍에 저장된 차례
     memoRun: memoRun,
     marketMode: marketModeNow,
+    tickerState: tickerState,                  // 점검용 — 시각을 넣어 장 상태 판정을 시험한다 (2026-12-03)
+    tickerNow: function () {
+      return ['kr', 'us', 'btc'].map(function (k) {
+        var t = k === 'btc' ? null : tzParts(k === 'kr' ? 'Asia/Seoul' : 'America/New_York');
+        return { kind: k, parts: t, state: tickerSession(k) };
+      });
+    },
     weatherPlace: function () { return wxPlaceNow(); },
     weatherInstant: function () { return { place: wxInstantPlace(), url: wxUrl(wxInstantPlace()) }; },
     geoCache: wxCacheRead,
