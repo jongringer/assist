@@ -5819,6 +5819,7 @@
         aptMapBuild();
         aptMapTier();
         if (keep && MAP.all[keep]) { aptMapSolo(keep); }
+        if (PLAIN_CARD.p && !MAP.card) aptPlainPaint(false);   // 일반 단지 카드도 매매/전월세 표기를 바꿔 준다
         toast(tr === 'jeonse' ? '전월세(전세) 기준으로 보여요' : '매매 기준으로 보여요');
       }
       return;
