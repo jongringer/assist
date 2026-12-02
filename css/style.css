@@ -355,6 +355,16 @@ a.st{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .cal-cell.tone-etc i{background:#EFE9DC;color:#6C6455}
 /* '대근' 글자만 빨강 — 칸·뱃지·수정 시트 공통 (2026-12-02 #26207) */
 .dg{color:#DC2626;font-weight:900}
+/* 2026-12-02 #26237·#26249 사용자 지시: "일+대 가 아니라 일근대근 빨간색", "일근+야근" 그대로
+   → 대근이 든 날은 이름 전체를 빨간 글씨로(칸 바탕은 그대로), '+' 조합은 '일근' / '+야근' 두 줄로. */
+.cal-cell i.cl-1{font-size:9.5px}
+.cal-cell i.cl-4{font-size:8px;padding:1px 2px}
+.cal-cell i.cl-2{font-size:8.5px;padding:1px 2px;white-space:normal;word-break:keep-all;line-height:1.06;text-align:center}
+.cal-cell i.cl-2.cl-tiny{font-size:6.9px}
+.cal-cell.is-dg i{background:#F7F1E6}
+.cal-cell i.dgall{color:#DC2626;font-weight:900}
+.dgn{color:#DC2626;font-weight:900}
+.badge.has-dg{background:#F7F1E6}
 /* 2026-12-02 #26207 사용자 지시: "캘린더에 대근 글자만 빨간색으로. 다른거와 똑같이 날짜 전체에 빨간음영 넣지말고"
    → 대근이 든 날도 다른 근무일과 똑같은 칸 바탕(#FCF9F2)·같은 날짜 색을 쓰고, 라벨의 '대근' 글자만 빨갛게.
       라벨 칩 바탕은 '대근'을 뺀 근무 색(일근=파랑·야근=주황·조근=보라)을 그대로 따른다. */

@@ -168,14 +168,15 @@
     if (!base) return 'tone-ot';                       // '대근'만 있는 날
     return 'tone-etc';
   }
-  /* 이름 속 '대근'만 빨간 글자로 — 나머지 근무는 원래 색 그대로 (#26207) */
+  /* 2026-12-02 #26237 사용자 지시: "일+대 가 아니라 일근대근 빨간색"
+     → 대근이 든 근무는 이름 전체(일근대근)를 빨간 글씨로 쓴다. 뱃지 바탕은 과한 빨강 대신 연한 톤. */
   function shiftNameHtml(s) {
     var t = esc(String(s == null ? '' : s).trim() || '비번');
-    return t.replace(/대근/g, '<span class="dg">대근</span>');
+    return /대근/.test(t) ? '<span class="dgn">' + t + '</span>' : t;
   }
   function shiftBadge(shift) {
     var s = String(shift == null ? '' : shift).trim() || '비번';
-    return '<span class="badge ' + shiftTone(s) + '" title="' + esc(s) + '">' + shiftNameHtml(s) + '</span>';
+    return '<span class="badge ' + shiftTone(s) + (/대근/.test(s) ? ' has-dg' : '') + '" title="' + esc(s) + '">' + shiftNameHtml(s) + '</span>';
   }
   /* 달력 칸에 들어갈 짧은 이름 — 일근대근 → 일+대, 일근+야근대근 → 일+야+대 */
   var SHIFT_SHORT = {
@@ -183,10 +184,27 @@
     '일근대근': '일+대', '야근대근': '야+대', '조근대근': '조+대',
     '일근휴가': '일휴', '야근휴가': '야휴', '조근휴가': '조휴', '휴가': '휴', '휴무': '휴'
   };
-  /* 달력 칸 라벨 — '대근' 글자만 빨갛게 (#26207) */
+  /* 달력 칸 라벨 — 조합·대근은 줄이지 않고 근무 이름 그대로 (#26237 · #26249)
+     사용자 지시: "일+대 가 아니라 일근대근 빨간색" / "일근에 야근을 추가로 할 땐 일근+야근"
+     → '대근'이 든 날은 이름 전체를 빨간 글씨로, '+' 조합은 두 줄(일근 / +야근)로 쓴다.
+       날짜 칸 바탕은 다른 근무일과 똑같이 둔다(빨간 음영 없음). */
+  function shiftIsDaegun(s) { return /대근/.test(String(s == null ? '' : s)); }
+  function calShiftName(s) {
+    return String(s == null ? '' : s).trim().split('+').map(function (p) { return p.trim(); })
+      .filter(Boolean).join('+') || '비번';
+  }
   function shortShiftHtml(s) {
-    var t = esc(shortShift(s));
-    return /대근/.test(String(s == null ? '' : s)) ? t.replace(/대/g, '<span class="dg">대</span>') : t;
+    var name = calShiftName(s);
+    var dg = shiftIsDaegun(name);
+    if (name.indexOf('+') < 0 && !dg) return '<i class="cl-1">' + esc(shortShift(name)) + '</i>';
+    if (name.indexOf('+') >= 0) {                       // 일근+야근 → '일근' / '+야근' 두 줄
+      var parts = name.split('+');
+      var rest = '+' + parts.slice(1).join('+');
+      var long = Math.max(parts[0].length, rest.length) >= 5;
+      return '<i class="cl-2' + (long ? ' cl-tiny' : '') + (dg ? ' dgall' : '') + '">' +
+        esc(parts[0]) + '<br>' + esc(rest) + '</i>';
+    }
+    return '<i class="cl-4' + (dg ? ' dgall' : '') + '">' + esc(name) + '</i>';   // 일근대근 그대로
   }
   function shortShift(s) {
     return String(s == null ? '' : s).split('+').map(function (p) {
@@ -1805,11 +1823,12 @@
       var sh = shiftOf(ds);
       var dow = (startPad + d - 1) % 7;
       var cls = 'cal-cell ' + shiftTone(sh) +
+        (shiftIsDaegun(sh) ? ' is-dg' : '') +
         (ds === todayStr ? ' is-today' : '') +
         (ds === CAL.sel ? ' is-sel' : '') +
         (dow === 0 ? ' sun' : dow === 6 ? ' sat' : '');
       html += '<button type="button" class="' + cls + '" data-cal="' + ds + '" aria-label="' + esc((m + 1) + '월 ' + d + '일 ' + sh + ' · 근무 수정') + '">' +
-        '<b>' + d + '</b><i>' + shortShiftHtml(sh) + '</i></button>';
+        '<b>' + d + '</b>' + shortShiftHtml(sh) + '</button>';
     }
     html += '</div>';
     html += '<p class="cal-hint">날짜를 누르면 그날 근무를 바로 고칠 수 있어요. ' +
