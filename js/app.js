@@ -5697,7 +5697,7 @@
     map.addLayer({
       id: 'rail-ktx', type: 'symbol', source: 'rail', minzoom: 9.2, filter: ['==', ['get', 'k'], 1],
       layout: {
-        'icon-image': 'tx-ktx', 'icon-anchor': 'bottom-left', 'icon-offset': [5, -4],
+        'icon-image': 'tx-ktx', 'icon-anchor': 'bottom-left', 'icon-offset': [8, -9],
         'icon-size': ['interpolate', ['linear'], ['zoom'], 9.2, 0.34, 13, 0.42, 17, 0.52],
         'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-padding': 1
       }
