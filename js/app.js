@@ -4622,6 +4622,7 @@
     aptSaveLocal();
     if (MAP.map) { MAP.plainKey = ''; aptMapUnsolo(); aptMapBuild(); aptMapTier(); }
     aptRender();
+    PLAIN_CARD.ctl++; PLAIN_CARD.p = null;      // 일반 단지 카드가 떠 있었다면 실시간 수신을 중단한다
     if ($('#mapCard')) { $('#mapCard').classList.remove('on'); $('#mapCard').innerHTML = ''; }
     MAP.card = null;
     if ($('#aptAdd') && $('#aptAdd').classList.contains('open')) aptRenderAdd($('#aptAddSearch') ? $('#aptAddSearch').value : '');
@@ -5101,14 +5102,33 @@
         'circle-stroke-width': 1.3
       }
     });
+    /* 손가락용 투명 히트박스 — 점이 3px이라 그대로는 잘 안 눌린다(보이지 않게 넓게 받는다) */
     map.addLayer({
-      id: 'plain-name', type: 'symbol', source: 'plain', minzoom: 14.6,
+      id: 'plain-hit', type: 'circle', source: 'plain', minzoom: 12.6,
+      paint: {
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 12.6, 8, 16, 11, 18, 13],
+        'circle-color': '#000000', 'circle-opacity': 0
+      }
+    });
+    map.addLayer({
+      id: 'plain-name', type: 'symbol', source: 'plain', minzoom: 14.6, maxzoom: 15.5,
       layout: {
         'text-field': ['get', 'name'], 'text-font': ['Noto Sans Regular'],
         'text-size': ['interpolate', ['linear'], ['zoom'], 14.6, 9.5, 17, 11],
         'text-offset': [0, 0.65], 'text-anchor': 'top', 'text-max-width': 8, 'text-padding': 4
       },
       paint: { 'text-color': '#556072', 'text-halo-color': '#FBF8F2', 'text-halo-width': 1.9 }
+    });
+    /* 단지를 확대해서 보는 눈금(15.5+) — 겹침을 이유로 이름을 숨기지 않는다(도로명 라벨에도 밀리지 않음) */
+    map.addLayer({
+      id: 'plain-name-hi', type: 'symbol', source: 'plain', minzoom: 15.5,
+      layout: {
+        'text-field': ['get', 'name'], 'text-font': ['Noto Sans Regular'],
+        'text-size': ['interpolate', ['linear'], ['zoom'], 15.5, 10.5, 17, 12, 18, 13.5],
+        'text-offset': [0, 0.7], 'text-anchor': 'top', 'text-max-width': 8,
+        'text-padding': 1, 'text-allow-overlap': true
+      },
+      paint: { 'text-color': '#556072', 'text-halo-color': '#FBF8F2', 'text-halo-width': 2.1 }
     });
   }
 
@@ -5404,19 +5424,45 @@
     });
   }
 
-  /* 일반 단지 점 클릭 → 단지 카드 */
+  /* 일반 단지 점·이름표 클릭 → 단지 카드
+     · 점(plain-dot)만 받으면 3px짜리 점을 정확히 눌러야 하고 이름표(plain-name)는 아예 반응이 없었다
+       → 히트박스(plain-hit)·점·이름표를 모두 받고, 손가락 오차를 위해 bbox도 조금 넓게 한 번 더 본다 */
+  var PLAIN_HIT_LAYERS = ['plain-name-hi', 'plain-name', 'plain-hit', 'plain-dot'];
   function aptMapClick(e) {
     if (!MAP.map) return;
     var fs = [];
-    try { fs = MAP.map.queryRenderedFeatures(e.point, { layers: ['plain-dot'] }); } catch (er) { fs = []; }
-    if (fs && fs.length) {
-      var pr = fs[0].properties || {};
-      var p = PLAIN.byId[pr.id] || {
-        id: pr.id, name: pr.name, sgg: pr.sgg, emd: pr.emd,
-        p: pr.p > 0 ? pr.p : null, hq: pr.hq >= 0 ? pr.hq : null
-      };
-      aptMapPlainCard(p);
+    try { fs = MAP.map.queryRenderedFeatures(e.point, { layers: PLAIN_HIT_LAYERS }); } catch (er) { fs = []; }
+    var f = fs && fs.length ? fs[0] : null;
+    if (!f) {
+      var pad = 7, pt = e.point;
+      try {
+        fs = MAP.map.queryRenderedFeatures(
+          [[pt.x - pad, pt.y - pad], [pt.x + pad, pt.y + pad]], { layers: PLAIN_HIT_LAYERS });
+      } catch (er2) { fs = []; }
+      /* 넓게 본 경우에는 누른 자리에서 가장 가까운 단지를 고른다(이름표는 점 아래에 그려진다) */
+      var best = null, bd = Infinity;
+      (fs || []).forEach(function (cand) {
+        var g = cand.geometry, d = 0;
+        try {
+          if (g && g.coordinates) {
+            var s = MAP.map.project(g.coordinates);
+            d = Math.abs(s.x - pt.x) + Math.abs(s.y - pt.y);
+          }
+        } catch (e2) { d = 0; }
+        if (d < bd) { bd = d; best = cand; }
+      });
+      f = best;
     }
+    if (!f) return;
+    var pr = f.properties || {};
+    if (!pr.id) return;
+    var p = PLAIN.byId[pr.id] || {
+      id: pr.id, name: pr.name, sgg: pr.sgg, emd: pr.emd,
+      p: pr.p > 0 ? pr.p : null, hq: pr.hq >= 0 ? pr.hq : null
+    };
+    var g0 = f.geometry || {};
+    if (g0.coordinates) { p.lng = g0.coordinates[0]; p.lat = g0.coordinates[1]; }
+    aptMapPlainCard(p);
   }
 
   /* 선택한 단지를 따로 세운다(어느 줌에서도 맨 위에 보이게) */
@@ -5454,6 +5500,8 @@
   function aptMapCard(id) {
     var box = $('#mapCard');
     if (!box) return;
+    PLAIN_CARD.ctl++;
+    PLAIN_CARD.p = null;          // 일반 단지 카드가 떠 있었다면 실시간 수신을 중단한다
     var a = aptAll().filter(function (x) { return x.id === id; })[0];
     if (!a) { box.classList.remove('on'); MAP.card = null; return; }
     MAP.card = id;
@@ -5495,18 +5543,53 @@
     box.classList.add('on');
     aptMapPlainDone();
   }
-  /* 일반 아파트 카드 — 단지명·주소·대표 호가를 보여 주고 ⭐ 관심 아파트 추가 버튼을 크게 둔다 */
-  function aptMapPlainCard(p) {
+  /* 일반 아파트 카드 — 평형별 최저 호가·실거래가 표 + ⭐ 관심 아파트 추가
+     · 지도 청크(data/map_chunks)의 대표 평형·호가로 0초에 표를 먼저 띄우고
+     · 리치고 onepage → 평형별 단지 페이지로 실거래가·호가를 채워 넣는다 */
+  var PLAIN_CARD = { ctl: 0, p: null, types: [], state: '', liveAt: 0 };
+
+  function aptPlainTableRows() {
+    var types = (PLAIN_CARD.types || []).slice(0, 4);
+    if (!types.length) {
+      return '<div class="mc-r"><span class="p">-</span><span class="hq">-</span>' +
+             '<span class="tr"><i>불러오는 중…</i></span><em></em></div>';
+    }
+    var loading = PLAIN_CARD.state === 'loading';
+    return types.map(function (t) {
+      var v = aptTradeVals(t);
+      var wait = v.low == null && v.trade == null;
+      var tr = v.trade != null ? aptYo(v.trade)
+        : '<i>' + (wait ? (loading ? '불러오는 중…' : (PLAIN_CARD.state === 'fail' ? '—' : '실거래 없음')) : '실거래 없음') + '</i>';
+      return '<div class="mc-r">' +
+        '<span class="p">' + (t.p ? t.p + '평' : '-') + '</span>' +
+        '<span class="hq">' + aptYo(v.low) + '</span>' +
+        '<span class="tr">' + tr + '</span>' +
+        '<em></em>' +
+      '</div>';
+    }).join('');
+  }
+
+  function aptPlainPaint(ease) {
     var box = $('#mapCard');
-    if (!box) return;
-    MAP.card = null;
+    var p = PLAIN_CARD.p;
+    if (!box || !p) return;
     var meta = [p.sgg, p.emd].filter(Boolean).join(' ');
-    var pi = (p.p ? p.p + '평' : '') + (p.hq != null && p.hq >= 0 ? (p.p ? ' · ' : '') + '최저 호가 ' + aptYo(p.hq) : '');
+    var hh = p.hh ? ' · ' + Number(p.hh).toLocaleString() + '세대' : '';
     var fav = aptIsFav(p.id);
+    var jm = MAP.trade === 'jeonse';
+    var note = '';
+    if (PLAIN_CARD.state === 'loading') {
+      note = '<div class="mc-live on">⚡ 실거래·호가 불러오는 중…</div>';
+    } else if (PLAIN_CARD.state === 'fail') {
+      note = '<div class="mc-live on" style="animation:none;border-color:#EFD9C6;background:#FBEFE3;color:#A4622D">' +
+             '⚠ 실시간 시세를 못 받았어요 · 아래 리치고에서 확인</div>';
+    }
     box.innerHTML =
       '<div class="mc-h"><b>' + esc(p.name) + '</b><span class="b plain">일반 단지</span>' +
         '<button class="mc-x" id="mcClose" type="button" aria-label="요약 닫기">✕</button></div>' +
-      '<div class="mc-s">' + esc(meta) + (pi ? ' · ' + esc(pi) : '') + '</div>' +
+      '<div class="mc-s">' + esc(meta) + esc(hh) + '</div>' + note +
+      '<div class="mc-rh"><span>평형</span><span>' + (jm ? '전세 호가' : '최저 호가') + '</span><span>' + (jm ? '전세 실거래' : '실거래가') + '</span><span></span></div>' +
+      aptPlainTableRows() +
       (fav
         ? '<button class="mc-fav on" type="button" data-apt-unfav="' + esc(p.id) + '">★ 관심 아파트 해제</button>'
         : '<button class="mc-fav" type="button" data-apt-fav="' + esc(p.id) + '">⭐ 관심 아파트 추가</button>') +
@@ -5516,9 +5599,75 @@
         '<a class="mc-b" href="' + aptKakaoUrl(p.name) + '" target="_blank" rel="noopener">카카오맵</a>' +
       '</div>';
     box.classList.add('on');
-    if (p.lat && p.lng && MAP.map) {
-      try { MAP.map.easeTo({ center: [p.lng, p.lat], padding: { top: 70, bottom: 260, left: 20, right: 20 }, duration: 320 }); } catch (e) {}
+    if (ease && p.lat && p.lng && MAP.map) {
+      try { MAP.map.easeTo({ center: [p.lng, p.lat], padding: { top: 70, bottom: 250, left: 20, right: 20 }, duration: 320 }); } catch (e) {}
     }
+  }
+
+  /* 일반 단지 실시간 시세 — onepage(평형·호가) 먼저, 이어서 평형별 단지 페이지(실거래 내역) */
+  function aptPlainLive(p, seq) {
+    var early = p.p ? aptLivePage(p.id, p.p).catch(function () { return null; }) : Promise.resolve(null);
+    PLAIN_CARD.state = 'loading';
+    aptPlainPaint(false);
+    aptLiveOnepage(p.id).then(function (op) {
+      if (seq !== PLAIN_CARD.ctl) return null;
+      var types = [];
+      try { types = aptLiveTypes(op, []); } catch (eA) { types = []; }
+      if (!types.length) throw new Error('no-types');
+      var bjd = op.bjdInfo || {}, ci = op.constructInfo || {};
+      if (op.name) p.name = op.name;
+      if (bjd.sgg) p.sgg = bjd.sgg;
+      if (bjd.emd) p.emd = bjd.emd;
+      if (ci.totalHouseholds) p.hh = ci.totalHouseholds;
+      PLAIN_CARD.types = types;
+      p.liveTypes = types;
+      aptPlainPaint(false);
+      var byP = {};
+      types.forEach(function (t) { byP[t.p] = t; });
+      var jobs = types.map(function (t) {
+        var page = aptLivePage(p.id, t.p).then(function (pp) { aptLiveMerge(t, pp); return true; }
+          ).catch(function () { return false; });
+        if (t.p !== p.p || !early) return page;
+        /* 대표 평형은 카드를 열 때 이미 출발해 둔 페이지를 먼저 쓴다 */
+        return early.then(function (pp) {
+          if (!pp) return page;
+          var tpf = (pp.tradeFacts || {}).pyeong;
+          if (tpf == null) tpf = (pp.priceSnapshot || {}).pyeong;
+          aptLiveMerge(tpf != null && byP[tpf] ? byP[tpf] : t, pp);
+          return true;
+        }).catch(function () { return page; });
+      });
+      return Promise.all(jobs);
+    }).then(function (okList) {
+      if (seq !== PLAIN_CARD.ctl) return;
+      var ok = okList ? okList.filter(Boolean).length : 0;
+      PLAIN_CARD.state = ok > 0 ? 'ok' : 'fail';
+      p.liveAt = Date.now();
+      PLAIN_CARD.liveAt = p.liveAt;
+      aptPlainPaint(false);
+    }).catch(function () {
+      if (seq !== PLAIN_CARD.ctl) return;
+      PLAIN_CARD.state = 'fail';
+      aptPlainPaint(false);
+    });
+  }
+
+  function aptMapPlainCard(p) {
+    if (!p || !p.id) return;
+    MAP.card = null;
+    var seq = ++PLAIN_CARD.ctl;
+    PLAIN_CARD.p = p;
+    var cached = (p.liveTypes && p.liveTypes.length) ? p.liveTypes : null;
+    PLAIN_CARD.types = cached || [{
+      p: p.p > 0 ? p.p : 0,
+      low: p.hq != null && p.hq >= 0 ? p.hq : null,
+      trade: null, jLow: null, jTrade: null
+    }];
+    var fresh = p.liveAt && (Date.now() - p.liveAt) < 10 * 60 * 1000;
+    PLAIN_CARD.state = fresh ? 'ok' : 'loading';
+    aptPlainPaint(true);
+    if (fresh) return;
+    aptPlainLive(p, seq);
   }
 
   function aptMapPick(id) {
@@ -5659,7 +5808,7 @@
     if (t.closest('#aptMapBtn')) { aptMapOpen(null); return; }
     var pinB = t.closest('[data-apt-map]');
     if (pinB) { aptMapFocusFromList(pinB.getAttribute('data-apt-map')); return; }
-    if (t.closest('#mcClose')) { var c = $('#mapCard'); if (c) { c.classList.remove('on'); c.innerHTML = ''; } MAP.card = null; aptMapPlainDone(); return; }
+    if (t.closest('#mcClose')) { var c = $('#mapCard'); if (c) { c.classList.remove('on'); c.innerHTML = ''; } MAP.card = null; PLAIN_CARD.ctl++; PLAIN_CARD.p = null; aptMapPlainDone(); return; }
     var segB = t.closest('[data-trade]');
     if (segB) {
       var tr = segB.getAttribute('data-trade');
@@ -5736,6 +5885,29 @@
       var c = MAP.map.getCenter();
       return { lat: +c.lat.toFixed(4), lng: +c.lng.toFixed(4), zoom: +MAP.map.getZoom().toFixed(2),
                mode: MAP.mode, pins: Object.keys(MAP.all).length, plain: PLAIN.n, style: MAP.styleReady };
+    },
+    /* 점검용 — 화면에 그려진 일반 아파트 점·이름표의 화면 좌표 */
+    plainLabels: function () {
+      if (!MAP.map || !MAP.styleReady) return [];
+      var out = [];
+      try {
+        MAP.map.queryRenderedFeatures({ layers: ['plain-name-hi', 'plain-name', 'plain-dot'] }).forEach(function (f) {
+          var g = f.geometry || {};
+          if (!g.coordinates) return;
+          var s = MAP.map.project(g.coordinates);
+          out.push({ id: f.properties.id, name: f.properties.name, layer: f.layer.id,
+                     x: Math.round(s.x), y: Math.round(s.y) });
+        });
+      } catch (e) {}
+      return out;
+    },
+    /* 점검용 — 지도 하단 카드의 현재 내용 */
+    cardInfo: function () {
+      var b = $('#mapCard');
+      return { on: !!b && b.classList.contains('on'),
+               text: b ? b.innerText.replace(/\n+/g, ' | ').slice(0, 400) : '',
+               plainId: PLAIN_CARD.p ? PLAIN_CARD.p.id : null,
+               state: PLAIN_CARD.state, rows: PLAIN_CARD.types ? PLAIN_CARD.types.length : 0 };
     },
     tr: {
       translate: trTranslate,
