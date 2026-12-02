@@ -168,11 +168,20 @@
     if (!base) return 'tone-ot';                       // '대근'만 있는 날
     return 'tone-etc';
   }
+  /* 2026-12-02 #26287 사용자 지시: "일근인데 야근 추가면 추가되는건 빨간색이어야지."
+     → '+' 뒤에 덧붙인 근무(+야근·+조근·+일근 …)만 빨간 글씨로. 앞의 원래 근무는 그 근무 색 그대로. */
+  function shiftPlusHtml(s) {
+    var t = String(s == null ? '' : s).trim();
+    if (t.indexOf('+') < 0) return esc(t);
+    var parts = t.split('+').map(function (p) { return p.trim(); }).filter(Boolean);
+    if (parts.length < 2) return esc(parts[0] || t);
+    return esc(parts[0]) + '<span class="dg">+' + esc(parts.slice(1).join('+')) + '</span>';
+  }
   /* 2026-12-02 #26237 사용자 지시: "일+대 가 아니라 일근대근 빨간색"
      → 대근이 든 근무는 이름 전체(일근대근)를 빨간 글씨로 쓴다. 뱃지 바탕은 과한 빨강 대신 연한 톤. */
   function shiftNameHtml(s) {
-    var t = esc(String(s == null ? '' : s).trim() || '비번');
-    return /대근/.test(t) ? '<span class="dgn">' + t + '</span>' : t;
+    var t = String(s == null ? '' : s).trim() || '비번';
+    return /대근/.test(t) ? '<span class="dgn">' + esc(t) + '</span>' : shiftPlusHtml(t);
   }
   function shiftBadge(shift) {
     var s = String(shift == null ? '' : shift).trim() || '비번';
@@ -200,8 +209,10 @@
       var parts = name.split('+');
       var rest = '+' + parts.slice(1).join('+');
       var long = Math.max(parts[0].length, rest.length) >= 5;
+      /* '+' 뒤에 덧붙인 근무만 빨강 (#26287). 대근이 낀 날은 이름 전체 빨강 그대로. */
+      var restHtml = dg ? esc(rest) : '<span class="dg">' + esc(rest) + '</span>';
       return '<i class="cl-2' + (long ? ' cl-tiny' : '') + (dg ? ' dgall' : '') + '">' +
-        esc(parts[0]) + '<br>' + esc(rest) + '</i>';
+        esc(parts[0]) + '<br>' + restHtml + '</i>';
     }
     /* 기본 네 근무만 한 글자로 — 대근·휴가가 붙은 이름은 '일근휴가'처럼 그대로 */
     var BASIC = { '일근': '일', '야근': '야', '조근': '조', '비번': '비' };
@@ -981,7 +992,7 @@
       : '오늘 시황 ' + (mrow ? '<span class="' + pctClass(mrow.pct) + '">' + pctText(mrow.pct) + '</span>' : '');
     var cells = [
       { ic: ICON.sigma, tone: 'ic-green', main: '종합', sub: mkSub, act: 'market', cls: 'st-kospi' },
-      { ic: ICON.cal, tone: 'ic-blue', main: '근무', sub: esc(todayShift), act: 'shift', cls: 'st-shift' },
+      { ic: ICON.cal, tone: 'ic-blue', main: '근무', sub: shiftPlusHtml(todayShift), act: 'shift', cls: 'st-shift' },
       { ic: wxIconHtml(), tone: 'ic-purple', main: '날씨', sub: wxBadgeText(), act: 'weather', cls: 'st-wx', tip: wxTip(),
         href: wxUrl(wxInstantPlace()) }   // <a href>로 미리 세팅 → 누르는 순간 기다릴 것 없이 바로 열림
     ];   // 2026-12-01 사용자 지시: 상단은 종합·근무·날씨 3칸, 브리핑은 주가지수 위 별도 바
