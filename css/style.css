@@ -1631,9 +1631,13 @@ body.voice-on .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
   text-align:center;
 }
 .rl-top{
-  background:#E2ECFD;color:#1B2A46;font-size:10px;font-weight:800;letter-spacing:-.3px;
+  background:#E2ECFD;color:#1B2A46;
+  display:flex;flex-direction:column;align-items:center;gap:1px;
   line-height:1;padding:4px 0 3.5px;
 }
+.rl-p{font-size:10px;font-weight:800;letter-spacing:-.3px}
+/* 단지 규모(세대수) — 지도 일반 단지 이름표의 둘째 줄처럼 작고 또렷하게 */
+.rl-hh{font-size:9px;font-weight:700;letter-spacing:-.25px;color:#5A6A85;font-variant-numeric:tabular-nums;white-space:nowrap}
 .rl-row{
   display:flex;align-items:center;justify-content:center;gap:2px;
   font-size:10.5px;font-weight:800;line-height:1.15;letter-spacing:-.45px;
@@ -1649,6 +1653,7 @@ body.voice-on .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
 }
 .rl-mk.home .rl-card{border-color:#D8B978;box-shadow:0 0 0 1px rgba(200,164,86,.35)}
 .rl-mk.home .rl-top{background:#FBEFD4;color:#6B4A10}
+.rl-mk.home .rl-hh{color:#8A6A2A}
 .rl-mk.home .rl-name{border-color:#E0C896;background:#FFFBF1}
 .rl-mk.focus{z-index:9 !important;filter:drop-shadow(0 4px 10px rgba(24,36,58,.32))}
 .rl-mk.focus .rl-card{border-color:#2F6BE0;box-shadow:0 0 0 2px rgba(47,107,224,.35)}
