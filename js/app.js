@@ -5779,11 +5779,12 @@
     });
   }
 
-  /* ══ 🛣️ 교통 거점 (2026-12-02 사용자 요청 #26459)
+  /* ══ 🛣️ 교통 거점 (2026-12-02 사용자 요청 #26459 · #26637)
+     · 철도(기찻길): 바탕선 위 흰 대시선 = 레일 모양 (data/geo/railways.json)
      · 고속도로: 은은한 주황 실선 + 이름 (data/geo/highways.json · highway_labels.json)
      · IC/JC : 주황 점(IC=채움, JC=테두리) + 이름 (data/geo/ic.json)
      · 고속·시외버스터미널: 청록 버스 아이콘 + 이름 (terminals.json)
-     · 기차역: 남회색 기차 아이콘 + 역명, KTX역은 빨간 KTX 배지 (rail.json) */
+     · 기차역: 남회색 기차 아이콘 + 역명('충주역'처럼 ~역), KTX역은 빨간 KTX 배지 (rail.json) */
   function mapBusImage() {
     var S = 64, c = document.createElement('canvas');
     c.width = S; c.height = S;
@@ -5861,6 +5862,34 @@
     map.addSource('ic', { type: 'geojson', data: MAP_GEO_DIR + 'ic.json' });
     map.addSource('term', { type: 'geojson', data: MAP_GEO_DIR + 'terminals.json' });
     map.addSource('rail', { type: 'geojson', data: MAP_GEO_DIR + 'rail.json' });
+    map.addSource('rwy', { type: 'geojson', data: MAP_GEO_DIR + 'railways.json' });
+
+    /* 철도(기찻길) — 바깥 바탕선(고속선 남청색 · 일반선 회색) 위에 흰 대시선을 겹쳐
+       침목이 있는 기차 레일처럼 보이게 한다. 도로보다 아래에 깔아 교차부가 자연스럽게. */
+    function rwyLayers(hs, minz) {
+      var f = ['==', ['get', 'h'], hs];
+      map.addLayer({
+        id: 'rwy-bed' + (hs ? '-hs' : ''), type: 'line', source: 'rwy', minzoom: minz, filter: f,
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: {
+          'line-color': hs ? '#5477A8' : '#7E8794',
+          'line-opacity': hs ? 0.95 : 0.88,
+          'line-width': ['interpolate', ['linear'], ['zoom'], 6.2, 1.6, 9, 2.1, 12, 3.2, 15, 4.6, 17, 6.0]
+        }
+      });
+      map.addLayer({
+        id: 'rwy-dash' + (hs ? '-hs' : ''), type: 'line', source: 'rwy', minzoom: minz, filter: f,
+        layout: { 'line-cap': 'butt', 'line-join': 'round' },
+        paint: {
+          'line-color': '#FFFFFF',
+          'line-opacity': hs ? 0.95 : 0.9,
+          'line-dasharray': [1, 2],
+          'line-width': ['interpolate', ['linear'], ['zoom'], 6.2, 0.7, 9, 0.95, 12, 1.5, 15, 2.1, 17, 2.8]
+        }
+      });
+    }
+    rwyLayers(1, 6.2);   /* KTX·SRT 고속선은 전국 뷰부터 */
+    rwyLayers(0, 8.8);   /* 일반 철도는 광역 뷰부터 */
 
     /* 고속도로 — 흰 테두리 위 은은한 주황(수도권순환 등 중복선이 겹쳐도 지저분하지 않게) */
     map.addLayer({
