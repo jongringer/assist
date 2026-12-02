@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8">
+<title>longpress test</title>
+<style>body{margin:0;font:12px/1.45 monospace}iframe{width:430px;height:880px;border:1px solid #ccc}pre{white-space:pre-wrap;padding:6px}</style>
+<iframe id="f" src="../index.html"></iframe>
+<pre id="out">running…</pre>
+<script>
+var log = [];
+function say(o){ log.push(String(o)); document.getElementById('out').textContent = log.join('\n'); }
+function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+var f = document.getElementById('f');
+var KEY = 'svc:https://jongringer.github.io/asset-monitor/';
+function rowsOf(d){ return [].slice.call(d.querySelectorAll('#drList [data-dr]')).map(function(r){ return r.dataset.dr; }); }
+function pt(el, type, y, x){
+  var r = el.getBoundingClientRect();
+  el.dispatchEvent(new PointerEvent(type, {
+    bubbles: true, cancelable: true, pointerId: 91, pointerType: 'touch', isPrimary: true,
+    clientX: x != null ? x : (r.left + r.width / 2),
+    clientY: y != null ? y : (r.top + r.height / 2),
+    button: 0, buttons: type === 'pointerup' ? 0 : 1
+  }));
+}
+function hook(w){
+  w.addEventListener('error', function(e){ say('IFRAME ERROR: ' + e.message + ' @' + (e.filename||'') + ':' + e.lineno); });
+}
+f.addEventListener('load', function(){
+  var w = f.contentWindow, d = f.contentDocument;
+  hook(w);
+  setTimeout(function(){ run(w, d).catch(function(e){ say('FAIL ' + e.message); }); }, 2600);
+});
+async function run(w, d){
+  d.getElementById('menuBtn').click();
+  await sleep(700);
+  var box = d.getElementById('drList');
+  say('drawerOpen=' + !!d.querySelector('#drawer.open') + ' rows=' + rowsOf(d).length);
+  say('hint=' + (d.getElementById('drOrderHint').textContent || '') + ' orderBtn=' + !!d.getElementById('drOrderBtn'));
+
+  /* 1) 짧게 눌렀다 떼기 (0.38초 전에 손 뗌) — 드래그가 붙으면 안 된다 */
+  var r0 = box.querySelector('[data-dr="brief"]');
+  pt(r0, 'pointerdown'); await sleep(150); pt(box, 'pointerup', null);
+  await sleep(120);
+  say('shortTap: dragging=' + !!box.querySelector('.dr-link.dragging') + ' orderChanged=' + (rowsOf(d).join() !== (w.PO.drawerOrder().join())));
+
+  /* 2) 스크롤로 판정 (0.38초 전에 위아래 24px 이동) — 드래그가 붙으면 안 된다 */
+  pt(r0, 'pointerdown'); await sleep(80); pt(box, 'pointermove', Math.round(r0.getBoundingClientRect().top + 10));
+  await sleep(500);
+  say('scrollGuard: armed=' + !!box.querySelector('.dr-link.dragging'));
+  pt(box, 'pointerup', null); await sleep(100);
+
+  /* 3) 꾹 눌러(0.45초) 위로 옮기기 */
+  var src = box.querySelector('[data-dr="brief"]');
+  var dst = box.querySelector('[data-dr="' + KEY + '"]');
+  var before = rowsOf(d).join();
+  pt(src, 'pointerdown');
+  await sleep(150);
+  say('hold 150ms armed=' + !!box.querySelector('.dr-link.dragging'));
+  await sleep(330);
+  var armed = !!box.querySelector('.dr-link.dragging');
+  say('hold 480ms armed=' + armed + ' cls=' + box.className);
+  var dr = dst.getBoundingClientRect();
+  pt(box, 'pointermove', Math.round(dr.top + dr.height * 0.35));
+  await sleep(80);
+  var mid = rowsOf(d).join();
+  say('midChanged=' + (mid !== before) + ' midFirst6=' + mid.split(',').slice(0, 6).join(' > '));
+  pt(box, 'pointerup', Math.round(dr.top + dr.height * 0.35));
+  await sleep(300);
+  var after = rowsOf(d).join();
+  say('afterChanged=' + (after !== before) + ' afterFirst6=' + after.split(',').slice(0, 6).join(' > '));
+  say('saved=' + w.localStorage.getItem('pickleOffice.drawerOrder.v1'));
+  await sleep(200);
+
+  /* 4) 새로고침해도 유지되는지 */
+  await new Promise(function(res){
+    f.addEventListener('load', function once(){ f.removeEventListener('load', once); res(); });
+    f.src = '../index.html?reload=' + Date.now();
+  });
+  await sleep(2600);
+  var d2 = f.contentDocument;
+  say('afterReload=' + rowsOf(d2).slice(0, 6).join(' > '));
+  say('afterReload_saved=' + f.contentWindow.localStorage.getItem('pickleOffice.drawerOrder.v1'));
+  say('errs=' + log.filter(function(l){ return l.indexOf('IFRAME ERROR') === 0; }).length);
+  say('DONE');
+}
+</script>
+</html>
