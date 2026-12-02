@@ -5599,10 +5599,10 @@
     });
     /* 고속도로 이름 — 긴 노선 중간에 한두 개씩만 */
     map.addLayer({
-      id: 'hw-name', type: 'symbol', source: 'hw-name', minzoom: 7.6,
+      id: 'hw-name', type: 'symbol', source: 'hw-name', minzoom: 6.5,
       layout: {
         'text-field': ['get', 'n'], 'text-font': ['Noto Sans Bold'],
-        'text-size': ['interpolate', ['linear'], ['zoom'], 7.6, 9.5, 11, 11, 14, 12.4],
+        'text-size': ['interpolate', ['linear'], ['zoom'], 6.5, 8.4, 9, 10, 11, 11, 14, 12.4],
         'text-max-width': 7, 'text-padding': 4, 'symbol-sort-key': 9
       },
       paint: { 'text-color': '#B07526', 'text-halo-color': '#FBF8F2', 'text-halo-width': 2.6 }
