@@ -4689,6 +4689,13 @@
   function aptHitHas(a, s) {
     return aptNorm([a.name, a.gu, a.dong, a.sd].join(' ')).indexOf(s) >= 0;
   }
+  /* 관심 단지도 전국 검색과 같은 규칙(포함·초성·줄임말)으로 걸러 낸다 */
+  function aptHitMatch(a, s) {
+    if (aptHitHas(a, s)) return true;
+    var nm = aptNorm(a.name);
+    if (aptIsJamo(s)) return aptCho(a.name).indexOf(s) === 0;
+    return s.length >= 2 && s.length <= 14 && nm.length <= 24 && aptLoose(s, nm);
+  }
   function aptHitMeta(o) {
     var t = (o.types && o.types[0]) || null;
     var p = o.p != null ? o.p : (t && t.p ? t.p : 0);
@@ -4726,13 +4733,14 @@
     box.hidden = false;
     if (APT_HIT.q !== q) { APT_HIT.q = q; APT_HIT.shown = APT_HIT.step; }
     var favs = aptAll().filter(function (a) {
-      return APT.hidden.indexOf(a.id) < 0 && aptHitHas(a, s);
+      return APT.hidden.indexOf(a.id) < 0 && aptHitMatch(a, s);
     }).sort(function (a, b) {
       var an = aptNorm(a.name).indexOf(s) === 0 ? 0 : 1, bn = aptNorm(b.name).indexOf(s) === 0 ? 0 : 1;
       return an - bn || String(a.name).localeCompare(String(b.name), 'ko');
     });
-    var favIds = {};
-    favs.forEach(function (a) { favIds[a.id] = 1; });
+    /* 이미 관심(또는 숨김)에 있는 단지는 전국 목록에서 빼고 위 관심 줄에서만 보여 준다 */
+    var mineIds = {};
+    aptAll().forEach(function (a) { mineIds[a.id] = 1; });
     if (!APT_IDX.rows && !APT_IDX.err) {
       box.innerHTML = '<div class="hit-head"><b>‘' + esc(q) + '’</b><i>관심 ' + favs.length + '곳</i><span class="sp"></span>' +
         '<button type="button" id="aptHitClose" aria-label="검색 결과 닫기">닫기 ✕</button></div>' +
@@ -4741,7 +4749,7 @@
       return;
     }
     var idx = APT_IDX.rows ? aptIdxRank(q) : { list: [], n: 0 };
-    var rest = idx.list.filter(function (r) { return !favIds[r.id]; });
+    var rest = idx.list.filter(function (r) { return !mineIds[r.id]; });
     var list = favs.map(function (a) { return { o: a, fav: true }; })
       .concat(rest.map(function (r) { return { o: r, fav: false }; }));
     APT_HIT.list = list;
