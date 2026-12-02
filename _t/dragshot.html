@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8">
+<title>drag shot</title>
+<style>body{margin:0;background:#eee}iframe{width:430px;height:880px;border:0;display:block}</style>
+<iframe id="f" src="../index.html"></iframe>
+<script>
+function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+var f = document.getElementById('f');
+f.addEventListener('load', function(){
+  var w = f.contentWindow, d = f.contentDocument;
+  setTimeout(function(){ run(w, d).catch(function(e){ document.title = 'FAIL ' + e.message; }); }, 2800);
+});
+function pt(el, type, y){
+  var r = el.getBoundingClientRect();
+  el.dispatchEvent(new PointerEvent(type, {
+    bubbles: true, cancelable: true, pointerId: 91, pointerType: 'touch', isPrimary: true,
+    clientX: r.left + r.width / 2, clientY: y == null ? (r.top + r.height / 2) : y,
+    button: 0, buttons: type === 'pointerup' ? 0 : 1
+  }));
+}
+async function run(w, d){
+  d.getElementById('menuBtn').click();
+  await sleep(700);
+  var box = d.getElementById('drList');
+  var src = box.querySelector('[data-dr="brief"]');
+  var dst = box.querySelector('[data-dr="svc:https://jongringer.github.io/asset-monitor/"]');
+  pt(src, 'pointerdown');
+  await sleep(480);
+  var dr = dst.getBoundingClientRect();
+  pt(box, 'pointermove', Math.round(dr.top + dr.height * 0.35));
+  await sleep(80);
+  /* 손을 떼지 않고 그대로 둔다 — 떠오른 항목·안내 문구를 화면에 잡아 두기 위해 */
+  document.title = 'ARMED';
+}
+</script>
+</html>
