@@ -5162,7 +5162,7 @@
       var liveB = '';
       if (a.mine && a.live === 1) liveB = '<span class="apt-live on">⚡ 불러오는 중</span>';
       else if (a.mine && a.live === -1) liveB = '<button class="apt-live fail" type="button" data-apt-live="' + esc(a.id) + '">시세 조회 실패 · 다시</button>';
-      var kmTxt = aptDistTxt(item.km);
+      var kmTxt = a.home ? '' : aptDistTxt(item.km);   // 거주 단지는 '거주' 배지가 이미 있어 거리표를 겹치지 않는다
       return '<div class="apt-group' + (a.home ? ' home' : '') + '">' +
         '<div class="apt-gname"><b data-apt-map="' + esc(a.id) + '" title="지도에서 보기">' + esc(a.name) + '</b>' + homeB + mine + liveB +
         (kmTxt ? '<span class="dist' + (a.home ? ' home' : '') + '">' + esc(kmTxt) + '</span>' : '') +
