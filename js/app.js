@@ -5573,6 +5573,7 @@
     try { map.addImage('tx-bus', mapBusImage(), { pixelRatio: 2 }); } catch (e) {}
     try { map.addImage('tx-train', mapTrainImage(), { pixelRatio: 2 }); } catch (e) {}
     try { map.addImage('tx-ktx', mapBadgeImage('KTX', '#C0392B'), { pixelRatio: 2 }); } catch (e) {}
+    try { map.addImage('tx-srt', mapBadgeImage('SRT', '#1F4E8C'), { pixelRatio: 2 }); } catch (e) {}
 
     map.addSource('hw', { type: 'geojson', data: MAP_GEO_DIR + 'highways.json' });
     map.addSource('hw-name', { type: 'geojson', data: MAP_GEO_DIR + 'highway_labels.json' });
@@ -5708,6 +5709,16 @@
       id: 'rail-ktx', type: 'symbol', source: 'rail', minzoom: 9.2, filter: ['==', ['get', 'k'], 1],
       layout: {
         'icon-image': 'tx-ktx', 'icon-anchor': 'bottom-left', 'icon-offset': [8, -9],
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 9.2, 0.34, 13, 0.42, 17, 0.52],
+        'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-padding': 1
+      }
+    });
+    /* SRT만 서는 역(수서·동탄·평택지제)은 파란 SRT 배지 */
+    map.addLayer({
+      id: 'rail-srt', type: 'symbol', source: 'rail', minzoom: 9.2,
+      filter: ['all', ['==', ['get', 's'], 1], ['!=', ['get', 'k'], 1]],
+      layout: {
+        'icon-image': 'tx-srt', 'icon-anchor': 'bottom-left', 'icon-offset': [8, -9],
         'icon-size': ['interpolate', ['linear'], ['zoom'], 9.2, 0.34, 13, 0.42, 17, 0.52],
         'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-padding': 1
       }
