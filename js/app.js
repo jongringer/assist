@@ -2392,6 +2392,7 @@
     if (id === 'settings') fillSettings();
     if (id === 'refresh') markPrefs();
     if (id === 'tr') trRender();                       // 🗣️ 통역기 — 언어 칩·최근 통역·버튼 상태
+    if (id === 'drawer') renderDrawer();               // 🧭 서랍 — 사용자가 정한 순서로 새로 그린다 (2026-12-02)
     if (id === 'shiftEdit') renderShiftEdit();         // 날짜별 근무 수정
     if (id === 'aptSet') aptSetRender();               // ⚙️ 관심 아파트 설정
     if (id === 'overview') { renderOverview(); maybeFetchKbs(90000); }
@@ -2404,6 +2405,7 @@
     if (id === 'tasks' && VOICE.on) vStop(false);   // 받아쓰기 중에 시트를 닫으면 멈추고 저장
     if (id === 'tr') { trCancelRec(); trSpeakStop(); }   // 통역 시트를 닫으면 듣기·읽기 모두 멈춤
     if (id === 'shiftEdit') { CAL.sel = null; renderMonth(); }   // 달력 선택 표시를 지운다
+    if (id === 'drawer' && DR.edit) { DR.edit = false; DR.pick = ''; renderDrawer(); }   // 서랍을 닫으면 순서 바꾸기도 끝 (바뀐 순서는 이미 저장됨)
     el.classList.remove('open');
     if (!$('.ov.open')) document.body.style.overflow = '';
     if (id === 'tasks' && data) renderHome();
@@ -3548,14 +3550,7 @@
     if (ovEl && ovEl.classList.contains('open')) renderOverview();
     var brEl = $('#brief');                                  // 브리핑 시트가 열려 있으면 실시간 값으로 다시 그린다
     if (brEl && brEl.classList.contains('open')) renderBrief();
-    $('#drawerLinks').innerHTML = (data.services || []).filter(function (s) { return !isBlocked(s); }).map(function (s) {
-      var nm = serviceLabel(s.name);
-      var isShift = s.icon === 'alarm' || /근무|알람/.test(s.name);
-      return '<a class="dr-link" href="' + esc(isShift ? SHIFT_URL : s.url) + '" target="_blank" rel="noopener">' +
-        '<span class="di' + iconTone(s.icon) + '">' + iconFor(s.icon) + '</span>' +
-        '<div><b>' + esc(nm) + '</b><span>' + esc(s.desc) + '</span></div>' +
-        '<span class="go"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></a>';
-    }).join('');
+    renderDrawer();                                          // 서랍 = 사용자가 정한 차례로 그린다 (2026-12-02 순서 바꾸기)
   }
   /* 서랍 메뉴 표기 (2026-11-30 사용자 지시: world_live→세계뉴스, asset-monitor→경제지수, 스레드@choiringer→스레드)
      data.json이 매일 06:00 새로 갱신돼도 표기가 되돌아가지 않도록 화면에서 이름을 맞춘다. */
@@ -3591,6 +3586,165 @@
       case 'alarm': return s + '<circle cx="12" cy="13.4" r="7.2"/><path d="M12 10v3.6l2.3 1.4M5.4 5.2 3.2 7.4M18.6 5.2l2.2 2.2"/></svg>';
       default: return s + '<path d="M12 3.2c.5 4 2.8 6.3 6.8 6.8-4 .5-6.3 2.8-6.8 6.8-.5-4-2.8-6.3-6.8-6.8 4-.5 6.3-2.8 6.8-6.8Z"/></svg>';
     }
+  }
+
+  /* ── 서랍 순서 바꾸기 (2026-12-02 사용자 요청: "비서실 카테고리 순서 눌러서 내가바꿀 수 있게 해줘") ──
+     서랍의 모든 바로가기를 한 줄 목록으로 그리고, 순서 바꾸기 모드에서
+       · 바꿀 항목 두 개를 차례로 누르면 자리가 맞바뀐다 (통역기 언어 칩과 같은 방식)
+       · ▲▼ 버튼으로 한 칸씩 옮길 수도 있다
+     바뀐 순서는 이 기기(localStorage)에 바로 저장돼 새로고침·앱 재실행에도 그대로 남는다. */
+  var DR_ORDER_KEY = 'pickleOffice.drawerOrder.v1';
+  var DR = { edit: false, pick: '', order: [] };
+  var DR_GO = '<span class="go"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>';
+  var DR_ICO = {
+    note: '<rect x="5" y="4" width="14" height="17" rx="2.4"/><path d="M9 4V2.8h6V4"/><path d="M8.6 10.4l1.3 1.3 2.4-2.4M8.6 15.4l1.3 1.3 2.4-2.4"/><path d="M14.6 11h1.6M14.6 16h1.6"/>',
+    bars: '<path d="M4 19V10M10 19V5M16 19v-7M22 19H2"/>',
+    lines: '<path d="M5 6h14M5 11h14M5 16h9"/>',
+    phone: '<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M11 18.5h2"/>'
+  };
+  /* data.json이 매일 갱신돼도 서랍 항목 이름·설명이 흔들리지 않게 여기서 고정한다 */
+  var DR_FIXED = [
+    { k: 'auto', id: 'drAuto', tone: 'c-indigo', ico: 'bot', b: 'AI 자동매매', s: '자동매매 성과판 · 수익률 확인' },
+    { k: 'tr', id: 'drTr', tone: 'c-teal', emoji: '🗣️', b: '통역기', s: '한국어 ↔ 내가 남긴 언어 칩 · 밀면 지워져요' },
+    { k: 'apts', id: 'drApts', tone: 'c-apricot', emoji: '🏠', b: '관심 아파트', s: '관심 단지 매매 호가 · 실거래가 · 급매 추정' },
+    { k: 'tasks', id: 'drTasks', tone: 'c-slate', ico: 'note', b: '할 일 · 내 메모', s: '체크리스트 · 메모 · 음성 받아쓰기' },
+    { k: 'refresh', id: 'drRefresh', tone: 'c-olive', ico: 'bars', b: '시황 새로고침', s: '실시간 시세·data.json을 다시 불러옵니다' },
+    { k: 'brief', id: 'drBrief', tone: 'c-sand', ico: 'lines', b: '오늘의 브리핑', s: '한 장으로 보기' },
+    { k: 'install', id: 'drInstall', tone: 'c-blue', ico: 'phone', b: '홈 화면에 설치', s: '크롬 → 메뉴 → 앱 설치' }
+  ];
+
+  /* 기본 차례: AI 자동매매 → (서비스 바로가기 data.json 순서) → 통역기 → 관심 아파트 → 할 일 → 시황 → 브리핑 → 설치 */
+  function drAllItems() {
+    var svc = ((data && data.services) || []).filter(function (s) { return !isBlocked(s); }).map(function (s) {
+      var isShift = s.icon === 'alarm' || /근무|알람/.test(s.name);
+      return {
+        k: 'svc:' + String(s.url || serviceLabel(s.name)),
+        href: isShift ? SHIFT_URL : s.url,
+        tone: iconTone(s.icon), icoKey: s.icon,
+        b: serviceLabel(s.name), s: s.desc || ''
+      };
+    });
+    var out = [];
+    DR_FIXED.forEach(function (it) {
+      out.push(it);
+      if (it.k === 'auto') svc.forEach(function (x) { out.push(x); });   // 서비스는 자동매매 바로 뒤에
+    });
+    return out;
+  }
+  function drLoadOrder() {
+    try {
+      var a = JSON.parse(localStorage.getItem(DR_ORDER_KEY) || '[]');
+      return Object.prototype.toString.call(a) === '[object Array]' ? a : [];
+    } catch (e) { return []; }
+  }
+  function drSaveOrder(keys) {
+    try { localStorage.setItem(DR_ORDER_KEY, JSON.stringify(keys)); } catch (e) {}
+  }
+  /* 저장된 차례 + (저장본에 없는 새 항목은 기본 차례의 앞 항목 바로 뒤에 끼워 넣기) */
+  function drOrderKeys() {
+    var all = drAllItems(), byKey = {}, keys = [];
+    all.forEach(function (it) { byKey[it.k] = it; keys.push(it.k); });
+    var saved = drLoadOrder().filter(function (k) { return !!byKey[k] && keys.indexOf(k) >= 0; });
+    var out = saved.slice();
+    keys.forEach(function (k, i) {
+      if (out.indexOf(k) >= 0) return;
+      var at = 0;
+      for (var j = i - 1; j >= 0; j--) {
+        var pos = out.indexOf(keys[j]);
+        if (pos >= 0) { at = pos + 1; break; }
+      }
+      out.splice(at, 0, k);
+    });
+    return out;
+  }
+  function drSorted() {
+    var all = drAllItems(), byKey = {};
+    all.forEach(function (it) { byKey[it.k] = it; });
+    return drOrderKeys().map(function (k) { return byKey[k]; });
+  }
+  function drItemByKey(k) {
+    var all = drAllItems();
+    for (var i = 0; i < all.length; i++) { if (all[i].k === k) return all[i]; }
+    return null;
+  }
+
+  function renderDrawer() {
+    var box = $('#drList');
+    if (!box) return;
+    var items = drSorted(), last = items.length - 1;
+    box.classList.toggle('editing', !!DR.edit);
+    box.innerHTML = items.map(function (it, i) {
+      var icon = it.emoji
+        ? it.emoji
+        : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+          (it.icoKey ? iconFor(it.icoKey).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '') : DR_ICO[it.ico]) + '</svg>';
+      var inner =
+        '<span class="di' + (it.tone ? ' ' + it.tone : '') + '"' + (it.emoji ? ' style="font-size:17px"' : '') + '>' + icon + '</span>' +
+        '<div><b>' + esc(it.b) + '</b><span>' + esc(it.s) + '</span></div>' +
+        (DR.edit
+          ? '<span class="dr-arrows">' +
+            '<button class="dr-arrow' + (i === 0 ? ' off' : '') + '" type="button" data-dr-up="' + esc(it.k) + '" aria-label="' + esc(it.b) + ' 위로 옮기기">▲</button>' +
+            '<button class="dr-arrow' + (i === last ? ' off' : '') + '" type="button" data-dr-down="' + esc(it.k) + '" aria-label="' + esc(it.b) + ' 아래로 옮기기">▼</button>' +
+            '</span>'
+          : DR_GO);
+      var attrs = 'class="dr-link' + (DR.edit && DR.pick === it.k ? ' pick' : '') + '" data-dr="' + esc(it.k) + '"' +
+        (it.id ? ' id="' + it.id + '"' : '');
+      /* 편집 중에는 모두 div로 그린다 — 화살표 버튼이 링크 안에 들어가 누르는 순간 열려 버리는 일을 막는다 */
+      if (it.href && !DR.edit) return '<a ' + attrs + ' href="' + esc(it.href) + '" target="_blank" rel="noopener">' + inner + '</a>';
+      return '<div ' + attrs + ' role="button"' + (it.href ? ' data-dr-href="' + esc(it.href) + '"' : '') + '>' + inner + '</div>';
+    }).join('');
+    drPaintHead();
+  }
+  function drPaintHead() {
+    var btn = $('#drOrderBtn'), hint = $('#drOrderHint'), foot = $('#drOrderFoot');
+    if (btn) {
+      btn.classList.toggle('on', !!DR.edit);
+      btn.textContent = DR.edit ? '✓ 완료' : '⇅ 순서 바꾸기';
+      btn.setAttribute('aria-pressed', DR.edit ? 'true' : 'false');
+    }
+    if (hint) {
+      hint.hidden = !DR.edit;
+      if (DR.edit) {
+        var it = DR.pick ? drItemByKey(DR.pick) : null;
+        hint.textContent = it
+          ? '「' + it.b + '」 — 옮길 자리를 누르세요 (한 칸씩은 ▲▼)'
+          : '바꿀 항목 두 개를 차례로 누르거나, ▲▼로 한 칸씩 옮기세요';
+      }
+    }
+    if (foot) foot.hidden = !DR.edit;
+  }
+  function drToggle() {
+    DR.edit = !DR.edit;
+    DR.pick = '';
+    renderDrawer();
+    toast(DR.edit ? '항목을 눌러 자리를 바꾸거나 ▲▼로 한 칸씩 옮기세요' : '서랍 순서를 저장했어요', 2400);
+  }
+  /* 편집 중 항목을 누르면: 처음 누른 것이 기준, 다음에 누른 것과 자리를 맞바꾼다. 같은 것을 다시 누르면 선택 해제 */
+  function drRowTap(k) {
+    if (!DR.edit || !k) return;
+    if (!DR.pick) { DR.pick = k; renderDrawer(); return; }
+    if (DR.pick === k) { DR.pick = ''; renderDrawer(); return; }
+    var order = drOrderKeys(), a = order.indexOf(DR.pick), b = order.indexOf(k);
+    DR.pick = '';
+    if (a < 0 || b < 0) { renderDrawer(); return; }
+    var tmp = order[a]; order[a] = order[b]; order[b] = tmp;
+    drSaveOrder(order);
+    renderDrawer();
+    toast('순서를 바꿨어요 · ✓ 완료를 누르면 끝', 1800);
+  }
+  function drMove(k, d) {
+    var order = drOrderKeys(), i = order.indexOf(k), j = i + d;
+    if (i < 0 || j < 0 || j >= order.length) return;
+    var tmp = order[i]; order[i] = order[j]; order[j] = tmp;
+    DR.pick = '';
+    drSaveOrder(order);
+    renderDrawer();
+  }
+  function drReset() {
+    try { localStorage.removeItem(DR_ORDER_KEY); } catch (e) {}
+    DR.pick = '';
+    renderDrawer();
+    toast('서랍 순서를 기본으로 되돌렸어요', 2000);
   }
 
   function boot() {
@@ -3707,6 +3861,22 @@
 
     // 가운데 피클 → 바로 음성 받아쓰기(메모 시트 + 마이크 시작). 브리핑은 서랍·종합 뱃지에서
     if (t.closest('#centerBtn')) { openVoiceNote(); return; }
+
+    // 서랍 순서 바꾸기 (2026-12-02 사용자 요청: "비서실 카테고리 순서 눌러서 내가바꿀 수 있게")
+    if (t.closest('#drOrderBtn')) { drToggle(); return; }
+    if (t.closest('#drOrderReset')) { drReset(); return; }
+    var drUp = t.closest('[data-dr-up]'), drDown = t.closest('[data-dr-down]');
+    if (drUp || drDown) {
+      e.preventDefault();
+      drMove((drUp || drDown).getAttribute(drUp ? 'data-dr-up' : 'data-dr-down'), drUp ? -1 : 1);
+      return;
+    }
+    var drRow = t.closest('#drList [data-dr]');
+    if (drRow && DR.edit) {
+      e.preventDefault();
+      drRowTap(drRow.getAttribute('data-dr'));
+      return;
+    }
 
     // 서랍의 '할 일 · 메모' → 기존 할 일/메모/음성 받아쓰기 시트
     if (t.closest('#drTasks')) { closeSheet('drawer'); openSheet('tasks'); return; }
