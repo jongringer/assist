@@ -1620,6 +1620,14 @@ body.voice-on .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
   transition:transform .12s ease;
 }
 .rl-mk:active{transform:translateY(-1px) scale(.985)}
+/* 줌–글씨 연동(#26174) — 확대할수록 핀·이름·가격 글씨가 함께 커진다.
+   Marker가 .rl-mk의 transform(위치)을 직접 쓰므로 배율은 안쪽 래퍼에만 준다.
+   transform-origin을 꼭짓점(하단 중앙)에 두어 핀 끝 좌표가 어긋나지 않는다. */
+.rl-in{
+  display:flex;flex-direction:column;align-items:center;
+  transform-origin:bottom center;transform:scale(var(--mk-s,1));
+  will-change:transform;
+}
 .rl-name{
   max-width:132px;margin-bottom:2px;padding:1.5px 7px 2px;border-radius:8px;
   background:#FFFFFF;border:1px solid #DCE3ED;color:#26303E;

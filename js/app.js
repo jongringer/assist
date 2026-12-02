@@ -5161,8 +5161,30 @@
   function aptPinEl(a, focus) {
     var d = document.createElement('div');
     d.className = 'rl-mk' + (a.home ? ' home' : '') + (focus ? ' focus' : '');
-    d.innerHTML = aptPinHtml(a);
+    /* 지도 확대에 맞춰 핀 전체를 키우기 위한 안쪽 래퍼(#26174)
+       · Marker가 .rl-mk의 transform을 직접 쓰므로(위치 이동) 배율은 안쪽에서만 준다 */
+    var w = document.createElement('div');
+    w.className = 'rl-in';
+    w.innerHTML = aptPinHtml(a);
+    d.appendChild(w);
     return d;
+  }
+
+  /* ── 줌–글씨 연동 배율 (2026-12-02 요청 #26174) ─────────────────
+     노안으로 작은 글씨가 안 보인다는 요청 → 확대할수록 핀이 시원하게 커진다
+       14.5 이하 1.00 · 15.5 1.15 · 16.5 이상 1.32 (그 사이는 부드럽게 보간) */
+  function aptMapPinScaleAt(z) {
+    if (z == null) z = MAP.map ? MAP.map.getZoom() : 0;
+    if (z <= 14.5) return 1;
+    if (z >= 16.5) return 1.32;
+    if (z <= 15.5) return 1 + (z - 14.5) * 0.15;
+    return 1.15 + (z - 15.5) * 0.17;
+  }
+  function aptMapPinScale() {
+    var el = $('#aptMapEl');
+    if (!el) return;
+    var s = aptMapPinScaleAt();
+    el.style.setProperty('--mk-s', s.toFixed(3));
   }
 
   /* ── 학교 아이콘 (파란 원 + 흰 학사모) ── */
@@ -5243,6 +5265,7 @@
       (MAP.readyCbs || []).forEach(function (f) { try { f(); } catch (e) {} });
       MAP.readyCbs = [];
     });
+    map.on('zoom', aptMapPinScale);
     map.on('moveend', aptMapTierSoon);
     map.on('zoomend', aptMapTierSoon);
     map.on('click', aptMapClick);
@@ -5294,7 +5317,7 @@
       id: 'sw-name', type: 'symbol', source: 'sw-st', minzoom: 13.6,
       layout: {
         'text-field': ['get', 'n'], 'text-font': ['Noto Sans Bold'],
-        'text-size': ['interpolate', ['linear'], ['zoom'], 13.4, 10.5, 16, 13, 18, 14.5],
+        'text-size': ['interpolate', ['linear'], ['zoom'], 13.4, 10.5, 16, 13.4, 17, 14.4, 18, 15.4],
         'text-offset': [0, 0.75], 'text-anchor': 'top',
         'text-max-width': 5, 'text-padding': 3
       },
@@ -5305,7 +5328,7 @@
       id: 'sch-ico', type: 'symbol', source: 'schools', minzoom: 14.0,
       layout: {
         'icon-image': 'sch-cap', 'icon-anchor': 'bottom', 'icon-offset': [0, -1],
-        'icon-size': ['interpolate', ['linear'], ['zoom'], 13.6, 0.42, 16, 0.56, 18, 0.66],
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 13.6, 0.44, 16, 0.60, 17, 0.66, 18, 0.72],
         'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-padding': 2
       }
     });
@@ -5313,7 +5336,7 @@
       id: 'sch-name', type: 'symbol', source: 'schools', minzoom: 14.0,
       layout: {
         'text-field': ['get', 'n'], 'text-font': ['Noto Sans Regular'],
-        'text-size': ['interpolate', ['linear'], ['zoom'], 13.6, 9.5, 16, 11, 18, 12],
+        'text-size': ['interpolate', ['linear'], ['zoom'], 13.6, 9.5, 16, 11.6, 17, 12.6, 18, 13.4],
         'text-offset': [0, 0.15], 'text-anchor': 'top', 'text-max-width': 7, 'text-padding': 3,
         'text-allow-overlap': false
       },
@@ -5325,7 +5348,7 @@
       id: 'plain-icon', type: 'symbol', source: 'plain', minzoom: 12.6,
       layout: {
         'icon-image': 'apt-home',
-        'icon-size': ['interpolate', ['linear'], ['zoom'], 12.6, 0.28, 15, 0.40, 18, 0.46],
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 12.6, 0.30, 15, 0.46, 16.5, 0.56, 18, 0.64],
         'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-padding': 1
       }
     });
@@ -5347,7 +5370,7 @@
       id: 'plain-name', type: 'symbol', source: 'plain', minzoom: 14.6, maxzoom: 15.5,
       layout: {
         'text-field': plainLabel, 'text-font': ['Noto Sans Regular'],
-        'text-size': ['interpolate', ['linear'], ['zoom'], 14.6, 9.5, 17, 11],
+        'text-size': ['interpolate', ['linear'], ['zoom'], 14.6, 10.5, 15.5, 12.5],
         'text-offset': [0, 0.8], 'text-anchor': 'top', 'text-max-width': 8, 'text-padding': 4,
         'text-line-height': 1.05
       },
@@ -5358,11 +5381,11 @@
       id: 'plain-name-hi', type: 'symbol', source: 'plain', minzoom: 15.5,
       layout: {
         'text-field': plainLabel, 'text-font': ['Noto Sans Regular'],
-        'text-size': ['interpolate', ['linear'], ['zoom'], 15.5, 10.5, 17, 12, 18, 13.5],
+        'text-size': ['interpolate', ['linear'], ['zoom'], 15.5, 12.5, 16.5, 14, 17, 15, 18, 16],
         'text-offset': [0, 0.8], 'text-anchor': 'top', 'text-max-width': 8,
         'text-padding': 1, 'text-allow-overlap': true, 'text-line-height': 1.05
       },
-      paint: { 'text-color': '#556072', 'text-halo-color': '#FBF8F2', 'text-halo-width': 2.1 }
+      paint: { 'text-color': '#556072', 'text-halo-color': '#FBF8F2', 'text-halo-width': 2.4 }
     });
   }
 
@@ -5381,6 +5404,7 @@
   function aptMapTier() {
     if (!MAP.map || !MAP.styleReady) return;
     var z = MAP.map.getZoom();
+    aptMapPinScale();
     var el = $('#aptMapEl');
     if (el) el.classList.toggle('map-detail', z >= 15.6);
     var hint = $('#aptMapHint');
@@ -5413,13 +5437,14 @@
     if (!MAP.map) return;
     var map = MAP.map;
     var zoom = map.getZoom();
+    var pinS = aptMapPinScaleAt(zoom);
     var box = map.getContainer().getBoundingClientRect();
     var list = [];
     Object.keys(MAP.all).forEach(function (id) {
       var o = MAP.all[id];
       if (MAP.solo && MAP.solo.id === id) return;
       var pt = map.project([o.a.lng, o.a.lat]);
-      if (pt.x < 58 || pt.y < 92 || pt.x > box.width - 66 || pt.y > box.height - 26) return;
+      if (pt.x < 58 * pinS || pt.y < 92 * pinS || pt.x > box.width - 66 * pinS || pt.y > box.height - 26 * pinS) return;
       o.pt = pt;
       list.push(o);
     });
@@ -5429,7 +5454,8 @@
       if (p1 !== p2) return p1 - p2;
       return (m2.a.hh || 0) - (m1.a.hh || 0);
     });
-    var minGap = zoom >= 17 ? 84 : zoom >= 16 ? 88 : zoom >= 15 ? 92 : 96;
+    /* 핀이 커진 만큼 사이 간격도 함께 벌린다 — 커진 카드끼리 겹쳐 글씨를 가리지 않도록 */
+    var minGap = (zoom >= 17 ? 78 : zoom >= 16 ? 82 : zoom >= 15 ? 88 : 92) * pinS;
     var cap = zoom >= 17 ? 22 : zoom >= 16 ? 20 : 18;
     var placed = [], show = [], hide = [];
     for (var i = 0; i < list.length; i++) {
