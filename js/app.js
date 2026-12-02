@@ -5700,7 +5700,7 @@
       filter: ['==', ['get', 'k'], 1],
       layout: {
         'icon-image': 'tx-ktx', 'icon-anchor': 'center',
-        'icon-size': ['interpolate', ['linear'], ['zoom'], 6.8, 0.26, 9.2, 0.34],
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 6.8, 0.30, 9.2, 0.40],
         'icon-allow-overlap': false, 'icon-padding': 3
       }
     });
