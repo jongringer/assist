@@ -4986,6 +4986,29 @@
     return g.getImageData(0, 0, S, S);
   }
 
+  /* 일반 아파트 — 카카오맵 스타일의 작은 원형 주택 아이콘 (부드러운 골드·브라운 원 + 흰 집) */
+  function mapAptHomeImage() {
+    var S = 64, c = document.createElement('canvas');
+    c.width = S; c.height = S;
+    var g = c.getContext('2d');
+    g.clearRect(0, 0, S, S);
+    g.beginPath(); g.arc(32, 32, 29.5, 0, Math.PI * 2);
+    g.fillStyle = '#B08C63'; g.fill();
+    g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,.75)'; g.stroke();
+    /* 집 — 지붕 + 몸체 */
+    g.fillStyle = '#FFFFFF';
+    g.beginPath();
+    g.moveTo(32, 17.5); g.lineTo(48.5, 32.5); g.lineTo(45.4, 36.2);
+    g.lineTo(32, 24.6); g.lineTo(18.6, 36.2); g.lineTo(15.5, 32.5);
+    g.closePath(); g.fill();
+    g.beginPath();
+    g.moveTo(20.5, 33.5); g.lineTo(43.5, 33.5); g.lineTo(43.5, 46.5);
+    g.lineTo(37.6, 46.5); g.lineTo(37.6, 39.4); g.lineTo(26.4, 39.4);
+    g.lineTo(26.4, 46.5); g.lineTo(20.5, 46.5);
+    g.closePath(); g.fill();
+    return g.getImageData(0, 0, S, S);
+  }
+
   /* ── 지도 초기화 (한 번만) ── */
   function aptMapInit() {
     if (MAP.map) return true;
@@ -5031,6 +5054,7 @@
 
   function mapSetupLayers(map) {
     try { map.addImage('sch-cap', mapSchoolImage(), { pixelRatio: 2 }); } catch (e) {}
+    try { map.addImage('apt-home', mapAptHomeImage(), { pixelRatio: 2 }); } catch (e) {}
     map.addSource('sw-lines', { type: 'geojson', data: MAP_GEO_DIR + 'subway_lines.json' });
     map.addSource('sw-st', { type: 'geojson', data: MAP_GEO_DIR + 'subway_stations.json' });
     map.addSource('schools', { type: 'geojson', data: MAP_GEO_DIR + 'schools.json' });
@@ -5092,17 +5116,17 @@
       },
       paint: { 'text-color': '#2E63B8', 'text-halo-color': '#FBF8F2', 'text-halo-width': 2.2 }
     });
-    /* 일반 아파트 — 작은 점 + 이름 */
+    /* 일반 아파트 — 작은 원형 주택 아이콘(카카오맵 스타일) + 이름·세대수
+       · 2026-12-02 사용자 요청 #25989: 남색 점 대신 작은 주택 아이콘, 이름 아래에 단지 규모(세대수) */
     map.addLayer({
-      id: 'plain-dot', type: 'circle', source: 'plain', minzoom: 12.6,
-      paint: {
-        'circle-radius': ['interpolate', ['linear'], ['zoom'], 12.6, 1.9, 16, 2.9, 18, 3.6],
-        'circle-color': '#4A5A75',
-        'circle-stroke-color': '#FFFFFF',
-        'circle-stroke-width': 1.3
+      id: 'plain-icon', type: 'symbol', source: 'plain', minzoom: 12.6,
+      layout: {
+        'icon-image': 'apt-home',
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 12.6, 0.28, 15, 0.40, 18, 0.46],
+        'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-padding': 1
       }
     });
-    /* 손가락용 투명 히트박스 — 점이 3px이라 그대로는 잘 안 눌린다(보이지 않게 넓게 받는다) */
+    /* 손가락용 투명 히트박스 — 아이콘이 작아 그대로는 잘 안 눌린다(보이지 않게 넓게 받는다) */
     map.addLayer({
       id: 'plain-hit', type: 'circle', source: 'plain', minzoom: 12.6,
       paint: {
@@ -5110,12 +5134,19 @@
         'circle-color': '#000000', 'circle-opacity': 0
       }
     });
+    /* 이름 아래 줄에 세대수 — format 표현식으로 한 라벨 안에서 두 번째 줄을 작고 연하게 */
+    var plainLabel = ['format',
+      ['get', 'name'], { 'font-scale': 1 },
+      ['case', ['>', ['coalesce', ['get', 'hh'], 0], 0], ['concat', '\n', ['get', 'hhs']], ''],
+      { 'font-scale': 0.82, 'text-color': '#8C8375' }
+    ];
     map.addLayer({
       id: 'plain-name', type: 'symbol', source: 'plain', minzoom: 14.6, maxzoom: 15.5,
       layout: {
-        'text-field': ['get', 'name'], 'text-font': ['Noto Sans Regular'],
+        'text-field': plainLabel, 'text-font': ['Noto Sans Regular'],
         'text-size': ['interpolate', ['linear'], ['zoom'], 14.6, 9.5, 17, 11],
-        'text-offset': [0, 0.65], 'text-anchor': 'top', 'text-max-width': 8, 'text-padding': 4
+        'text-offset': [0, 0.8], 'text-anchor': 'top', 'text-max-width': 8, 'text-padding': 4,
+        'text-line-height': 1.05
       },
       paint: { 'text-color': '#556072', 'text-halo-color': '#FBF8F2', 'text-halo-width': 1.9 }
     });
@@ -5123,10 +5154,10 @@
     map.addLayer({
       id: 'plain-name-hi', type: 'symbol', source: 'plain', minzoom: 15.5,
       layout: {
-        'text-field': ['get', 'name'], 'text-font': ['Noto Sans Regular'],
+        'text-field': plainLabel, 'text-font': ['Noto Sans Regular'],
         'text-size': ['interpolate', ['linear'], ['zoom'], 15.5, 10.5, 17, 12, 18, 13.5],
-        'text-offset': [0, 0.7], 'text-anchor': 'top', 'text-max-width': 8,
-        'text-padding': 1, 'text-allow-overlap': true
+        'text-offset': [0, 0.8], 'text-anchor': 'top', 'text-max-width': 8,
+        'text-padding': 1, 'text-allow-overlap': true, 'text-line-height': 1.05
       },
       paint: { 'text-color': '#556072', 'text-halo-color': '#FBF8F2', 'text-halo-width': 2.1 }
     });
@@ -5314,7 +5345,7 @@
       .then(function (arr) {
         var rows = (arr || []).map(function (a) {
           return { id: a[0], name: a[1], sgg: a[2] || '', emd: a[3] || '',
-                   lat: a[4], lng: a[5], p: a[6], hq: a[7] };
+                   lat: a[4], lng: a[5], p: a[6], hq: a[7], hh: a[8] };
         }).filter(function (p) { return p.id && p.lat && p.lng; });
         rows.forEach(function (p) { PLAIN.byId[p.id] = p; });
         PLAIN.tiles[key] = rows; PLAIN.busy[key] = null;
@@ -5327,7 +5358,7 @@
     var el = $('#mapPlainNote');
     if (!el) return;
     if (MAP.plainState === 'loading') { el.textContent = '주변 일반 아파트 불러오는 중…'; el.className = 'map-plain on'; return; }
-    if (MAP.plainState === 'ok') { el.textContent = '주변 일반 아파트 ' + PLAIN.n + '곳 · 점을 탭하면 ⭐ 관심 추가'; el.className = 'map-plain on'; return; }
+    if (MAP.plainState === 'ok') { el.textContent = '주변 일반 아파트 ' + PLAIN.n + '곳 · 아이콘을 탭하면 ⭐ 관심 추가'; el.className = 'map-plain on'; return; }
     if (MAP.plainState === 'none') { el.textContent = '이 근처는 일반 단지 정보가 아직 없어요'; el.className = 'map-plain on'; return; }
     if (MAP.plainState === 'fail') { el.textContent = '일반 아파트 목록을 불러오지 못했어요'; el.className = 'map-plain on'; return; }
     if (MAP.plainState === 'far') { el.textContent = '확대하면 주변 아파트도 함께 보여요'; el.className = 'map-plain on'; return; }
@@ -5410,7 +5441,9 @@
               return {
                 type: 'Feature',
                 properties: { id: p.id, name: p.name, sgg: p.sgg, emd: p.emd,
-                              p: p.p == null ? 0 : p.p, hq: p.hq == null ? -1 : p.hq },
+                              p: p.p == null ? 0 : p.p, hq: p.hq == null ? -1 : p.hq,
+                              hh: p.hh > 0 ? p.hh : 0,
+                              hhs: p.hh > 0 ? Number(p.hh).toLocaleString() + '세대' : '' },
                 geometry: { type: 'Point', coordinates: [p.lng, p.lat] }
               };
             })
@@ -5424,10 +5457,10 @@
     });
   }
 
-  /* 일반 단지 점·이름표 클릭 → 단지 카드
-     · 점(plain-dot)만 받으면 3px짜리 점을 정확히 눌러야 하고 이름표(plain-name)는 아예 반응이 없었다
-       → 히트박스(plain-hit)·점·이름표를 모두 받고, 손가락 오차를 위해 bbox도 조금 넓게 한 번 더 본다 */
-  var PLAIN_HIT_LAYERS = ['plain-name-hi', 'plain-name', 'plain-hit', 'plain-dot'];
+  /* 일반 단지 아이콘·이름표 클릭 → 단지 카드
+     · 아이콘(plain-icon)만 받으면 작은 아이콘을 정확히 눌러야 하고 이름표(plain-name)는 아예 반응이 없었다
+       → 히트박스(plain-hit)·아이콘·이름표를 모두 받고, 손가락 오차를 위해 bbox도 조금 넓게 한 번 더 본다 */
+  var PLAIN_HIT_LAYERS = ['plain-name-hi', 'plain-name', 'plain-hit', 'plain-icon'];
   function aptMapClick(e) {
     if (!MAP.map) return;
     var fs = [];
@@ -5458,7 +5491,8 @@
     if (!pr.id) return;
     var p = PLAIN.byId[pr.id] || {
       id: pr.id, name: pr.name, sgg: pr.sgg, emd: pr.emd,
-      p: pr.p > 0 ? pr.p : null, hq: pr.hq >= 0 ? pr.hq : null
+      p: pr.p > 0 ? pr.p : null, hq: pr.hq >= 0 ? pr.hq : null,
+      hh: pr.hh > 0 ? pr.hh : null
     };
     var g0 = f.geometry || {};
     if (g0.coordinates) { p.lng = g0.coordinates[0]; p.lat = g0.coordinates[1]; }
@@ -5887,17 +5921,17 @@
       return { lat: +c.lat.toFixed(4), lng: +c.lng.toFixed(4), zoom: +MAP.map.getZoom().toFixed(2),
                mode: MAP.mode, pins: Object.keys(MAP.all).length, plain: PLAIN.n, style: MAP.styleReady };
     },
-    /* 점검용 — 화면에 그려진 일반 아파트 점·이름표의 화면 좌표 */
+    /* 점검용 — 화면에 그려진 일반 아파트 아이콘·이름표의 화면 좌표 */
     plainLabels: function () {
       if (!MAP.map || !MAP.styleReady) return [];
       var out = [];
       try {
-        MAP.map.queryRenderedFeatures({ layers: ['plain-name-hi', 'plain-name', 'plain-dot'] }).forEach(function (f) {
+        MAP.map.queryRenderedFeatures({ layers: ['plain-name-hi', 'plain-name', 'plain-icon'] }).forEach(function (f) {
           var g = f.geometry || {};
           if (!g.coordinates) return;
           var s = MAP.map.project(g.coordinates);
           out.push({ id: f.properties.id, name: f.properties.name, layer: f.layer.id,
-                     x: Math.round(s.x), y: Math.round(s.y) });
+                     hhs: f.properties.hhs, x: Math.round(s.x), y: Math.round(s.y) });
         });
       } catch (e) {}
       return out;
