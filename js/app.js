@@ -5149,10 +5149,11 @@
     var tv = tr ? aptTradeVals(tr).trade : null;
     var wait = a.live === 1;
     var hh = a.hh ? Number(a.hh).toLocaleString() + '세대' : '';
-    return '<div class="rl-name">' + (a.home ? '★ ' : '') + esc(a.name) + '</div>' +
+    /* 2026-12-02 요청 #26143 — 세대수는 위쪽 이름 배지의 둘째 줄로(일반 단지 라벨처럼), 카드 헤더는 평형 한 줄만 */
+    return '<div class="rl-name"><span class="rl-nm">' + (a.home ? '★ ' : '') + esc(a.name) + '</span>' +
+        (hh ? '<span class="rl-hh">' + hh + '</span>' : '') + '</div>' +
       '<div class="rl-card">' +
-        '<div class="rl-top"><span class="rl-p">' + (jm ? '전세 ' : '') + (pyeong ? pyeong + '평' : '평형') + '</span>' +
-          (hh ? '<span class="rl-hh">' + hh + '</span>' : '') + '</div>' +
+        '<div class="rl-top"><span class="rl-p">' + (jm ? '전세 ' : '') + (pyeong ? pyeong + '평' : '평형') + '</span></div>' +
         '<div class="rl-row hq"><em>호가</em><b>' + (low != null ? aptPinYo(low) : (wait ? '…' : '-')) + '</b></div>' +
         '<div class="rl-row tr"><em>실</em><b>' + (tv != null ? aptPinYo(tv) : (wait ? '…' : '-')) + '</b></div>' +
       '</div><i class="rl-tail"></i>';
