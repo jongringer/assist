@@ -5625,9 +5625,9 @@
       var dot = {
         id: 'ic-dot' + (majorOnly ? '-mj' : ''), type: 'circle', source: 'ic', minzoom: minz,
         paint: {
-          'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 2.6, 14, 3.6, 17, 5.0],
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 3.0, 14, 4.1, 17, 5.4],
           'circle-color': ['case', ['==', ['get', 't'], 'JC'], '#FFFFFF', '#CE7F2E'],
-          'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 11, 1.2, 16, 1.8],
+          'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 11, 1.5, 16, 2.0],
           'circle-stroke-color': ['case', ['==', ['get', 't'], 'JC'], '#CE7F2E', '#FFFFFF']
         }
       };
@@ -5637,7 +5637,7 @@
         id: 'ic-name' + (majorOnly ? '-mj' : ''), type: 'symbol', source: 'ic', minzoom: minz,
         layout: {
           'text-field': ['get', 'n'], 'text-font': ['Noto Sans Bold'],
-          'text-size': ['interpolate', ['linear'], ['zoom'], 11, 9, 14, 10.6, 17, 12.2],
+          'text-size': ['interpolate', ['linear'], ['zoom'], 11, 9.6, 14, 11, 17, 12.6],
           'text-offset': [0, 0.95], 'text-anchor': 'top', 'text-max-width': 6, 'text-padding': 3,
           'symbol-sort-key': ['case', ['==', ['get', 'm'], 1], 0, 5]
         },
