@@ -149,20 +149,33 @@
     var idx = ((s.baseShiftIndex + diff) % 4 + 4) % 4;
     return s.pattern[idx];
   }
-  /* 근무 이름의 '성격' — 임의 조합('일근+야근대근')에도 색을 주기 위해 글자를 클래스로 쓰지 않는다 */
+  /* 근무 이름의 '성격' — 임의 조합('일근+야근대근')에도 색을 주기 위해 글자를 클래스로 쓰지 않는다
+     2026-12-02 사용자 지시(#26207): "캘린더에 대근 글자만 빨간색으로. 다른거와 똑같이 날짜 전체에 빨간음영 넣지말고"
+     → '대근'이 섞인 날은 칸 바탕·테두리를 칠하지 않고 근무 이름의 '대근' 글자만 빨갛게 한다.
+       그래서 성격은 '대근'을 뺀 나머지 근무로 정하고(일근대근 → 일근 색), 대근만 남는 날만 tone-ot. */
+  function baseShift(s) {
+    return String(s == null ? '' : s).replace(/대근/g, '').replace(/\+/g, ' ').replace(/\s+/g, ' ').trim();
+  }
   function shiftTone(s) {
     s = String(s == null ? '' : s);
-    if (/대근/.test(s)) return 'tone-ot';
-    if (/휴가|휴무/.test(s)) return 'tone-vac';
-    if (/^야근/.test(s)) return 'tone-night';
-    if (/^조근/.test(s)) return 'tone-early';
-    if (/^비번/.test(s)) return 'tone-off';
-    if (/^일근/.test(s)) return 'tone-day';
+    var base = baseShift(s);
+    var first = base.split(' ')[0] || '';               // 조합이면 앞 근무의 색을 따른다
+    if (/휴가|휴무/.test(base)) return 'tone-vac';
+    if (/^야근/.test(first)) return 'tone-night';
+    if (/^조근/.test(first)) return 'tone-early';
+    if (/^비번/.test(first)) return 'tone-off';
+    if (/^일근/.test(first)) return 'tone-day';
+    if (!base) return 'tone-ot';                       // '대근'만 있는 날
     return 'tone-etc';
+  }
+  /* 이름 속 '대근'만 빨간 글자로 — 나머지 근무는 원래 색 그대로 (#26207) */
+  function shiftNameHtml(s) {
+    var t = esc(String(s == null ? '' : s).trim() || '비번');
+    return t.replace(/대근/g, '<span class="dg">대근</span>');
   }
   function shiftBadge(shift) {
     var s = String(shift == null ? '' : shift).trim() || '비번';
-    return '<span class="badge ' + shiftTone(s) + '" title="' + esc(s) + '">' + esc(s) + '</span>';
+    return '<span class="badge ' + shiftTone(s) + '" title="' + esc(s) + '">' + shiftNameHtml(s) + '</span>';
   }
   /* 달력 칸에 들어갈 짧은 이름 — 일근대근 → 일+대, 일근+야근대근 → 일+야+대 */
   var SHIFT_SHORT = {
@@ -170,6 +183,11 @@
     '일근대근': '일+대', '야근대근': '야+대', '조근대근': '조+대',
     '일근휴가': '일휴', '야근휴가': '야휴', '조근휴가': '조휴', '휴가': '휴', '휴무': '휴'
   };
+  /* 달력 칸 라벨 — '대근' 글자만 빨갛게 (#26207) */
+  function shortShiftHtml(s) {
+    var t = esc(shortShift(s));
+    return /대근/.test(String(s == null ? '' : s)) ? t.replace(/대/g, '<span class="dg">대</span>') : t;
+  }
   function shortShift(s) {
     return String(s == null ? '' : s).split('+').map(function (p) {
       p = p.trim();
@@ -1791,7 +1809,7 @@
         (ds === CAL.sel ? ' is-sel' : '') +
         (dow === 0 ? ' sun' : dow === 6 ? ' sat' : '');
       html += '<button type="button" class="' + cls + '" data-cal="' + ds + '" aria-label="' + esc((m + 1) + '월 ' + d + '일 ' + sh + ' · 근무 수정') + '">' +
-        '<b>' + d + '</b><i>' + esc(shortShift(sh)) + '</i></button>';
+        '<b>' + d + '</b><i>' + shortShiftHtml(sh) + '</i></button>';
     }
     html += '</div>';
     html += '<p class="cal-hint">날짜를 누르면 그날 근무를 바로 고칠 수 있어요. ' +
@@ -1871,7 +1889,7 @@
     html += '<span class="se-lab" style="margin-top:12px">대근 · 휴가 (한 번에)</span>';
     html += '<div class="se-grid">' +
       ['일근대근', '야근대근', '조근대근', '일근휴가', '야근휴가', '조근휴가'].map(function (s) {
-        return '<button type="button" class="se-chip ' + shiftTone(s) + (cur === s ? ' on' : '') + '" data-se-set="' + s + '">' + s + '</button>';
+        return '<button type="button" class="se-chip ' + shiftTone(s) + (cur === s ? ' on' : '') + '" data-se-set="' + s + '">' + shiftNameHtml(s) + '</button>';
       }).join('') + '</div>';
 
     html += '<div class="dr-title">조합 만들기 (일근+야근대근)</div><div class="se-combo">';

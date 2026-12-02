@@ -289,7 +289,7 @@ a.st{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .badge.tone-night{background:#FBE6C4;color:#94641A}
 .badge.tone-early{background:#E6DEFA;color:#64459B}
 .badge.tone-off{background:#E7F0DA;color:#52722F}
-.badge.tone-ot{background:#FAE0DC;color:#A3423A}
+.badge.tone-ot{background:#F4EDDF;color:#DC2626}
 .badge.tone-vac{background:#DDF0DC;color:#3D7A45}
 .badge.tone-etc{background:#EFE9DC;color:#6C6455}
 .today-card .al{font-size:12.5px;color:#6F6656;font-weight:700}
@@ -314,8 +314,7 @@ a.st{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .shift-day[data-cal]:active{background:#FBF3E3;border-radius:12px}
 /* 2026-12-01 사용자 지시: "캘린더 근무 대근은 바탕이 빨간색."
    → 대근이 하나라도 들어간 날은 근무표 행 바탕을 빨강으로 칠한다 */
-.shift-day.tone-ot{background:#FBE0DB;border-radius:12px;padding:9px 8px;margin:0 -8px;border-top-color:#F0C4BC}
-.shift-day.tone-ot.is-today{background:#F8D3CD}
+/* 2026-12-02 #26207: 대근 날은 행 바탕을 칠하지 않는다 — '대근' 글자만 빨갛게 */
 
 /* ── 달력(월 격자) + 날짜별 근무 수정 (2026-12-01) ───────────────
    사용자 지시: "캘린더에서 근무표는 근무표 열기하면 나오는 근무를 반영해야지. 수정할 수 있게도 해줘.
@@ -351,15 +350,16 @@ a.st{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .cal-cell.tone-night i{background:#FBE6C4;color:#94641A}
 .cal-cell.tone-early i{background:#E6DEFA;color:#64459B}
 .cal-cell.tone-off i{background:#E7F0DA;color:#52722F}
-.cal-cell.tone-ot i{background:#FAE0DC;color:#A3423A}
+.cal-cell.tone-ot i{background:#F4EDDF;color:#DC2626}
 .cal-cell.tone-vac i{background:#DDF0DC;color:#3D7A45}
 .cal-cell.tone-etc i{background:#EFE9DC;color:#6C6455}
-.cal-cell.tone-ot{background:#F8D3CD;border-color:#E9A79D}
-.cal-cell.tone-ot b{color:#7E2A23}
-.cal-cell.tone-ot i{background:#B93A30;color:#FFF3F1}
+/* '대근' 글자만 빨강 — 칸·뱃지·수정 시트 공통 (2026-12-02 #26207) */
+.dg{color:#DC2626;font-weight:900}
+/* 2026-12-02 #26207 사용자 지시: "캘린더에 대근 글자만 빨간색으로. 다른거와 똑같이 날짜 전체에 빨간음영 넣지말고"
+   → 대근이 든 날도 다른 근무일과 똑같은 칸 바탕(#FCF9F2)·같은 날짜 색을 쓰고, 라벨의 '대근' 글자만 빨갛게.
+      라벨 칩 바탕은 '대근'을 뺀 근무 색(일근=파랑·야근=주황·조근=보라)을 그대로 따른다. */
 .cal-cell.is-today{border-color:#C9A94E;box-shadow:0 2px 7px rgba(190,160,80,.22)}
 .cal-cell.is-today b{color:#8A6A18}
-.cal-cell.tone-ot.is-today{border-color:#C4453B}
 .cal-cell.is-sel{outline:2px solid #8FAE6E;outline-offset:-1px}
 .cal-hint{margin:9px 2px 0;font-size:10.5px;color:#A29A88;line-height:1.5}
 
@@ -377,7 +377,7 @@ a.st{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
   font-size:11.5px;font-weight:800;letter-spacing:-0.4px;color:#5C5648;
 }
 .se-chip.on{border-color:#8FAE6E;background:#F2F7EA;color:#3F6B2C;box-shadow:0 2px 7px rgba(120,150,90,.18)}
-.se-chip.tone-ot{color:#A3423A}
+.se-chip.tone-ot{color:#DC2626}
 .se-chip.tone-vac{color:#3D7A45}
 .se-combo{background:#FBF5E9;border:1px solid #F1E7D2;border-radius:15px;padding:10px 11px}
 .se-combo .lbl{display:block;font-size:10px;font-weight:800;color:#A1987F}
