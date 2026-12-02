@@ -714,7 +714,15 @@
     kind = kind === 'youtube' ? 'youtube' : 'gemini';
     var body = String(text == null ? '' : text).trim();
     if (!body) { toast('실행할 메모가 비어 있어요', 1800); return false; }
-    var query = kind === 'youtube' ? (q != null ? String(q).trim() : memoYtQuery(body)) : '';
+    var query = '';
+    if (kind === 'youtube') {
+      if (q != null) query = String(q).trim();
+      else {
+        /* 유튜브 명령 문장이면 검색어만 뽑고, 보통 메모를 그냥 ▶ 로 찾을 때는 적힌 그대로 검색한다 */
+        var cc = memoCmdOf(body);
+        query = (cc && cc.kind === 'youtube') ? cc.query : body.replace(/\s+/g, ' ').trim();
+      }
+    }
     var url = kind === 'youtube'
       ? (query ? 'https://www.youtube.com/results?search_query=' + encodeURIComponent(query) : 'https://www.youtube.com/')
       : 'https://gemini.google.com/app';
