@@ -5019,13 +5019,23 @@
   }
 
   function aptRenderGuChips() {
-    var cnt = {};
-    aptAll().forEach(function (a) {
-      if (APT.hidden.indexOf(a.id) >= 0) return;
+    var cnt = {}, rep = {};
+    var vis = aptAll().filter(function (a) { return APT.hidden.indexOf(a.id) < 0; });
+    vis.forEach(function (a) {
       var g = a.gu || '기타';
       cnt[g] = (cnt[g] || 0) + 1;
+      if (!rep[g]) rep[g] = a;
     });
-    var gus = Object.keys(cnt).sort(function (x, y) { return cnt[y] - cnt[x]; }).slice(0, 12);
+    /* 칩도 목록과 같은 구·시 거리순으로 늘어놓는다 (2026-12-03) */
+    var zRank = {};
+    aptZoneGroups(vis).forEach(function (z, i) { zRank[z.key] = i; });
+    var gus = Object.keys(cnt).sort(function (x, y) {
+      var rx = zRank[aptZoneOf(rep[x])], ry = zRank[aptZoneOf(rep[y])];
+      if (rx == null) rx = 999;
+      if (ry == null) ry = 999;
+      if (rx !== ry) return rx - ry;
+      return cnt[y] - cnt[x];
+    }).slice(0, 12);
     var html = '<button class="apt-chip' + (APT.gu === '' ? ' on' : '') + '" data-apt-gu="">전체</button>';
     html += gus.map(function (g) {
       return '<button class="apt-chip' + (APT.gu === g ? ' on' : '') + '" data-apt-gu="' + esc(g) + '">' + esc(g) + ' ' + cnt[g] + '</button>';
