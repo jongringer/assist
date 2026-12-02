@@ -5960,12 +5960,12 @@
     icLayers(true, 10.4);
     icLayers(false, 12.0);
 
-    /* 버스터미널 — 청록 버스 아이콘 + 이름 */
+    /* 버스터미널 — 청록 버스 아이콘 + 이름 (기차역과 균형이 맞게 함께 키움) */
     map.addLayer({
       id: 'term-ico-mj', type: 'symbol', source: 'term', minzoom: 9.6, filter: ['==', ['get', 'm'], 1],
       layout: {
         'icon-image': 'tx-bus', 'icon-anchor': 'center',
-        'icon-size': ['interpolate', ['linear'], ['zoom'], 9.6, 0.40, 13, 0.50, 17, 0.66],
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 9.6, 0.46, 13, 0.58, 17, 0.76],
         'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-padding': 1
       }
     });
@@ -5973,16 +5973,16 @@
       id: 'term-name-mj', type: 'symbol', source: 'term', minzoom: 9.6, filter: ['==', ['get', 'm'], 1],
       layout: {
         'text-field': ['get', 'n'], 'text-font': ['Noto Sans Regular'],
-        'text-size': ['interpolate', ['linear'], ['zoom'], 9.6, 9, 13, 10.6, 17, 12],
-        'text-offset': [0, 0.95], 'text-anchor': 'top', 'text-max-width': 6, 'text-padding': 3
+        'text-size': ['interpolate', ['linear'], ['zoom'], 9.6, 10.4, 13, 12.2, 17, 13.6],
+        'text-offset': [0, 1.0], 'text-anchor': 'top', 'text-max-width': 6, 'text-padding': 3
       },
-      paint: { 'text-color': '#20705F', 'text-halo-color': '#FBF8F2', 'text-halo-width': 2.4 }
+      paint: { 'text-color': '#20705F', 'text-halo-color': '#FBF8F2', 'text-halo-width': 2.6 }
     });
     map.addLayer({
       id: 'term-ico', type: 'symbol', source: 'term', minzoom: 12.4, filter: ['!=', ['get', 'm'], 1],
       layout: {
         'icon-image': 'tx-bus', 'icon-anchor': 'center',
-        'icon-size': ['interpolate', ['linear'], ['zoom'], 12.4, 0.34, 17, 0.56],
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 12.4, 0.39, 17, 0.64],
         'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-padding': 1
       }
     });
@@ -5990,18 +5990,19 @@
       id: 'term-name', type: 'symbol', source: 'term', minzoom: 12.4, filter: ['!=', ['get', 'm'], 1],
       layout: {
         'text-field': ['get', 'n'], 'text-font': ['Noto Sans Regular'],
-        'text-size': ['interpolate', ['linear'], ['zoom'], 12.4, 8.6, 16, 10, 18, 11],
-        'text-offset': [0, 0.95], 'text-anchor': 'top', 'text-max-width': 6, 'text-padding': 3
+        'text-size': ['interpolate', ['linear'], ['zoom'], 12.4, 10, 16, 11.4, 18, 12.6],
+        'text-offset': [0, 1.0], 'text-anchor': 'top', 'text-max-width': 6, 'text-padding': 3
       },
-      paint: { 'text-color': '#20705F', 'text-halo-color': '#FBF8F2', 'text-halo-width': 2.2 }
+      paint: { 'text-color': '#20705F', 'text-halo-color': '#FBF8F2', 'text-halo-width': 2.4 }
     });
 
-    /* 기차역 — 남회색 기차 아이콘 + 역명, KTX역은 빨간 KTX 배지 */
+    /* 기차역 — 남회색 기차 아이콘 + 역명, KTX역은 빨간 KTX 배지
+       (노안 가독성: 아이콘은 기존의 약 1.4배, 역명은 2~4px 크게) */
     map.addLayer({
       id: 'rail-ico-mj', type: 'symbol', source: 'rail', minzoom: 9.2, filter: ['==', ['get', 'm'], 1],
       layout: {
         'icon-image': 'tx-train', 'icon-anchor': 'center',
-        'icon-size': ['interpolate', ['linear'], ['zoom'], 9.2, 0.40, 13, 0.50, 17, 0.66],
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 9.2, 0.56, 13, 0.70, 17, 0.92],
         'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-padding': 1
       }
     });
@@ -6011,15 +6012,15 @@
       filter: ['==', ['get', 'k'], 1],
       layout: {
         'icon-image': 'tx-ktx', 'icon-anchor': 'center',
-        'icon-size': ['interpolate', ['linear'], ['zoom'], 6.8, 0.30, 9.2, 0.40],
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 6.8, 0.40, 9.2, 0.54],
         'icon-allow-overlap': false, 'icon-padding': 3
       }
     });
     map.addLayer({
       id: 'rail-ktx', type: 'symbol', source: 'rail', minzoom: 9.2, filter: ['==', ['get', 'k'], 1],
       layout: {
-        'icon-image': 'tx-ktx', 'icon-anchor': 'bottom-left', 'icon-offset': [8, -9],
-        'icon-size': ['interpolate', ['linear'], ['zoom'], 9.2, 0.34, 13, 0.42, 17, 0.52],
+        'icon-image': 'tx-ktx', 'icon-anchor': 'bottom-left', 'icon-offset': [11, -12],
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 9.2, 0.46, 13, 0.57, 17, 0.70],
         'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-padding': 1
       }
     });
@@ -6028,8 +6029,8 @@
       id: 'rail-srt', type: 'symbol', source: 'rail', minzoom: 9.2,
       filter: ['all', ['==', ['get', 's'], 1], ['!=', ['get', 'k'], 1]],
       layout: {
-        'icon-image': 'tx-srt', 'icon-anchor': 'bottom-left', 'icon-offset': [8, -9],
-        'icon-size': ['interpolate', ['linear'], ['zoom'], 9.2, 0.34, 13, 0.42, 17, 0.52],
+        'icon-image': 'tx-srt', 'icon-anchor': 'bottom-left', 'icon-offset': [11, -12],
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 9.2, 0.46, 13, 0.57, 17, 0.70],
         'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-padding': 1
       }
     });
@@ -6037,27 +6038,27 @@
       id: 'rail-name-mj', type: 'symbol', source: 'rail', minzoom: 9.2, filter: ['==', ['get', 'm'], 1],
       layout: {
         'text-field': ['get', 'n'], 'text-font': ['Noto Sans Bold'],
-        'text-size': ['interpolate', ['linear'], ['zoom'], 9.2, 9, 13, 10.6, 17, 12.2],
-        'text-offset': [0, 0.95], 'text-anchor': 'top', 'text-max-width': 6, 'text-padding': 3
+        'text-size': ['interpolate', ['linear'], ['zoom'], 9.2, 10.2, 13, 14.0, 17, 16.2],
+        'text-offset': [0, 1.0], 'text-anchor': 'top', 'text-max-width': 6, 'text-padding': 3
       },
-      paint: { 'text-color': '#2B3A52', 'text-halo-color': '#FBF8F2', 'text-halo-width': 2.4 }
+      paint: { 'text-color': '#2B3A52', 'text-halo-color': '#FBF8F2', 'text-halo-width': 3.0 }
     });
     map.addLayer({
       id: 'rail-ico', type: 'symbol', source: 'rail', minzoom: 12.6, filter: ['!=', ['get', 'm'], 1],
       layout: {
         'icon-image': 'tx-train', 'icon-anchor': 'center',
-        'icon-size': ['interpolate', ['linear'], ['zoom'], 12.6, 0.32, 17, 0.54],
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 12.6, 0.46, 17, 0.76],
         'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-padding': 1
       }
     });
     map.addLayer({
       id: 'rail-name', type: 'symbol', source: 'rail', minzoom: 12.6, filter: ['!=', ['get', 'm'], 1],
       layout: {
-        'text-field': ['get', 'n'], 'text-font': ['Noto Sans Regular'],
-        'text-size': ['interpolate', ['linear'], ['zoom'], 12.6, 8.4, 16, 9.8, 18, 11],
-        'text-offset': [0, 0.95], 'text-anchor': 'top', 'text-max-width': 6, 'text-padding': 3
+        'text-field': ['get', 'n'], 'text-font': ['Noto Sans Bold'],
+        'text-size': ['interpolate', ['linear'], ['zoom'], 12.6, 12.0, 16, 13.8, 18, 15.2],
+        'text-offset': [0, 1.0], 'text-anchor': 'top', 'text-max-width': 6, 'text-padding': 3
       },
-      paint: { 'text-color': '#3B4A63', 'text-halo-color': '#FBF8F2', 'text-halo-width': 2.2 }
+      paint: { 'text-color': '#2B3A52', 'text-halo-color': '#FBF8F2', 'text-halo-width': 3.0 }
     });
   }
 
