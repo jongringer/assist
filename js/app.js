@@ -5607,6 +5607,18 @@
       },
       paint: { 'text-color': '#B07526', 'text-halo-color': '#FBF8F2', 'text-halo-width': 2.6 }
     });
+    /* 확대했을 때는 고속도로 이름을 선을 따라 붙인다(멀리서는 위의 점 라벨이 담당) */
+    map.addLayer({
+      id: 'hw-name-line', type: 'symbol', source: 'hw', minzoom: 11.2,
+      layout: {
+        'text-field': ['get', 'n'], 'text-font': ['Noto Sans Bold'],
+        'text-size': ['interpolate', ['linear'], ['zoom'], 11.2, 10, 14, 11.4, 17, 12.6],
+        'symbol-placement': 'line', 'symbol-spacing': 340,
+        'text-rotation-alignment': 'map', 'text-pitch-alignment': 'map',
+        'text-max-angle': 32, 'text-padding': 12, 'text-keep-upright': true
+      },
+      paint: { 'text-color': '#B07526', 'text-halo-color': '#FBF8F2', 'text-halo-width': 2.4 }
+    });
     /* IC / JC — IC는 주황 채움, JC는 흰 바탕 + 주황 테두리 */
     function icLayers(majorOnly, minz) {
       var f = majorOnly ? ['==', ['get', 'm'], 1] : null;
