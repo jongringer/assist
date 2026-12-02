@@ -1345,10 +1345,22 @@ body.voice-on .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
 }
 .apt-tablehead span:nth-child(n+2){text-align:right}
 .apt-table{margin-top:6px}
+/* 구별·시별 거리순 묶음 (2026-12-03 사용자 요청) — 목동6단지 중심 */
+.apt-zone{margin-top:15px}
+.apt-zone:first-child{margin-top:4px}
+.apt-zone-h{display:flex;align-items:center;gap:7px;margin:0 3px 7px;padding:0}
+.apt-zone-h .zn{flex:none;font-size:12.5px;font-weight:800;color:#6E5B33;letter-spacing:-0.3px;white-space:nowrap}
+.apt-zone-h.home .zn{color:#8A5A1E}
+.apt-zone-h.home .zn::before{content:'🏠';margin-right:4px;font-size:11px}
+.apt-zone-h .ln{flex:1;min-width:8px;height:1px;background:#EDE1C9;border-radius:1px}
+.apt-zone-h .zc{flex:none;font-size:10.5px;font-weight:800;color:#A79F8D;letter-spacing:-0.2px;white-space:nowrap}
 .apt-group{margin-bottom:9px;border-radius:12px;overflow:hidden;border:1px solid #F0E8D9;background:#FFFDF9}
 .apt-gname{display:flex;align-items:center;gap:6px;padding:8px 10px;background:#F7F1E4}
-.apt-gname b{font-size:13px;font-weight:800;color:#3E3A33;letter-spacing:-0.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.apt-gname b{flex:1 1 auto;min-width:0;font-size:13px;font-weight:800;color:#3E3A33;letter-spacing:-0.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .apt-gname .gu{margin-left:auto;font-size:10.5px;font-weight:800;color:#A79F8D;flex:none}
+.apt-gname .dist{margin-left:auto;flex:none;font-size:10.5px;font-weight:800;color:#A9793A;letter-spacing:-0.2px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.apt-gname .dist.home{color:#4C6B2E;background:#E9EEDA;border:1px solid #DCE5CB;border-radius:7px;padding:1px 6px}
+.apt-gname .mineb{flex:none;font-size:10px;font-weight:800;color:#A9793A;letter-spacing:-0.2px;white-space:nowrap}
 .apt-gname .hide{
   flex:none;width:22px;height:22px;border-radius:50%;border:0;background:#EDE4D3;color:#9A9280;
   font-size:11px;display:grid;place-items:center;cursor:pointer;line-height:1
@@ -1774,8 +1786,8 @@ body.voice-on .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
   color:#5C7A34;font-size:9.5px;font-weight:800;letter-spacing:-0.2px;line-height:1.3;
   white-space:nowrap;font-family:inherit;
 }
-.apt-gname .apt-live{margin-left:auto}
-.apt-gname .apt-live + .gu{margin-left:4px}
+.apt-gname .apt-live{margin-left:0}
+.apt-gname .apt-live + .gu{margin-left:0}
 .apt-live.on{padding-left:5px;animation:aptLivePulse 1.1s ease-in-out infinite}
 .apt-live.sm{font-size:9px;padding:1px 5px;margin-left:4px}
 .apt-live.fail{border-color:#EFD9C6;background:#FBEFE3;color:#A4622D;cursor:pointer}

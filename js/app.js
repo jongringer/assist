@@ -4922,8 +4922,8 @@
     var ha = all.filter(function (x) { return x.home; })[0];
     if (ha) {
       var hp = (ha.types || []).filter(function (t) { return t.low != null; })[0];
-      $('#aptNote').textContent = '🏠 거주 단지 ' + ha.name + (hp ? ' · ' + hp.p + '평 최저 ' + aptYo(hp.low) : '') +
-        ' 을 맨 위에 고정 · 1층·탑층·저/고층 제외 · 단위 억원';
+      $('#aptNote').textContent = '🏠 ' + ha.name + (hp ? ' · ' + hp.p + '평 최저 ' + aptYo(hp.low) : '') +
+        ' 기준 구·시별 거리순 · 1층·탑층·저/고층 제외 · 단위 억원';
     }
     $('#aptFoot').innerHTML = '기준일 <b>' + esc(d.baseDateLabel || '-') + '</b> · 출처 <b>' + esc(d.source || '리치고') +
       '</b><br>최저가·2위 호가는 매매 매물 호가(리치고), 실거래가는 국토교통부 신고 기준이에요. 급매 추정은 최저 호가가 2위 호가보다 5% 이상 싼 경우예요. 단지·평형별 매물 사정에 따라 실제와 다를 수 있습니다.' +
@@ -5032,6 +5032,87 @@
     $('#aptGuChips').innerHTML = html;
   }
 
+  /* ══ 📍 거주지(목동6단지) 중심 구별·시별 거리순 (2026-12-03 사용자 요청)
+     · 기준점: data/apartments.json 의 home 단지(목동신시가지6단지) 좌표 — 없으면 37.5349,126.8768
+     · Haversine 직선거리(km)로 재어, 같은 구/시 안은 거리가 가까운 순(거주 단지가 맨 위)
+     · 구/시 묶음 이름: 특별·광역시는 '시 + 구'(서울 양천구), 도 지역은 '도 + 시/군'(경기 부천시)
+     · 묶음 순서: 거주 구 먼저 → 사용자가 지정한 생활권 양천구 → 강서구 → 영등포구 → 나머지는 가까운 순 */
+  var APT_HOME_FALLBACK = { lat: 37.5349, lng: 126.8768 };
+  var APT_METRO = { '서울': 1, '부산': 1, '대구': 1, '인천': 1, '광주': 1, '대전': 1, '울산': 1, '세종': 1 };
+  var APT_ZONE_FIRST = ['서울 양천구', '서울 강서구', '서울 영등포구'];
+
+  function aptHome() {
+    var all = aptAll();
+    for (var i = 0; i < all.length; i++) {
+      if (all[i].home && all[i].lat != null && all[i].lng != null) return all[i];
+    }
+    return null;
+  }
+  function aptKm(la1, ln1, la2, ln2) {
+    var R = 6371.0088, rad = Math.PI / 180;
+    var dLa = (la2 - la1) * rad, dLn = (ln2 - ln1) * rad;
+    var h = Math.sin(dLa / 2) * Math.sin(dLa / 2) +
+            Math.cos(la1 * rad) * Math.cos(la2 * rad) * Math.sin(dLn / 2) * Math.sin(dLn / 2);
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+  }
+  /* 구/시 묶음 키 — 인천·부산 등 광역시는 구까지, 경기·충남 등 도 지역은 시/군까지 묶는다 */
+  function aptZoneOf(a) {
+    var sd = String(a.sd || '').trim(), gu = String(a.gu || '').trim();
+    if (!sd && !gu) return '지역 미상';
+    if (APT_METRO[sd]) return (sd + ' ' + gu).trim();
+    if (gu) return (sd + ' ' + gu.split(/\s+/)[0]).trim();
+    return sd;
+  }
+  function aptDistTxt(km) {
+    if (km == null) return '';
+    if (km <= 0.05) return '거주지';
+    return km.toFixed(1) + 'km';
+  }
+  /* 관심 단지를 구/시 묶음으로 나눠, 묶음끼리·묶음 안쪽 모두 거리순으로 정렬해 돌려준다 */
+  function aptZoneGroups(vis) {
+    var home = aptHome();
+    var hla = home ? home.lat : APT_HOME_FALLBACK.lat;
+    var hln = home ? home.lng : APT_HOME_FALLBACK.lng;
+    var homeZone = home ? aptZoneOf(home) : '';
+    var map = {}, order = [];
+    vis.forEach(function (a) {
+      var z = aptZoneOf(a);
+      var km = null;
+      if (a.home) km = 0;
+      else if (a.lat != null && a.lng != null) km = aptKm(hla, hln, a.lat, a.lng);
+      if (!map[z]) { map[z] = { key: z, km: null, list: [] }; order.push(z); }
+      var g = map[z];
+      g.list.push({ a: a, km: km });
+      if (km != null && (g.km == null || km < g.km)) g.km = km;
+    });
+    var gs = order.map(function (z) { return map[z]; });
+    gs.forEach(function (g) {
+      g.list.sort(function (x, y) {
+        if (!!x.a.home !== !!y.a.home) return x.a.home ? -1 : 1;   // 거주 단지가 무조건 맨 위
+        var xk = x.km == null ? Infinity : x.km, yk = y.km == null ? Infinity : y.km;
+        if (xk !== yk) return xk - yk;
+        return String(x.a.name).localeCompare(String(y.a.name), 'ko');
+      });
+      g.home = g.list.some(function (x) { return x.a.home; });
+    });
+    var first = APT_ZONE_FIRST.filter(function (z) { return z !== homeZone; });
+    var rank = {};
+    if (homeZone) rank[homeZone] = 0;
+    first.forEach(function (z, i) { if (rank[z] == null) rank[z] = i + 1; });
+    gs.sort(function (x, y) {
+      var xr = rank[x.key], yr = rank[y.key];
+      if (xr != null || yr != null) {
+        if (xr == null) return 1;
+        if (yr == null) return -1;
+        return xr - yr;
+      }
+      var xk = x.km == null ? Infinity : x.km, yk = y.km == null ? Infinity : y.km;
+      if (xk !== yk) return xk - yk;
+      return String(x.key).localeCompare(String(y.key), 'ko');
+    });
+    return gs;
+  }
+
   function aptRenderTable(vis) {
     if (!vis.length) {
       $('#aptTable').innerHTML = '<div class="apt-empty">' + ((APT.q || '').trim()
@@ -5040,7 +5121,10 @@
       return;
     }
     var hasPrev = aptHasPrev();
-    var html = vis.map(function (a) {
+    var gs = aptZoneGroups(vis);
+
+    function card(item) {
+      var a = item.a;
       var rows = (a.types || []).map(function (t) {
         var dealCls = (t.gapPct != null && t.gapPct >= 5) ? ' deal' : '';
         var tr = '<div class="c trade' + (t.trade ? '' : ' none') + '" data-apt-trade="' + esc(a.id) + '" data-apt-p="' + t.p + '">' +
@@ -5072,17 +5156,24 @@
           '<span class="c low' + dealCls + '" title="' + (t.a ? '전용 ' + esc(t.a) + '㎡ · ' : '') + '매물 ' + (t.n || 0) + '개">' + aptYo(t.low) + '</span>' +
           tr + d1 + d2 + '</div>';
       }).join('');
-      var mine = a.mine ? '<span class="gu" style="color:#A9793A">직접 추가</span>' : '';
+      var mine = a.mine ? '<span class="mineb">직접 추가</span>' : '';
       var homeB = a.home ? '<span class="apt-homeb">거주</span>' : '';
       var liveB = '';
-      if (a.mine && a.live === 1) liveB = '<span class="apt-live on">⚡ 시세 불러오는 중…</span>';
+      if (a.mine && a.live === 1) liveB = '<span class="apt-live on">⚡ 불러오는 중</span>';
       else if (a.mine && a.live === -1) liveB = '<button class="apt-live fail" type="button" data-apt-live="' + esc(a.id) + '">시세 조회 실패 · 다시</button>';
+      var kmTxt = aptDistTxt(item.km);
       return '<div class="apt-group' + (a.home ? ' home' : '') + '">' +
-        '<div class="apt-gname"><b data-apt-map="' + esc(a.id) + '" title="지도에서 보기">' + esc(a.name) + '</b>' + homeB + mine +
-        '<span class="gu">' + esc(a.gu || '') + '</span>' + liveB +
+        '<div class="apt-gname"><b data-apt-map="' + esc(a.id) + '" title="지도에서 보기">' + esc(a.name) + '</b>' + homeB + mine + liveB +
+        (kmTxt ? '<span class="dist' + (a.home ? ' home' : '') + '">' + esc(kmTxt) + '</span>' : '') +
         '<button class="mapb" data-apt-map="' + esc(a.id) + '" aria-label="' + esc(a.name) + ' 지도에서 보기">📍</button>' +
         '<button class="hide" data-apt-hide="' + esc(a.id) + '" aria-label="' + esc(a.name) + ' 숨기기">✕</button></div>' +
         rows + '</div>';
+    }
+    var html = gs.map(function (g) {
+      return '<div class="apt-zone' + (g.home ? ' home' : '') + '">' +
+        '<div class="apt-zone-h' + (g.home ? ' home' : '') + '"><span class="zn">' + esc(g.key) + '</span>' +
+        '<span class="ln"></span><span class="zc">' + g.list.length + '개</span></div>' +
+        g.list.map(card).join('') + '</div>';
     }).join('');
     $('#aptTable').innerHTML = html;
   }
