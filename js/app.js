@@ -3982,8 +3982,7 @@
       if (APT.hidden.indexOf(a.id) >= 0) return false;
       if (APT.gu && (a.gu || '') !== APT.gu) return false;
       if (q) {
-        var hay = [a.name, a.gu, a.dong, a.sd].join(' ');
-        if (hay.indexOf(q) < 0) return false;
+        if (!aptHitMatch(a, aptNorm(q))) return false;
       }
       if (APT.dealOnly) {
         return (a.types || []).some(function (t) { return t.gapPct != null && t.gapPct >= 5; });
