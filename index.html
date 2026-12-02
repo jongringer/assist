@@ -13,7 +13,35 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=103">
+<link rel="stylesheet" href="css/style.css?v=105">
+<script>
+/* 점검용: 주소에 ?diag=1을 붙여 열면 스크립트 오류를 화면 아래 빨간 띠로 모아 보여 준다.
+   평소에는 아무것도 하지 않고, 오류목록만 window.__errs에 남긴다. */
+window.__errs = [];
+function __diagLog(msg) {
+  window.__errs.push(msg);
+  if (location.search.indexOf('diag') < 0) return;
+  function put() {
+    if (!document.body) { setTimeout(put, 300); return; }
+    var d = document.getElementById('__diag');
+    if (!d) {
+      d = document.createElement('div');
+      d.id = '__diag';
+      d.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#B93A30;color:#fff;' +
+        'font:11px/1.45 monospace;padding:6px 8px;max-height:45%;overflow:auto;white-space:pre-wrap';
+      document.body.appendChild(d);
+    }
+    d.textContent = window.__errs.join('\n');
+  }
+  put();
+}
+window.addEventListener('error', function (e) {
+  __diagLog('ERR ' + (e.message || '') + ' @' + String(e.filename || '').split('/').pop() + ':' + e.lineno);
+});
+window.addEventListener('unhandledrejection', function (e) {
+  __diagLog('REJECT ' + String((e.reason && e.reason.message) || e.reason));
+});
+</script>
 </head>
 <body>
 
@@ -51,9 +79,10 @@
         </div>
       </div>
       <div class="status" id="status"></div>
-      <!-- 2026-12-01 사용자 지시: 브리핑은 상단 뱃지에서 빼고, 주가지수 바로 위 별도 바에 -->
-      <button class="newsbar" id="newsBar" type="button" data-sheet="brief" aria-label="속보·주요뉴스 · 브리핑 열기">
-        <span class="nb-lb"><span class="nb-ic">📋</span>브리핑</span>
+      <!-- 2026-12-03 사용자 요청(#26967): 상단 뱃지는 종합·근무·날씨·브리핑 4열로 되살리고,
+           이 바는 '주요뉴스'(네이버·다음 실시간 Top 10)로 이름을 바꿔 열면 목록 시트가 뜬다 -->
+      <button class="newsbar" id="newsBar" type="button" data-sheet="news" aria-label="주요뉴스 · 네이버·다음 실시간 Top 10 열기">
+        <span class="nb-lb"><span class="nb-ic">📰</span>주요뉴스</span>
         <span class="nb-body"></span>
         <span class="nb-go">열기</span>
       </button>
@@ -226,6 +255,29 @@
       <button class="close-x" data-close="brief" aria-label="닫기">✕</button>
     </div>
     <div id="briefBody"></div>
+  </div>
+</div>
+
+<!-- 📰 주요뉴스 sheet (2026-12-03) — 네이버·다음 실시간 Top 10, 누르면 원문으로 -->
+<div class="ov" id="news">
+  <div class="mask" data-close="news"></div>
+  <div class="sheet-panel">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <h3>📰 주요뉴스</h3>
+      <span class="sub" id="newsSub">네이버 · 다음 실시간 Top 10</span>
+      <button class="close-x" data-close="news" aria-label="닫기">✕</button>
+    </div>
+    <div class="news-tools">
+      <div class="news-seg" id="newsSeg">
+        <button type="button" data-news="naver" class="on">네이버 <b>10</b></button>
+        <button type="button" data-news="daum">다음 <b>10</b></button>
+      </div>
+      <button class="news-refresh" id="newsReload" type="button">↻ 새로고침</button>
+    </div>
+    <div class="news-live" id="newsLive"><span class="dot"></span><span>주요뉴스 불러오는 중…</span></div>
+    <div class="news-list" id="newsList"></div>
+    <p class="tiny muted" style="margin:12px 2px 0;line-height:1.6">네이버 뉴스 '분야별 주요뉴스'와 다음 뉴스 '이 시각 주요 뉴스'를 그대로 받아 옵니다. 기사를 누르면 원문이 새 탭으로 열려요.</p>
   </div>
 </div>
 
@@ -647,6 +699,6 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="js/app.js?v=112"></script>
+<script src="js/app.js?v=113"></script>
 </body>
 </html>

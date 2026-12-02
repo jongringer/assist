@@ -120,30 +120,34 @@ html.fs-xl{zoom:1.16}
 /* ── status badges ────────────────────── */
 .status{
   background:#fff;border:1px solid #F4EDDF;border-radius:22px;
-  padding:12px 4px 10px;margin-top:2px;
-  /* 2026-12-01 사용자 요청: "날씨까지 세개 여유있게 두고, 브리핑은 아랫줄 별도로."
-     → 상단은 종합·근무·날씨 3칸만 고르게. 브리핑은 주가지수 위 별도 뉴스 바(.newsbar) */
-  display:grid;grid-template-columns:repeat(3,1fr);
+  padding:12px 2px 10px;margin-top:2px;
+  /* 2026-12-03 사용자 요청(#26967): 종합·근무·날씨·브리핑 4열 균형.
+     2026-12-01에 뺀 브리핑 뱃지를 되살리면서 네 칸이 9:16 화면에서 줄바꿈 없이 서도록
+     아이콘·글씨를 한 단계 줄이고, 부제는 잘리지 않는 짧은 값만 쓴다(지수 등락률 등). */
+  display:grid;grid-template-columns:repeat(4,1fr);
   box-shadow:0 8px 22px rgba(183,167,135,.13);
 }
 .st{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;cursor:pointer;border-radius:15px;transition:transform .12s ease}
 .st:active{transform:scale(.95)}
 .st.static{cursor:default}
 .st.static:active{transform:none}
-.st .ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center}
+.st .ic{width:35px;height:35px;border-radius:50%;display:grid;place-items:center}
+.st .ic svg{width:18px;height:18px}
 a.st{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
-.st b{font-size:13.5px;font-weight:800;letter-spacing:-0.4px;line-height:1.15;margin-top:1px}
-.st small{font-size:11px;color:var(--muted);letter-spacing:-0.1px;margin-top:-2px;font-weight:700;white-space:nowrap}
-.st.st-kospi small{font-size:11.5px;letter-spacing:-0.3px;font-weight:800}
-.st.st-wx small{font-size:10.5px;letter-spacing:-0.4px;font-weight:800;max-width:100%;padding:0 2px;overflow:hidden;text-overflow:ellipsis}
+.st b{font-size:12.5px;font-weight:800;letter-spacing:-0.4px;line-height:1.15;margin-top:1px}
+.st small{font-size:10.5px;color:var(--muted);letter-spacing:-0.1px;margin-top:-2px;font-weight:700;white-space:nowrap}
+.st.st-kospi small{font-size:11px;letter-spacing:-0.3px;font-weight:800}
+.st.st-wx small{font-size:10px;letter-spacing:-0.4px;font-weight:800;max-width:100%;padding:0 1px;overflow:hidden;text-overflow:ellipsis}
 /* 근무 칸 — '일근+야근대근'처럼 길어도 잘리지 않게 두 줄까지 접어 보여 준다 */
-.st.st-shift small{font-size:10px;line-height:1.25;letter-spacing:-0.4px;white-space:normal;word-break:keep-all;max-width:100%;padding:0 4px}
-.st.st-wx .ic svg{width:22px;height:22px}
+.st.st-shift small{font-size:9.5px;line-height:1.25;letter-spacing:-0.4px;white-space:normal;word-break:keep-all;max-width:100%;padding:0 2px}
+.st.st-brief small{font-size:10px;letter-spacing:-0.3px;font-weight:800;color:#8A6413;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.st.st-wx .ic svg{width:19px;height:19px}
 .st.st-kospi small span{font-weight:900}
 .ic-green{background:#DDEBCB;color:#4E7A2C}
 .ic-blue{background:#D8E7F7;color:#3B6CA4}
 .ic-yellow{background:#FCEBC0;color:#AE8317}
 .ic-purple{background:#E9DEF8;color:#7A58A8}
+.ic-sand{background:#F6E7C6;color:#96702A}
 
 /* ── market ticker strip ──────────────── */
 .ticker{
@@ -1160,6 +1164,53 @@ body.voice-on .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
 @media (prefers-reduced-motion:reduce){
   .newsbar .nb-body .nw-ln{transition:none!important}
 }
+
+/* ── 📰 주요뉴스 시트 (2026-12-03) — 네이버·다음 실시간 Top 10 ───────── */
+.news-tools{display:flex;align-items:center;gap:8px;margin:12px 0 0}
+.news-seg{display:flex;gap:6px;flex:1;min-width:0}
+.news-seg button{
+  flex:1;min-width:0;border:1px solid #EAE1CE;background:#FFFDF8;color:#6E6653;
+  font:inherit;font-size:12.5px;font-weight:800;border-radius:12px;padding:8px 4px;cursor:pointer;
+  letter-spacing:-.3px;-webkit-tap-highlight-color:transparent;
+}
+.news-seg button.on{background:#FFF3D2;border-color:#EBD08A;color:#8A6413}
+.news-seg button b{font-size:11px;font-weight:800;color:#B7A87E;margin-left:3px}
+.news-seg button.on b{color:#A97F1C}
+.news-refresh{
+  flex:none;border:1px solid #EAE1CE;background:#FFFDF8;color:#6E6653;
+  font:inherit;font-size:12px;font-weight:800;border-radius:12px;padding:8px 10px;cursor:pointer;
+  white-space:nowrap;-webkit-tap-highlight-color:transparent;
+}
+.news-refresh:active{filter:brightness(.97)}
+.news-live{margin:10px 2px 0;font-size:11px;font-weight:700;color:#8A8375;display:flex;align-items:center;gap:6px;line-height:1.4}
+.news-live .dot{width:6px;height:6px;border-radius:50%;background:#7FA85B;flex:none}
+.news-live .dot.warn{background:#C8892A}
+.news-list{margin:8px 0 0}
+.news-it{display:flex;gap:9px;align-items:flex-start;padding:9px 2px;border-bottom:1px solid #F4EDDF;text-decoration:none;color:inherit}
+.news-it:last-child{border-bottom:0}
+.news-it:active{background:#FDF9F0}
+.news-it .rk{flex:none;width:20px;font-size:11.5px;font-weight:900;color:#B7A87E;text-align:center;padding-top:1px}
+.news-it:nth-child(-n+3) .rk{color:#C8892A}
+.news-it .tt{flex:1;min-width:0}
+.news-it .tt b{display:block;font-size:13px;font-weight:800;line-height:1.4;letter-spacing:-.35px;color:#3E3A30;word-break:keep-all}
+.news-it .tt i{display:block;font-size:10.5px;font-style:normal;color:#9A9284;margin-top:2px;font-weight:700}
+.news-empty{padding:20px 2px;font-size:12px;color:#8A8375;line-height:1.65;font-weight:700}
+
+/* 브리핑 시트 — 아침 6시 정리/실시간 구분 줄 + 맨 아래 주요뉴스 */
+.brief-live{
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  margin:0 2px 10px;padding:8px 10px;border-radius:12px;
+  background:#FBF7EC;border:1px solid #F0E7D2;font-size:11px;color:#6E6653;font-weight:700;
+}
+.brief-live b{font-weight:900;color:#4F4A3C}
+.brief-live .sep{width:1px;height:10px;background:#E4D9BF;flex:none}
+.brief-live .lv{color:#4E7A2C;font-weight:900}
+.brief-news-h{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.brief-news-h span{margin-left:auto;font-size:10.5px;color:#8A8375;font-weight:700}
+.brief-news .news-it{padding:7px 0}
+.brief-news .news-it .tt b{font-size:12px;line-height:1.38}
+.brief-news .news-sub{margin:10px 0 2px;font-size:11px;font-weight:900;color:#8A6413;letter-spacing:-.2px}
+.brief-news .news-empty{padding:10px 0;font-size:11.5px}
 
 /* ══ 🏠 관심 아파트 (2026-12-01) ══════════════════════════════ */
 .quick.apt{

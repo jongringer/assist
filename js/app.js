@@ -1144,15 +1144,20 @@
     var mrow = useNq ? nasdaq : kospi;
     var mname = useNq ? '나스닥' : '코스피';
     var mval = mrow ? (mrow.value || mrow.v || '') : '';
-    var mkSub = mval
-      ? mname + ' <span class="' + pctClass(mrow.pct) + '">' + esc(mval) + '</span>'
-      : '오늘 시황 ' + (mrow ? '<span class="' + pctClass(mrow.pct) + '">' + pctText(mrow.pct) + '</span>' : '');
+    /* 2026-12-03: 4칸이 되면서 지수 이름 없이 등락률만 보여 줍니다(값은 바로 아래 티커에 있음).
+       칸이 넓은 폰에서는 '나스닥 ▲1.31%'처럼 이름을 넣어도 좋지만, 좁은 화면에서 잘리지 않게 등락률 중심으로. */
+    var mkSub = mrow
+      ? (window.innerWidth >= 400 ? esc(mname) + ' ' : '') + '<span class="' + pctClass(mrow.pct) + '">' + pctText(mrow.pct) + '</span>'
+      : '시황';
     var cells = [
       { ic: ICON.sigma, tone: 'ic-green', main: '종합', sub: mkSub, act: 'market', cls: 'st-kospi' },
       { ic: ICON.cal, tone: 'ic-blue', main: '근무', sub: shiftPlusHtml(todayShift), act: 'shift', cls: 'st-shift' },
       { ic: wxIconHtml(), tone: 'ic-purple', main: '날씨', sub: wxBadgeText(), act: 'weather', cls: 'st-wx', tip: wxTip(),
-        href: wxUrl(wxInstantPlace()) }   // <a href>로 미리 세팅 → 누르는 순간 기다릴 것 없이 바로 열림
-    ];   // 2026-12-01 사용자 지시: 상단은 종합·근무·날씨 3칸, 브리핑은 주가지수 위 별도 바
+        href: wxUrl(wxInstantPlace()) },   // <a href>로 미리 세팅 → 누르는 순간 기다릴 것 없이 바로 열림
+      /* 2026-12-03 사용자 요청(#26967): 브리핑 뱃지 복원 — 종합·근무·날씨·브리핑 4열 */
+      { ic: ICON.brief, tone: 'ic-sand', main: '브리핑', sub: '6시 정리', act: 'brief', cls: 'st-brief',
+        tip: '아침 6시 브리핑 전체 정리 + 실시간 주요뉴스' }
+    ];
     $('#status').innerHTML = cells.map(function (c) {
       var tag = c.href ? 'a' : 'div';
       var attrs = ' class="st' + (c.cls ? ' ' + c.cls : '') + (c.act ? '' : ' static') + '"' +
@@ -1432,25 +1437,295 @@
              → 계수기처럼 rotateX로 앞뒷면이 착 뒤집혀 다음 속보가 왼쪽 첫 글자 자리에 선다(짧은 제목은 4초).
      · 좌우 흐린 디졸브(mask) 없이 overflow:hidden 경계에서 글자가 딱 끊긴다.
      · 칸 순서는 종합 · 근무 · 날씨 · 브리핑 — 속보 칸이 맨 오른쪽 끝(넓은 칸)이다. */
+  /* ══ 📰 주요뉴스 — 네이버·다음 실시간 Top 10 (2026-12-03) ══════════════
+     사용자 요청(#26967·#26979)
+       · 하단 스크롤 바 = 주요뉴스. 네이버 주요뉴스 Top 10 · 다음 주요뉴스 Top 10을 번갈아 흐른다.
+       · 브리핑 시트 맨 아래에도 같은 목록. 브리핑을 열 때마다·앱을 열 때마다 실시간으로 다시 받는다.
+       · 오전 6시 브리핑 저장본(data.json)이 기준이고, 그 위에 실시간 값을 덮어 보여 준다.
+     포털은 CORS를 열어 주지 않으므로 두 갈래 길을 동시에 던져 먼저 성공한 쪽을 쓴다.
+       ① r.jina.ai  — 본문을 마크다운으로 읽어 제목·링크만 뽑는다 (1~4초, 평소 이 길)
+       ② allorigins — 원문 HTML을 그대로 받아 파싱 (느리지만 될 때가 있어 보험으로 둔다)
+     둘 다 실패하면 ③ data.json의 newsTop(매일 06:00 저장본) ④ 이 기기의 마지막 성공본.
+     어느 쪽이든 화면은 절대 비지 않는다. */
+  var NEWS = { naver: [], daum: [], at: 0, snapAt: '', src: '', busy: null, err: '', tab: 'naver' };
+  var NEWS_CACHE = 'pickleOffice.newsTop.v1';
+
+  function newsClean(t) {
+    return String(t == null ? '' : t).replace(/\s+/g, ' ').trim();
+  }
+  function newsUniq(list) {
+    var out = [], seen = {};
+    (list || []).forEach(function (x) {
+      if (!x || !x.t || !x.u || seen[x.u]) return;
+      seen[x.u] = 1;
+      out.push(x);
+    });
+    return out;
+  }
+  /* ① jina 마크다운 — 네이버: '분야별 주요뉴스' 아래 번호 없는 링크 15건(그중 10건) */
+  function parseNaverMd(md) {
+    var s = String(md || ''), i = s.indexOf('분야별 주요뉴스');
+    if (i < 0) return [];
+    var lines = s.slice(i, i + 14000).split('\n'), out = [];
+    for (var k = 0; k < lines.length && out.length < 10; k++) {
+      var line = lines[k];
+      if (line.indexOf('*   [') !== 0) continue;
+      var m = line.match(/\[([^\]]+)\]\((https:\/\/n\.news\.naver\.com\/mnews\/article\/\d+\/\d+\?[^)\s]+)/);
+      if (!m) continue;
+      var t = newsClean(m[1]);
+      if (t) out.push({ t: t, u: m[2], p: '네이버' });
+    }
+    return newsUniq(out);
+  }
+  /* ① jina 마크다운 — 다음: '이 시각 주요 뉴스' 아래 9~10건 */
+  function parseDaumMd(md) {
+    var s = String(md || ''), i = s.indexOf('이 시각 주요 뉴스');
+    if (i < 0) return [];
+    var rest = s.slice(i);
+    var end = rest.indexOf('새로운 뉴스', 10);
+    if (end > 0) rest = rest.slice(0, end);
+    var lines = rest.split('\n'), out = [];
+    for (var k = 0; k < lines.length && out.length < 10; k++) {
+      var line = lines[k];
+      if (line.indexOf('*   [') !== 0) continue;
+      var mu = line.match(/\((https:\/\/v\.daum\.net\/v\/\d+)\)/);
+      var mt = line.match(/\*\*(.+?)\*\*/);
+      if (!mu || !mt) continue;
+      var tail = line.slice(line.indexOf(mt[0]) + mt[0].length);
+      var mp = tail.match(/([^\s\]]{1,15}?)\s+\d+\s*(?:분|시간|초)\s*전/);
+      var t = newsClean(mt[1]);
+      if (t) out.push({ t: t, u: mu[1], p: mp ? mp[1] : '다음' });
+    }
+    return newsUniq(out);
+  }
+  /* ② 원문 HTML — 네이버: 오른쪽 '분야별 주요뉴스' 링크(1~15위) */
+  function parseNaverHtml(html) {
+    try {
+      var doc = new DOMParser().parseFromString(html, 'text/html');
+      var as = doc.querySelectorAll('a[data-nlog-area="right.section_main_news.article"]');
+      var out = [];
+      for (var i = 0; i < as.length && out.length < 10; i++) {
+        var a = as[i];
+        var t = newsClean(a.getAttribute('title') || a.textContent);
+        var u = a.getAttribute('href') || '';
+        if (!t || u.indexOf('n.news.naver.com') < 0) continue;
+        out.push({ t: t, u: u, p: '네이버' });
+      }
+      return newsUniq(out);
+    } catch (e) { return []; }
+  }
+  /* ② 원문 HTML — 다음: 첫 list_newsheadline2 가 '이 시각 주요 뉴스' */
+  function parseDaumHtml(html) {
+    try {
+      var doc = new DOMParser().parseFromString(html, 'text/html');
+      var ul = doc.querySelector('ul.list_newsheadline2');
+      if (!ul) return [];
+      var as = ul.querySelectorAll('a.item_newsheadline2');
+      var out = [];
+      for (var i = 0; i < as.length && out.length < 10; i++) {
+        var a = as[i];
+        var u = a.getAttribute('href') || '';
+        var t = '';
+        try { t = decodeURIComponent(a.getAttribute('data-title') || ''); } catch (e) {}
+        if (!t) { var st = a.querySelector('.tit_txt'); t = st ? st.textContent : ''; }
+        t = newsClean(t);
+        if (!t || u.indexOf('v.daum.net') < 0) continue;
+        var pr = a.querySelector('.con_txt .txt_info');
+        out.push({ t: t, u: u, p: pr ? newsClean(pr.textContent) : '다음' });
+      }
+      return newsUniq(out);
+    } catch (e) { return []; }
+  }
+  /* 원문 바이트를 받아 charset(네이버는 EUC-KR)·에 따라 풀어 준다 */
+  function fetchBuf(url, ms) {
+    var ctl = new AbortController();
+    var timer = setTimeout(function () { ctl.abort(); }, ms || 9000);
+    return fetch(url, { signal: ctl.signal, cache: 'no-store', mode: 'cors', credentials: 'omit' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
+      .then(function (b) { clearTimeout(timer); return b; }, function (e) { clearTimeout(timer); throw e; });
+  }
+  function newsDecode(buf) {
+    var head = '';
+    try { head = new TextDecoder('utf-8').decode(new Uint8Array(buf).subarray(0, 2048)).toLowerCase(); } catch (e) {}
+    var enc = 'utf-8';
+    var m = head.match(/charset=["']?([a-z0-9_-]+)/);
+    if (m && /euc|ks_c|cp949|ms949/.test(m[1])) enc = 'euc-kr';
+    try { return new TextDecoder(enc).decode(buf); } catch (e) { return new TextDecoder('utf-8').decode(buf); }
+  }
+  function newsViaJina(url, portal) {
+    return getText('https://r.jina.ai/' + url, 15000).then(function (txt) {
+      var list = portal === 'naver' ? parseNaverMd(txt) : parseDaumMd(txt);
+      if (list.length < 3) throw new Error('jina parse fail');
+      return list;
+    });
+  }
+  function newsViaHtml(url, portal) {
+    return fetchBuf('https://api.allorigins.win/raw?url=' + encodeURIComponent(url), 26000).then(function (buf) {
+      var html = newsDecode(buf);
+      var list = portal === 'naver' ? parseNaverHtml(html) : parseDaumHtml(html);
+      if (list.length < 3) throw new Error('html parse fail');
+      return list;
+    });
+  }
+  function newsPortal(portal) {
+    var t = Date.now();
+    var url = portal === 'naver'
+      ? 'https://news.naver.com/main/list.naver?mode=LSD&mid=sec&_=' + t
+      : 'https://news.daum.net/?_=' + t;
+    return new Promise(function (resolve, reject) {
+      var done = false, fails = 0;
+      function ok(list) { if (done) return; done = true; resolve(list); }
+      function no() { if (!done && ++fails >= 2) { done = true; reject(new Error('news routes failed')); } }
+      newsViaJina(url, portal).then(ok, no);
+      newsViaHtml(url, portal).then(ok, no);
+    });
+  }
+  function newsSaveCache() {
+    try {
+      localStorage.setItem(NEWS_CACHE, JSON.stringify({
+        naver: NEWS.naver.slice(0, 10), daum: NEWS.daum.slice(0, 10), at: NEWS.at
+      }));
+    } catch (e) {}
+  }
+  function newsLoadCache() {
+    try {
+      var o = JSON.parse(localStorage.getItem(NEWS_CACHE) || 'null');
+      if (!o || !o.at) return false;
+      if (o.naver && o.naver.length) NEWS.naver = o.naver.slice(0, 10);
+      if (o.daum && o.daum.length) NEWS.daum = o.daum.slice(0, 10);
+      NEWS.at = +o.at || 0;
+      return !!(NEWS.naver.length || NEWS.daum.length);
+    } catch (e) { return false; }
+  }
+  /* ③ data.json 저장본 — 매일 06:00 브리핑이 남긴 목록. 기기의 마지막 성공본이 없거나 더 낡았으면 이걸 쓴다 */
+  function newsLoadSnapshot() {
+    var s = data && data.newsTop;
+    if (!s) return false;
+    var at = s.asOf ? Date.parse(String(s.asOf).replace(/\s+/g, 'T')) : 0;
+    var snapMs = isFinite(at) ? at : 0;
+    if (NEWS.at && snapMs && snapMs <= NEWS.at) return false;      // 기기 저장본이 더 새로우면 그대로
+    var nv = (s.naver || []).filter(function (x) { return x && x.t && x.u; }).slice(0, 10);
+    var dm = (s.daum || []).filter(function (x) { return x && x.t && x.u; }).slice(0, 10);
+    if (!nv.length && !dm.length) return false;
+    if (nv.length) NEWS.naver = nv;
+    if (dm.length) NEWS.daum = dm;
+    NEWS.snapAt = String(s.asOf || '').slice(11, 16) || '06:00';
+    if (!NEWS.at) NEWS.at = 0;
+    return true;
+  }
+  function newsClock(ms) {
+    if (!ms) return '';
+    try {
+      return new Date(ms).toLocaleTimeString('ko-KR', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    } catch (e) { return ''; }
+  }
+  function newsLabel() {
+    if (NEWS.at) return '실시간 ' + newsClock(NEWS.at) + ' 갱신';
+    if (NEWS.snapAt) return '아침 ' + NEWS.snapAt + ' 저장본';
+    return NEWS.err ? '연결하지 못했어요' : '불러오는 중…';
+  }
+  /* 목록을 받은 뒤 화면 세 곳(스크롤 바 · 브리핑 시트 · 주요뉴스 시트)만 다시 그린다 */
+  function newsPaint() {
+    try { paintNews(); } catch (e) {}
+    var nEl = $('#news');
+    if (nEl && nEl.classList.contains('open')) renderNewsSheet();
+    briefNewsPaint();
+  }
+  function newsRefresh() {
+    if (NEWS.busy) return NEWS.busy;
+    NEWS.busy = Promise.all([
+      newsPortal('naver').catch(function () { return null; }),
+      newsPortal('daum').catch(function () { return null; })
+    ]).then(function (res) {
+      NEWS.busy = null;
+      var got = 0;
+      if (res[0] && res[0].length) { NEWS.naver = res[0]; got++; }
+      if (res[1] && res[1].length) { NEWS.daum = res[1]; got++; }
+      if (got) {
+        NEWS.at = Date.now();
+        NEWS.err = '';
+        newsSaveCache();
+      } else if (!NEWS.naver.length && !NEWS.daum.length) {
+        NEWS.err = '연결 실패';
+        newsLoadSnapshot();
+      }
+      newsPaint();
+      return NEWS;
+    }, function () {
+      NEWS.busy = null;
+      NEWS.err = '연결 실패';
+      if (!NEWS.naver.length && !NEWS.daum.length) newsLoadSnapshot();
+      newsPaint();
+      return NEWS;
+    });
+    return NEWS.busy;
+  }
+  /* ── 주요뉴스 시트 ─────────────────────────────── */
+  function newsRowsHtml(list, compact) {
+    if (!list || !list.length) {
+      return '<div class="news-empty">아직 받아 오지 못했어요.<br>' + (compact ? '' : '잠시 뒤 <b>↻ 새로고침</b>을 눌러 주세요.') + '</div>';
+    }
+    return list.map(function (x, i) {
+      var sub = x.p || '';
+      return '<a class="news-it" href="' + esc(x.u) + '" target="_blank" rel="noopener noreferrer">' +
+        '<span class="rk">' + (i + 1) + '</span>' +
+        '<span class="tt"><b>' + esc(x.t) + '</b>' + (sub && !compact ? '<i>' + esc(sub) + '</i>' : '') + '</span>' +
+      '</a>';
+    }).join('');
+  }
+  function renderNewsSheet() {
+    var seg = $('#newsSeg');
+    if (seg) {
+      var btns = seg.querySelectorAll('button');
+      for (var i = 0; i < btns.length; i++) {
+        var k = btns[i].getAttribute('data-news');
+        btns[i].classList.toggle('on', k === NEWS.tab);
+        var cnt = (k === 'naver' ? NEWS.naver : NEWS.daum).length;
+        var b = btns[i].querySelector('b');
+        if (b) b.textContent = cnt;
+      }
+    }
+    var sub = $('#newsSub');
+    if (sub) sub.textContent = '네이버 ' + NEWS.naver.length + ' · 다음 ' + NEWS.daum.length + '건';
+    var live = $('#newsLive');
+    if (live) {
+      live.innerHTML = '<span class="dot' + (NEWS.at ? '' : ' warn') + '"></span><span>' +
+        esc(newsLabel()) + (NEWS.at ? ' · 기사를 누르면 원문이 열려요' : '') + '</span>';
+    }
+    var box = $('#newsList');
+    if (box) box.innerHTML = newsRowsHtml(NEWS.tab === 'naver' ? NEWS.naver : NEWS.daum, false);
+  }
+  /* 브리핑 시트 맨 아래 주요뉴스 블록만 갱신(스크롤 위치를 건드리지 않게) */
+  function briefNewsHtml(compact) {
+    return '<div class="brief-blk brief-news" id="briefNewsBlk">' +
+      '<h5 class="brief-news-h">📰 주요뉴스' +
+        '<span>' + esc(newsLabel()) + '</span></h5>' +
+      '<div class="news-sub">네이버 주요뉴스 ' + NEWS.naver.length + '건</div>' +
+      '<div class="news-list">' + newsRowsHtml(NEWS.naver, true) + '</div>' +
+      '<div class="news-sub">다음 주요뉴스 ' + NEWS.daum.length + '건</div>' +
+      '<div class="news-list">' + newsRowsHtml(NEWS.daum, true) + '</div>' +
+      '<button class="pill pill-ghost" data-sheet="news" style="margin-top:12px">주요뉴스 크게 보기 →</button>' +
+    '</div>';
+  }
+  function briefNewsPaint() {
+    var el = $('#briefNewsBlk');
+    if (!el) return;
+    var wrap = document.createElement('div');
+    wrap.innerHTML = briefNewsHtml(true);
+    var nu = wrap.firstChild;
+    if (nu) el.parentNode.replaceChild(nu, el);
+  }
+
+  /* ── 홈 주요뉴스 스크롤 바의 목록 ── */
   var NW = { i: 0, timer: null, el: null, running: false, hold: 2000, raf: 0 };
   function newsList() {
-    /* 2026-12-01 사용자 지시: "뉴스 속보와 주요뉴스 5개 정도 반복하고."
-       → KBS 속보 3건까지 + 주요뉴스 2건까지 묶어 최대 5건을 순환(부족하면 서로 채운다). */
-    var out = [];
-    function add(v) {
-      if (out.length >= 5) return;
-      var t = String(v == null ? '' : v).trim();
-      t = t.replace(/^\s*[\[【(]\s*속보\s*[\]】)]?\s*/, '').replace(/\s+/g, ' ').trim();
-      if (t && out.indexOf(t) < 0) out.push(t);
+    /* 2026-12-03 사용자 요청(#26967): 하단 바를 '주요뉴스'로 바꾸고
+       네이버 주요뉴스 Top 10 · 다음 주요뉴스 Top 10을 [네이버]/[다음] 표기로 번갈아 흐르게 한다. */
+    var out = [], nv = NEWS.naver || [], dm = NEWS.daum || [], i;
+    for (i = 0; i < 10; i++) {
+      if (nv[i] && nv[i].t) out.push('[네이버] ' + nv[i].t);
+      if (dm[i] && dm[i].t) out.push('[다음] ' + dm[i].t);
     }
-    var kbs = (KBS.items && KBS.items.length) ? KBS.items : ((data && data.kbsNews) || []);
-    var news = (data && data.news) || [];
-    var i;
-    /* 2026-12-01 사용자 지시(#25005): "브리핑 스크롤에서 목동6단지 빼줘. 주요뉴스만 스크롤링"
-       → 홈 📋 브리핑 스크롤 바에는 KBS 속보·주요뉴스만 넣는다. 거주 단지 소식은 '오늘의 브리핑' 시트 상단에만. */
-    for (i = 0; i < kbs.length && out.length < 3; i++) add(kbs[i] && (kbs[i].t || kbs[i].title));
-    for (i = 0; i < news.length && out.length < 5; i++) add(news[i] && (news[i].title || news[i].t));
-    for (i = 3; i < kbs.length && out.length < 5; i++) add(kbs[i] && (kbs[i].t || kbs[i].title));
     return out;
   }
   function nwAt(ms, fn) { clearTimeout(NW.timer); NW.timer = setTimeout(fn, ms); }
@@ -2383,6 +2658,13 @@
         '<div><b>' + esc(st.system.main) + ' · 오늘은 ' + esc(todayShift) + '입니다</b>' +
         '<span>' + esc(data.updatedLabel) + ' 기준</span></div></div>' +
 
+      /* 2026-12-03 사용자 요청(#26979): 오전 6시 기준 정리와 열 때마다의 실시간 갱신을 한눈에 구분 */
+      '<div class="brief-live" id="briefLive">' +
+        '<span>🌅 아침 6시 정리</span><b>' + esc(briefSnapLabel()) + '</b>' +
+        '<span class="sep"></span>' +
+        '<span>⚡ 실시간</span><b id="briefLiveAt">' + esc(briefLiveLabel()) + '</b>' +
+      '</div>' +
+
       '<div class="brief-blk"><h5>📈 시황 요약</h5>' + marketHtml +
         '<p style="margin-top:8px;font-size:11.5px;color:#8A8375">' + esc(bm.asOf) +
         (hasGoldSpot ? ' · 금 현물 등락률은 COMEX 선물 기준' : '') + '</p></div>' +
@@ -2412,9 +2694,26 @@
 
       '<div style="display:flex;gap:8px;margin-top:14px">' +
         '<button class="pill pill-mint" data-go="market" data-close-sheet="1">시황 자세히</button>' +
-        '<button class="pill pill-ghost" id="briefRefresh">시황 새로고침</button>' +
-      '</div>';
+        '<button class="pill pill-ghost" id="briefRefresh">실시간 새로고침</button>' +
+      '</div>' +
+
+      /* 맨 아래 — 실시간 주요뉴스 (브리핑을 열 때마다 다시 받아 온다) */
+      briefNewsHtml(true);
     renderSession();
+  }
+
+  /* 브리핑 상단의 '아침 6시 정리 / 실시간' 표기 */
+  function briefSnapLabel() {
+    var lbl = (data && data.updatedLabel) || '';
+    var m = lbl.match(/(\d{1,2}):(\d{2})/);
+    return m ? m[1].padStart(2, '0') + ':' + m[2] : (data && data.updatedAt ? '06:00' : '06:00');
+  }
+  function briefLiveLabel() {
+    if (data && data.liveAt) {
+      var d = new Date(data.liveAt);
+      if (!isNaN(d.getTime())) return '시세 ' + d.toLocaleTimeString('ko-KR', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+    return '시세 ' + new Date().toLocaleTimeString('ko-KR', { hour12: false, hour: '2-digit', minute: '2-digit' });
   }
 
   /* ── 렌더: 할 일 sheet ──────────────────────── */
@@ -2543,7 +2842,15 @@
     if (!el) return;
     el.classList.add('open');
     document.body.style.overflow = 'hidden';
-    if (id === 'brief') renderBrief();
+    if (id === 'brief') {
+      /* 2026-12-03 사용자 요청(#26979): 브리핑을 열 때마다 실시간 시세·날씨·주요뉴스를 다시 받아 온다.
+         먼저 data.json(아침 6시)로 한 장을 그리고, 실시간 값은 도착하는 대로 덮어 그린다. */
+      renderBrief();
+      newsRefresh();
+      refreshMarketLive(true);
+      try { fetchWeather().catch(function () {}); } catch (e) {}
+    }
+    if (id === 'news') { renderNewsSheet(); newsRefresh(); }
     if (id === 'tasks') renderTasks();
     if (id === 'edu') renderEdu();
     if (id === 'settings') fillSettings();
@@ -3707,6 +4014,8 @@
     if (ovEl && ovEl.classList.contains('open')) renderOverview();
     var brEl = $('#brief');                                  // 브리핑 시트가 열려 있으면 실시간 값으로 다시 그린다
     if (brEl && brEl.classList.contains('open')) renderBrief();
+    var nwEl = $('#news');                                   // 주요뉴스 시트도 열려 있으면 지금 값으로
+    if (nwEl && nwEl.classList.contains('open')) renderNewsSheet();
     renderDrawer();                                          // 서랍 = 사용자가 정한 차례로 그린다 (2026-12-02 순서 바꾸기)
   }
   /* 서랍 메뉴 표기 (2026-11-30 사용자 지시: world_live→세계뉴스, asset-monitor→경제지수, 스레드@choiringer→스레드)
@@ -3999,11 +4308,16 @@
   })();
 
   function boot() {
+    /* 2026-12-03: 주요뉴스는 이 기기의 마지막 성공본 → data.json 저장본 순으로 먼저 그려 두고,
+       네트워크에서 실시간 목록을 받아 오면 덮어 쓴다(화면이 비지 않게). */
+    if (newsLoadCache()) newsPaint();
     loadData().then(function (j) {
       data = j;
       shiftApplyDataMaster(j);           // data.json에 실린 근무표 사본이 더 새로우면 그 값을 쓴다
+      if (newsLoadSnapshot()) newsPaint();
       renderAll();
       refreshMarketLive(true);
+      newsRefresh();                    // 앱을 열 때마다 주요뉴스 Top 10을 실시간으로
       shiftMasterSync();                 // 근무표 열기(master-shifts.json)의 최신 변경 내역을 받아 대조
     }).catch(function () {
       // 네트워크 없이 처음 열린 경우 캐시된 사본 시도
@@ -4200,11 +4514,21 @@
       return;
     }
 
+    // 📰 주요뉴스 시트: 네이버/다음 탭 · 새로고침
+    var newsTab = t.closest('[data-news]');
+    if (newsTab) { NEWS.tab = newsTab.getAttribute('data-news'); renderNewsSheet(); return; }
+    if (t.closest('#newsReload')) {
+      toast('주요뉴스를 새로 받아 오는 중…', 1200);
+      newsRefresh();
+      return;
+    }
+
     // 브리핑 sheet 안의 시황 이동
     if (t.closest('[data-close-sheet]')) { closeSheet('brief'); go('market'); return; }
 
     // 새로고침
     if (t.closest('#briefRefresh') || t.closest('#drRefresh')) {
+      if (t.closest('#briefRefresh')) { newsRefresh(); refreshMarketLive(true); toast('실시간 시세·주요뉴스 새로고침 중…', 1400); return; }
       closeAll();
       refreshMarketLive(false);
       return;
