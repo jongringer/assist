@@ -4061,9 +4061,10 @@
     renderDrawer();                                          // 서랍 = 사용자가 정한 차례로 그린다 (2026-12-02 순서 바꾸기)
   }
   /* 서랍 메뉴 표기 (2026-11-30 사용자 지시: world_live→세계뉴스, asset-monitor→경제지수, 스레드@choiringer→스레드)
+     (2026-12-03 사용자 지시: 세계뉴스→세계뉴스영상)
      data.json이 매일 06:00 새로 갱신돼도 표기가 되돌아가지 않도록 화면에서 이름을 맞춘다. */
   var SERVICE_LABEL = [
-    { re: /world[_\s-]?live|세계\s*뉴스/i, to: '세계뉴스' },
+    { re: /world[_\s-]?live|세계\s*뉴스/i, to: '세계뉴스영상' },
     { re: /asset[_\s-]?monitor|자산\s*모니터|경제\s*지수/i, to: '경제지수' },
     { re: /threads|스레드/i, to: '스레드' },
     { re: /^rosette21/i, to: '블로그' }

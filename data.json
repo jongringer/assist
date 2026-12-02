@@ -575,7 +575,7 @@
  },
  "services": [
   {
-   "name": "세계뉴스",
+   "name": "세계뉴스영상",
    "desc": "해외 외신 실시간 멀티뷰",
    "url": "https://jongringer.github.io/world_live/",
    "icon": "tv"
