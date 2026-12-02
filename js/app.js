@@ -63,6 +63,7 @@
   var editingId = null;
   var memoEditing = false;
   var memoDirty = false;        // 메모 칸에 적은 뒤 저장(디바운스) 전인지 — 시트를 닫거나 나갈 때 flush
+  var memoStateT = null;        // 메모 칸 옆 상태 글씨('자동 저장')를 되돌리는 타이머
 
   var VIEW_TITLE = { home: '피클 비서실', market: '시황', calendar: '캘린더', insights: '인사이트', apts: '관심 아파트' };
 
@@ -550,6 +551,7 @@
     memoDirty = false;
     saveTasks(store, quiet === false ? false : true);
     var st = $('#memoState');
+    clearTimeout(memoStateT);
     if (st) st.textContent = '방금 저장';
     if (!memoSkipRender) renderMemos();
     if (quiet === false) toast('메모를 위에 한 줄로 저장했어요', 1800);
@@ -622,6 +624,8 @@
   var YT_ASK = /(틀어|틀래|재생|보여\s*줘|보여|나오게|나와|검색|찾아|열어|켜\s*줘|켜|보고\s*싶|듣고\s*싶|play)/i;
   var YT_TAIL = /(틀어\s*줘|틀어\s*봐|틀어|틀래|재생\s*해\s*줘|재생\s*해|재생|보여\s*줘|보여\s*봐|보여|나오게\s*해\s*줘|나오게\s*해|나오게|나와\s*라|나와|검색\s*해\s*줘|검색\s*해|검색|찾아\s*줘|찾아\s*봐|찾아|열어\s*줘|열어|켜\s*줘|켜|플레이|play|해\s*줘|줘|좀)\s*[.!?~]*$/i;
   var AI_HEAD = /^\s*(?:제미나이|지미나이|gemini)\s*(?:에게|한테|에서는|에서|으로|로|은|는|아|야|,)?\s*/i;
+  /* "번역해줘 hello world" 처럼 시킴말이 앞에 오는 말투도 명령으로 본다 */
+  var AI_LEAD = /^\s*(번역|요약|설명|정리|비교|분석|계산|검색|찾아|알려)\s*(해\s*줘|해\s*봐|해|줘|봐)\s+/i;
   var AI_ASK = /(알려\s*줘|알려\s*봐|알려\s*주세요|찾아\s*줘|찾아\s*봐|요약\s*해\s*줘|요약\s*해\s*봐|요약해|설명\s*해\s*줘|설명\s*해\s*봐|설명해|뭐야|뭐지|뭐임|무엇인지|무엇이야|어때|어떤지|어떻게\s*돼|계산\s*해\s*줘|계산해|추천\s*해\s*줘|추천해|번역\s*해\s*줘|번역해|정리\s*해\s*줘|정리해|비교\s*해\s*줘|비교해|분석\s*해\s*줘|분석해|가르쳐\s*줘|가르쳐\s*봐|말해\s*줘|물어\s*봐|확인\s*해\s*줘|확인해|검색\s*해\s*줘|써\s*줘|작성\s*해\s*줘|해\s*줘)\s*[?.!~]*$/i;
 
   /* "유튜브에서 임영웅 노래 나오게 해줘" → "임영웅 노래" */
@@ -645,6 +649,7 @@
       return { kind: 'gemini', query: body || s, text: body || s };
     }
     if (AI_ASK.test(s)) return { kind: 'gemini', query: s, text: s };
+    if (AI_LEAD.test(s)) return { kind: 'gemini', query: s, text: s };
     if (MEMO_AI.auto) return { kind: 'gemini', query: s, text: s };
     return null;
   }
@@ -4381,10 +4386,11 @@
       var s = $('#memoState');
       /* 2026-12-02: 적는 동안에도 이 글이 무슨 명령인지 바로 보여 준다 */
       var cmdNow = memoCmdOf(e.target.value);
+      clearTimeout(memoStateT);
       if (s) s.textContent = cmdNow
         ? (cmdNow.kind === 'youtube' ? '🎬 유튜브 명령' : '✦ 제미나이 명령')
         : (e.target.value.trim() ? '입력 중…' : '자동 저장');
-      if (!cmdNow) setTimeout(function () {
+      if (!cmdNow) memoStateT = setTimeout(function () {
         var s2 = $('#memoState');
         if (s2) s2.textContent = '자동 저장';
       }, 1200);

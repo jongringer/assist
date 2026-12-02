@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8">
+<title>memo cmd test</title>
+<style>body{margin:0;font:12px/1.45 monospace}iframe{width:430px;height:880px;border:1px solid #ccc}pre{white-space:pre-wrap;padding:6px}</style>
+<iframe id="f" src="../index.html"></iframe>
+<pre id="out">running…</pre>
+<script>
+var log = [];
+function say(o){ log.push(String(o)); document.getElementById('out').textContent = log.join('\n'); }
+function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+var f = document.getElementById('f');
+f.addEventListener('load', function(){
+  var w = f.contentWindow;
+  w.addEventListener('error', function(e){ say('IFRAME ERROR: ' + e.message + ' @' + (e.filename||'') + ':' + e.lineno); });
+  setTimeout(function(){ run(w, f.contentDocument).catch(function(e){ say('FAIL ' + e.message + '\n' + e.stack); }); }, 2600);
+});
+async function type(d, text){
+  var m = d.getElementById('memo');
+  m.focus();
+  m.value = text;
+  m.dispatchEvent(new Event('input', { bubbles: true }));
+  await sleep(80);
+  m.blur();
+  await sleep(500);
+}
+async function run(w, d){
+  d.getElementById('menuBtn').click();
+  await sleep(600);
+  d.getElementById('drTasks').click();
+  await sleep(700);
+  say('tasksOpen=' + !!d.querySelector('#tasks.open') + ' aiAuto=' + (d.getElementById('aiAuto') || {}).getAttribute && d.getElementById('aiAuto').getAttribute('aria-pressed'));
+  say('cmdBefore_hidden=' + d.getElementById('memoCmdBar').hidden);
+
+  /* 1) 유튜브 명령 — 손짓 없이 저장(포커스아웃) → 새 창이 막히므로 배너가 떠야 한다 */
+  await type(d, '유튜브 임영웅 노래 나오게 해줘');
+  var top = (d.querySelector('#memoList .memo-item .tx') || {}).textContent;
+  say('yt_savedFirst=' + top);
+  say('yt_bannerHidden=' + d.getElementById('memoCmdBar').hidden);
+  say('yt_bannerTitle=' + d.getElementById('memoCmdTitle').textContent);
+  say('yt_bannerSub=' + d.getElementById('memoCmdSub').textContent);
+  say('yt_memoState=' + d.getElementById('memoState').textContent);
+  say('yt_fieldEmpty=' + (d.getElementById('memo').value === ''));
+
+  /* 2) 제미나이 명령 */
+  await type(d, '오늘 환율 알려줘');
+  say('ai_savedFirst=' + (d.querySelector('#memoList .memo-item .tx') || {}).textContent);
+  say('ai_bannerHidden=' + d.getElementById('memoCmdBar').hidden);
+  say('ai_bannerTitle=' + d.getElementById('memoCmdTitle').textContent);
+  say('ai_rows=' + d.querySelectorAll('#memoList .memo-item').length + ' ytBtn=' + !!d.querySelector('#memoList [data-act="memo-yt"]') + ' aiBtn=' + !!d.querySelector('#memoList [data-act="memo-ai"]'));
+
+  /* 3) AI 자동실행 토글 — 일반 메모도 제미나이 명령으로 */
+  d.getElementById('aiAuto').click();
+  await sleep(200);
+  say('auto_afterClick=' + d.getElementById('aiAuto').getAttribute('aria-pressed'));
+  await type(d, '우유 사기');
+  say('auto_plainMemoBanner=' + d.getElementById('memoCmdTitle').textContent + ' hidden=' + d.getElementById('memoCmdBar').hidden);
+  d.getElementById('aiAuto').click();
+  await sleep(150);
+  await type(d, '김치찌개 레시피');
+  say('autoOff_plainMemo_bannerHidden=' + d.getElementById('memoCmdBar').hidden);
+
+  /* 4) 메모 줄의 ▶ 유튜브 · ✦ 제미나이 버튼 (일반 메모에 눌러서 실행) */
+  var rows = [].slice.call(d.querySelectorAll('#memoList .memo-item'));
+  var plain = rows.filter(function(r){ return (r.querySelector('.tx')||{}).textContent === '김치찌개 레시피'; })[0];
+  var yt = plain.querySelector('[data-act="memo-yt"]');
+  say('rowBtn_size=' + Math.round(yt.getBoundingClientRect().width) + 'x' + Math.round(yt.getBoundingClientRect().height));
+  say('DONE');
+}
+</script>
+</html>
