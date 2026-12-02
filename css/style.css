@@ -1354,6 +1354,13 @@ body.voice-on .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
 .map-legend .lg.hq i{background:#EFE6D5;border-color:#C9B79A}
 .map-legend .lg.dl i{background:#FBE3BC;border-color:#E6C382}
 .map-legend .lg.hm i{background:#F6DFC0;border-color:#CB9F52}
+.map-legend.tx{margin:-3px 2px 8px;gap:8px;font-size:9.5px;color:#A79E8B}
+.map-legend .lg.hwl i{border-radius:3px;background:#EFAF5E;border-color:#EFAF5E;height:3px}
+.map-legend .lg.icl i{border-radius:50%;background:#CE7F2E;border-color:#FFFFFF;box-shadow:0 0 0 1px #CE7F2E}
+.map-legend .lg.bsl i{border-radius:50%;background:#2F8F7E;border-color:#2F8F7E}
+.map-legend .lg.rll i{border-radius:50%;background:#3B4A63;border-color:#3B4A63}
+.map-legend .lg.ktxb i{width:auto;height:auto;border-radius:4px;background:#C0392B;color:#FFF;
+  font-size:8px;font-weight:800;line-height:11px;padding:0 3px;border-color:#C0392B}
 .map-legend .sp{flex:1}
 .map-legend .tip{font-weight:700;color:#BDB4A1}
 

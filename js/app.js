@@ -5498,7 +5498,228 @@
     });
   }
 
+  /* ══ 🛣️ 교통 거점 (2026-12-02 사용자 요청 #26459)
+     · 고속도로: 은은한 주황 실선 + 이름 (data/geo/highways.json · highway_labels.json)
+     · IC/JC : 주황 점(IC=채움, JC=테두리) + 이름 (data/geo/ic.json)
+     · 고속·시외버스터미널: 청록 버스 아이콘 + 이름 (terminals.json)
+     · 기차역: 남회색 기차 아이콘 + 역명, KTX역은 빨간 KTX 배지 (rail.json) */
+  function mapBusImage() {
+    var S = 64, c = document.createElement('canvas');
+    c.width = S; c.height = S;
+    var g = c.getContext('2d');
+    g.beginPath(); g.arc(32, 32, 29.5, 0, Math.PI * 2);
+    g.fillStyle = '#2F8F7E'; g.fill();
+    g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,.8)'; g.stroke();
+    /* 버스 앞면 */
+    g.fillStyle = '#FFFFFF';
+    g.beginPath();
+    g.moveTo(20, 19); g.lineTo(44, 19); g.quadraticCurveTo(47, 19, 47, 22); g.lineTo(47, 40);
+    g.lineTo(17, 40); g.lineTo(17, 22); g.quadraticCurveTo(17, 19, 20, 19);
+    g.closePath(); g.fill();
+    g.fillStyle = '#2F8F7E';
+    g.fillRect(21, 23, 22, 9);            /* 앞유리 */
+    g.fillStyle = '#FFFFFF';
+    g.beginPath(); g.arc(23.5, 42.5, 3.4, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.arc(40.5, 42.5, 3.4, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#2F8F7E';
+    g.beginPath(); g.arc(23.5, 42.5, 1.3, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.arc(40.5, 42.5, 1.3, 0, Math.PI * 2); g.fill();
+    return g.getImageData(0, 0, S, S);
+  }
+  function mapTrainImage() {
+    var S = 64, c = document.createElement('canvas');
+    c.width = S; c.height = S;
+    var g = c.getContext('2d');
+    g.beginPath(); g.arc(32, 32, 29.5, 0, Math.PI * 2);
+    g.fillStyle = '#3B4A63'; g.fill();
+    g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,.8)'; g.stroke();
+    g.fillStyle = '#FFFFFF';
+    g.beginPath();
+    g.moveTo(25, 15.5); g.lineTo(39, 15.5); g.quadraticCurveTo(44, 15.5, 44, 21); g.lineTo(44, 37);
+    g.quadraticCurveTo(44, 41, 40, 41); g.lineTo(24, 41); g.quadraticCurveTo(20, 41, 20, 37);
+    g.lineTo(20, 21); g.quadraticCurveTo(20, 15.5, 25, 15.5);
+    g.closePath(); g.fill();
+    g.fillStyle = '#3B4A63';
+    g.fillRect(24, 20, 16, 9);            /* 창 */
+    g.fillStyle = '#FFFFFF';
+    g.fillRect(29, 32, 6, 9);             /* 문 */
+    g.strokeStyle = '#FFFFFF'; g.lineWidth = 2.6; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(22, 45); g.lineTo(26, 41.5); g.stroke();
+    g.beginPath(); g.moveTo(42, 45); g.lineTo(38, 41.5); g.stroke();
+    return g.getImageData(0, 0, S, S);
+  }
+  function mapBadgeImage(txt, bg) {
+    var W = 84, H = 40, c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    var g = c.getContext('2d');
+    function rr(x, y, w, h, r) {
+      g.beginPath();
+      g.moveTo(x + r, y); g.lineTo(x + w - r, y); g.quadraticCurveTo(x + w, y, x + w, y + r);
+      g.lineTo(x + w, y + h - r); g.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      g.lineTo(x + r, y + h); g.quadraticCurveTo(x, y + h, x, y + h - r);
+      g.lineTo(x, y + r); g.quadraticCurveTo(x, y, x + r, y); g.closePath();
+    }
+    rr(2, 2, W - 4, H - 4, 9);
+    g.fillStyle = bg; g.fill();
+    g.lineWidth = 3; g.strokeStyle = '#FFFFFF'; g.stroke();
+    g.fillStyle = '#FFFFFF';
+    g.font = '800 23px system-ui, -apple-system, "Noto Sans KR", sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(txt, W / 2, H / 2 + 1);
+    return g.getImageData(0, 0, W, H);
+  }
+
+  function mapSetupTransit(map) {
+    try { map.addImage('tx-bus', mapBusImage(), { pixelRatio: 2 }); } catch (e) {}
+    try { map.addImage('tx-train', mapTrainImage(), { pixelRatio: 2 }); } catch (e) {}
+    try { map.addImage('tx-ktx', mapBadgeImage('KTX', '#C0392B'), { pixelRatio: 2 }); } catch (e) {}
+
+    map.addSource('hw', { type: 'geojson', data: MAP_GEO_DIR + 'highways.json' });
+    map.addSource('hw-name', { type: 'geojson', data: MAP_GEO_DIR + 'highway_labels.json' });
+    map.addSource('ic', { type: 'geojson', data: MAP_GEO_DIR + 'ic.json' });
+    map.addSource('term', { type: 'geojson', data: MAP_GEO_DIR + 'terminals.json' });
+    map.addSource('rail', { type: 'geojson', data: MAP_GEO_DIR + 'rail.json' });
+
+    /* 고속도로 — 흰 테두리 위 은은한 주황(수도권순환 등 중복선이 겹쳐도 지저분하지 않게) */
+    map.addLayer({
+      id: 'hw-casing', type: 'line', source: 'hw', minzoom: 6.2,
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: {
+        'line-color': '#FFFFFF', 'line-opacity': 0.85,
+        'line-width': ['interpolate', ['linear'], ['zoom'], 6.2, 1.8, 10, 3.0, 13, 5.2, 16, 8.0]
+      }
+    });
+    map.addLayer({
+      id: 'hw-line', type: 'line', source: 'hw', minzoom: 6.2,
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: {
+        'line-color': '#EFAF5E', 'line-opacity': 0.92,
+        'line-width': ['interpolate', ['linear'], ['zoom'], 6.2, 1.0, 10, 1.9, 13, 3.4, 16, 5.4]
+      }
+    });
+    /* 고속도로 이름 — 긴 노선 중간에 한두 개씩만 */
+    map.addLayer({
+      id: 'hw-name', type: 'symbol', source: 'hw-name', minzoom: 7.6,
+      layout: {
+        'text-field': ['get', 'n'], 'text-font': ['Noto Sans Bold'],
+        'text-size': ['interpolate', ['linear'], ['zoom'], 7.6, 9.5, 11, 11, 14, 12.4],
+        'text-max-width': 7, 'text-padding': 4, 'symbol-sort-key': 9
+      },
+      paint: { 'text-color': '#B07526', 'text-halo-color': '#FBF8F2', 'text-halo-width': 2.6 }
+    });
+    /* IC / JC — IC는 주황 채움, JC는 흰 바탕 + 주황 테두리 */
+    function icLayers(majorOnly, minz) {
+      var f = majorOnly ? ['==', ['get', 'm'], 1] : null;
+      var dot = {
+        id: 'ic-dot' + (majorOnly ? '-mj' : ''), type: 'circle', source: 'ic', minzoom: minz,
+        paint: {
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 2.6, 14, 3.6, 17, 5.0],
+          'circle-color': ['case', ['==', ['get', 't'], 'JC'], '#FFFFFF', '#CE7F2E'],
+          'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 11, 1.2, 16, 1.8],
+          'circle-stroke-color': ['case', ['==', ['get', 't'], 'JC'], '#CE7F2E', '#FFFFFF']
+        }
+      };
+      if (f) dot.filter = f;
+      map.addLayer(dot);
+      var lb = {
+        id: 'ic-name' + (majorOnly ? '-mj' : ''), type: 'symbol', source: 'ic', minzoom: minz,
+        layout: {
+          'text-field': ['get', 'n'], 'text-font': ['Noto Sans Bold'],
+          'text-size': ['interpolate', ['linear'], ['zoom'], 11, 9, 14, 10.6, 17, 12.2],
+          'text-offset': [0, 0.95], 'text-anchor': 'top', 'text-max-width': 6, 'text-padding': 3,
+          'symbol-sort-key': ['case', ['==', ['get', 'm'], 1], 0, 5]
+        },
+        paint: { 'text-color': '#9A6420', 'text-halo-color': '#FBF8F2', 'text-halo-width': 2.4 }
+      };
+      if (f) lb.filter = f;
+      map.addLayer(lb);
+    }
+    icLayers(true, 10.4);
+    icLayers(false, 13.0);
+
+    /* 버스터미널 — 청록 버스 아이콘 + 이름 */
+    map.addLayer({
+      id: 'term-ico-mj', type: 'symbol', source: 'term', minzoom: 9.6, filter: ['==', ['get', 'm'], 1],
+      layout: {
+        'icon-image': 'tx-bus', 'icon-anchor': 'center',
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 9.6, 0.40, 13, 0.50, 17, 0.66],
+        'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-padding': 1
+      }
+    });
+    map.addLayer({
+      id: 'term-name-mj', type: 'symbol', source: 'term', minzoom: 9.6, filter: ['==', ['get', 'm'], 1],
+      layout: {
+        'text-field': ['get', 'n'], 'text-font': ['Noto Sans Regular'],
+        'text-size': ['interpolate', ['linear'], ['zoom'], 9.6, 9, 13, 10.6, 17, 12],
+        'text-offset': [0, 0.95], 'text-anchor': 'top', 'text-max-width': 6, 'text-padding': 3
+      },
+      paint: { 'text-color': '#20705F', 'text-halo-color': '#FBF8F2', 'text-halo-width': 2.4 }
+    });
+    map.addLayer({
+      id: 'term-ico', type: 'symbol', source: 'term', minzoom: 12.4, filter: ['!=', ['get', 'm'], 1],
+      layout: {
+        'icon-image': 'tx-bus', 'icon-anchor': 'center',
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 12.4, 0.34, 17, 0.56],
+        'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-padding': 1
+      }
+    });
+    map.addLayer({
+      id: 'term-name', type: 'symbol', source: 'term', minzoom: 12.4, filter: ['!=', ['get', 'm'], 1],
+      layout: {
+        'text-field': ['get', 'n'], 'text-font': ['Noto Sans Regular'],
+        'text-size': ['interpolate', ['linear'], ['zoom'], 12.4, 8.6, 16, 10, 18, 11],
+        'text-offset': [0, 0.95], 'text-anchor': 'top', 'text-max-width': 6, 'text-padding': 3
+      },
+      paint: { 'text-color': '#20705F', 'text-halo-color': '#FBF8F2', 'text-halo-width': 2.2 }
+    });
+
+    /* 기차역 — 남회색 기차 아이콘 + 역명, KTX역은 빨간 KTX 배지 */
+    map.addLayer({
+      id: 'rail-ico-mj', type: 'symbol', source: 'rail', minzoom: 9.2, filter: ['==', ['get', 'm'], 1],
+      layout: {
+        'icon-image': 'tx-train', 'icon-anchor': 'center',
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 9.2, 0.40, 13, 0.50, 17, 0.66],
+        'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-padding': 1
+      }
+    });
+    map.addLayer({
+      id: 'rail-ktx', type: 'symbol', source: 'rail', minzoom: 9.2, filter: ['==', ['get', 'k'], 1],
+      layout: {
+        'icon-image': 'tx-ktx', 'icon-anchor': 'bottom-left', 'icon-offset': [5, -4],
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 9.2, 0.34, 13, 0.42, 17, 0.52],
+        'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-padding': 1
+      }
+    });
+    map.addLayer({
+      id: 'rail-name-mj', type: 'symbol', source: 'rail', minzoom: 9.2, filter: ['==', ['get', 'm'], 1],
+      layout: {
+        'text-field': ['get', 'n'], 'text-font': ['Noto Sans Bold'],
+        'text-size': ['interpolate', ['linear'], ['zoom'], 9.2, 9, 13, 10.6, 17, 12.2],
+        'text-offset': [0, 0.95], 'text-anchor': 'top', 'text-max-width': 6, 'text-padding': 3
+      },
+      paint: { 'text-color': '#2B3A52', 'text-halo-color': '#FBF8F2', 'text-halo-width': 2.4 }
+    });
+    map.addLayer({
+      id: 'rail-ico', type: 'symbol', source: 'rail', minzoom: 12.6, filter: ['!=', ['get', 'm'], 1],
+      layout: {
+        'icon-image': 'tx-train', 'icon-anchor': 'center',
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 12.6, 0.32, 17, 0.54],
+        'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-padding': 1
+      }
+    });
+    map.addLayer({
+      id: 'rail-name', type: 'symbol', source: 'rail', minzoom: 12.6, filter: ['!=', ['get', 'm'], 1],
+      layout: {
+        'text-field': ['get', 'n'], 'text-font': ['Noto Sans Regular'],
+        'text-size': ['interpolate', ['linear'], ['zoom'], 12.6, 8.4, 16, 9.8, 18, 11],
+        'text-offset': [0, 0.95], 'text-anchor': 'top', 'text-max-width': 6, 'text-padding': 3
+      },
+      paint: { 'text-color': '#3B4A63', 'text-halo-color': '#FBF8F2', 'text-halo-width': 2.2 }
+    });
+  }
+
   function mapSetupLayers(map) {
+    try { mapSetupTransit(map); } catch (e) {}
     try { map.addImage('sch-cap', mapSchoolImage(), { pixelRatio: 2 }); } catch (e) {}
     try { map.addImage('apt-home', mapAptHomeImage(), { pixelRatio: 2 }); } catch (e) {}
     map.addSource('sw-lines', { type: 'geojson', data: MAP_GEO_DIR + 'subway_lines.json' });
