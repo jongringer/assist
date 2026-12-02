@@ -497,6 +497,10 @@
           (isDraft ? '<span class="tagx auto">입력 중</span>'
                    : '<span class="tagx">' + (m.migrated ? '이전 메모' : '메모') + '</span>') +
           (when ? '<span class="memo-when">' + esc(when) + '</span>' : '') +
+          '<span class="sp"></span>' +
+          /* 2026-12-02: 일반 메모도 나중에 한 번 눌러 유튜브 검색·제미나이 실행 (32px 이상 터치 영역) */
+          '<button class="memo-run yt" type="button" data-act="memo-yt" data-id="' + esc(m.id) + '" aria-label="이 메모로 유튜브 검색" title="유튜브로 바로 보기">▶ 유튜브</button>' +
+          '<button class="memo-run ai" type="button" data-act="memo-ai" data-id="' + esc(m.id) + '" aria-label="이 메모를 제미나이로 실행" title="제미나이로 보내기">✦ 제미나이</button>' +
         '</div></div>' +
       '<button class="memo-tr" data-act="memo-tr" data-id="' + esc(m.id) + '" aria-label="이 메모 통역해 듣기" title="선택한 언어로 통역해 들려주기">🗣️</button>' +
       '<button class="memo-x" data-act="memo-del" data-id="' + esc(m.id) + '" aria-label="이 메모 지우기">✕</button>' +
@@ -549,6 +553,9 @@
     if (st) st.textContent = '방금 저장';
     if (!memoSkipRender) renderMemos();
     if (quiet === false) toast('메모를 위에 한 줄로 저장했어요', 1800);
+    /* 2026-12-02: 저장이 끝난 뒤에 명령을 실행한다 — 메모는 언제나 그대로 남는다 */
+    var cmd = memoCmdOf(v);
+    if (cmd && !memoSkipRun) memoRun(cmd.kind, cmd.text, cmd.kind === 'youtube' ? cmd.query : null);
     return true;
   }
 
@@ -594,6 +601,143 @@
     renderMemos();
     if (el) { try { el.focus({ preventScroll: true }); } catch (e) {} }
     if (data) renderHome();
+  }
+
+  /* ══ 메모 = AI 명령어 (2026-12-02 사용자 요청) ══════════════════════════════════
+     "[#26485] 메모적기에 바로 마이크로 입력 가능하잖아. 메모도 저장되면서 그게 제미나이 음성명령으로
+      실행되거나 내가 유튜브 뭐 나오게 해줘 이런 명령 실행되게 해줘. 메모장 겸 ai명령어로"
+     "[#26491] 피클 네 토큰이 한정되어 메모장은 제미나이 쓰고싶은 점 이해해"
+     · 저장이 먼저다 — 어떤 경우에도 적은 메모는 그대로 '내 메모'에 남는다.
+     · "유튜브 … 틀어줘·나오게·보여줘·재생·검색" → 검색어만 뽑아 유튜브 검색을 새 창으로 연다.
+     · "제미나이 …" 또는 "…알려줘·찾아줘·요약해줘·뭐야·어때·계산해줘" → 제미나이에 붙여넣을 수 있게
+       클립보드에 복사하고 gemini.google.com/app 을 연다.
+     · save-line 의 '✦ AI 자동실행' 을 켜면 모든 메모를 제미나이 명령으로 보낸다(피클 토큰을 아낀다).
+     · 포커스아웃·무음 자동 종료처럼 사용자 손짓이 아닌 자리에서는 새 창이 막히므로,
+       그때는 메모 칸 위에 큰 실행 버튼 배너를 띄워 한 번 누르게 한다. */
+  var MEMO_AI_KEY = 'pickleOffice.memoAI.v1';
+  var MEMO_AI = { auto: false, bar: null };
+  try { MEMO_AI.auto = localStorage.getItem(MEMO_AI_KEY) === '1'; } catch (e) {}
+
+  var YT_WORD = /(유튜브|유투브|유튜부|youtube)/i;
+  var YT_ASK = /(틀어|틀래|재생|보여\s*줘|보여|나오게|나와|검색|찾아|열어|켜\s*줘|켜|보고\s*싶|듣고\s*싶|play)/i;
+  var YT_TAIL = /(틀어\s*줘|틀어\s*봐|틀어|틀래|재생\s*해\s*줘|재생\s*해|재생|보여\s*줘|보여\s*봐|보여|나오게\s*해\s*줘|나오게\s*해|나오게|나와\s*라|나와|검색\s*해\s*줘|검색\s*해|검색|찾아\s*줘|찾아\s*봐|찾아|열어\s*줘|열어|켜\s*줘|켜|플레이|play|해\s*줘|줘|좀)\s*[.!?~]*$/i;
+  var AI_HEAD = /^\s*(?:제미나이|지미나이|gemini)\s*(?:에게|한테|에서는|에서|으로|로|은|는|아|야|,)?\s*/i;
+  var AI_ASK = /(알려\s*줘|알려\s*봐|알려\s*주세요|찾아\s*줘|찾아\s*봐|요약\s*해\s*줘|요약\s*해\s*봐|요약해|설명\s*해\s*줘|설명\s*해\s*봐|설명해|뭐야|뭐지|뭐임|무엇인지|무엇이야|어때|어떤지|어떻게\s*돼|계산\s*해\s*줘|계산해|추천\s*해\s*줘|추천해|번역\s*해\s*줘|번역해|정리\s*해\s*줘|정리해|비교\s*해\s*줘|비교해|분석\s*해\s*줘|분석해|가르쳐\s*줘|가르쳐\s*봐|말해\s*줘|물어\s*봐|확인\s*해\s*줘|확인해|검색\s*해\s*줘|써\s*줘|작성\s*해\s*줘|해\s*줘)\s*[?.!~]*$/i;
+
+  /* "유튜브에서 임영웅 노래 나오게 해줘" → "임영웅 노래" */
+  function memoYtQuery(s) {
+    var q = String(s || '').replace(/\s+/g, ' ').trim();
+    q = q.replace(/(유튜브|유투브|유튜부|youtube)\s*(에서|에|로|으로|은|는|을|를|한테|좀|검색|쯤)?/gi, ' ').replace(/\s+/g, ' ').trim();
+    for (var i = 0; i < 4 && q; i++) {
+      var n = q.replace(YT_TAIL, '').replace(/\s+/g, ' ').trim();
+      if (n === q) break;
+      q = n;
+    }
+    return q;
+  }
+  /* 적은 메모가 무슨 명령인지 — 유튜브 → 제미나이 → (자동실행이면 전부 제미나이) 순으로 본다 */
+  function memoCmdOf(text) {
+    var s = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!s) return null;
+    if (YT_WORD.test(s) && YT_ASK.test(s)) return { kind: 'youtube', query: memoYtQuery(s), text: s };
+    if (AI_HEAD.test(s)) {
+      var body = s.replace(AI_HEAD, '').trim();
+      return { kind: 'gemini', query: body || s, text: body || s };
+    }
+    if (AI_ASK.test(s)) return { kind: 'gemini', query: s, text: s };
+    if (MEMO_AI.auto) return { kind: 'gemini', query: s, text: s };
+    return null;
+  }
+  function clip(s, n) { s = String(s == null ? '' : s); return s.length > (n || 18) ? s.slice(0, n || 18) + '…' : s; }
+
+  /* 새 창 열기 — 막혔으면 false. (팝업 차단을 피하려고, 손짓이 있는 자리에서는 그 자리에서 바로 연다) */
+  function memoOpenUrl(url) {
+    try {
+      var w = window.open(url, '_blank');
+      if (w && w.closed !== true) { try { w.opener = null; } catch (e) {} return true; }
+    } catch (e) {}
+    return false;
+  }
+  /* 클립보드 복사 — 최신 API가 막히면 옛 방식으로 한 번 더 */
+  function memoCopy(text, cb) {
+    var t = String(text == null ? '' : text);
+    function fallback() {
+      var ok = false;
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = t; ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { ta.setSelectionRange(0, t.length); } catch (e) {}
+        ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (e) { ok = false; }
+      if (cb) cb(ok);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try { navigator.clipboard.writeText(t).then(function () { if (cb) cb(true); }, fallback); return; } catch (e) {}
+    }
+    fallback();
+  }
+  /* 창이 막힌 자리에서 누르는 큰 실행 배너 */
+  function memoBarShow(kind, text, q, copied) {
+    var bar = $('#memoCmdBar');
+    if (!bar || !$('#tasks.open')) {
+      toast(kind === 'youtube'
+        ? '🎬 유튜브 명령이에요 · 메모의 ▶ 를 누르면 바로 열려요'
+        : '✦ 제미나이 명령이에요 · 메모의 ✦ 를 누르면 복사해서 열려요', 3600);
+      return;
+    }
+    MEMO_AI.bar = { kind: kind, text: text, q: q || '' };
+    var ti = $('#memoCmdTitle'), su = $('#memoCmdSub');
+    if (ti) ti.textContent = kind === 'youtube'
+      ? '🎬 유튜브에서 「' + clip(q || '유튜브') + '」 열기'
+      : '✦ 제미나이에서 「' + clip(text, 16) + '」 실행하기';
+    if (su) su.textContent = kind === 'youtube'
+      ? '창이 막혀 있어요 · 한 번 누르면 바로 열려요'
+      : (copied === false ? '누르면 제미나이를 엽니다 · 복사는 안 됐어요'
+                          : '내용은 클립보드에 복사해 뒀어요 · 누르면 열려요');
+    bar.hidden = false;
+  }
+  function memoBarHide() {
+    var bar = $('#memoCmdBar');
+    if (bar) bar.hidden = true;
+    MEMO_AI.bar = null;
+  }
+  /* 명령 실행 — 손짓이 있는 자리(배너·메모 줄 버튼)에서 부르면 새 창이 바로 열린다 */
+  function memoRun(kind, text, q) {
+    kind = kind === 'youtube' ? 'youtube' : 'gemini';
+    var body = String(text == null ? '' : text).trim();
+    if (!body) { toast('실행할 메모가 비어 있어요', 1800); return false; }
+    var query = kind === 'youtube' ? (q != null ? String(q).trim() : memoYtQuery(body)) : '';
+    var url = kind === 'youtube'
+      ? (query ? 'https://www.youtube.com/results?search_query=' + encodeURIComponent(query) : 'https://www.youtube.com/')
+      : 'https://gemini.google.com/app';
+    var opened = memoOpenUrl(url);
+    if (kind === 'youtube') {
+      if (opened) toast('🎬 유튜브에서 「' + clip(query || '유튜브') + '」를 열었어요', 2600);
+      else memoBarShow('youtube', body, query);
+    } else {
+      memoCopy(body, function (ok) {
+        if (opened) toast(ok ? '제미나이에 붙여넣기 하실 수 있게 복사했어요' : '제미나이를 열었어요 · 복사는 안 됐어요', 3200);
+        else memoBarShow('gemini', body, '', ok);
+      });
+    }
+    return opened;
+  }
+  function memoAiToggle() {
+    MEMO_AI.auto = !MEMO_AI.auto;
+    try { localStorage.setItem(MEMO_AI_KEY, MEMO_AI.auto ? '1' : '0'); } catch (e) {}
+    memoAiPaint();
+    toast(MEMO_AI.auto
+      ? 'AI 자동실행 켬 · 저장하는 메모를 모두 제미나이로 보내요'
+      : 'AI 자동실행 끔 · 제미나이·유튜브라고 적은 메모만 실행해요', 2800);
+  }
+  function memoAiPaint() {
+    var b = $('#aiAuto');
+    if (!b) return;
+    b.setAttribute('aria-pressed', MEMO_AI.auto ? 'true' : 'false');
+    b.classList.toggle('on', MEMO_AI.auto);
   }
 
   /* ── 렌더: 상태 뱃지 / 티커 ─────────────────── */
@@ -3594,7 +3738,7 @@
        · ▲▼ 버튼으로 한 칸씩 옮길 수도 있다
      바뀐 순서는 이 기기(localStorage)에 바로 저장돼 새로고침·앱 재실행에도 그대로 남는다. */
   var DR_ORDER_KEY = 'pickleOffice.drawerOrder.v1';
-  var DR = { edit: false, pick: '', order: [] };
+  var DR = { edit: false, pick: '', order: [], dragAt: 0 };
   var DR_GO = '<span class="go"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>';
   var DR_ICO = {
     note: '<rect x="5" y="4" width="14" height="17" rx="2.4"/><path d="M9 4V2.8h6V4"/><path d="M8.6 10.4l1.3 1.3 2.4-2.4M8.6 15.4l1.3 1.3 2.4-2.4"/><path d="M14.6 11h1.6M14.6 16h1.6"/>',
@@ -3690,28 +3834,19 @@
       var attrs = 'class="dr-link' + (DR.edit && DR.pick === it.k ? ' pick' : '') + '" data-dr="' + esc(it.k) + '"' +
         (it.id ? ' id="' + it.id + '"' : '');
       /* 편집 중에는 모두 div로 그린다 — 화살표 버튼이 링크 안에 들어가 누르는 순간 열려 버리는 일을 막는다 */
-      if (it.href && !DR.edit) return '<a ' + attrs + ' href="' + esc(it.href) + '" target="_blank" rel="noopener">' + inner + '</a>';
+      if (it.href && !DR.edit) return '<a ' + attrs + ' href="' + esc(it.href) + '" target="_blank" rel="noopener" draggable="false">' + inner + '</a>';
       return '<div ' + attrs + ' role="button"' + (it.href ? ' data-dr-href="' + esc(it.href) + '"' : '') + '>' + inner + '</div>';
     }).join('');
     drPaintHead();
   }
   function drPaintHead() {
-    var btn = $('#drOrderBtn'), hint = $('#drOrderHint'), foot = $('#drOrderFoot');
-    if (btn) {
-      btn.classList.toggle('on', !!DR.edit);
-      btn.textContent = DR.edit ? '✓ 완료' : '⇅ 순서 바꾸기';
-      btn.setAttribute('aria-pressed', DR.edit ? 'true' : 'false');
-    }
-    if (hint) {
-      hint.hidden = !DR.edit;
-      if (DR.edit) {
-        var it = DR.pick ? drItemByKey(DR.pick) : null;
-        hint.textContent = it
-          ? '「' + it.b + '」 — 옮길 자리를 누르세요 (한 칸씩은 ▲▼)'
-          : '바꿀 항목 두 개를 차례로 누르거나, ▲▼로 한 칸씩 옮기세요';
-      }
-    }
-    if (foot) foot.hidden = !DR.edit;
+    /* 2026-12-02(#26534): ⇅ 순서 바꾸기 버튼을 없애고 '꾹 눌러 옮기기'로 바꿨다.
+       안내 한 줄은 늘 보이고, 저장해 둔 순서가 있을 때만 '기본 순서' 되돌리기가 은은하게 나온다. */
+    var reset = $('#drOrderReset'), hint = $('#drOrderHint');
+    if (hint) hint.hidden = false;
+    if (reset) reset.hidden = drLoadOrder().length === 0;
+    var btn = $('#drOrderBtn');
+    if (btn) btn.hidden = true;
   }
   function drToggle() {
     DR.edit = !DR.edit;
@@ -3747,6 +3882,109 @@
     toast('서랍 순서를 기본으로 되돌렸어요', 2000);
   }
 
+  /* ── 서랍 항목 꾹 눌러 위아래로 옮기기 (2026-12-02 사용자 요청 #26534:
+     "순서바꾸기 버튼보다 꾹 눌러서 아래위로 옮기게 비서실 카테고리") ──
+     · 0.38초 동안 손가락(마우스)이 거의 안 움직이면 드래그 모드: 진동 + 살짝 떠오름
+     · 그 전에 위아래로 8px 넘게 움직이면 스크롤로 보고 그냥 넘긴다(짧은 탭은 지금처럼 바로 열림)
+     · 옮기는 동안 항목이 손가락을 따라 실시간으로 자리를 바꾸고, 손을 떼면 바로 저장한다
+     · 화면 위·아래 끝에 닿으면 서랍이 저절로 스크롤된다 */
+  (function drDragSetup() {
+    var box = $('#drList');
+    if (!box) return;
+    var panel = box.closest('.drawer-panel');
+    var HOLD = 380, CANCEL = 8, EDGE = 54, SPEED = 13;
+    var S = { on: false, armed: false, el: null, pid: null, x0: 0, y0: 0, y: 0, tm: 0, raf: 0 };
+
+    function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
+    function clearTimer() { clearTimeout(S.tm); S.tm = 0; }
+    function stopAuto() { if (S.raf) { cancelAnimationFrame(S.raf); S.raf = 0; } }
+    /* 화면 끝에 닿으면 서랍을 저절로 밀어 준다 */
+    function autoScroll() {
+      S.raf = 0;
+      if (!S.armed || !panel) return;
+      var r = panel.getBoundingClientRect(), d = 0;
+      if (S.y < r.top + EDGE) d = -SPEED * Math.min(1, (r.top + EDGE - S.y) / EDGE);
+      else if (S.y > r.bottom - EDGE) d = SPEED * Math.min(1, (S.y - (r.bottom - EDGE)) / EDGE);
+      if (d) panel.scrollTop += d;
+      S.raf = requestAnimationFrame(autoScroll);
+    }
+    /* 지금 손가락 높이가 어느 항목의 위/아래 절반에 걸쳤는지 보고 그 자리로 옮긴다 */
+    function place(y) {
+      var el = S.el;
+      if (!el) return;
+      var rows = Array.prototype.slice.call(box.querySelectorAll('[data-dr]'));
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        if (r === el) continue;
+        var b = r.getBoundingClientRect();
+        if (y < b.top + b.height / 2) {
+          if (r.previousElementSibling !== el) box.insertBefore(el, r);
+          return;
+        }
+      }
+      if (box.lastElementChild !== el) box.appendChild(el);
+    }
+    function finish(ok) {
+      var el = S.el, armed = S.armed;
+      clearTimer(); stopAuto();
+      box.classList.remove('dragging');
+      if (el) el.classList.remove('dragging');
+      S.on = false; S.armed = false; S.el = null; S.pid = null;
+      if (!armed) return;
+      DR.dragAt = Date.now();                       // 놓은 뒤 따라오는 탭이 링크를 열지 않게
+      var keys = Array.prototype.slice.call(box.querySelectorAll('[data-dr]'))
+        .map(function (r) { return r.getAttribute('data-dr'); }).filter(Boolean);
+      if (ok === false) { renderDrawer(); return; }
+      drSaveOrder(keys);
+      renderDrawer();
+      toast('순서를 바꿨어요 · 이 기기에 저장했어요', 2000);
+    }
+
+    box.addEventListener('pointerdown', function (e) {
+      if (DR.edit) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      var row = e.target && e.target.closest ? e.target.closest('[data-dr]') : null;
+      if (!row || !box.contains(row)) return;
+      S.on = true; S.armed = false; S.el = row; S.pid = e.pointerId;
+      S.x0 = e.clientX; S.y0 = e.clientY; S.y = e.clientY;
+      clearTimer();
+      S.tm = setTimeout(function () {
+        if (!S.on || S.armed || !S.el) return;
+        S.armed = true;
+        try { box.setPointerCapture(S.pid); } catch (e2) {}
+        S.el.classList.add('dragging');
+        box.classList.add('dragging');
+        buzz(14);
+        toast('옮길 자리까지 끌어 주세요 · 손을 떼면 저장돼요', 1800);
+        stopAuto(); S.raf = requestAnimationFrame(autoScroll);
+      }, HOLD);
+    }, { passive: true });
+
+    box.addEventListener('pointermove', function (e) {
+      if (!S.on || e.pointerId !== S.pid) return;
+      if (!S.armed) {
+        if (Math.abs(e.clientY - S.y0) > CANCEL || Math.abs(e.clientX - S.x0) > CANCEL) {
+          clearTimer(); S.on = false; S.el = null;      // 스크롤·탭 — 그냥 넘긴다
+        }
+        return;
+      }
+      S.y = e.clientY;
+      if (e.cancelable) e.preventDefault();
+      place(S.y);
+    }, { passive: false });
+
+    /* 드래그 중에는 화면이 따라 스크롤되지 않게 막는다 */
+    box.addEventListener('touchmove', function (e) {
+      if (S.armed && e.cancelable) e.preventDefault();
+    }, { passive: false });
+
+    box.addEventListener('pointerup', function (e) { if (S.on && e.pointerId === S.pid) finish(true); });
+    box.addEventListener('pointercancel', function (e) { if (S.on && e.pointerId === S.pid) finish(false); });
+    window.addEventListener('blur', function () { if (S.on) finish(false); });
+    box.addEventListener('contextmenu', function (e) { if (S.on || S.armed) e.preventDefault(); });
+    box.addEventListener('dragstart', function (e) { e.preventDefault(); });
+  })();
+
   function boot() {
     loadData().then(function (j) {
       data = j;
@@ -3768,6 +4006,11 @@
   /* ── 이벤트 ─────────────────────────────────── */
   document.addEventListener('click', function (e) {
     var t = e.target;
+
+    // 꾹 눌러 옮긴 직후에 따라오는 탭은 무시한다 — 서랍 링크가 같이 열려 버리지 않게 (2026-12-02)
+    if (DR.dragAt && Date.now() - DR.dragAt < 600 && t.closest && t.closest('#drList')) {
+      e.preventDefault(); e.stopPropagation(); return;
+    }
 
     // 닫기
     var closer = t.closest('[data-close]');
@@ -3882,6 +4125,16 @@
     if (t.closest('#drTasks')) { closeSheet('drawer'); openSheet('tasks'); return; }
 
     if (t.closest('#memoClear')) { clearMemo(); return; }
+
+    // 2026-12-02: AI 명령 실행 배너 · AI 자동실행 토글
+    if (t.closest('#memoCmdGo')) {
+      var mb = MEMO_AI.bar;
+      memoBarHide();
+      if (mb) memoRun(mb.kind, mb.text, mb.q);
+      return;
+    }
+    if (t.closest('#memoCmdX')) { memoBarHide(); return; }
+    if (t.closest('#aiAuto')) { memoAiToggle(); return; }
 
     // 2026-12-01: 메모 적기 칸의 글을 통역해 들려주기 (칸이 비어 있으면 통역기만 연다)
     if (t.closest('#memoTrBtn')) {
@@ -4006,6 +4259,13 @@
         // blur 저장으로 목록이 새로 그려졌을 수 있으니 id로 다시 찾아 토글한다
         var row = document.querySelector('#memoList .memo-item[data-mid="' + (act.dataset.mid || '') + '"]') || act;
         if (document.body.contains(row)) row.classList.toggle('open');   // 한 줄 → 전체 펼치기
+      } else if (a === 'memo-yt' || a === 'memo-ai') {
+        // 2026-12-02: 메모 한 줄의 ▶ 유튜브 / ✦ 제미나이 — 누르는 이 자리(손짓)에서 바로 실행한다
+        var mzz = id === 'draft'
+          ? ($('#memo') ? String($('#memo').value || '') : '')
+          : String(((store.memos || []).filter(function (m) { return m.id === id; })[0] || {}).text || '');
+        if (!mzz.trim()) { toast('실행할 메모가 비어 있어요', 1800); return; }
+        memoRun(a === 'memo-yt' ? 'youtube' : 'gemini', mzz);
       } else if (a === 'memo-tr') {
         // 2026-12-01: 메모 한 줄의 🗣️ — 선택한 상대 언어로 번역해 스피커로 바로 읽어 준다
         var mtext = '';
@@ -4119,8 +4379,12 @@
       queueSave(store);
       renderMemos();                              // 위 '내 메모'에 '입력 중' 줄로 바로 비친다
       var s = $('#memoState');
-      if (s) s.textContent = e.target.value.trim() ? '입력 중…' : '자동 저장';
-      setTimeout(function () {
+      /* 2026-12-02: 적는 동안에도 이 글이 무슨 명령인지 바로 보여 준다 */
+      var cmdNow = memoCmdOf(e.target.value);
+      if (s) s.textContent = cmdNow
+        ? (cmdNow.kind === 'youtube' ? '🎬 유튜브 명령' : '✦ 제미나이 명령')
+        : (e.target.value.trim() ? '입력 중…' : '자동 저장');
+      if (!cmdNow) setTimeout(function () {
         var s2 = $('#memoState');
         if (s2) s2.textContent = '자동 저장';
       }, 1200);
@@ -4131,6 +4395,7 @@
   var memoDiscard = false;
   var memoTapAction = false;   // 입력 중 줄의 🗣️/✕을 누른 순간 — 저장은 하되 목록을 다시 그리지 않아 이번 탭이 사라지지 않게 한다
   var memoSkipRender = false;
+  var memoSkipRun = false;     // 목록의 실행 버튼을 누른 탭 — 저장만 하고 그 줄의 버튼이 명령을 실행한다
   document.addEventListener('pointerdown', function (e) {
     var t0 = e.target;
     if (!t0 || !t0.closest) return;
@@ -4151,8 +4416,10 @@
     if (memoTapAction) {                     // 목록의 버튼을 누른 탭: 저장하고도 다시 그리지 않는다
       memoTapAction = false;
       memoSkipRender = true;
+      memoSkipRun = true;                    // 버튼이 실행할 차례 — 저장하면서 또 실행하지 않는다
       commitMemo(true);
       memoSkipRender = false;
+      memoSkipRun = false;
       return;
     }
     commitMemo(true);
@@ -6583,6 +6850,7 @@
   });
   applyPrefs();
   markPrefs();
+  memoAiPaint();                       // ✦ AI 자동실행 토글 상태 (2026-12-02)
   if (/[?&]blink=1/.test(location.search)) document.body.classList.add('blink-demo');
   boot();
   maybeFetchKbs(0);
@@ -6607,6 +6875,9 @@
   // 점검용 (앱 화면에는 영향 없음): 근무 판정·날씨 동네를 콘솔에서 확인
   window.PO = {
     isOnDutyNow: isOnDutyNow,
+    memoCmd: memoCmdOf,                        // 점검용 — 메모가 무슨 명령으로 읽히는지 (2026-12-02)
+    drawerOrder: drOrderKeys,                  // 점검용 — 서랍에 저장된 차례
+    memoRun: memoRun,
     marketMode: marketModeNow,
     weatherPlace: function () { return wxPlaceNow(); },
     weatherInstant: function () { return { place: wxInstantPlace(), url: wxUrl(wxInstantPlace()) }; },

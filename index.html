@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=96">
+<link rel="stylesheet" href="css/style.css?v=103">
 </head>
 <body>
 
@@ -203,18 +203,15 @@
         <span id="drawerUpdated">불러오는 중…</span>
       </div>
     </div>
-    <!-- 2026-12-02 사용자 요청: "비서실 카테고리 순서 눌러서 내가바꿀 수 있게 해줘"
-         서랍의 모든 바로가기를 한 줄 목록(#drList)으로 그리고, ⇅ 순서 바꾸기 모드에서 눌러서 자리를 바꾼다.
-         (통역기 '눌러서 순서 바꾸기'와 같은 방식 + ▲▼ 한 칸 이동) 바뀐 순서는 이 기기에 저장된다. -->
+    <!-- 2026-12-02 사용자 요청(#26534): "순서바꾸기 버튼보다 꾹 눌러서 아래위로 옮기게 비서실 카테고리"
+         → ⇅ 순서 바꾸기 버튼을 없애고, 항목을 약 0.4초 꾹 누르면(진동 + 살짝 떠오름) 손가락을 따라
+           위아래로 자리가 바뀌게 했다. 짧게 누르면 지금처럼 그 항목이 바로 열리고,
+           바뀐 순서는 이 기기(localStorage pickleOffice.drawerOrder.v1)에 손을 떼는 즉시 저장된다. -->
     <div class="dr-head">
       <span class="dr-title">서비스 바로가기</span>
-      <button class="dr-order" id="drOrderBtn" type="button" aria-pressed="false" title="서랍 항목 순서 바꾸기">⇅ 순서 바꾸기</button>
     </div>
-    <p class="dr-hint" id="drOrderHint" hidden></p>
+    <p class="dr-hint" id="drOrderHint">꾹 눌러서 위아래로 순서를 바꿀 수 있어요<button class="dr-reset-t" id="drOrderReset" type="button" title="저장한 순서를 지우고 기본 차례로">기본 순서</button></p>
     <div id="drList"></div>
-    <div class="dr-foot" id="drOrderFoot" hidden>
-      <button class="dr-reset" id="drOrderReset" type="button">기본 순서로 복원</button>
-    </div>
   </div>
 </div>
 
@@ -249,10 +246,18 @@
       </button>
       <button id="taskAdd" aria-label="추가">+</button>
     </div>
-    <div class="save-line"><span class="dot"></span><span id="saveLine">모든 내용이 이 기기에 자동 저장됩니다</span></div>
+    <div class="save-line"><span class="dot"></span><span id="saveLine">모든 내용이 이 기기에 자동 저장됩니다</span>
+      <!-- 2026-12-02 사용자 요청: "메모장은 제미나이 쓰고싶은 점 이해해" — 저장한 메모를 모두 제미나이 명령으로 보내는 토글 -->
+      <button class="ai-auto" id="aiAuto" type="button" aria-pressed="false" title="저장하는 메모를 모두 제미나이 명령으로 실행"><span class="sw"></span>✦ AI 자동실행</button>
+    </div>
     <!-- 2026-12-01 사용자 요청: 내 할 일을 입력란 바로 아래로, 내 메모를 맨 아래 '메모 적기' 바로 위로 맞바꿈 -->
     <div id="taskList"></div>
     <div id="memoList"></div>
+    <!-- 저장한 메모가 유튜브·제미나이 명령이면 바로 실행한다. 창이 막히는 자리에서는 이 큰 버튼이 뜬다 -->
+    <div class="cmd-bar" id="memoCmdBar" hidden>
+      <button class="cmd-go" id="memoCmdGo" type="button"><b id="memoCmdTitle">유튜브에서 열기</b><span id="memoCmdSub">한 번 누르면 바로 실행돼요</span></button>
+      <button class="cmd-x" id="memoCmdX" type="button" aria-label="실행 배너 닫기">✕</button>
+    </div>
     <div class="tg"><h4>메모 적기</h4><span class="sp"></span><button class="memo-tr-b" id="memoTrBtn" type="button" aria-label="이 메모를 통역해 듣기" title="통역해서 들려주기">🌐 통역·듣기</button><button class="memo-del" id="memoClear" type="button" aria-label="메모 칸 비우기" title="메모 칸 비우기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M9.5 7V4.6h5V7M7 7l.8 12.4h8.4L17 7"/><path d="M10.2 10.6v5.6M13.8 10.6v5.6"/></svg></button><span class="cnt" id="memoState"></span></div>
     <div class="memo-wrap">
       <textarea class="memo" id="memo" placeholder="적어 두고 다른 곳을 누르면 위 '내 메모'에 한 줄로 저장돼요. 🎤 마이크로 말해도 돼요."></textarea>
@@ -628,7 +633,7 @@
       <div><b>홈 화면에 앱 설치</b><span>크롬 → 오른쪽 위 메뉴 → 앱 설치</span></div>
     </button>
 
-    <p class="tiny muted" style="margin:14px 2px 0;line-height:1.6">피클 비서실 v54 · 할 일과 메모는 이 기기에만 저장됩니다.</p>
+    <p class="tiny muted" style="margin:14px 2px 0;line-height:1.6">피클 비서실 v55 · 할 일과 메모는 이 기기에만 저장됩니다.</p>
   </div>
 </div>
 
@@ -641,6 +646,6 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="js/app.js?v=108"></script>
+<script src="js/app.js?v=111"></script>
 </body>
 </html>
