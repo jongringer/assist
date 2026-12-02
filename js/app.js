@@ -1447,7 +1447,7 @@
        ② allorigins — 원문 HTML을 그대로 받아 파싱 (느리지만 될 때가 있어 보험으로 둔다)
      둘 다 실패하면 ③ data.json의 newsTop(매일 06:00 저장본) ④ 이 기기의 마지막 성공본.
      어느 쪽이든 화면은 절대 비지 않는다. */
-  var NEWS = { naver: [], daum: [], at: 0, snapAt: '', src: '', busy: null, err: '', tab: 'naver' };
+  var NEWS = { naver: [], daum: [], at: 0, snapAt: '', src: '', busy: null, err: '', tab: 'daum' };
   var NEWS_CACHE = 'pickleOffice.newsTop.v1';
 
   function newsClean(t) {
@@ -1687,24 +1687,25 @@
       }
     }
     var sub = $('#newsSub');
-    if (sub) sub.textContent = '네이버 ' + NEWS.naver.length + ' · 다음 ' + NEWS.daum.length + '건';
+    if (sub) sub.textContent = '다음 ' + NEWS.daum.length + ' · 네이버 ' + NEWS.naver.length + '건';
     var live = $('#newsLive');
     if (live) {
       live.innerHTML = '<span class="dot' + (NEWS.at ? '' : ' warn') + '"></span><span>' +
         esc(newsLabel()) + (NEWS.at ? ' · 기사를 누르면 원문이 열려요' : '') + '</span>';
     }
     var box = $('#newsList');
-    if (box) box.innerHTML = newsRowsHtml(NEWS.tab === 'naver' ? NEWS.naver : NEWS.daum, false);
+    if (box) box.innerHTML = newsRowsHtml(NEWS.tab === 'daum' ? NEWS.daum : NEWS.naver, false);
   }
   /* 브리핑 시트 맨 아래 주요뉴스 블록만 갱신(스크롤 위치를 건드리지 않게) */
   function briefNewsHtml(compact) {
+    /* 2026-12-03 사용자 지시(#27043): 다음 주요뉴스를 네이버보다 위에 */
     return '<div class="brief-blk brief-news" id="briefNewsBlk">' +
       '<h5 class="brief-news-h">📰 주요뉴스' +
         '<span>' + esc(newsLabel()) + '</span></h5>' +
-      '<div class="news-sub">네이버 주요뉴스 ' + NEWS.naver.length + '건</div>' +
-      '<div class="news-list">' + newsRowsHtml(NEWS.naver, true) + '</div>' +
       '<div class="news-sub">다음 주요뉴스 ' + NEWS.daum.length + '건</div>' +
       '<div class="news-list">' + newsRowsHtml(NEWS.daum, true) + '</div>' +
+      '<div class="news-sub">네이버 주요뉴스 ' + NEWS.naver.length + '건</div>' +
+      '<div class="news-list">' + newsRowsHtml(NEWS.naver, true) + '</div>' +
       '<button class="pill pill-ghost" data-sheet="news" style="margin-top:12px">주요뉴스 크게 보기 →</button>' +
     '</div>';
   }
@@ -1724,8 +1725,8 @@
        네이버 주요뉴스 Top 10 · 다음 주요뉴스 Top 10을 [네이버]/[다음] 표기로 번갈아 흐르게 한다. */
     var out = [], nv = NEWS.naver || [], dm = NEWS.daum || [], i;
     for (i = 0; i < 10; i++) {
-      if (nv[i] && nv[i].t) out.push('[네이버] ' + nv[i].t);
       if (dm[i] && dm[i].t) out.push('[다음] ' + dm[i].t);
+      if (nv[i] && nv[i].t) out.push('[네이버] ' + nv[i].t);
     }
     return out;
   }

@@ -81,7 +81,7 @@ window.addEventListener('unhandledrejection', function (e) {
       <div class="status" id="status"></div>
       <!-- 2026-12-03 사용자 요청(#26967): 상단 뱃지는 종합·근무·날씨·브리핑 4열로 되살리고,
            이 바는 '주요뉴스'(네이버·다음 실시간 Top 10)로 이름을 바꿔 열면 목록 시트가 뜬다 -->
-      <button class="newsbar" id="newsBar" type="button" data-sheet="news" aria-label="주요뉴스 · 네이버·다음 실시간 Top 10 열기">
+      <button class="newsbar" id="newsBar" type="button" data-sheet="news" aria-label="주요뉴스 · 다음·네이버 실시간 Top 10 열기">
         <span class="nb-lb"><span class="nb-ic">📰</span>주요뉴스</span>
         <span class="nb-body"></span>
         <span class="nb-go">열기</span>
@@ -265,19 +265,19 @@ window.addEventListener('unhandledrejection', function (e) {
     <div class="grab"></div>
     <div class="sheet-head">
       <h3>📰 주요뉴스</h3>
-      <span class="sub" id="newsSub">네이버 · 다음 실시간 Top 10</span>
+      <span class="sub" id="newsSub">다음 · 네이버 실시간 Top 10</span>
       <button class="close-x" data-close="news" aria-label="닫기">✕</button>
     </div>
     <div class="news-tools">
       <div class="news-seg" id="newsSeg">
-        <button type="button" data-news="naver" class="on">네이버 <b>10</b></button>
-        <button type="button" data-news="daum">다음 <b>10</b></button>
+        <button type="button" data-news="daum" class="on">다음 <b>10</b></button>
+        <button type="button" data-news="naver">네이버 <b>10</b></button>
       </div>
       <button class="news-refresh" id="newsReload" type="button">↻ 새로고침</button>
     </div>
     <div class="news-live" id="newsLive"><span class="dot"></span><span>주요뉴스 불러오는 중…</span></div>
     <div class="news-list" id="newsList"></div>
-    <p class="tiny muted" style="margin:12px 2px 0;line-height:1.6">네이버 뉴스 '분야별 주요뉴스'와 다음 뉴스 '이 시각 주요 뉴스'를 그대로 받아 옵니다. 기사를 누르면 원문이 새 탭으로 열려요.</p>
+    <p class="tiny muted" style="margin:12px 2px 0;line-height:1.6">다음 뉴스 '이 시각 주요 뉴스'와 네이버 뉴스 '분야별 주요뉴스'를 그대로 받아 옵니다. 기사를 누르면 원문이 새 탭으로 열려요.</p>
   </div>
 </div>
 
@@ -699,6 +699,6 @@ window.addEventListener('unhandledrejection', function (e) {
 
 <div class="toast" id="toast"></div>
 
-<script src="js/app.js?v=113"></script>
+<script src="js/app.js?v=114"></script>
 </body>
 </html>
