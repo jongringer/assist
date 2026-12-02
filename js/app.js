@@ -5694,6 +5694,16 @@
         'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-padding': 1
       }
     });
+    /* 전국·광역 뷰(줌 7~9.2)에서는 KTX 배지만 작게 — 지방에서 KTX가 어디 있는지 한눈에 */
+    map.addLayer({
+      id: 'rail-ktx-lo', type: 'symbol', source: 'rail', minzoom: 6.8, maxzoom: 9.2,
+      filter: ['==', ['get', 'k'], 1],
+      layout: {
+        'icon-image': 'tx-ktx', 'icon-anchor': 'center',
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 6.8, 0.26, 9.2, 0.34],
+        'icon-allow-overlap': false, 'icon-padding': 3
+      }
+    });
     map.addLayer({
       id: 'rail-ktx', type: 'symbol', source: 'rail', minzoom: 9.2, filter: ['==', ['get', 'k'], 1],
       layout: {
