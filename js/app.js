@@ -196,7 +196,6 @@
   function shortShiftHtml(s) {
     var name = calShiftName(s);
     var dg = shiftIsDaegun(name);
-    if (name.indexOf('+') < 0 && !dg) return '<i class="cl-1">' + esc(shortShift(name)) + '</i>';
     if (name.indexOf('+') >= 0) {                       // 일근+야근 → '일근' / '+야근' 두 줄
       var parts = name.split('+');
       var rest = '+' + parts.slice(1).join('+');
@@ -204,7 +203,10 @@
       return '<i class="cl-2' + (long ? ' cl-tiny' : '') + (dg ? ' dgall' : '') + '">' +
         esc(parts[0]) + '<br>' + esc(rest) + '</i>';
     }
-    return '<i class="cl-4' + (dg ? ' dgall' : '') + '">' + esc(name) + '</i>';   // 일근대근 그대로
+    /* 기본 네 근무만 한 글자로 — 대근·휴가가 붙은 이름은 '일근휴가'처럼 그대로 */
+    var BASIC = { '일근': '일', '야근': '야', '조근': '조', '비번': '비' };
+    if (BASIC[name]) return '<i class="cl-1">' + BASIC[name] + '</i>';
+    return '<i class="cl-4' + (dg ? ' dgall' : '') + '">' + esc(name) + '</i>';
   }
   function shortShift(s) {
     return String(s == null ? '' : s).split('+').map(function (p) {
