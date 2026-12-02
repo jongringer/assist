@@ -2629,6 +2629,9 @@
     var na = nextAlarm();
     var w = data.weather || {};
     var st = data.status;
+    /* 30초마다 실시간 갱신으로 이 시트를 다시 그리는데, 읽던 자리(스크롤)가 튀지 않게 잡아 둔다 */
+    var panel0 = $('#brief .sheet-panel');
+    var keepTop = panel0 ? panel0.scrollTop : 0;
 
     $('#briefDate').textContent = dateLabel(d);
     // 시황: 핵심 6개는 큰 타일, 나머지는 한 줄씩
@@ -2700,6 +2703,7 @@
 
       /* 맨 아래 — 실시간 주요뉴스 (브리핑을 열 때마다 다시 받아 온다) */
       briefNewsHtml(true);
+    if (panel0 && keepTop) panel0.scrollTop = keepTop;
     renderSession();
   }
 
