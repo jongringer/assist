@@ -1667,6 +1667,7 @@
     }
     return list.map(function (x, i) {
       var sub = x.p || '';
+      if (sub === '네이버' || sub === '다음') sub = '';      // 탭 제목과 같은 말은 두 번 쓰지 않는다
       return '<a class="news-it" href="' + esc(x.u) + '" target="_blank" rel="noopener noreferrer">' +
         '<span class="rk">' + (i + 1) + '</span>' +
         '<span class="tt"><b>' + esc(x.t) + '</b>' + (sub && !compact ? '<i>' + esc(sub) + '</i>' : '') + '</span>' +
@@ -1770,7 +1771,7 @@
     }
     if (!NW.running) {
       var list = newsList();
-      nwSetText(list.length ? list[NW.i] : '속보 불러오는 중');
+      nwSetText(list.length ? list[NW.i] : '주요뉴스 불러오는 중');
     }
     slot.appendChild(NW.el);
     if (!NW.running) { NW.running = true; nwAt(NW.hold, nwScroll); }
@@ -2706,7 +2707,13 @@
   function briefSnapLabel() {
     var lbl = (data && data.updatedLabel) || '';
     var m = lbl.match(/(\d{1,2}):(\d{2})/);
-    return m ? m[1].padStart(2, '0') + ':' + m[2] : (data && data.updatedAt ? '06:00' : '06:00');
+    var hhmm = m ? m[1].padStart(2, '0') + ':' + m[2] : '06:00';
+    /* 오늘 6시 것이면 '오늘 06:00', 지난 것이면 '12/2 06:00'처럼 날짜를 붙인다 */
+    var at = data && data.updatedAt ? new Date(data.updatedAt) : null;
+    if (!at || isNaN(at.getTime())) return hhmm;
+    var now = new Date();
+    var sameDay = at.getFullYear() === now.getFullYear() && at.getMonth() === now.getMonth() && at.getDate() === now.getDate();
+    return sameDay ? '오늘 ' + hhmm : (at.getMonth() + 1) + '/' + at.getDate() + ' ' + hhmm;
   }
   function briefLiveLabel() {
     if (data && data.liveAt) {
