@@ -5635,7 +5635,7 @@
       if (f) dot.filter = f;
       map.addLayer(dot);
       var lb = {
-        id: 'ic-name' + (majorOnly ? '-mj' : ''), type: 'symbol', source: 'ic', minzoom: minz,
+        id: 'ic-name' + (majorOnly ? '-mj' : ''), type: 'symbol', source: 'ic', minzoom: majorOnly ? minz : 12.6,
         layout: {
           'text-field': ['get', 'n'], 'text-font': ['Noto Sans Bold'],
           'text-size': ['interpolate', ['linear'], ['zoom'], 11, 9.6, 14, 11, 17, 12.6],
@@ -5648,7 +5648,7 @@
       map.addLayer(lb);
     }
     icLayers(true, 10.4);
-    icLayers(false, 13.0);
+    icLayers(false, 12.0);
 
     /* 버스터미널 — 청록 버스 아이콘 + 이름 */
     map.addLayer({
