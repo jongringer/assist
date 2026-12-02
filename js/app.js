@@ -2379,7 +2379,7 @@
     $$('.nav-item').forEach(function (b) { b.classList.toggle('on', b.dataset.go === view); });
     $('#brandText').textContent = VIEW_TITLE[view] || '피클 비서실';
     if (!opts.keepSheet) closeAll();
-    if (view === 'apts') { aptEnsure(); aptLiveAudit(); }   // 🏠 관심 아파트는 처음 열 때 데이터를 받아 온다
+    if (view === 'apts') { aptEnsure(); aptLiveAudit(); aptIdxPrefetch(); }   // 🏠 관심 아파트는 처음 열 때 데이터를 받아 온다
     window.scrollTo({ top: 0, behavior: 'auto' });
     if (view === 'calendar' && opts.focus === 'alarm') {
       setTimeout(function () {
@@ -3946,7 +3946,7 @@
   }
 
   /* ══ 🏠 관심 아파트 (2026-12-01 사용자 요청) ═══════════════════════════════
-     · data/apartments.json (매일 06:00 갱신) — 구독 86단지 · 평형별 최저 호가/2위 호가/실거래가
+     · data/apartments.json (매일 06:00 갱신) — 관심 86단지 · 평형별 최저 호가/2위 호가/실거래가
      · 전일 대비·첫 조회 대비는 파일에 담긴 prev/first 스냅샷으로 계산한다
      · 숨김·직접 추가는 이 기기 localStorage에 저장 (새로고침해도 유지)
      · 뒤로가기는 기존 통합 규칙(모든 화면 → 홈 복귀)을 그대로 따른다 */
@@ -4051,6 +4051,7 @@
     aptRenderMoves(vis);
     aptRenderDeals(vis);
     aptRenderGuChips();
+    aptRenderHits();
     aptRenderTable(vis);
     var ha = all.filter(function (x) { return x.home; })[0];
     if (ha) {
@@ -4167,7 +4168,9 @@
 
   function aptRenderTable(vis) {
     if (!vis.length) {
-      $('#aptTable').innerHTML = '<div class="apt-empty">조건에 맞는 단지가 없어요.<br><span class="tiny">검색어를 지우거나 숨긴 단지를 복원해 보세요.</span></div>';
+      $('#aptTable').innerHTML = '<div class="apt-empty">' + ((APT.q || '').trim()
+        ? '관심 단지 중에는 없어요.<br><span class="tiny">위 검색 결과에서 ＋를 눌러 관심 아파트에 담아 보세요.</span>'
+        : '조건에 맞는 단지가 없어요.<br><span class="tiny">검색어를 지우거나 숨긴 단지를 복원해 보세요.</span>') + '</div>';
       return;
     }
     var hasPrev = aptHasPrev();
@@ -4278,6 +4281,7 @@
         rows.forEach(function (r) {
           r.norm = aptNorm(r.name);
           r.area = aptNorm((r.sd || '') + (r.sgg || '') + (r.emd || ''));
+          r.cho = aptCho(r.name);
           APT_IDX.byId[r.id] = r;
         });
         APT_IDX.rows = rows; APT_IDX.loading = null; APT_IDX.err = false;
@@ -4286,6 +4290,28 @@
       .catch(function () { APT_IDX.loading = null; APT_IDX.err = true; throw new Error('idx'); });
     return APT_IDX.loading;
   }
+  /* 전국 인덱스는 관심 아파트 화면을 열 때 미리 받아 둔다 → 첫 글자부터 바로 결과가 뜬다 */
+  var APT_IDX_PRE = false;
+  function aptIdxPrefetch() {
+    if (APT_IDX_PRE || APT_IDX.rows || APT_IDX.err) return;
+    APT_IDX_PRE = true;
+    var run = function () { aptIdxLoad().catch(function () { APT_IDX_PRE = false; }); };
+    if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 2500 });
+    else setTimeout(run, 600);
+  }
+  /* 'ㄹㅁㅇ' → 래미안 처럼 초성만 쳐도 집어낸다 */
+  var APT_CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+  function aptCho(s) {
+    var out = '';
+    s = String(s || '');
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i);
+      if (c >= 0xAC00 && c <= 0xD7A3) out += APT_CHO.charAt(Math.floor((c - 0xAC00) / 588));
+      else if (s.charAt(i) !== ' ') out += s.charAt(i);
+    }
+    return out;
+  }
+  function aptIsJamo(s) { return /^[ㄱ-ㅎ]+$/.test(s); }
   /* '마래푸' → 마포래미안푸르지오 처럼 음절을 건너뛰어 줄인 이름도 집어낸다 */
   function aptLoose(q, name) {
     var i = 0;
@@ -4294,19 +4320,23 @@
     }
     return i === q.length;
   }
-  function aptIdxSearch(q, limit) {
+  /* 이름 정확/앞글자/포함 → 초성 → 지역(구·동) → 줄임말 순으로 점수를 매겨 정렬한다 */
+  function aptIdxRank(q) {
     var rows = APT_IDX.rows || [];
     var s = aptNorm(q);
-    if (!s) return [];
+    if (!s) return { list: [], n: 0 };
+    var jamo = aptIsJamo(s);
     var hits = [], loose = [];
     for (var i = 0; i < rows.length; i++) {
       var r = rows[i], nm = r.norm, sc = 0;
       if (nm === s) sc = 100;
       else if (nm.indexOf(s) === 0) sc = 88;
       else if (nm.indexOf(s) >= 0) sc = 74;
+      else if (jamo && r.cho && r.cho.indexOf(s) === 0) sc = 72;
+      else if (jamo && r.cho && r.cho.indexOf(s) >= 0) sc = 62;
       else if (r.area.indexOf(s) >= 0) sc = 52;
       else {
-        if (s.length >= 2 && s.length <= 14 && nm.length <= 24 && aptLoose(s, nm)) loose.push(r);
+        if (!jamo && s.length >= 2 && s.length <= 14 && nm.length <= 24 && aptLoose(s, nm)) loose.push(r);
         continue;
       }
       hits.push({ r: r, sc: sc + Math.min(8, (r.hh || 0) / 900) - Math.min(6, nm.length / 9) });
@@ -4317,13 +4347,18 @@
       loose.sort(function (a, b) { return (b.hh || 0) - (a.hh || 0); });
       out = out.concat(loose.slice(0, 12));
     }
-    return out.slice(0, limit || 30);
+    return { list: out, n: out.length };
+  }
+  function aptIdxSearch(q, limit) {
+    return aptIdxRank(q).list.slice(0, limit || 30);
   }
   function aptIsFav(id) {
     var all = aptAll();
     for (var i = 0; i < all.length; i++) if (all[i].id === id) return true;
     return false;
   }
+  /* 목록·지도에 실제로 보이는 관심 단지인지 (숨김 제외) */
+  function aptIsShown(id) { return aptIsFav(id) && APT.hidden.indexOf(id) < 0; }
   function aptFavType(row) {
     var today = (function () { var d = new Date(); return d.getFullYear() + '.' + pad(d.getMonth() + 1) + '.' + pad(d.getDate()); })();
     return {
@@ -4504,7 +4539,7 @@
     if (APT_LIVE.busy[id]) return APT_LIVE.busy[id];
     var a = aptAll().filter(function (x) { return x.id === id; })[0];
     if (!a) return Promise.resolve(false);
-    if (!a.mine) return Promise.resolve(false);   // 구독 단지는 매일 06:00 파일을 쓴다
+    if (!a.mine) return Promise.resolve(false);   // 관심 단지는 매일 06:00 파일을 쓴다
     if (String(a.id).indexOf('mine_') === 0) return Promise.resolve(false);   // 직접 입력한 단지는 리치고 id가 없다
     a.live = 1;
     aptLiveRepaint(id);
@@ -4594,7 +4629,16 @@
   /* 검색 결과·지도에서 ⭐ 관심 아파트 추가 */
   function aptFavAdd(row) {
     if (!row || !row.id) return;
-    if (aptIsFav(row.id)) { toast('이미 관심 아파트에 있어요'); return; }
+    if (aptIsFav(row.id)) {
+      if (APT.hidden.indexOf(row.id) < 0) { toast('이미 관심 아파트에 있어요'); return; }
+      /* 숨겨 둔 관심 단지는 이 자리에서 그대로 되살린다 */
+      APT.hidden = APT.hidden.filter(function (x) { return x !== row.id; });
+      aptSaveLocal();
+      aptRender();
+      if (MAP.map) { MAP.plainKey = ''; aptMapBuild(); aptMapTier(); }
+      toast('⭐ ' + row.name + ' 다시 담았어요');
+      return;
+    }
     APT.mine.push({
       id: row.id, name: row.name, sd: row.sd || '', gu: row.sgg || '', dong: row.emd || '',
       hh: row.hh || null, lat: row.lat, lng: row.lng, mine: true, pct3m: null,
@@ -4607,8 +4651,10 @@
     if (MAP.map) { MAP.plainKey = ''; aptMapBuild(); aptMapTier(); aptMapSolo(row.id); aptMapCard(row.id); }
     toast('⭐ ' + row.name + ' 추가 — 시세 불러오는 중…');
     aptLiveFill(row.id, { toast: true });
+    /* 전국 단지 인덱스 시세 시트가 떠 있으면 '담김' 으로 바로 바꿔 준다 */
+    if ($('#aptT') && $('#aptT').classList.contains('open') && APT_IDX.byId[row.id]) aptIndexInfo(APT_IDX.byId[row.id]);
   }
-  /* 지도 카드·목록에서 ★ 관심 아파트 해제 (구독 단지는 숨김으로 보관 → 복원 가능) */
+  /* 지도 카드·목록에서 ★ 관심 아파트 해제 (관심 단지는 숨김으로 보관 → 복원 가능) */
   function aptFavRemove(id) {
     var a = aptAll().filter(function (x) { return x.id === id; })[0];
     if (!a) return;
@@ -4633,6 +4679,131 @@
     if (row.p && row.hq) bits += ' · ' + row.p + '평 ' + (row.hq / 10000).toFixed(1) + '억';
     else if (row.p) bits += ' · ' + row.p + '평';
     return bits;
+  }
+
+  /* ══ 🔍 메인 검색창 — 1글자부터 관심 + 전국 단지 실시간 (2026-12-02 사용자 요청) ═════════
+     · 입력하는 즉시 관심 단지 → 전국 27,661단지(apt_search_index.json) 순으로 결과를 그린다
+     · 처음 40건만 DOM에 올리고, 아래로 밀면 40건씩 이어 그린다(도중에 끊기는 일 없이 부드럽게)
+     · 각 줄: 이름 누르면 실거래가 · 🗺️ 지도 · ＋ 관심 추가 */
+  var APT_HIT = { q: '', list: [], shown: 0, step: 40 };
+  function aptHitHas(a, s) {
+    return aptNorm([a.name, a.gu, a.dong, a.sd].join(' ')).indexOf(s) >= 0;
+  }
+  function aptHitMeta(o) {
+    var t = (o.types && o.types[0]) || null;
+    var p = o.p != null ? o.p : (t && t.p ? t.p : 0);
+    var low = o.hq != null ? o.hq : (t ? t.low : null);
+    var bits = [o.sd || '', o.sgg || o.gu || '', o.emd || o.dong || ''].filter(Boolean).join(' ');
+    var tail = [];
+    if (o.hh) tail.push(Number(o.hh).toLocaleString() + '세대');
+    if (p) tail.push(p + '평');
+    if (low) tail.push('최저 ' + (low / 10000).toFixed(1) + '억');
+    if (tail.length) bits += (bits ? ' · ' : '') + tail.join(' · ');
+    return bits;
+  }
+  function aptHitRowHtml(it) {
+    var o = it.o;
+    return '<div class="apt-hit-row">' +
+      '<span class="grow" role="button" data-apt-hitopen="' + esc(o.id) + '">' +
+        '<span class="nm">' + esc(o.name) + (it.fav ? '<em>관심</em>' : '') + '</span>' +
+        '<span class="meta">' + esc(aptHitMeta(o)) + '</span>' +
+      '</span>' +
+      '<button class="map" type="button" data-apt-hitmap="' + esc(o.id) + '" aria-label="' + esc(o.name) + ' 지도 보기">🗺️</button>' +
+      (it.fav ? '' : '<button class="add" type="button" data-apt-favrow="' + esc(o.id) + '" aria-label="' + esc(o.name) + ' 관심 추가">＋</button>') +
+      '</div>';
+  }
+  function aptHitRowsHtml(list) { return list.map(aptHitRowHtml).join(''); }
+  function aptRenderHits() {
+    var box = $('#aptHits');
+    if (!box) return;
+    var q = (APT.q || '').trim();
+    if (!q) {
+      box.hidden = true; box.innerHTML = '';
+      APT_HIT.q = ''; APT_HIT.list = []; APT_HIT.shown = 0;
+      return;
+    }
+    var s = aptNorm(q);
+    box.hidden = false;
+    if (APT_HIT.q !== q) { APT_HIT.q = q; APT_HIT.shown = APT_HIT.step; }
+    var favs = aptAll().filter(function (a) {
+      return APT.hidden.indexOf(a.id) < 0 && aptHitHas(a, s);
+    }).sort(function (a, b) {
+      var an = aptNorm(a.name).indexOf(s) === 0 ? 0 : 1, bn = aptNorm(b.name).indexOf(s) === 0 ? 0 : 1;
+      return an - bn || String(a.name).localeCompare(String(b.name), 'ko');
+    });
+    var favIds = {};
+    favs.forEach(function (a) { favIds[a.id] = 1; });
+    if (!APT_IDX.rows && !APT_IDX.err) {
+      box.innerHTML = '<div class="hit-head"><b>‘' + esc(q) + '’</b><i>관심 ' + favs.length + '곳</i><span class="sp"></span>' +
+        '<button type="button" id="aptHitClose" aria-label="검색 결과 닫기">닫기 ✕</button></div>' +
+        '<div class="hit-empty">전국 단지 목록을 불러오는 중…</div>';
+      aptIdxLoad().then(function () { aptRenderHits(); }).catch(function () { aptRenderHits(); });
+      return;
+    }
+    var idx = APT_IDX.rows ? aptIdxRank(q) : { list: [], n: 0 };
+    var rest = idx.list.filter(function (r) { return !favIds[r.id]; });
+    var list = favs.map(function (a) { return { o: a, fav: true }; })
+      .concat(rest.map(function (r) { return { o: r, fav: false }; }));
+    APT_HIT.list = list;
+    if (!APT_HIT.shown) APT_HIT.shown = APT_HIT.step;
+    var show = list.slice(0, APT_HIT.shown);
+    var html = '<div class="hit-head"><b>‘' + esc(q) + '’</b><i>관심 ' + favs.length + '곳 · 전국 ' + idx.n.toLocaleString() + '곳</i>' +
+      '<span class="sp"></span><button type="button" id="aptHitClose" aria-label="검색 결과 닫기">닫기 ✕</button></div>';
+    if (APT_IDX.err && !list.length) {
+      html += '<div class="hit-empty">전국 단지 목록을 불러오지 못했어요.<br>인터넷 연결을 확인한 뒤 다시 입력해 주세요.</div>';
+    } else if (!list.length) {
+      html += '<div class="hit-empty">‘' + esc(q) + '’ 로는 찾지 못했어요.<br>단지명·구·동 이름을 조금 더 적어 보세요. <b>+ 단지 추가</b>에서 직접 적어 담을 수도 있어요.</div>';
+    } else {
+      html += '<div class="hit-body" id="aptHitBody">' + aptHitRowsHtml(show) +
+        (list.length > show.length
+          ? '<button type="button" class="hit-more" id="aptHitMore">' + (list.length - show.length).toLocaleString() + '곳 더 보기</button>'
+          : '') +
+        '</div>';
+    }
+    box.innerHTML = html;
+  }
+  function aptHitMore() {
+    var body = $('#aptHitBody');
+    if (!body || APT_HIT.shown >= APT_HIT.list.length) return;
+    var from = APT_HIT.shown, to = Math.min(APT_HIT.list.length, from + APT_HIT.step);
+    APT_HIT.shown = to;
+    var more = $('#aptHitMore');
+    var add = aptHitRowsHtml(APT_HIT.list.slice(from, to));
+    if (more) more.insertAdjacentHTML('beforebegin', add); else body.insertAdjacentHTML('beforeend', add);
+    if (to >= APT_HIT.list.length) { if (more) more.parentNode.removeChild(more); }
+    else if (more) more.textContent = (APT_HIT.list.length - to).toLocaleString() + '곳 더 보기';
+  }
+  function aptHitOpen(id) {
+    var a = aptAll().filter(function (x) { return x.id === id; })[0];
+    var t0 = a ? (a.types || [])[0] : null;
+    if (a && t0) { aptOpenTrades(id, t0.p); return; }
+    var r = APT_IDX.byId[id];
+    if (r) aptIndexInfo(r);
+  }
+  function aptIndexInfo(r) {
+    if (!r) return;
+    var m = (r.types && r.types[0]) || null;
+    var p = r.p != null ? r.p : (m ? m.p : 0);
+    var low = r.hq != null ? r.hq : (m ? m.low : null);
+    var trade = r.trade != null ? r.trade : (m ? m.trade : null);
+    var fav = aptIsShown(r.id);
+    $('#aptTTitle').textContent = r.name + ' 시세';
+    $('#aptTSub').textContent = [r.sd, r.sgg, r.emd].filter(Boolean).join(' ') + ' · 전국 단지 인덱스';
+    var body = '<div class="apt-t-sum">' +
+      '<div><span class="lb">최저 호가</span><span class="vl">' + aptYo(low) + '</span></div>' +
+      '<div><span class="lb">대표 평형</span><span class="vl">' + (p ? p + '평' : '-') + '</span></div>' +
+      '<div><span class="lb">최근 실거래</span><span class="vl">' + aptYo(trade) + '</span></div>' +
+      '</div>' +
+      (r.hh ? '<p class="apt-t-note" style="margin-top:0">' + Number(r.hh).toLocaleString() + '세대 · 전국 27,000여 단지 인덱스 기준이에요.</p>' : '') +
+      '<div class="apt-t-acts">' +
+        (fav
+          ? '<button type="button" disabled>★ 관심 아파트에 담김</button>'
+          : '<button type="button" data-apt-favrow="' + esc(r.id) + '">⭐ 관심 아파트에 담기</button>') +
+        '<button type="button" class="map" data-apt-hitmap="' + esc(r.id) + '">🗺️ 지도에서 보기</button>' +
+      '</div>' +
+      '<p class="apt-t-note">관심 아파트에 담으면 리치고에서 평형별 최저 호가·2위 호가·실거래 내역을 바로 불러와요.</p>';
+    $('#aptTBody').innerHTML = body;
+    openSheet('aptT');
   }
 
   /* 단지 추가 팝업 — ① 전국 검색 ② 내가 추가·숨긴 단지 */
@@ -4765,6 +4936,17 @@
     if (liveB) { aptLiveFill(liveB.getAttribute('data-apt-live'), { toast: true }); return; }
     if (t.closest('#aptAddBtn')) { aptRenderAdd($('#aptAddSearch') ? $('#aptAddSearch').value : ''); openSheet('aptAdd'); return; }
     if (t.closest('#acAdd')) { aptAddMine(); return; }
+    if (t.closest('#aptHitMore')) { aptHitMore(); return; }
+    if (t.closest('#aptHitClose')) { var hsi = $('#aptSearch'); if (hsi) hsi.value = ''; APT.q = ''; aptRender(); return; }
+    var hmap = t.closest('[data-apt-hitmap]');
+    if (hmap) {
+      var hid = hmap.getAttribute('data-apt-hitmap');
+      var hrow = aptAll().filter(function (x) { return x.id === hid; })[0] || APT_IDX.byId[hid];
+      if (hrow) { if (aptIsShown(hid)) aptMapOpen(hid); else aptMapOpen(null, hrow); }
+      return;
+    }
+    var hopen = t.closest('[data-apt-hitopen]');
+    if (hopen) { aptHitOpen(hopen.getAttribute('data-apt-hitopen')); return; }
     var favB = t.closest('[data-apt-fav]');
     if (favB) {
       var fid = favB.getAttribute('data-apt-fav');
@@ -4797,6 +4979,17 @@
     if (t.id === 'aptSearch') { APT.q = t.value || ''; aptRender(); }
     if (t.id === 'aptAddSearch') aptRenderAdd(t.value || '');
   });
+  /* 검색 결과 — 아래로 밀면 40건씩 이어서 그린다 */
+  (function () {
+    var box = $('#aptHits');
+    if (!box) return;
+    box.addEventListener('scroll', function (e) {
+      var body = e.target;
+      if (!body || body.id !== 'aptHitBody') return;
+      if (body.scrollTop + body.clientHeight < body.scrollHeight - 70) return;
+      aptHitMore();
+    }, true);
+  })();
 
   /* ══ 🗺️ 관심 아파트 지도 — 리치고·카카오 스타일 (2026-12-02 사용자 요청 #25705·#25731·#25746)
      · 바탕: OpenFreeMap 벡터 타일 + 자체 밝은 스타일(data/geo/basemap.json)
@@ -5331,7 +5524,7 @@
   function plainIdxLoad() {
     if (PLAIN.idx) return Promise.resolve(PLAIN.idx);
     if (PLAIN.loadingIdx) return PLAIN.loadingIdx;
-    PLAIN.loadingIdx = fetch(PLAIN_DIR + 'manifest.json', { cache: 'force-cache' })
+    PLAIN.loadingIdx = fetch(PLAIN_DIR + 'manifest.json', { cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
       .then(function (j) { PLAIN.idx = j || { tiles: {} }; PLAIN.loadingIdx = null; return PLAIN.idx; })
       .catch(function () { PLAIN.loadingIdx = null; PLAIN.idx = null; throw new Error('plain'); });
@@ -5340,7 +5533,7 @@
   function plainFetchTile(key) {
     if (PLAIN.tiles[key]) return Promise.resolve(PLAIN.tiles[key]);
     if (PLAIN.busy[key]) return PLAIN.busy[key];
-    PLAIN.busy[key] = fetch(PLAIN_DIR + key + '.json', { cache: 'force-cache' })
+    PLAIN.busy[key] = fetch(PLAIN_DIR + key + '.json', { cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
       .then(function (arr) {
         var rows = (arr || []).map(function (a) {
@@ -5761,7 +5954,7 @@
     return [[w, s], [e, n]];
   }
 
-  function aptMapOpen(id) {
+  function aptMapOpen(id, plain) {
     openSheet('aptMap');
     var load = $('#mapLoad'), err = $('#mapErr');
     if (load) load.classList.add('on');
@@ -5776,7 +5969,12 @@
         if (!MAP.map) return;
         MAP.map.resize();
         aptMapBuild();
-        aptMapShow(id);
+        if (plain) {
+          try { MAP.map.jumpTo({ center: [plain.lng, plain.lat], zoom: APT_PREF.level === 'gu' ? 14.4 : 15.4 }); } catch (e0) {}
+          aptMapPlainCard({ id: plain.id, name: plain.name, sgg: plain.sgg, emd: plain.emd,
+            p: plain.p, hq: plain.hq || null, hh: plain.hh || null, lat: plain.lat, lng: plain.lng });
+          setTimeout(aptMapTier, 80);
+        } else aptMapShow(id);
         if (load) load.classList.remove('on');
       }, 60);
     }).catch(function () {
@@ -5826,7 +6024,7 @@
     }
     var asl = t.closest('[data-aset-level]');
     if (asl) { APT_PREF.level = asl.getAttribute('data-aset-level'); aptPrefSave(); aptSetRender(); toast(APT_PREF.level === 'gu' ? '지도 기본 보기 · 구 단위' : '지도 기본 보기 · 단지 상세'); return; }
-    if (t.closest('#asetPlain')) { APT_PREF.plain = !APT_PREF.plain; aptPrefSave(); aptSetRender(); if (!APT_PREF.plain) { var ps = MAP.map && MAP.map.getSource('plain'); if (ps) ps.setData({ type: 'FeatureCollection', features: [] }); } toast(APT_PREF.plain ? '일반 아파트도 함께 표시' : '구독 단지만 표시'); return; }
+    if (t.closest('#asetPlain')) { APT_PREF.plain = !APT_PREF.plain; aptPrefSave(); aptSetRender(); if (!APT_PREF.plain) { var ps = MAP.map && MAP.map.getSource('plain'); if (ps) ps.setData({ type: 'FeatureCollection', features: [] }); } toast(APT_PREF.plain ? '일반 아파트도 함께 표시' : '관심 단지만 표시'); return; }
     if (t.closest('#asetFav')) { APT_PREF.favFirst = !APT_PREF.favFirst; aptPrefSave(); aptSetRender(); aptRender(); if (MAP.map) { aptMapBuild(); aptMapTier(); } toast(APT_PREF.favFirst ? '관심 평형 우선 표시' : '평형 순서 그대로'); return; }
     if (t.closest('#asetManage')) { closeSheet('aptSet'); go('apts'); aptRenderAdd(''); openSheet('aptAdd'); return; }
     if (t.closest('#asetRefresh')) {

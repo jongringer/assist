@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=88">
+<link rel="stylesheet" href="css/style.css?v=89">
 </head>
 <body>
 
@@ -115,7 +115,7 @@
     <!-- 🏠 관심 아파트 (2026-12-01) -->
     <section class="view" data-view="apts">
       <div class="apt-head">
-        <h2 class="apt-title" id="aptTitle">구독 아파트 <b id="aptCount">86</b>개 단지 매매 호가</h2>
+        <h2 class="apt-title" id="aptTitle">관심 아파트 <b id="aptCount">86</b>개 단지 매매 호가</h2>
         <div class="apt-sub"><span id="aptBaseDate">불러오는 중…</span></div>
       </div>
       <div class="apt-kpi" id="aptKpi"></div>
@@ -129,6 +129,7 @@
         <button class="apt-map-btn" id="aptMapBtn" type="button" aria-label="관심 아파트 지도 보기">🗺️ 지도</button>
         <button class="apt-add-btn" id="aptAddBtn" type="button">+ 단지 추가</button>
       </div>
+      <div class="apt-hits" id="aptHits" hidden></div>
       <div class="apt-chips" id="aptGuChips"></div>
 
       <div class="apt-sec" id="aptUpSec"></div>
@@ -220,7 +221,7 @@
     <!-- 2026-12-01 사용자 요청: 좌측 삼선 서랍 메뉴에 🏠 관심 아파트 -->
     <div class="dr-link" id="drApts" role="button">
       <span class="di c-apricot" style="font-size:17px">🏠</span>
-      <div><b>관심 아파트</b><span>구독 단지 매매 호가 · 실거래가 · 급매 추정</span></div>
+      <div><b>관심 아파트</b><span>관심 단지 매매 호가 · 실거래가 · 급매 추정</span></div>
     </div>
     <div class="dr-link" id="drTasks" role="button">
       <span class="di c-slate">
@@ -317,7 +318,7 @@
 
     <div class="aset-blk">
       <div class="aset-row">
-        <div class="lb"><b>지도에 일반 아파트 표시</b><span>끄면 구독 86단지만 보여요</span></div>
+        <div class="lb"><b>지도에 일반 아파트 표시</b><span>끄면 관심 단지만 보여요</span></div>
         <button class="aset-sw" type="button" id="asetPlain" aria-label="지도에 일반 아파트 표시"></button>
       </div>
       <div class="aset-row">
@@ -336,7 +337,7 @@
     </div>
 
     <div class="aset-blk">
-      <button class="aset-link" type="button" id="asetManage">구독 단지 관리 · 숨긴 단지 복원 <span>→</span></button>
+      <button class="aset-link" type="button" id="asetManage">관심 단지 관리 · 숨긴 단지 복원 <span>→</span></button>
       <button class="aset-link" type="button" id="asetRefresh">관심 아파트 데이터 새로고침 <span>↻</span></button>
       <button class="aset-link" type="button" id="asetMap">🗺️ 지도 바로 열기 <span>→</span></button>
     </div>
@@ -665,6 +666,6 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="js/app.js?v=98"></script>
+<script src="js/app.js?v=99"></script>
 </body>
 </html>
