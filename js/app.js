@@ -2189,6 +2189,8 @@
      시황·브리핑·종합에 나오는 지수·종목·원자재·환율·채권·가상자산·야간선물을 누르면
      kr.investing.com 의 해당 페이지가 새 탭에서 열린다. 경로(slug)는 2026-12-03
      kr.investing.com 페이지에서 하나씩 확인했고, 이름이 조금 달라도 걸리도록 정규식으로 잇는다.
+     가상자산은 통화를 URL에 박아 USD 페어(btc-usd·eth-usd)로 연다 — 통화 선택이 남아 있는
+     브라우저에서는 /crypto/bitcoin 이 유로(EUR)로 열려서 2026-12-03 사용자 요청으로 고정했다.
      목록에 없는 이름이 들어오면 인베스팅닷컴 검색으로 보내 클릭이 헛돌지 않게 한다. */
   var INV_ROOT = 'https://kr.investing.com';
   var INV_ARW = '<span class="inv-arw" aria-hidden="true">↗</span>';
@@ -2203,8 +2205,8 @@
     { re: /필라델피아|sox/i,                              p: '/indices/phlx-semiconductor' },
     { re: /삼성전자|005930/i,                             p: '/equities/samsung-electronics-co-ltd' },
     { re: /하이닉스|000660/i,                             p: '/equities/sk-hynix-inc' },
-    { re: /비트코인|btc/i,                                p: '/crypto/bitcoin' },
-    { re: /이더리움|eth/i,                                p: '/crypto/ethereum' },
+    { re: /비트코인|btc/i,                                p: '/crypto/bitcoin/btc-usd' },  // USD 고정(유로 방지)
+    { re: /이더리움|eth/i,                                p: '/crypto/ethereum/eth-usd' },  // USD 고정(유로 방지)
     { re: /금\s*현물|xau/i,                               p: '/currencies/xau-usd' },
     { re: /국채|채권|금리|10\s*년물|t-note|t-bond/i,       p: '/rates-bonds/us-10-yr-t-note' },
     { re: /달러\s*인덱스|달러지수|dxy/i,                   p: '/currencies/us-dollar-index' },
