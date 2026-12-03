@@ -1334,8 +1334,9 @@
     return isFinite(v) ? v : null;
   }
 
-  /* 1) Yahoo spark — 지수·원자재·환율·미국채 */
-  var YAHOO_SYMS = ['^GSPC', '^DJI', '^IXIC', '^NDX', '^RUT', '^SOX', '^VIX', '^KS200', 'GC=F', 'CL=F', 'BZ=F', 'KRW=X', '^TNX'];
+  /* 1) Yahoo spark — 지수·원자재·환율·미국채 (+ 2026-12-03 인베스팅닷컴 인기 종목의 선물·미국 종목·은·천연가스·엔) */
+  var YAHOO_SYMS = ['^GSPC', '^DJI', '^IXIC', '^NDX', '^RUT', '^SOX', '^VIX', '^KS200', 'GC=F', 'CL=F', 'BZ=F', 'KRW=X', '^TNX',
+    'NQ=F', 'ES=F', 'NVDA', 'MU', 'TSLA', 'SOXL', 'SKHY', 'SI=F', 'NG=F', 'JPY=X', 'JPYKRW=X'];
   function fetchYahoo() {
     var target = 'https://query1.finance.yahoo.com/v8/finance/spark?symbols=' +
       encodeURIComponent(YAHOO_SYMS.join(',')) + '&range=1d&interval=1d&_=' + Date.now();
@@ -1351,7 +1352,9 @@
           : ((isFinite(node.chartPreviousClose) && node.chartPreviousClose)
             ? (px - node.chartPreviousClose) / node.chartPreviousClose * 100 : null);
         LIVE[sym] = { px: px, chg: (chg != null && isFinite(chg)) ? chg : null,
-          prev: isFinite(node.chartPreviousClose) ? node.chartPreviousClose : null };
+          prev: isFinite(node.chartPreviousClose) ? node.chartPreviousClose : null,
+          fdPx: isFinite(node.fulldayPrice) ? node.fulldayPrice : null,     // 시간외(프리/애프터) 최근가
+          fdChg: isFinite(node.fulldayChangePercent) ? node.fulldayChangePercent : null };
         n++;
       });
       if (!n) throw new Error('no yahoo symbols');
@@ -1900,11 +1903,24 @@
     '브렌트': { sym: 'BZ=F', t: 'usd' },
     '브렌트유': { sym: 'BZ=F', t: 'usd' },
     '원/달러': { sym: 'KRW=X', t: 'krw' },
-    '미 국채 10년물': { sym: '^TNX', t: 'pct' }
+    '미 국채 10년물': { sym: '^TNX', t: 'pct' },
+    /* 인베스팅닷컴 인기 종목 (2026-12-03) */
+    'US Tech 100': { sym: 'NQ=F', t: 'idx' },
+    'US 500': { sym: 'ES=F', t: 'idx' },
+    '엔비디아 (NVDA)': { sym: 'NVDA', t: 'usd', ext: true },
+    '마이크론 테크놀로지 (MU)': { sym: 'MU', t: 'usd', ext: true },
+    '테슬라 (TSLA)': { sym: 'TSLA', t: 'usd', ext: true },
+    'SOXL (반도체 3배)': { sym: 'SOXL', t: 'usd', ext: true },
+    'SK하이닉스 ADR (SKHY)': { sym: 'SKHY', t: 'usd', ext: true },
+    '은 (SI)': { sym: 'SI=F', t: 'usd' },
+    '천연가스 (NG)': { sym: 'NG=F', t: 'usd' },
+    '엔/원': { sym: 'JPYKRW=X', t: 'krw4' },
+    '달러/엔': { sym: 'JPY=X', t: 'usd' }
   };
   function fmtLive(v, t) {
     if (v == null || !isFinite(v)) return null;
     if (t === 'kr') return Math.round(v).toLocaleString('ko-KR') + '원';
+    if (t === 'krw4') return Number(v).toLocaleString('ko-KR', { minimumFractionDigits: 4, maximumFractionDigits: 4 }) + '원';
     if (t === 'usd') return '$' + Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     if (t === 'usd0') return '$' + Math.round(v).toLocaleString('en-US');
     if (t === 'krw') return Number(v).toLocaleString('ko-KR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '원';
@@ -1913,6 +1929,7 @@
   }
   function applyLive() {
     if (!data || !data.market) return 0;
+    ensureMarketExtras(data.market);
     var changed = 0;
     function put(row, key) {
       if (!row || key == null) return;
@@ -1945,6 +1962,13 @@
         if (a.t === 'kr') st += Math.round(Math.abs(dd)).toLocaleString('ko-KR');
         else st += Math.abs(dd).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         row.sub = st;
+      }
+      /* 미국 종목: 정규장 종가가 기준이고, 시간외(프리/애프터) 거래가 있으면 그 값을 함께 적는다 */
+      if (row.ext && q.fdPx != null && isFinite(q.fdPx) && Math.abs(q.fdPx - q.px) > 0.004) {
+        var fd = q.fdPx, fdd = fd - q.px;
+        var fpp = q.px ? (fdd / q.px * 100) : null;
+        row.sub = '시간외 ' + fmtLive(fd, 'usd') + ' ' + (fdd >= 0 ? '+' : '-') + Math.abs(fdd).toFixed(2) +
+          (fpp == null ? '' : ' (' + (fpp >= 0 ? '+' : '-') + Math.abs(fpp).toFixed(2) + '%)');
       }
       changed++;
     }
@@ -2195,6 +2219,19 @@
   var INV_ROOT = 'https://kr.investing.com';
   var INV_ARW = '<span class="inv-arw" aria-hidden="true">↗</span>';
   var INV_ROUTES = [
+    /* 2026-12-03 사용자 요청(#인기 종목): 인베스팅닷컴 '인기 종목'의 미국 종목·선물·원자재·환율.
+       이름에 다른 낱말이 섞여도(SOXL⊃SOX, SK하이닉스 ADR⊃SK하이닉스) 먼저 걸리게 위에서부터 둔다. */
+    { re: /us\s*tech\s*100|나스닥\s*100|ndx|nq=f/i,        p: '/indices/nq-100-futures' },
+    { re: /us\s*500|us500|es=f/i,                          p: '/indices/us-spx-500-futures' },
+    { re: /sk\s*hynix|sk하이닉스[^|]*(adr|skhy)|skhy/i,     p: '/equities/sk-hynix-adr' },
+    { re: /soxl|direxion/i,                                p: '/etfs/direxion-dly-semiconductor-bull-3x' },
+    { re: /엔비디아|nvidia|nvda/i,                          p: '/equities/nvidia-corp' },
+    { re: /마이크론|micron|\bmu\b/i,                        p: '/equities/micron-tech' },
+    { re: /테슬라|tesla|tsla/i,                             p: '/equities/tesla-motors' },
+    { re: /천연가스|natural\s*gas|ng=f/i,                  p: '/commodities/natural-gas' },
+    { re: /은\s*\(|^은|silver|si=f/i,                      p: '/commodities/silver' },
+    { re: /엔\s*\/\s*원|jpy\s*\/?\s*krw/i,                  p: '/currencies/jpy-krw' },
+    { re: /달러\s*\/\s*엔|usd\s*\/?\s*jpy/i,                p: '/currencies/usd-jpy' },
     { re: /야간|k200|kospi\s*200\s*(선물|futures)/i,      p: '/indices/korea-200-futures' },  // 야간 종가·야간 고가/저가
     { re: /코스피\s*200|kospi\s*200|ks200/i,              p: '/indices/kospi-200' },
     { re: /코스닥|kosdaq|kq11/i,                          p: '/indices/kosdaq' },
@@ -2235,9 +2272,75 @@
       ' title="' + esc(String(name == null ? '' : name) + ' — 인베스팅닷컴에서 보기') + '">' + inner + '</' + t + '>';
   }
 
+  /* ── 인베스팅닷컴 '인기 종목'에만 있는 지표 채우기 (2026-12-03 사용자 요청) ────────
+     사용자가 인베스팅닷컴 인기 종목 화면 사진을 보내며 "시황에 빠진 항목 모두 추가"라고 했다.
+     data.json은 매일 06:00에 통째로 새로 만들어지므로 거기에 넣으면 사라진다 → 화면에서 채운다.
+     이미 같은 이름이 있으면(앞으로 data.json이 실어 보내도) 두 번 넣지 않는다. */
+  var MK_EXTRA_GROUPS = [
+    { title: '지수 선물', anchor: /미국\s*증시/, note: 'CME 미국 지수 선물 · 실시간', rows: [
+      { name: 'US Tech 100', sub: '나스닥100 선물 (NQ)', value: '—' },
+      { name: 'US 500', sub: 'S&P 500 선물 (ES)', value: '—' }
+    ] },
+    { title: '미국 주요 종목', anchor: /지수\s*선물/, note: '미국 정규장 · 시간외(애프터) 병기', rows: [
+      { name: '엔비디아 (NVDA)', value: '—', ext: true },
+      { name: '마이크론 테크놀로지 (MU)', value: '—', ext: true },
+      { name: '테슬라 (TSLA)', value: '—', ext: true },
+      { name: 'SOXL (반도체 3배)', sub: 'Direxion Daily Semiconductor Bull 3X', value: '—', ext: true },
+      { name: 'SK하이닉스 ADR (SKHY)', sub: '나스닥 ADR · 국내 SK하이닉스와 별개', value: '—', ext: true }
+    ] }
+  ];
+  var MK_EXTRA_ROWS = [
+    { in: /원자재/, rows: [
+      { name: '은 (SI)', sub: 'SI 선물', value: '—' },
+      { name: '천연가스 (NG)', sub: 'NG 선물', value: '—' }
+    ] },
+    { in: /금리/, rows: [
+      { name: '엔/원', sub: '1엔당 원화 (JPY/KRW)', value: '—' },
+      { name: '달러/엔', sub: 'USD/JPY', value: '—' }
+    ] }
+  ];
+  function mkExtraRow(r) {
+    var o = { name: r.name, sub: r.sub || '', value: r.value || '—' };
+    if (r.ext) o.ext = true;
+    return o;
+  }
+  function ensureMarketExtras(m) {
+    if (!m || !Array.isArray(m.groups)) return false;
+    var changed = false;
+    function has(name) {
+      for (var i = 0; i < m.groups.length; i++) {
+        var rows = m.groups[i].rows || [];
+        for (var j = 0; j < rows.length; j++) if (String(rows[j].name).trim() === name) return true;
+      }
+      return false;
+    }
+    function groupOf(re) {
+      for (var i = 0; i < m.groups.length; i++) if (re.test(String(m.groups[i].title || ''))) return m.groups[i];
+      return null;
+    }
+    MK_EXTRA_ROWS.forEach(function (spec) {
+      var g = groupOf(spec.in);
+      if (!g) return;
+      spec.rows.forEach(function (r) { if (!has(r.name)) { g.rows.push(mkExtraRow(r)); changed = true; } });
+    });
+    MK_EXTRA_GROUPS.forEach(function (spec) {
+      var g = groupOf(new RegExp('^' + String(spec.title).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$'));
+      if (!g) {
+        g = { title: spec.title, note: spec.note, rows: [] };
+        var at = -1;
+        for (var i = 0; i < m.groups.length; i++) if (spec.anchor.test(String(m.groups[i].title || ''))) at = i;
+        if (at >= 0) m.groups.splice(at + 1, 0, g); else m.groups.push(g);
+        changed = true;
+      }
+      spec.rows.forEach(function (r) { if (!has(r.name)) { g.rows.push(mkExtraRow(r)); changed = true; } });
+    });
+    return changed;
+  }
+
   /* ── 렌더: 시황 ─────────────────────────────── */
   function renderMarket() {
     var m = data.market;
+    ensureMarketExtras(m);
     $('#marketHero').innerHTML = invLink('hero hero-inv', m.hero.name,
       '<span class="lbl">' + esc(m.hero.name) + (m.hero.label ? ' · ' + esc(m.hero.label) : '') + INV_ARW + '</span>' +
       '<span class="big"><b>' + esc(m.hero.value) + '</b><span class="chip ' + pctClass(m.hero.pct) + '">' + pctText(m.hero.pct) + '</span></span>' +
