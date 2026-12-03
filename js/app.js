@@ -1334,15 +1334,17 @@
     return isFinite(v) ? v : null;
   }
 
-  /* 1) Yahoo spark — 지수·원자재·환율·미국채 (+ 2026-12-03 인베스팅닷컴 인기 종목의 선물·미국 종목·은·천연가스·엔) */
+  /* 1) Yahoo spark — 지수·원자재·환율·미국채 (+ 2026-12-03 인베스팅닷컴 인기 종목의 선물·미국 종목·은·천연가스·엔)
+     Yahoo spark는 한 번에 20심볼까지만 받는다(24심볼로 보내면 'Number of symbols needs to be less than or equal to 20'으로
+     통째로 실패해 지수·금·환율까지 멈춘다) → 18개씩 나눠 병렬로 부른다. */
   var YAHOO_SYMS = ['^GSPC', '^DJI', '^IXIC', '^NDX', '^RUT', '^SOX', '^VIX', '^KS200', 'GC=F', 'CL=F', 'BZ=F', 'KRW=X', '^TNX',
     'NQ=F', 'ES=F', 'NVDA', 'MU', 'TSLA', 'SOXL', 'SKHY', 'SI=F', 'NG=F', 'JPY=X', 'JPYKRW=X'];
-  function fetchYahoo() {
+  function fetchYahooChunk(syms) {
     var target = 'https://query1.finance.yahoo.com/v8/finance/spark?symbols=' +
-      encodeURIComponent(YAHOO_SYMS.join(',')) + '&range=1d&interval=1d&_=' + Date.now();
+      encodeURIComponent(syms.join(',')) + '&range=1d&interval=1d&_=' + Date.now();
     return proxyGet(target, 6000).then(function (d) {
       var n = 0;
-      YAHOO_SYMS.forEach(function (sym) {
+      syms.forEach(function (sym) {
         var node = d && d[sym];
         if (!node) return;
         var px = (node.close && node.close.length) ? node.close[node.close.length - 1] : null;
@@ -1360,6 +1362,17 @@
       if (!n) throw new Error('no yahoo symbols');
       return n;
     });
+  }
+  function fetchYahoo() {
+    var chunks = [];
+    for (var i = 0; i < YAHOO_SYMS.length; i += 18) chunks.push(YAHOO_SYMS.slice(i, i + 18));
+    return Promise.all(chunks.map(function (c) { return fetchYahooChunk(c).catch(function () { return 0; }); }))
+      .then(function (ns) {
+        var total = 0;
+        ns.forEach(function (x) { total += x; });
+        if (!total) throw new Error('no yahoo symbols');
+        return total;
+      });
   }
 
   /* 2) 네이버 증권 polling — 코스피·코스닥, 삼성전자·SK하이닉스 */
