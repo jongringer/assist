@@ -1350,9 +1350,9 @@
         var px = (node.close && node.close.length) ? node.close[node.close.length - 1] : null;
         if ((px == null || !isFinite(px)) && isFinite(node.fulldayPrice)) px = node.fulldayPrice;
         if (px == null || !isFinite(px)) return;
-        var chg = isFinite(node.fulldayChangePercent) ? node.fulldayChangePercent
-          : ((isFinite(node.chartPreviousClose) && node.chartPreviousClose)
-            ? (px - node.chartPreviousClose) / node.chartPreviousClose * 100 : null);
+        var chg = (isFinite(node.chartPreviousClose) && node.chartPreviousClose)
+          ? (px - node.chartPreviousClose) / node.chartPreviousClose * 100
+          : (isFinite(node.fulldayChangePercent) ? node.fulldayChangePercent : null);
         LIVE[sym] = { px: px, chg: (chg != null && isFinite(chg)) ? chg : null,
           prev: isFinite(node.chartPreviousClose) ? node.chartPreviousClose : null,
           fdPx: isFinite(node.fulldayPrice) ? node.fulldayPrice : null,     // 시간외(프리/애프터) 최근가
@@ -1928,12 +1928,13 @@
     '은 (SI)': { sym: 'SI=F', t: 'usd' },
     '천연가스 (NG)': { sym: 'NG=F', t: 'usd' },
     '엔/원': { sym: 'JPYKRW=X', t: 'krw4' },
-    '달러/엔': { sym: 'JPY=X', t: 'usd' }
+    '달러/엔': { sym: 'JPY=X', t: 'fx' }
   };
   function fmtLive(v, t) {
     if (v == null || !isFinite(v)) return null;
     if (t === 'kr') return Math.round(v).toLocaleString('ko-KR') + '원';
     if (t === 'krw4') return Number(v).toLocaleString('ko-KR', { minimumFractionDigits: 4, maximumFractionDigits: 4 }) + '원';
+    if (t === 'fx') return Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     if (t === 'usd') return '$' + Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     if (t === 'usd0') return '$' + Math.round(v).toLocaleString('en-US');
     if (t === 'krw') return Number(v).toLocaleString('ko-KR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '원';
