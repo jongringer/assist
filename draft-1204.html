@@ -161,7 +161,7 @@ details[open] summary::after{transform:rotate(180deg);}
 
   <div class="bodyhead">
     <span class="t">본문 — 복사 대상</span>
-    <span class="n">약 8,432자 · 표 8개</span>
+    <span class="n" id="charCount">약 6,921자 (공백 제외) · 표 8개</span>
   </div>
   <div class="art-frame">
     <p class="art-hint">아래 점선 안쪽이 블로그에 들어갈 본문입니다. 버튼을 쓰지 않고 <b>직접 길게 눌러 선택</b>해도 됩니다(사진 자리 카드는 복사에서 빠집니다).</p>
@@ -445,6 +445,13 @@ details[open] summary::after{transform:rotate(180deg);}
   document.addEventListener('copy', function(){ setTimeout(function(){
     if (window.getSelection) window.getSelection().removeAllRanges();
   }, 60); });
+
+  /* 글자수 표시를 실제 복사 본문과 같은 기준으로 맞춤 */
+  try{
+    var cc = plainOfHtml(buildClone(article, false).innerHTML);
+    document.getElementById('charCount').textContent =
+      '약 ' + cc.replace(/\s/g, '').length.toLocaleString() + '자 (공백 제외) · 표 8개';
+  } catch(e){}
 })();
 </script>
 </body>
