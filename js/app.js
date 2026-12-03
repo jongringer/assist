@@ -2184,22 +2184,74 @@
     if (hero) hero.textContent = '오늘의 추천 ' + list.length + '편';
   }
 
+  /* ── 인베스팅닷컴 바로가기 (2026-12-03 사용자 요청) ─────────────
+     "시황 누르면 거기 지수, 종목 인베스팅닷컴 이동되게"
+     시황·브리핑·종합에 나오는 지수·종목·원자재·환율·채권·가상자산·야간선물을 누르면
+     kr.investing.com 의 해당 페이지가 새 탭에서 열린다. 경로(slug)는 2026-12-03
+     kr.investing.com 페이지에서 하나씩 확인했고, 이름이 조금 달라도 걸리도록 정규식으로 잇는다.
+     목록에 없는 이름이 들어오면 인베스팅닷컴 검색으로 보내 클릭이 헛돌지 않게 한다. */
+  var INV_ROOT = 'https://kr.investing.com';
+  var INV_ARW = '<span class="inv-arw" aria-hidden="true">↗</span>';
+  var INV_ROUTES = [
+    { re: /야간|k200|kospi\s*200\s*(선물|futures)/i,      p: '/indices/korea-200-futures' },  // 야간 종가·야간 고가/저가
+    { re: /코스피\s*200|kospi\s*200|ks200/i,              p: '/indices/kospi-200' },
+    { re: /코스닥|kosdaq|kq11/i,                          p: '/indices/kosdaq' },
+    { re: /코스피|kospi|ks11/i,                           p: '/indices/kospi' },
+    { re: /다우|dow/i,                                    p: '/indices/us-30' },
+    { re: /s&p|스탠더드|us500/i,                          p: '/indices/us-spx-500' },
+    { re: /나스닥|nasdaq/i,                               p: '/indices/nasdaq-composite' },
+    { re: /필라델피아|sox/i,                              p: '/indices/phlx-semiconductor' },
+    { re: /삼성전자|005930/i,                             p: '/equities/samsung-electronics-co-ltd' },
+    { re: /하이닉스|000660/i,                             p: '/equities/sk-hynix-inc' },
+    { re: /비트코인|btc/i,                                p: '/crypto/bitcoin' },
+    { re: /이더리움|eth/i,                                p: '/crypto/ethereum' },
+    { re: /금\s*현물|xau/i,                               p: '/currencies/xau-usd' },
+    { re: /국채|채권|금리|10\s*년물|t-note|t-bond/i,       p: '/rates-bonds/us-10-yr-t-note' },
+    { re: /달러\s*인덱스|달러지수|dxy/i,                   p: '/currencies/us-dollar-index' },
+    { re: /원\s*\/\s*달러|달러\s*\/\s*원|usd\s*\/?\s*krw/i, p: '/currencies/usd-krw' },
+    { re: /브렌트|brent/i,                                p: '/commodities/brent-oil' },
+    { re: /wti|원유|유가|crude/i,                          p: '/commodities/crude-oil' },
+    { re: /금|gold|comex/i,                               p: '/commodities/gold' }
+  ];
+  function invPath(name) {
+    var n = String(name == null ? '' : name).trim();
+    if (!n) return null;
+    for (var i = 0; i < INV_ROUTES.length; i++) {
+      if (INV_ROUTES[i].re.test(n)) return INV_ROUTES[i].p;
+    }
+    return null;
+  }
+  function invUrl(name) {
+    var p = invPath(name);
+    var n = String(name == null ? '' : name).trim();
+    return p ? (INV_ROOT + p) : (INV_ROOT + '/search/?q=' + encodeURIComponent(n));
+  }
+  /* 행 하나를 <a>로 감싸 새 탭에서 인베스팅닷컴을 연다 */
+  function invLink(cls, name, inner, tag) {
+    var t = tag || 'a';
+    return '<' + t + ' class="' + cls + '" href="' + esc(invUrl(name)) + '" target="_blank" rel="noopener noreferrer"' +
+      ' title="' + esc(String(name == null ? '' : name) + ' — 인베스팅닷컴에서 보기') + '">' + inner + '</' + t + '>';
+  }
+
   /* ── 렌더: 시황 ─────────────────────────────── */
   function renderMarket() {
     var m = data.market;
-    $('#marketHero').innerHTML =
-      '<div class="hero"><div class="lbl">' + esc(m.hero.name) + (m.hero.label ? ' · ' + esc(m.hero.label) : '') + '</div>' +
-      '<div class="big"><b>' + esc(m.hero.value) + '</b><span class="chip ' + pctClass(m.hero.pct) + '">' + pctText(m.hero.pct) + '</span></div>' +
-      '<p>' + esc(m.hero.sub) + '</p></div>';
+    $('#marketHero').innerHTML = invLink('hero hero-inv', m.hero.name,
+      '<span class="lbl">' + esc(m.hero.name) + (m.hero.label ? ' · ' + esc(m.hero.label) : '') + INV_ARW + '</span>' +
+      '<span class="big"><b>' + esc(m.hero.value) + '</b><span class="chip ' + pctClass(m.hero.pct) + '">' + pctText(m.hero.pct) + '</span></span>' +
+      '<p>' + esc(m.hero.sub) + '</p>');
 
-    $('#marketGroups').innerHTML = (m.groups || []).map(function (g) {
+    var groupsHtml = (m.groups || []).map(function (g) {
       var rows = g.rows.map(function (r) {
         var chip = r.pct == null ? '<span class="chip flat">—</span>' : '<span class="chip ' + pctClass(r.pct) + '">' + pctText(r.pct) + '</span>';
-        return '<div class="row"><div class="nm">' + esc(r.name) + (r.sub ? '<i>' + esc(r.sub) + '</i>' : '') + '</div>' +
-          (r.value && r.value !== '—' ? '<div class="vl">' + esc(r.value) + '</div>' : '') + chip + '</div>';
+        return invLink('row row-inv', r.name,
+          '<span class="nm">' + esc(r.name) + INV_ARW + (r.sub ? '<i>' + esc(r.sub) + '</i>' : '') + '</span>' +
+          (r.value && r.value !== '—' ? '<span class="vl">' + esc(r.value) + '</span>' : '') + chip);
       }).join('');
       return '<div class="sec"><div class="sec-head"><h3 style="font-size:14.5px">' + esc(g.title) + '</h3><span>' + esc(g.note || '') + '</span></div><div class="panel">' + rows + '</div></div>';
     }).join('');
+    $('#marketGroups').innerHTML = groupsHtml +
+      '<p class="inv-hint">↗ 지수·종목·원자재·환율을 누르면 인베스팅닷컴에서 바로 열립니다</p>';
 
     $('#marketAsOf').textContent = m.asOf || '';
     $('#marketNotes').innerHTML = (m.notes || []).map(function (n) {
@@ -2499,16 +2551,17 @@
 
     html += '<div class="ovw-sec"><div class="ovw-h"><h4>전체 시황</h4><span>' + esc(m.asOf || '') + '</span></div>';
     if (hero) {
-      html += '<div class="ovw-hero"><span>' + esc(hero.name) + '</span><b>' + esc(hero.value) + '</b>' +
-        '<span class="chip ' + pctClass(hero.pct) + '">' + pctText(hero.pct) + '</span></div>';
+      html += invLink('ovw-hero', hero.name, '<span>' + esc(hero.name) + INV_ARW + '</span><b>' + esc(hero.value) + '</b>' +
+        '<span class="chip ' + pctClass(hero.pct) + '">' + pctText(hero.pct) + '</span>');
     }
     groups.forEach(function (g) {
       html += '<div class="ovw-g"><div class="ovw-gh"><b>' + esc(g.title) + '</b><span>' + esc(g.note || '') + '</span></div>';
       html += (g.rows || []).map(function (r) {
         var chip = r.pct == null ? '<span class="chip flat">—</span>'
           : '<span class="chip ' + pctClass(r.pct) + '">' + pctText(r.pct) + '</span>';
-        return '<div class="row"><div class="nm">' + esc(r.name) + (r.sub ? '<i>' + esc(r.sub) + '</i>' : '') + '</div>' +
-          (r.value && r.value !== '—' ? '<div class="vl">' + esc(r.value) + '</div>' : '') + chip + '</div>';
+        return invLink('row row-inv', r.name,
+          '<span class="nm">' + esc(r.name) + INV_ARW + (r.sub ? '<i>' + esc(r.sub) + '</i>' : '') + '</span>' +
+          (r.value && r.value !== '—' ? '<span class="vl">' + esc(r.value) + '</span>' : '') + chip);
       }).join('');
       html += '</div>';
     });
@@ -2671,19 +2724,19 @@
     var marketHtml = '';
     if (bm.highlights.length) {
       marketHtml += '<div class="brief-mkt">' + bm.highlights.map(function (r) {
-        return '<div class="brief-hl">' +
-            '<span class="k">' + esc(r.k) + '</span>' +
+        return invLink('brief-hl', r.k,
+            '<span class="k">' + esc(r.k) + INV_ARW + '</span>' +
             '<b class="' + pctClass(r.pct) + '">' + esc(r.v) + '</b>' +
             '<span class="ch ' + pctClass(r.pct) + '">' + pctText(r.pct) + '</span>' +
-            (r.note ? '<i>' + esc(r.note) + '</i>' : '') +
-          '</div>';
+            (r.note ? '<i>' + esc(r.note) + '</i>' : ''));
       }).join('') + '</div>';
     }
     if (bm.rest.length) {
       marketHtml += '<div class="brief-more"><div class="hd">' + esc(bm.restTitle) + '</div>' +
         bm.rest.map(function (r) {
-          return '<div class="kv"><span>' + esc(r.k) + (r.sub ? '<i>' + esc(r.sub) + '</i>' : '') + '</span>' +
-            '<b class="' + pctClass(r.pct) + '">' + esc(r.v) + (r.pct == null ? '' : ' ' + pctText(r.pct)) + '</b></div>';
+          return invLink('kv kv-inv', r.k,
+            '<span><span class="kvt">' + esc(r.k) + INV_ARW + '</span>' + (r.sub ? '<i>' + esc(r.sub) + '</i>' : '') + '</span>' +
+            '<b class="' + pctClass(r.pct) + '">' + esc(r.v) + (r.pct == null ? '' : ' ' + pctText(r.pct)) + '</b>');
         }).join('') + '</div>';
     }
 
