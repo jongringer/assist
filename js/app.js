@@ -2286,6 +2286,34 @@
       ' title="' + esc(String(name == null ? '' : name) + ' — 인베스팅닷컴에서 보기') + '">' + inner + '</' + t + '>';
   }
 
+  /* ── 브리핑 항목 → 실제 뉴스·날씨로 (2026-12-04 사용자 요청) ─────────────
+     "브리핑에서 오늘의 뉴스, 날씨 이런것도 어플로 이동하게 누르면 이동하게 해주고,
+      추적중도 링크 누르면 뉴스로 이동하게 해줘."
+     · data.json 기사에 url이 있으면 그 기사로, 없으면(추적 중처럼 url이 없는 항목)
+       제목으로 네이버 뉴스 '최신순' 검색 주소를 화면에서 만들어 보낸다.
+       → data.json이 매일 06:00에 통째로 새로 만들어져도 빠짐없이 눌린다. */
+  function newsQuery(title) {
+    var t = String(title == null ? '' : title);
+    var head = t.split(/\s*[—–]\s*|\s*\|\s*/)[0];        // '—' 앞이 핵심어인 경우가 많다
+    if (head && head.replace(/\s+/g, '').length >= 6) t = head;
+    t = t.replace(/[\[\]{}()<>「」『』"'“”‘’]/g, ' ').replace(/·/g, ' ').replace(/\s+/g, ' ').trim();
+    if (t.length > 60) t = t.slice(0, 60).replace(/\s+\S*$/, '');
+    return t;
+  }
+  function newsSearchUrl(title, latest) {
+    var q = newsQuery(title) || '오늘의 뉴스';
+    return 'https://search.naver.com/search.naver?where=news' + (latest ? '&sort=1' : '') +
+      '&query=' + encodeURIComponent(q);
+  }
+  /* 기사·추적 항목 하나의 이동 주소 — url이 있으면 원문, 없으면 제목 검색 */
+  function itemUrl(o, latest) {
+    var u = o && (o.url || o.link || o.href);
+    if (u && /^https?:/i.test(String(u))) return String(u);
+    return newsSearchUrl((o && (o.title || o.t)) || '', latest);
+  }
+  var GO_ARW = '<span class="go-arw" aria-hidden="true">↗</span>';     // 새 탭(기사·날씨로)
+  var IN_ARW = '<span class="go-arw in" aria-hidden="true">›</span>';   // 앱 안 다른 화면으로
+
   /* ── 인베스팅닷컴 '인기 종목'에만 있는 지표 채우기 (2026-12-03 사용자 요청) ────────
      사용자가 인베스팅닷컴 인기 종목 화면 사진을 보내며 "시황에 빠진 항목 모두 추가"라고 했다.
      data.json은 매일 06:00에 통째로 새로 만들어지므로 거기에 넣으면 사라진다 → 화면에서 채운다.
@@ -2706,8 +2734,10 @@
     if (trk.length) {
       html += '<div class="ovw-sec"><div class="ovw-h"><h4>추적 중</h4><span>' + trk.length + '건</span></div>';
       html += trk.map(function (t) {
-        return '<div class="trk"><span class="dot"></span><div><h5>' + esc(t.title) + '</h5><p>' + esc(t.detail) + '</p>' +
-          (t.when ? '<span class="when">' + esc(t.when) + '</span>' : '') + '</div></div>';
+        return '<a class="trk trk-go" href="' + esc(itemUrl(t, true)) + '" target="_blank" rel="noopener noreferrer"' +
+          ' title="' + esc(t.title + ' — 관련 최신 뉴스 보기') + '">' +
+          '<span class="dot"></span><div><h5>' + esc(t.title) + GO_ARW + '</h5><p>' + esc(t.detail) + '</p>' +
+          (t.when ? '<span class="when">' + esc(t.when) + '</span>' : '') + '</div></a>';
       }).join('');
       html += '</div>';
     }
@@ -2878,26 +2908,46 @@
 
       briefHomeAptHtml() +
 
-      '<div class="brief-blk"><h5>🗞 오늘의 뉴스</h5><p>' +
-        (data.news || []).slice(0, 3).map(function (n) { return '· ' + esc(n.title); }).join('<br>') +
-      '</p></div>' +
+      /* 2026-12-04 사용자 요청: 오늘의 뉴스 한 줄씩 누르면 그 기사(없으면 제목 뉴스 검색)로 새 탭 이동 */
+      '<div class="brief-blk"><h5>🗞 오늘의 뉴스<span class="h5-n">' + ((data.news || []).length) + '건</span></h5>' +
+        (((data.news || []).slice(0, 3).map(function (n) {
+          return '<a class="bnews" href="' + esc(itemUrl(n)) + '" target="_blank" rel="noopener noreferrer"' +
+            ' title="' + esc(n.title + ' — 기사 열기') + '">' +
+            '<b>' + esc(n.title) + GO_ARW + '</b>' +
+            (n.source ? '<i>' + esc(n.source) + '</i>' : '') + '</a>';
+        }).join('')) || '<p class="tiny muted" style="margin:0">오늘의 뉴스가 아직 정리되지 않았습니다.</p>') +
+        '<button type="button" class="bmore" data-sheet="news">실시간 주요뉴스 더 보기' + IN_ARW + '</button>' +
+      '</div>' +
 
-      '<div class="brief-blk"><h5>🕒 근무·알람</h5><p>' +
+      /* 근무·알람 → 앱 안 캘린더(알람 자리)로 이동 */
+      '<div class="brief-blk brief-go" data-brief-go="calendar" role="button" tabindex="0"' +
+        ' aria-label="캘린더에서 근무와 알람 보기">' +
+        '<h5>🕒 근무·알람<span class="h5-go">캘린더에서 보기' + IN_ARW + '</span></h5><p>' +
         '오늘 ' + esc(todayShift) + (alarmOf(todayShift) ? ' · 알람 ' + alarmOf(todayShift) : '') +
         (na ? '<br>다음 알람 ' + esc(na.time) + ' (' + esc(na.shift) + ', ' + inText(na.mins) + ')' : '') +
+        ((data.today && data.today.schedule && data.today.schedule.length)
+          ? '<br>일정 ' + data.today.schedule.map(esc).join(' / ') : '') +
       '</p></div>' +
 
-      '<div class="brief-blk"><h5>🌤 ' + esc(w.place || '목동') + ' 날씨</h5><p>' +
+      /* 날씨 → 다음 날씨(날씨 뱃지와 같은 곳)에서 자세히. 위치는 뱃지와 같은 기준(최근 GPS → 근무별 동네) */
+      '<a class="brief-blk brief-go" id="briefWx" href="' + esc(wxUrl(wxInstantPlace())) + '"' +
+        ' target="_blank" rel="noopener noreferrer"' +
+        ' title="' + esc((w.place || '목동') + ' 날씨 — 다음 날씨에서 자세히 보기') + '">' +
+        '<h5>🌤 ' + esc(w.place || '목동') + ' 날씨<span class="h5-go">다음 날씨' + GO_ARW + '</span></h5><p>' +
         esc(w.now || '') + ' · 최고 ' + esc(w.high || '') + ' / 최저 ' + esc(w.low || '') + ' · ' + esc(w.sky || '') +
         '<br>미세먼지 ' + esc(w.dust || '') + ' (' + esc(w.dustDetail || '') + ')' +
         (w.detail ? '<br><span style="font-size:11.5px;color:#8A8375">' + esc(w.detail) + '</span>' : '') +
-      '</p></div>' +
+      '</p></a>' +
 
-      '<div class="brief-blk"><h5>📌 추적 중</h5><p>' +
-        trackedItems().slice(0, 3).map(function (t) {
-          return '· ' + esc(t.title);
-        }).join('<br>') +
-      '</p></div>' +
+      /* 추적 중 → 그 사건의 최신 뉴스(제목 검색·최신순)로 새 탭 이동 */
+      '<div class="brief-blk"><h5>📌 추적 중<span class="h5-n">' + trackedItems().length + '건</span></h5>' +
+        ((trackedItems().slice(0, 3).map(function (t) {
+          return '<a class="btrk" href="' + esc(itemUrl(t, true)) + '" target="_blank" rel="noopener noreferrer"' +
+            ' title="' + esc(t.title + ' — 관련 최신 뉴스 보기') + '">' +
+            '<b>' + esc(t.title) + GO_ARW + '</b>' +
+            (t.when ? '<i>' + esc(t.when) + '</i>' : '') + '</a>';
+        }).join('')) || '<p class="tiny muted" style="margin:0">추적 중인 건이 없습니다.</p>') +
+      '</div>' +
 
       '<div style="display:flex;gap:8px;margin-top:14px">' +
         '<button class="pill pill-mint" data-go="market" data-close-sheet="1">시황 자세히</button>' +
@@ -4740,6 +4790,9 @@
 
     // 브리핑 sheet 안의 시황 이동
     if (t.closest('[data-close-sheet]')) { closeSheet('brief'); go('market'); return; }
+    // 브리핑 sheet 안의 근무·알람 → 앱 안 캘린더(알람 자리)로 (2026-12-04)
+    var bgo = t.closest('[data-brief-go]');
+    if (bgo) { var bv = bgo.getAttribute('data-brief-go'); closeSheet('brief'); go(bv || 'calendar', { focus: 'alarm' }); return; }
 
     // 새로고침
     if (t.closest('#briefRefresh') || t.closest('#drRefresh')) {

@@ -1925,5 +1925,37 @@ a.brief-hl .k .inv-arw{font-size:9px}
 a.kv-inv{text-decoration:none;color:inherit;-webkit-tap-highlight-color:transparent}
 a.kv-inv:active{opacity:.72}
 a.kv-inv .inv-arw{font-size:9px}
+
+/* ── 브리핑 안 항목 → 기사·날씨·캘린더로 (2026-12-04 사용자 요청) ─────────
+   카드 전체가 <a>/버튼이 되면서 밑줄·파란 글씨가 생기지 않게 하고,
+   은은한 ↗(새 탭)·›(앱 안 이동)와 누를 때의 배경 피드백만 둔다. */
+.go-arw{display:inline-block;font-style:normal;font-size:10px;font-weight:800;color:#C2B9A2;
+  margin-left:3px;letter-spacing:0;line-height:1;vertical-align:1px}
+.go-arw.in{font-size:13px;vertical-align:-1px;color:#C6AC74}
+.brief-blk .h5-n{margin-left:auto;font-size:10.5px;font-weight:700;color:#B3AA97;letter-spacing:-0.2px}
+.brief-blk .h5-go{margin-left:auto;font-size:10.5px;font-weight:800;color:#C09A4F;letter-spacing:-0.3px;display:inline-flex;align-items:center}
+.brief-blk .h5-go .go-arw{font-size:10.5px;color:#C09A4F}
+a.brief-blk.brief-go,div.brief-blk.brief-go{display:block;text-decoration:none;color:inherit;
+  -webkit-tap-highlight-color:transparent;transition:background .15s ease,border-color .15s ease}
+a.brief-blk.brief-go:hover,div.brief-blk.brief-go:hover{background:#FDF7EA;border-color:#EDE2CC}
+a.brief-blk.brief-go:active,div.brief-blk.brief-go:active{background:#FBF1DE}
+div.brief-blk.brief-go{cursor:pointer}
+div.brief-blk.brief-go:focus-visible{outline:2px solid #E7CF9A;outline-offset:2px}
+.brief-blk .bnews,.brief-blk .btrk{display:block;text-decoration:none;color:inherit;-webkit-tap-highlight-color:transparent;
+  padding:7px 0;border-top:1px solid #F4EEE1;transition:background .15s ease}
+.brief-blk .bnews:first-of-type,.brief-blk .btrk:first-of-type{border-top:0;padding-top:1px}
+.brief-blk .bnews b,.brief-blk .btrk b{display:block;font-size:12.5px;font-weight:700;color:#3F3A2E;
+  line-height:1.45;letter-spacing:-0.25px;word-break:keep-all}
+.brief-blk .bnews i,.brief-blk .btrk i{display:block;margin-top:2px;font-style:normal;font-size:10.5px;font-weight:600;color:#A79F8E}
+.brief-blk .bnews:hover b,.brief-blk .btrk:hover b{color:#8A6A22}
+.brief-blk .bnews:active,.brief-blk .btrk:active{opacity:.68}
+.brief-blk .bmore{margin-top:9px;padding:0;border:0;background:none;font-family:inherit;font-size:11.5px;
+  font-weight:800;color:#A98C46;letter-spacing:-0.25px;cursor:pointer;display:inline-flex;align-items:center}
+.brief-blk .bmore:active{opacity:.6}
+a.trk.trk-go{text-decoration:none;color:inherit;-webkit-tap-highlight-color:transparent;transition:background .15s ease}
+a.trk.trk-go:hover{background:#FDF7EA}
+a.trk.trk-go:active{background:#FBF1DE}
+a.trk.trk-go .dot{margin-top:6px}
+.trk h5 .go-arw{font-size:9.5px}
 .inv-hint{margin:11px 3px 0;font-size:10.5px;font-weight:600;color:#A79F8E;letter-spacing:-0.2px;line-height:1.5}
 .kv .kvt{display:inline}
