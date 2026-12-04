@@ -2913,8 +2913,8 @@
         (((data.news || []).slice(0, 3).map(function (n) {
           return '<a class="bnews" href="' + esc(itemUrl(n)) + '" target="_blank" rel="noopener noreferrer"' +
             ' title="' + esc(n.title + ' — 기사 열기') + '">' +
-            '<b>' + esc(n.title) + GO_ARW + '</b>' +
-            (n.source ? '<i>' + esc(n.source) + '</i>' : '') + '</a>';
+            '<span class="bt"><b>' + esc(n.title) + '</b>' +
+            (n.source ? '<i>' + esc(n.source) + '</i>' : '') + '</span>' + GO_ARW + '</a>';
         }).join('')) || '<p class="tiny muted" style="margin:0">오늘의 뉴스가 아직 정리되지 않았습니다.</p>') +
         '<button type="button" class="bmore" data-sheet="news">실시간 주요뉴스 더 보기' + IN_ARW + '</button>' +
       '</div>' +
@@ -2944,8 +2944,8 @@
         ((trackedItems().slice(0, 3).map(function (t) {
           return '<a class="btrk" href="' + esc(itemUrl(t, true)) + '" target="_blank" rel="noopener noreferrer"' +
             ' title="' + esc(t.title + ' — 관련 최신 뉴스 보기') + '">' +
-            '<b>' + esc(t.title) + GO_ARW + '</b>' +
-            (t.when ? '<i>' + esc(t.when) + '</i>' : '') + '</a>';
+            '<span class="bt"><b>' + esc(t.title) + '</b>' +
+            (t.when ? '<i>' + esc(t.when) + '</i>' : '') + '</span>' + GO_ARW + '</a>';
         }).join('')) || '<p class="tiny muted" style="margin:0">추적 중인 건이 없습니다.</p>') +
       '</div>' +
 

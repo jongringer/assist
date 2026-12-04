@@ -1941,12 +1941,14 @@ a.brief-blk.brief-go:hover,div.brief-blk.brief-go:hover{background:#FDF7EA;borde
 a.brief-blk.brief-go:active,div.brief-blk.brief-go:active{background:#FBF1DE}
 div.brief-blk.brief-go{cursor:pointer}
 div.brief-blk.brief-go:focus-visible{outline:2px solid #E7CF9A;outline-offset:2px}
-.brief-blk .bnews,.brief-blk .btrk{display:block;text-decoration:none;color:inherit;-webkit-tap-highlight-color:transparent;
-  padding:7px 0;border-top:1px solid #F4EEE1;transition:background .15s ease}
+.brief-blk .bnews,.brief-blk .btrk{display:flex;gap:7px;align-items:flex-start;text-decoration:none;color:inherit;
+  -webkit-tap-highlight-color:transparent;padding:7px 0;border-top:1px solid #F4EEE1;transition:background .15s ease}
 .brief-blk .bnews:first-of-type,.brief-blk .btrk:first-of-type{border-top:0;padding-top:1px}
+.brief-blk .bnews .bt,.brief-blk .btrk .bt{flex:1 1 auto;min-width:0}
 .brief-blk .bnews b,.brief-blk .btrk b{display:block;font-size:12.5px;font-weight:700;color:#3F3A2E;
   line-height:1.45;letter-spacing:-0.25px;word-break:keep-all}
 .brief-blk .bnews i,.brief-blk .btrk i{display:block;margin-top:2px;font-style:normal;font-size:10.5px;font-weight:600;color:#A79F8E}
+.brief-blk .bnews > .go-arw,.brief-blk .btrk > .go-arw{flex:none;margin-top:3px}
 .brief-blk .bnews:hover b,.brief-blk .btrk:hover b{color:#8A6A22}
 .brief-blk .bnews:active,.brief-blk .btrk:active{opacity:.68}
 .brief-blk .bmore{margin-top:9px;padding:0;border:0;background:none;font-family:inherit;font-size:11.5px;
