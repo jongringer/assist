@@ -328,12 +328,13 @@ details[open] summary::after{transform:rotate(180deg);}
     <div class="dbody">
       <p><b>챕터별로 나눠 붙여넣기</b> — 전체 복사가 한 번에 안 될 때, 1→7 순서로 붙여넣고 사이에 사진을 넣으세요.</p>
       <div class="segrow">
-        <button class="btn btn-ghost btn-sm" data-seg="0">1/6 도입</button>
-        <button class="btn btn-ghost btn-sm" data-seg="1">2/6 ①</button>
-        <button class="btn btn-ghost btn-sm" data-seg="2">3/6 ②·③</button>
-        <button class="btn btn-ghost btn-sm" data-seg="3">4/6 ④</button>
-        <button class="btn btn-ghost btn-sm" data-seg="4">5/6 ⑤</button>
-        <button class="btn btn-ghost btn-sm" data-seg="5">6/6 ⑥·마무리</button>
+        <button class="btn btn-ghost btn-sm" data-seg="0">1/7 도입</button>
+        <button class="btn btn-ghost btn-sm" data-seg="1">2/7 ①</button>
+        <button class="btn btn-ghost btn-sm" data-seg="2">3/7 ②·③</button>
+        <button class="btn btn-ghost btn-sm" data-seg="3">4/7 ④</button>
+        <button class="btn btn-ghost btn-sm" data-seg="4">5/7 ⑤</button>
+        <button class="btn btn-ghost btn-sm" data-seg="5">6/7 ⑥</button>
+        <button class="btn btn-ghost btn-sm" data-seg="6">7/7 마무리</button>
       </div>
       <p style="margin-top:14px;"><b>사진 링크 포함 복사(시험용)</b> — 본문에 사진 주소를 넣어 복사합니다. 네이버가 외부 이미지를 못 불러오면 깨진 그림 상자가 생기니, 그때는 실행 취소하고 위 3단계대로 사진만 따로 첨부하세요.</p>
       <button class="btn btn-gold btn-block" id="btnCopyImg">본문 + 사진 링크 복사 (시험)</button>
@@ -503,7 +504,7 @@ details[open] summary::after{transform:rotate(180deg);}
         if (!target || !target.length){ toast('구간을 찾지 못했습니다', true); return; }
         var tmp = document.createElement('div');
         for (var j = 0; j < target.length; j++) tmp.appendChild(target[j].cloneNode(true));
-        copyRich(tmp, false, (idx + 1) + '/6 구간');
+        copyRich(tmp, false, (idx + 1) + '/7 구간');
       });
     })(segButtons[k]);
   }
