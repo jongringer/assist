@@ -2,7 +2,7 @@
    - data.json과 페이지는 네트워크 우선 → 매일 06:00 갱신분이 열자마자 반영
    - 이미지·아이콘은 캐시 우선 후 백그라운드 갱신
 */
-var VERSION = 'pickle-office-v119';
+var VERSION = 'pickle-office-v120';
 var PRECACHE = [
   './',
   './index.html',
@@ -52,6 +52,7 @@ function isFresh(url) {
          p.endsWith('/apt_search_index.json') ||
          p.indexOf('/data/map_chunks/') !== -1 ||   /* 지도 일반 단지(세대수·호가) — 배포 즉시 새 타일 */
          p.indexOf('/data/geo/') !== -1 ||          /* 고속도로·IC·터미널·역 — 배포 즉시 새 데이터 */
+         p.indexOf('/files/') !== -1 ||             /* 할 일에서 내려받는 실행파일·확장 ZIP — 올린 즉시 새 파일 */
          p.endsWith('.js') ||
          p.endsWith('.css') ||
          p.endsWith('/') ||

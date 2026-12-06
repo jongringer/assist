@@ -11,6 +11,7 @@
   var AUTODONE_KEY = 'pickleOffice.autoDone.v1';
   var AUTODEL_KEY = 'pickleOffice.autoHidden.v1';   // 지운 자동 일정(숨김) 키 → 지운 시각(ms)
   var NOTE_KEY = 'pickleOffice.note.v1';
+  var PRESET_KEY = 'pickleOffice.presetHandled.v1';   // data.json presetTasks 중 사용자가 완료/삭제한 id → 처리 시각(ms)
   var PREFS_KEY = 'pickleOffice.prefs.v2';
 
   /* 사용자 설정 (글자 크기·글씨체·실시간 갱신·오늘 근무) — 이 기기에만 저장 */
@@ -361,6 +362,65 @@
     autoTasks(true).forEach(function (a) { delete o[a.key]; });
     saveAutoHidden(o);
   }
+  /* ── data.json이 넣어 주는 할 일(presetTasks) — 2026-12-06 사용자 요청 ────────
+     "할 일 목록에 회사 2번 모니터 4분할 멀티뷰 설치 안내와 실행파일 3종을 넣어 배포해 줘"
+     · 할 일은 이 기기(localStorage)에만 있으므로, data.json의 presetTasks를 읽어 아직 없는 항목만
+       '내 할 일' 맨 위에 한 번 넣는다(id 기준).
+     · 한 번 완료하거나 지운 presetId는 PRESET_KEY에 남겨, 앱을 다시 열거나 캐시가 비어도
+       같은 항목이 되살아나지 않게 한다. data.json의 rev가 바뀌면 안내 문구·링크만 새 값으로 고친다
+       (사용자가 고쳐 쓴 제목은 건드리지 않는다). */
+  function loadPresetHandled() {
+    try { return JSON.parse(localStorage.getItem(PRESET_KEY) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function savePresetHandled(o) {
+    try { localStorage.setItem(PRESET_KEY, JSON.stringify(o)); } catch (e) {}
+  }
+  function markPresetHandled(pid) {
+    if (!pid) return;
+    var o = loadPresetHandled(); o[pid] = Date.now(); savePresetHandled(o);
+  }
+  function syncPresetTasks(j) {
+    var list = (j && Array.isArray(j.presetTasks)) ? j.presetTasks : [];
+    if (!list.length) return false;
+    var store = loadTasks();
+    var handled = loadPresetHandled();
+    var byPid = {};
+    store.items.forEach(function (t) { if (t.presetId) byPid[t.presetId] = t; });
+    var fresh = [], changed = false;
+    list.forEach(function (p) {
+      if (!p || !p.id || !p.title) return;
+      var cur = byPid[p.id];
+      if (cur) {                                   // 이미 있는 항목 → 안내 문구·링크만 최신으로
+        if (p.rev && cur.rev !== p.rev) {
+          cur.detail = Array.isArray(p.detail) ? p.detail.slice() : [];
+          cur.links = Array.isArray(p.links) ? p.links.slice() : [];
+          cur.rev = p.rev;
+          changed = true;
+        }
+        return;
+      }
+      if (handled[p.id]) return;                   // 완료·삭제한 항목은 다시 넣지 않는다
+      fresh.push({
+        id: 'p' + p.id,
+        presetId: p.id,
+        rev: p.rev || '',
+        text: String(p.title),
+        detail: Array.isArray(p.detail) ? p.detail.slice() : [],
+        links: Array.isArray(p.links) ? p.links.slice() : [],
+        tag: p.tag || '피클 안내',
+        done: false,
+        createdAt: new Date().toISOString()
+      });
+    });
+    if (fresh.length) {                            // 새 안내는 '내 할 일' 맨 위에
+      store.items = fresh.concat(store.items);
+      changed = true;
+    }
+    if (!changed) return false;
+    saveTasks(store, true);
+    return true;
+  }
+
   /* 일정 제목이 같으면 같은 키가 되도록 짧은 해시를 붙인다(data.json의 배열 순서가 바뀌어도 같은 일정은 같은 키). */
   function autoKey(s) {
     var h = 0, str = String(s || '');
@@ -433,8 +493,18 @@
     lines.push('## 내 할 일');
     var mine = store.items.filter(function (t) { return !t.done; });
     var done = store.items.filter(function (t) { return t.done; });
-    if (mine.length) mine.forEach(function (t) { lines.push('- [ ] ' + t.text); });
-    done.forEach(function (t) { lines.push('- [x] ' + t.text); });
+    var pushLinks = function (t) {
+      (t.links || []).forEach(function (l) { lines.push('    - ' + (l.label || l.url) + ': ' + l.url); });
+    };
+    if (mine.length) mine.forEach(function (t) {
+      lines.push('- [ ] ' + t.text);
+      (t.detail || []).forEach(function (d) { lines.push('    ' + d); });
+      pushLinks(t);
+    });
+    done.forEach(function (t) {
+      lines.push('- [x] ' + t.text);
+      pushLinks(t);
+    });
     if (!mine.length && !done.length) lines.push('- (없음)');
     lines.push('');
     var memos = (store.memos || []).filter(function (m) { return (m.text || '').trim(); });
@@ -2980,6 +3050,31 @@
     return '시세 ' + new Date().toLocaleTimeString('ko-KR', { hour12: false, hour: '2-digit', minute: '2-digit' });
   }
 
+  /* ── 내 할 일 한 항목의 덧붙임(줄글 안내 + 내려받기/열기 버튼) ─────────
+     data.json presetTasks로 들어온 항목은 detail(줄)과 links([{label,url,download}])를 함께 보여 준다.
+     모든 글자는 esc()로 이스케이프하고, 링크는 http(s) 또는 페이지 기준 상대경로만 그린다. */
+  function taskExtraHtml(t) {
+    var out = '';
+    var lines = (t && Array.isArray(t.detail)) ? t.detail.filter(function (x) { return String(x || '').trim(); }) : [];
+    if (lines.length) {
+      out += '<div class="tx-detail">' + lines.map(function (ln) {
+        return '<div>' + esc(ln) + '</div>';
+      }).join('') + '</div>';
+    }
+    var links = (t && Array.isArray(t.links)) ? t.links : [];
+    var ok = links.filter(function (l) {
+      var u = l && String(l.url || '');
+      return u && /^(https?:\/\/|\.{1,2}\/|\/)/i.test(u);
+    });
+    if (ok.length) {
+      out += '<div class="task-links">' + ok.map(function (l) {
+        return '<a class="tlink" href="' + esc(l.url) + '"' + (l.download ? ' download' : '') +
+          ' target="_blank" rel="noopener noreferrer">' + esc(l.label || l.url) + '</a>';
+      }).join('') + '</div>';
+    }
+    return out;
+  }
+
   /* ── 렌더: 할 일 sheet ──────────────────────── */
   function renderTasks() {
     var store = loadTasks();
@@ -3027,7 +3122,8 @@
           '<button class="ck" data-act="tgl" data-id="' + esc(t.id) + '" aria-label="체크">' +
             '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></button>' +
           '<div class="body"><div class="tx">' + esc(t.text) + '</div>' +
-            '<div class="meta"><span class="tagx">' + (t.done ? '완료' : '메모 저장') + '</span></div></div>' +
+            taskExtraHtml(t) +
+            '<div class="meta"><span class="tagx">' + esc(t.done ? '완료' : (t.tag || '메모 저장')) + '</span></div></div>' +
           '<div class="acts">' +
             '<button data-act="edit" data-id="' + esc(t.id) + '" aria-label="수정"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/></svg></button>' +
             '<button data-act="del" data-id="' + esc(t.id) + '" aria-label="삭제"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 7h14M9.5 7V4.6h5V7M7 7l.8 12.4h8.4L17 7"/></svg></button>' +
@@ -4579,6 +4675,7 @@
     loadData().then(function (j) {
       data = j;
       shiftApplyDataMaster(j);           // data.json에 실린 근무표 사본이 더 새로우면 그 값을 쓴다
+      syncPresetTasks(j);                // data.json presetTasks(설치·실행 안내)를 '내 할 일'에 한 번 넣는다
       if (newsLoadSnapshot()) newsPaint();
       renderAll();
       refreshMarketLive(true);
@@ -4827,7 +4924,11 @@
       var id = act.dataset.id;
       var a = act.dataset.act;
       if (a === 'tgl') {
-        store.items.forEach(function (it) { if (it.id === id) it.done = !it.done; });
+        store.items.forEach(function (it) {
+          if (it.id !== id) return;
+          it.done = !it.done;
+          if (it.presetId && it.done) markPresetHandled(it.presetId);   // data.json 안내를 완료한 기록
+        });
         saveTasks(store, true); renderTasks(); renderHome();
       } else if (a === 'tgl-auto') {
         var ad = loadAutoDone(); ad[id] = !ad[id]; saveAutoDone(ad); renderTasks(); renderHome(); saveTasks(store, true);
@@ -4839,6 +4940,8 @@
       } else if (a === 'restore-auto') {
         restoreAutoTasks(); saveTasks(store, true); renderTasks(); renderHome(); toast('지운 일정을 되살렸어요');
       } else if (a === 'del') {
+        var goneOne = store.items.filter(function (it) { return it.id === id; })[0];
+        if (goneOne && goneOne.presetId) markPresetHandled(goneOne.presetId);   // 지운 안내는 다시 살아나지 않게
         store.items = store.items.filter(function (it) { return it.id !== id; });
         saveTasks(store); renderTasks(); renderHome(); toast('지웠어요');
       } else if (a === 'edit') {

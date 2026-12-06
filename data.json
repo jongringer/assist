@@ -964,5 +964,36 @@
     "p": "세계일보"
    }
   ]
- }
+ },
+ "presetTasks": [
+  {
+   "id": "multiview-4split-2026-12-06",
+   "rev": "1",
+   "tag": "설치 안내",
+   "title": "🧩 회사 2번 모니터 4분할 보안 멀티뷰 설치·실행",
+   "detail": [
+    "① 크롬/Edge 확장(추천) — ZIP 압축 해제 → 주소창에 chrome://extensions (Edge는 edge://extensions) → 오른쪽 위 개발자 모드 ON → ‘압축해제된 확장 프로그램을 로드합니다(압축을 푼 확장 로드)’ → 풀어 둔 4split-multiview 폴더 선택.",
+    "② 툴바의 확장 아이콘을 눌러 4분할 보안 멀티뷰를 고정(pin)한 뒤 아이콘 클릭 — 2번 모니터에 4분할 창이 열립니다(1번 모니터 창·탭은 건드리지 않음). 각 칸은 50~200%(10% 단위) 확대와 🖐️ 위치 이동으로 원하는 부위를 고정할 수 있고, 맞춰 둔 위치는 칸별로 기억됩니다.",
+    "③ 사내 보안 정책으로 확장 설치가 막혀 있으면 .bat 더블클릭 — 크롬용 또는 Edge용을 실행하고 첫 실행 때 4개 주소를 넣으면 저장되어, 다음부터는 더블클릭만 하면 창 4개가 2×2로 배치됩니다.",
+    "④ 인증서·SSO 로그인이 필요한 칸이 비어 보이면 그 칸의 ↗(새 탭에서 열기)로 한 번 로그인한 뒤 🔄 새로고침."
+   ],
+   "links": [
+    {
+     "label": "📦 크롬/Edge 확장 ZIP",
+     "url": "./files/chrome-4split-multiview-ext.zip",
+     "download": true
+    },
+    {
+     "label": "🌐 크롬용 4분할 (.bat)",
+     "url": "./files/chrome-2nd-monitor-4split.bat",
+     "download": true
+    },
+    {
+     "label": "🔷 Edge용 4분할 (.bat)",
+     "url": "./files/edge-2nd-monitor-4split.bat",
+     "download": true
+    }
+   ]
+  }
+ ]
 }

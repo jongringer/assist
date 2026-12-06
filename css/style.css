@@ -700,6 +700,17 @@ a.st{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
   background:#F1EADB;color:#948B78;
 }
 .task .tagx.auto{background:#E9F1E1;color:#5B7A3C}
+/* 2026-12-06: data.json presetTasks로 들어오는 안내형 할 일 — 줄글 안내 + 내려받기/열기 버튼 */
+.task .tx-detail{margin-top:6px;display:grid;gap:5px}
+.task .tx-detail div{font-size:13px;line-height:1.55;color:#6F6A5C;letter-spacing:-0.2px;word-break:keep-all}
+.task.done .tx-detail div{color:#A6A091}
+.task .task-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.task .tlink{
+  display:inline-flex;align-items:center;padding:8px 12px;border-radius:11px;
+  border:1px solid #D9E4C8;background:#EFF5E6;color:#45622B;
+  font-size:13px;font-weight:800;letter-spacing:-0.2px;text-decoration:none;line-height:1.15;
+}
+.task .tlink:active{background:#E3EDD5;transform:scale(.98)}
 .task .tagx.shift{background:#FBEBD0;color:#96682A}
 .task .acts{display:flex;gap:2px;margin-left:2px}
 .task .acts button{background:none;border:0;width:26px;height:26px;border-radius:9px;color:#B5AC9A;display:grid;place-items:center;cursor:pointer}
