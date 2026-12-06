@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""SRT×4 바탕화면 아이콘 설치 .bat 생성기 (rev 3 — 크롬 확장 4분할 주소 연결판).
+"""SRT×4 바탕화면 아이콘 설치 .bat 생성기 (rev 4 — 확장 이름 4분할 SRT 멀티뷰 자동 반영판).
 
 구성(설치 .bat 한 파일, UTF-8(BOM 없음) + CRLF):
   · 앞부분: 순수 ASCII 배치 헤더 — PowerShell 을 불러 자기 파일의 PS 블록만 잘라 실행
@@ -12,8 +12,11 @@
           srt-x4-url.txt      (4분할 화면 주소 = chrome-extension://<ID>/viewer.html)
         를 풀고, 바탕화면(OneDrive 포함)에 'SRT×4.lnk' 바로가기를 만든다.
       - 설치 때 크롬(User Data\\*\\Secure Preferences·Preferences)을 훑어
-        '4분할 보안 멀티뷰' 확장의 32자리 ID 를 자동 탐색해 기본 주소로 제시한다.
-        (Enter = 그대로 사용 / 다른 주소 붙여넣기 허용)
+        '4분할 SRT 멀티뷰'(예전 이름 '4분할 보안 멀티뷰') 확장의 32자리 ID 를 자동 탐색해
+        기본 주소로 제시한다. (Enter = 그대로 사용 / 다른 주소 붙여넣기 허용)
+      - 찾은 확장 폴더의 manifest.json·viewer.html·_locales·popup.html 등에서
+        '4분할 보안 멀티뷰' → '4분할 SRT 멀티뷰' 로 안전하게(UTF-8 BOM 없음) 치환한다.
+        실행 런처에도 같은 치환을 가볍게 1회 넣어, 아이콘만 다시 눌러도 이름이 맞춰진다.
 """
 import base64
 import os
@@ -38,17 +41,75 @@ def b64(path, width=76):
 
 
 # ──────────────────────────────────────────────────────────────────────────────
+# 확장 이름 치환 (설치 PowerShell·실행 런처가 함께 쓰는 블록)
+#   - 대상: 확장 폴더의 manifest.json · viewer.html · popup.html · viewer.js ·
+#           background.js · viewer.css · placement.js · README.md · _locales/*/messages.json
+#   - 읽기 UTF-8 / 쓰기 UTF-8(BOM 없음), 문자열이 있을 때만 임시 파일 → 교체(원본 보존적)
+#   - 웹스토어 설치본(...\Extensions\<id>\<version>)은 서명 검증 때문에 건드리지 않는다
+# ──────────────────────────────────────────────────────────────────────────────
+RENAME_PS = r"""
+$ExtNameOld = '4분할 보안 멀티뷰'
+$ExtNameNew = '4분할 SRT 멀티뷰'
+
+function Test-PackedExtensionFolder([string]$Folder) {
+    if (-not $Folder) { return $true }
+    $f = $Folder.TrimEnd('\')
+    if ($f -match '\\Extensions\\[a-p]{32}(\\[^\\]+)?$') { return $true }
+    return $false
+}
+
+function Rename-ExtensionFolder([string]$Folder) {
+    if (-not $Folder) { return 0 }
+    if (-not (Test-Path -LiteralPath $Folder)) { return 0 }
+    if (Test-PackedExtensionFolder $Folder) { return 0 }
+    if (-not (Test-Path -LiteralPath (Join-Path $Folder 'manifest.json'))) { return 0 }
+
+    $targets = New-Object 'System.Collections.Generic.List[string]'
+    foreach ($rel in @('manifest.json', 'viewer.html', 'popup.html', 'viewer.js', 'background.js', 'viewer.css', 'placement.js', 'README.md')) {
+        $p = Join-Path $Folder $rel
+        if (Test-Path -LiteralPath $p) { $targets.Add($p) }
+    }
+    $loc = Join-Path $Folder '_locales'
+    if (Test-Path -LiteralPath $loc) {
+        foreach ($f in @(Get-ChildItem -LiteralPath $loc -Recurse -File -Filter 'messages.json' -ErrorAction SilentlyContinue)) {
+            $targets.Add($f.FullName)
+        }
+    }
+
+    $enc = New-Object System.Text.UTF8Encoding($false)
+    $changed = 0
+    foreach ($p in $targets) {
+        $text = $null
+        try { $text = [System.IO.File]::ReadAllText($p, [System.Text.Encoding]::UTF8) } catch { continue }
+        if ($text.IndexOf($ExtNameOld) -lt 0) { continue }
+        try {
+            $tmp = $p + '.srt4new'
+            [System.IO.File]::WriteAllText($tmp, $text.Replace($ExtNameOld, $ExtNameNew), $enc)
+            Move-Item -LiteralPath $tmp -Destination $p -Force
+            $changed++
+        } catch {
+            try { if (Test-Path -LiteralPath ($p + '.srt4new')) { Remove-Item -LiteralPath ($p + '.srt4new') -Force } } catch { }
+        }
+    }
+    return $changed
+}
+"""
+
+
+# ──────────────────────────────────────────────────────────────────────────────
 # 실행 런처 (PowerShell 5.1, UTF-8 BOM 으로 저장) — 크롬 새 창 → 2번 모니터 최대화
 # ──────────────────────────────────────────────────────────────────────────────
 LAUNCHER = r"""# ============================================================================
-#  SRT×4 — '4분할 보안 멀티뷰' 화면을 2번 모니터에 최대화로 연다
+#  SRT×4 — '4분할 SRT 멀티뷰' 화면을 2번 모니터에 최대화로 연다
 #  주소: 같은 폴더 srt-x4-url.txt 의 첫 줄(# 주석·빈 줄 제외)
 #  동작: 이미 4분할 창이 떠 있으면 그 창을 2번 모니터로 / 없으면 크롬 새 창
+#        + 설치된 확장 폴더의 예전 이름('4분할 보안 멀티뷰')을 새 이름으로 1회 치환
 # ============================================================================
 $ErrorActionPreference = 'Stop'
 $Here       = Split-Path -Parent $MyInvocation.MyCommand.Path
 $UrlFile    = Join-Path $Here 'srt-x4-url.txt'
 $LogFile    = Join-Path $Here 'srt-x4-last.log'
+$ExtPathFile = Join-Path $Here 'srt-x4-extpath.txt'
 $DefaultUrl = 'chrome-extension://__EXT_ID__/__VIEWER__'
 
 function Write-Log([string]$Text) {
@@ -64,6 +125,67 @@ function Show-Notice([string]$Text) {
         Add-Type -AssemblyName System.Windows.Forms
         [void][System.Windows.Forms.MessageBox]::Show($Text, 'SRT×4', [System.Windows.Forms.MessageBoxButtons]::OK, [System.Windows.Forms.MessageBoxIcon]::Warning)
     } catch { }
+}
+__RENAME_PS__
+function Get-ExtFolderCandidates {
+    # 빠른 경로: 설치 때 저장해 둔 확장 폴더. 없을 때만 기본 프로필 저장 정보를 한 번 읽는다.
+    $out = New-Object 'System.Collections.Generic.List[string]'
+    if (Test-Path -LiteralPath $ExtPathFile) {
+        try {
+            $first = (Get-Content -LiteralPath $ExtPathFile -Encoding UTF8 |
+                      Where-Object { $_.Trim() -ne '' } | Select-Object -First 1)
+            if ($first -and (Test-Path -LiteralPath $first.Trim())) { $out.Add($first.Trim()) }
+        } catch { }
+    }
+    if ($out.Count -gt 0) { return $out.ToArray() }
+
+    $profiles = @()
+    if ($env:LOCALAPPDATA) {
+        $profiles += (Join-Path $env:LOCALAPPDATA 'Google\Chrome\User Data\Default')
+        $profiles += (Join-Path $env:LOCALAPPDATA 'Microsoft\Edge\User Data\Default')
+    }
+    foreach ($dir in $profiles) {
+        if (-not (Test-Path -LiteralPath $dir)) { continue }
+        foreach ($fname in @('Secure Preferences', 'Preferences')) {
+            $file = Join-Path $dir $fname
+            if (-not (Test-Path -LiteralPath $file)) { continue }
+            $raw = $null
+            try { $raw = [System.IO.File]::ReadAllText($file, [System.Text.Encoding]::UTF8) } catch { continue }
+            if ($raw.IndexOf('__EXT_ID__') -lt 0) { continue }
+            try {
+                $settings = ($raw | ConvertFrom-Json).extensions.settings
+                if ($settings) {
+                    foreach ($p in $settings.PSObject.Properties) {
+                        if ($p.Name -ne '__EXT_ID__') { continue }
+                        $path = ''
+                        try { if ($p.Value.path) { $path = [string]$p.Value.path } } catch { }
+                        if ($path -and (Test-Path -LiteralPath $path) -and (-not $out.Contains($path))) { $out.Add($path) }
+                    }
+                }
+            } catch { }
+        }
+    }
+    return $out.ToArray()
+}
+
+function Repair-ExtensionName {
+    $dirs = @(Get-ExtFolderCandidates)
+    $changed = 0
+    $where = ''
+    foreach ($dir in $dirs) {
+        $n = Rename-ExtensionFolder $dir
+        if ($n -gt 0) {
+            $changed += $n
+            if ($where -eq '') { $where = $dir }
+        }
+    }
+    if ($changed -gt 0) {
+        Write-Log ('extension name -> ' + $ExtNameNew + '  files=' + $changed + '  dir=' + $where)
+        try { [System.IO.File]::WriteAllText($ExtPathFile, $where + "`r`n", (New-Object System.Text.UTF8Encoding($false))) } catch { }
+        Show-Notice ("확장 이름을 ‘4분할 SRT 멀티뷰’로 바꿨습니다.`r`n`r`n크롬 주소창에 chrome://extensions 를 열고 이 확장의 새로고침(↻)을 한 번 누르면 이름과 화면 제목까지 바뀝니다.`r`n`r`n확인을 누르면 4분할 화면을 이어서 엽니다.")
+    } else {
+        Write-Log 'extension name already up to date (no change)'
+    }
 }
 
 # ---------------------------------------------------------------- Win32 헬퍼
@@ -294,6 +416,9 @@ try {
     }
     Write-Log ('browser=' + $browser.Name + '  ' + $browser.Exe)
 
+    # 확장 이름(4분할 SRT 멀티뷰) — 예전 이름이 남아 있으면 여기서 한 번만 가볍게 고친다
+    try { Repair-ExtensionName } catch { Write-Log ('extension rename check failed: ' + $_.Exception.Message) }
+
     Enable-Win32
     try { [void][Srt4Win]::SetProcessDPIAware() } catch { }
 
@@ -348,6 +473,7 @@ catch {
 
 LAUNCHER = (LAUNCHER.replace("__EXT_ID__", EXT_ID)
                     .replace("__VIEWER__", VIEWER_PATH)
+                    .replace("__RENAME_PS__", RENAME_PS)
                     .replace("\n", "\r\n"))
 
 # 런처 호출용 배치 (ASCII 만) — 콘솔은 최소화해서 띄우고 바로 빠진다
@@ -426,7 +552,9 @@ Say '② 실행 런처 저장 완료  (SRT-4split.ps1 · SRT-4split.cmd)' 'Green
 $KnownId = '__EXT_ID__'
 $ExtName = '4분할 보안 멀티뷰'
 $UrlFile = Join-Path $Root 'srt-x4-url.txt'
+$ExtPathFile = Join-Path $Root 'srt-x4-extpath.txt'
 
+__RENAME_PS__
 function Get-ExtensionEntries {
     $list = New-Object 'System.Collections.Generic.List[object]'
     $roots = New-Object 'System.Collections.Generic.List[object]'
@@ -494,6 +622,7 @@ function Get-BestExtension($Entries) {
         $matched = $false
         if ($e.Id -eq $KnownId) { $score += 100; $matched = $true }
         if ($e.Name -eq $ExtName) { $score += 60; $matched = $true }
+        elseif ($e.Name -eq $ExtNameNew) { $score += 60; $matched = $true }
         elseif ($e.Name -match '4분할|멀티뷰|4split|multiview') { $score += 40; $matched = $true }
         if ($e.Path -match '4split|multiview') { $score += 20; $matched = $true }
         if (-not $matched) { continue }
@@ -541,7 +670,7 @@ if ($found) {
         Say "  안내 — 이 확장이 다른 브라우저/프로필에 있습니다. 아이콘은 크롬(기본 프로필)로 열리므로, 그 화면이 안 뜨면 크롬을 그 프로필로 열어 둔 뒤 다시 눌러 보세요." 'Yellow'
     }
 } else {
-    Say ('크롬 저장 정보에서 ‘' + $ExtName + '’ 확장 ID를 찾지 못했습니다.') 'Yellow'
+    Say ('크롬 저장 정보에서 ‘4분할 멀티뷰’ 확장 ID를 찾지 못했습니다.') 'Yellow'
     Say '  크롬에서 4분할 화면을 한 번 연 뒤, 주소창의 chrome-extension://.../viewer.html 주소를 복사해 붙여넣어 주세요.'
     Say ('  (Enter만 누르면 예전에 만든 4분할 확장의 고정 주소를 씁니다: chrome-extension://' + $KnownId + '/viewer.html)') 'DarkGray'
     Say ('  크롬·엣지에서 읽은 확장 항목: ' + $entries.Count + '개') 'DarkGray'
@@ -551,6 +680,38 @@ if ($found) {
 
 if ($SavedUrl -and ($SavedUrl -ne $defaultUrl)) {
     Say ('  지난번에 저장해 둔 주소: ' + $SavedUrl) 'DarkGray'
+}
+
+# ── 3-b) 이미 설치된 확장 폴더의 이름을 '4분할 SRT 멀티뷰'로 바꾼다 ──────────
+Head '확장 이름 변경 (4분할 보안 멀티뷰 → 4분할 SRT 멀티뷰)'
+$renameDirs = New-Object 'System.Collections.Generic.List[string]'
+$renameKeys = @{}
+foreach ($e in $entries) {
+    if (-not $e.Path) { continue }
+    if (-not (Test-Path -LiteralPath $e.Path)) { continue }
+    if (Test-PackedExtensionFolder $e.Path) { continue }
+    $key = ([string]$e.Path).TrimEnd('\').ToLower()
+    if ($renameKeys.ContainsKey($key)) { continue }
+    $renameKeys[$key] = $true
+    $renameDirs.Add($e.Path)
+}
+$renamedFiles = 0
+$renamedDir = ''
+foreach ($dir in $renameDirs) {
+    $n = Rename-ExtensionFolder $dir
+    if ($n -gt 0) {
+        $renamedFiles += $n
+        if ($renamedDir -eq '') { $renamedDir = $dir }
+    }
+}
+if ($renamedFiles -gt 0) {
+    Say '확장 이름 변경 완료: 4분할 SRT 멀티뷰 (크롬 확장 새로고침 또는 크롬 재시작 시 반영)' 'Green'
+    Say ('  바꾼 파일 ' + $renamedFiles + '개 — 폴더: ' + $renamedDir) 'DarkGray'
+    try { [System.IO.File]::WriteAllText($ExtPathFile, $renamedDir + "`r`n", (New-Object System.Text.UTF8Encoding($false))) } catch { }
+} elseif ($renameDirs.Count -gt 0) {
+    Say '이 확장 폴더의 이름은 이미 4분할 SRT 멀티뷰 입니다 (바꿀 파일 없음).' 'DarkGray'
+} else {
+    Say '설치된 확장 폴더를 찾지 못해 이름 변경은 건너뜁니다(아이콘 실행 때 한 번 더 확인합니다).' 'DarkGray'
 }
 
 Write-Host ''
@@ -643,6 +804,9 @@ Say '설치가 끝났습니다. 바탕화면의 ‘SRT×4’ 아이콘을 두 �
 Say '· 이미 4분할 창이 떠 있으면 새로 열지 않고 그 창을 2번 모니터로 옮깁니다.'
 Say ('· 주소를 바꾸려면 이 파일을 고치세요: ' + $UrlFile)
 Say '· 아이콘이 옛 모양으로 보이면 바탕화면에서 F5(새로 고침)를 한 번 눌러 주세요.'
+if ($renamedFiles -gt 0) {
+    Say '· 확장 이름이 아직 예전 이름으로 보이면 chrome://extensions 에서 이 확장의 새로고침(↻)을 한 번 눌러 주세요.' 'Yellow'
+}
 Write-Host ''
 
 $tryRun = ''
@@ -683,6 +847,8 @@ def build():
         "rem  %LOCALAPPDATA%\\SRT-4split and creates a desktop shortcut named SRT x4.\r\n"
         "rem  The installer reads Chrome's profile files to find the 4-split extension ID\r\n"
         "rem  and asks for chrome-extension://<ID>/viewer.html (Enter keeps it).\r\n"
+        "rem  It also renames the installed extension folder from the old Korean name\r\n"
+        "rem  to the new one (4-split SRT multiview) when that folder is found.\r\n"
         "rem  Everything after the marker line below is PowerShell (read as UTF-8).\r\n"
         "rem ===========================================================================\r\n"
         "chcp 65001 >nul\r\n"
@@ -707,6 +873,7 @@ def build():
     ps = ps.replace("__LAUNCHER__", launcher_b64)
     ps = ps.replace("__RUNNER__", runner_b64)
     ps = ps.replace("__EXT_ID__", EXT_ID)
+    ps = ps.replace("__RENAME_PS__", RENAME_PS)
 
     text = header + ps.replace("\r\n", "\n").replace("\n", "\r\n")
     out = os.path.join(FILES, "srt-x4-desktop-setup.bat")

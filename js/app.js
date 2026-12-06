@@ -392,6 +392,16 @@
       var cur = byPid[p.id];
       if (cur) {                                   // 이미 있는 항목 → 안내 문구·링크만 최신으로
         if (p.rev && cur.rev !== p.rev) {
+          /* 제목: 우리가 마지막으로 쓴 제목 그대로일 때만 새 제목으로 바꾼다(사용자가 고쳐 쓴 제목은 보존).
+             presetTasks 의 rename[{from,to}] 는 예전 이름이 남은 제목을 골라 고치는 안전장치(예: 4분할 확장 이름 변경). */
+          var newText = String(p.title);
+          if (cur.presetText && cur.text === cur.presetText) cur.text = newText;
+          if (Array.isArray(p.rename)) {
+            p.rename.forEach(function (r) {
+              if (r && r.from && r.to && cur.text.indexOf(r.from) >= 0) cur.text = cur.text.split(r.from).join(r.to);
+            });
+          }
+          cur.presetText = newText;
           cur.detail = Array.isArray(p.detail) ? p.detail.slice() : [];
           cur.links = Array.isArray(p.links) ? p.links.slice() : [];
           cur.rev = p.rev;
@@ -408,6 +418,7 @@
         detail: Array.isArray(p.detail) ? p.detail.slice() : [],
         links: Array.isArray(p.links) ? p.links.slice() : [],
         tag: p.tag || '피클 안내',
+        presetText: String(p.title),
         done: false,
         createdAt: new Date().toISOString()
       });

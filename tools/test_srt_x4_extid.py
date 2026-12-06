@@ -16,6 +16,7 @@ BAT = os.path.join(os.path.dirname(HERE), "files", "srt-x4-desktop-setup.bat")
 
 EXT_ID = "pghgbfkhaeojiaafdpgbeiofkpnmghok"
 EXT_NAME = "4분할 보안 멀티뷰"
+EXT_NAME_NEW = "4분할 SRT 멀티뷰"
 ID_RE = re.compile(r"^[a-p]{32}$")
 NAME_RE = re.compile(r"4분할|멀티뷰|4split|multiview", re.I)
 PATH_RE = re.compile(r"4split|multiview", re.I)
@@ -59,7 +60,7 @@ def best_extension(entries):
         if e["Id"] == EXT_ID:
             score += 100
             matched = True
-        if e["Name"] == EXT_NAME:
+        if e["Name"] == EXT_NAME or e["Name"] == EXT_NAME_NEW:
             score += 60
             matched = True
         elif NAME_RE.search(e["Name"]):
@@ -132,6 +133,14 @@ def run():
     check("주소 조립", b and ("chrome-extension://" + b["Id"] + "/viewer.html")
           == "chrome-extension://" + EXT_ID + "/viewer.html")
 
+    print("[1b] 새 이름(4분할 SRT 멀티뷰)으로 설치된 뒤에도 찾기")
+    e = entries_from_text(sample_pref(EXT_ID, EXT_NAME_NEW, "C:\\ext\\4split-multiview"), profile="Default")
+    b = best_extension(e)
+    check("새 이름 일치", b and b["Name"] == EXT_NAME_NEW, b)
+    e = entries_from_text(sample_pref("abcdefghijklmnopabcdefghijklmnop", EXT_NAME_NEW), profile="Profile 2")
+    b = best_extension(e)
+    check("새 이름(고정 ID 없음)도 선택", b and b["Id"] == "abcdefghijklmnopabcdefghijklmnop", b)
+
     print("[2] 이름은 지역화 자리표시자, 경로에 단서")
     e = entries_from_text(sample_pref("abcdefghijklmnopabcdefghijklmnop", "__MSG_appName__",
                                       "C:\\Users\\me\\4split-multiview"))
@@ -183,6 +192,7 @@ def run():
     for snippet in [
         "if ($id -notmatch '^[a-p]{32}$') { continue }",
         "if ($e.Id -eq $KnownId) { $score += 100; $matched = $true }",
+        "elseif ($e.Name -eq $ExtNameNew) { $score += 60; $matched = $true }",
         "elseif ($e.Name -match '4분할|멀티뷰|4split|multiview') { $score += 40; $matched = $true }",
         "if ($e.Path -match '4split|multiview') { $score += 20; $matched = $true }",
         "if (-not $matched) { continue }",
