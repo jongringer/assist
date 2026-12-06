@@ -537,6 +537,9 @@ if ($found) {
     Say ('  브라우저: ' + $found.Browser + '   프로필: ' + $found.Profile + '   상태: ' + $stateText)
     if ($found.Name) { Say ('  확장 이름: ' + $found.Name) }
     Say ('  주소: ' + $defaultUrl) 'White'
+    if (($found.Browser -eq '엣지') -or (($found.Profile -ne 'Default') -and ($found.Profile -ne ''))) {
+        Say "  안내 — 이 확장이 다른 브라우저/프로필에 있습니다. 아이콘은 크롬(기본 프로필)로 열리므로, 그 화면이 안 뜨면 크롬을 그 프로필로 열어 둔 뒤 다시 눌러 보세요." 'Yellow'
+    }
 } else {
     Say ('크롬 저장 정보에서 ‘' + $ExtName + '’ 확장 ID를 찾지 못했습니다.') 'Yellow'
     Say '  크롬에서 4분할 화면을 한 번 연 뒤, 주소창의 chrome-extension://.../viewer.html 주소를 복사해 붙여넣어 주세요.'
