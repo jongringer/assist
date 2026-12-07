@@ -1333,7 +1333,8 @@
       var q = tickerQuote(s);
       var ss = tickerSession(s.kind);
       var href = invUrl(s.inv);
-      return '<a class="tk" href="' + esc(href) + '" target="_blank" rel="noopener"' +
+      return '<a class="tk" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer"' +
+        ' title="' + esc(s.label + ' — 인베스팅닷컴에서 보기') + '"' +
         ' aria-label="' + esc(s.label + ' ' + (q.pct == null ? '' : pctText(q.pct)) + ' · 인베스팅닷컴') + '">' +
         '<span class="tk-hd"><span class="tk-nm">' + esc(s.label) + '</span>' +
           '<em class="tk-st tk-' + ss.key + '"><i class="tk-dot"></i>' + ss.label + '</em></span>' +
