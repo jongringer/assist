@@ -2999,6 +2999,158 @@
       '</div>';
   }
 
+  /* ── 💌 브리핑 엽서(postcard) — 2026-12-08 사용자 요청 ─────────────────
+     첨부한 Fedu 항공우편 엽서 스타일로 '오늘의 브리핑' 시트 맨 위를 개편한다.
+       · 빨강·파랑 사선(항공우편) 테두리
+       · 우상단 우편 소인(PICKLE 아침 우편 · MORNING POST + MM.DD / YYYY) 과 물결 소인선
+       · 톱니 우표 안의 피클 + 'PICKLE POST 2026' 캡션
+       · 01·02·03 세 줄 요약 (data.json threeLines, 없는 날은 뉴스·시황·날씨에서 자동으로)
+     홈 화면과 엽서 아래의 카드(6단지·6타일·나머지 지표·뉴스·추적·날씨)는 그대로 둔다. */
+
+  /* 세 줄 요약 — data.json threeLines 우선, 없거나 모자라면 뉴스 → 시황 → 날씨로 채운다 */
+  function postcardLines() {
+    var out = [];
+    function push(text, tag, num) {
+      text = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
+      if (!text) return;
+      if (out.some(function (x) { return x.text === text; })) return;
+      if (out.length >= 3) return;
+      out.push({ text: text, tag: String(tag == null ? '' : tag).trim(), num: num || '' });
+    }
+    var src = (data && data.threeLines) || [];
+    if (Array.isArray(src)) {
+      src.forEach(function (x) {
+        if (!x) return;
+        push(x.text || x.t, x.tag, x.num);
+      });
+    }
+    /* 3줄이 없는 날 — 오늘 뉴스 헤드라인으로 (요약이 있으면 80자까지) */
+    var news = (data && data.news) || [];
+    for (var i = 0; i < news.length && out.length < 3; i++) {
+      var n = news[i] || {};
+      var sum = String(n.summary || '').replace(/\s+/g, ' ').trim();
+      if (sum.length > 58) sum = sum.slice(0, 56).replace(/[\s,.·]$/, '') + '…';
+      push(sum || n.title, n.tag);
+    }
+    /* 그래도 모자라면 시황 6타일 → 날씨 */
+    if (out.length < 3) {
+      var bm = briefMarket();
+      (bm.highlights || []).forEach(function (r) {
+        push(r.k + ' ' + r.v + (r.pct == null ? '' : ' (' + pctText(r.pct) + ')'), '시황');
+      });
+    }
+    if (out.length < 3) {
+      var w = (data && data.weather) || {};
+      push((w.place || '동네') + ' ' + (w.now || '') + ' · 최고 ' + (w.high || '') +
+        ' / 최저 ' + (w.low || '') + (w.sky ? ' · ' + w.sky : ''), '날씨');
+    }
+    out.slice(0, 3).forEach(function (x, i) {
+      if (!/^0[1-9]$/.test(x.num)) x.num = '0' + (i + 1);
+    });
+    return out.slice(0, 3);
+  }
+
+  /* 톱니(우표) 프레임 — 테두리를 따라 반원을 오려 낸 SVG 마스크 */
+  function pcStampFrameSvg() {
+    var w = 66, h = 86, pitch = 6.9, r = 2.3, holes = '', x, y;
+    for (x = pitch / 2; x < w; x += pitch) {
+      holes += '<circle cx="' + x.toFixed(1) + '" cy="0" r="' + r + '"/>' +
+               '<circle cx="' + x.toFixed(1) + '" cy="' + h + '" r="' + r + '"/>';
+    }
+    for (y = pitch / 2; y < h; y += pitch) {
+      holes += '<circle cx="0" cy="' + y.toFixed(1) + '" r="' + r + '"/>' +
+               '<circle cx="' + w + '" cy="' + y.toFixed(1) + '" r="' + r + '"/>';
+    }
+    return '<svg class="pc-stamp-fr" viewBox="-3 -3 ' + (w + 6) + ' ' + (h + 6) + '" aria-hidden="true">' +
+      '<defs><mask id="pcPerf" maskUnits="userSpaceOnUse" x="-3" y="-3" width="' + (w + 6) + '" height="' + (h + 6) + '">' +
+        '<rect x="-3" y="-3" width="' + (w + 6) + '" height="' + (h + 6) + '" fill="#fff"/>' + holes +
+      '</mask></defs>' +
+      '<rect x="0" y="0" width="' + w + '" height="' + h + '" fill="#FFFCF3" mask="url(#pcPerf)"/>' +
+      '<rect x="2.4" y="2.4" width="' + (w - 4.8) + '" height="' + (h - 4.8) + '" fill="none" ' +
+        'stroke="#DFD0B2" stroke-width="0.7"/>' +
+      '</svg>';
+  }
+
+  /* 우편 소인 — 동그란 소인 + 날짜(MM.DD / YYYY), 카드 우상단에 은은하게 */
+  function pcPostmark(at) {
+    var mm = pad(at.getMonth() + 1), dd = pad(at.getDate()), yy = String(at.getFullYear());
+    return '<svg class="pc-post" viewBox="0 0 100 100" aria-hidden="true" xmlns:xlink="http://www.w3.org/1999/xlink">' +
+      '<defs>' +
+        '<path id="pcArcTop" d="M12 50a38 38 0 0 1 76 0"/>' +
+        '<path id="pcArcBot" d="M20 50a30 30 0 0 0 60 0"/>' +
+      '</defs>' +
+      '<circle cx="50" cy="50" r="46" fill="none" stroke="#B33A2B" stroke-width="1.5"/>' +
+      '<circle cx="50" cy="50" r="19" fill="none" stroke="#B33A2B" stroke-width="0.7" ' +
+        'stroke-dasharray="1.6 2.4"/>' +
+      '<text class="pc-post-arc"><textPath href="#pcArcTop" xlink:href="#pcArcTop" startOffset="50%" text-anchor="middle">' +
+        'PICKLE 아침 우편</textPath></text>' +
+      '<text class="pc-post-arc"><textPath href="#pcArcBot" xlink:href="#pcArcBot" startOffset="50%" text-anchor="middle">' +
+        'MORNING POST</textPath></text>' +
+      '<text class="pc-post-date" x="50" y="53" text-anchor="middle">' + mm + '.' + dd + '</text>' +
+      '<text class="pc-post-year" x="50" y="64" text-anchor="middle">' + yy + '</text>' +
+      '</svg>';
+  }
+
+  /* 물결 소인선 한 줄 (y 위치·너비·진폭) */
+  function pcWavePath(y, w, amp) {
+    var d = 'M0 ' + y, seg = 12, i;
+    for (i = 0; i < w; i += seg) {
+      d += ' q' + (seg / 4) + ' ' + (-amp) + ' ' + (seg / 2) + ' 0' +
+           ' q' + (seg / 4) + ' ' + amp + ' ' + (seg / 2) + ' 0';
+    }
+    return d;
+  }
+
+  function postcardHtml() {
+    var d = new Date();
+    var at = (data && data.updatedAt) ? new Date(data.updatedAt) : d;
+    if (isNaN(at.getTime())) at = d;
+    var lines = postcardLines();
+    if (!lines.length) return '';
+    /* 도착 시각은 다른 카드의 '아침 6시 정리'와 같은 기준(updatedLabel의 HH:MM)을 쓴다 */
+    var lbl = String((data && data.updatedLabel) || '');
+    var hm = lbl.match(/(\d{1,2}):(\d{2})/);
+    var hh = hm ? pad(+hm[1]) : pad(at.getHours());
+    var mm2 = hm ? hm[2] : pad(at.getMinutes());
+    var arrived = (at.getMonth() + 1) + '월 ' + at.getDate() + '일(' + WD[at.getDay()] + ') ' +
+      hh + ':' + mm2 + ' 도착';
+    return '<article class="postcard" aria-label="오늘의 세 줄 요약 엽서">' +
+      '<div class="pc-body">' +
+        pcPostmark(at) +
+        '<div class="pc-head">' +
+          '<span class="pc-kicker">세 줄 요약</span>' +
+          '<h4 class="pc-title">세 줄이면 감이 와요</h4>' +
+          '<p class="pc-sub">바쁜 아침엔 이것만 읽어도 괜찮아요</p>' +
+        '</div>' +
+        '<svg class="pc-waves" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true">' +
+          '<path d="' + pcWavePath(4, 300, 3) + '"/>' +
+          '<path d="' + pcWavePath(10, 300, 3) + '"/>' +
+          '<path d="' + pcWavePath(16, 300, 3) + '"/>' +
+        '</svg>' +
+        '<ol class="pc-lines">' +
+          lines.map(function (x) {
+            return '<li class="pc-line">' +
+              '<span class="pc-num">' + esc(x.num) + '</span>' +
+              '<div class="pc-tx">' +
+                (x.tag ? '<span class="pc-tag">' + esc(x.tag) + '</span>' : '') +
+                '<p>' + esc(x.text) + '</p>' +
+              '</div></li>';
+          }).join('') +
+        '</ol>' +
+        '<div class="pc-foot">' +
+          '<div class="pc-foot-l">' +
+            '<b>' + esc(arrived) + '</b>' +
+            '<span>시황 · 뉴스 · 날씨에서 세 줄만 골랐어요</span>' +
+          '</div>' +
+          '<div class="pc-stamp">' + pcStampFrameSvg() +
+            '<span class="pc-stamp-art"><img src="img/pickle.png" alt="피클"></span>' +
+            '<span class="pc-stamp-cap">PICKLE POST ' + at.getFullYear() + '</span>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+    '</article>';
+  }
+
   function renderBrief() {
     var d = new Date();
     var todayShift = shiftOf(iso(d));
@@ -3033,6 +3185,7 @@
     }
 
     $('#briefBody').innerHTML =
+      postcardHtml() +
       '<div id="briefSession"></div>' +
       '<div class="brief-hero"><img src="img/pickle.png" alt="">' +
         '<div><b>' + esc(st.system.main) + ' · 오늘은 ' + esc(todayShift) + '입니다</b>' +
