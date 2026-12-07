@@ -35,13 +35,24 @@ $ExtNameNew = '4분할 SRT 멀티뷰'
 $KnownId = 'pghgbfkhaeojiaafdpgbeiofkpnmghok'
 
 function Say([string]$Text, [string]$Color = 'Gray') { Write-Host ('  ' + $Text) -ForegroundColor $Color }
-function Step([string]$No, [string]$Label, [string]$Value, [string]$Color = 'Green') {
-    Write-Host ('  ' + $No + ' ' + $Label.PadRight(9) + ' ') -NoNewline -ForegroundColor $Color
-    Write-Host $Value -ForegroundColor 'White'
-}
 
 $Root = Join-Path $env:LOCALAPPDATA 'SRT-4split'
 New-Item -ItemType Directory -Force -Path $Root | Out-Null
+$LogFile = Join-Path $Root 'srt-x4-setup-log.txt'
+
+function Log([string]$Text) {
+    # 나중에 문제가 생겼을 때 이 파일 하나만 보면 되도록 진행 상황을 남긴다
+    try {
+        $line = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss') + '  ' + $Text + "`r`n"
+        [System.IO.File]::AppendAllText($LogFile, $line, (New-Object System.Text.UTF8Encoding($false)))
+    } catch { }
+}
+
+function Step([string]$No, [string]$Label, [string]$Value, [string]$Color = 'Green') {
+    Write-Host ('  ' + $No + ' ' + $Label.PadRight(9) + ' ') -NoNewline -ForegroundColor $Color
+    Write-Host $Value -ForegroundColor 'White'
+    Log ($No + ' ' + $Label + '  ' + $Value)
+}
 
 Write-Host ''
 Write-Host '  SRT×4 설치 — 4분할 화면 아이콘 (2번 모니터)' -ForegroundColor Cyan
@@ -2086,6 +2097,7 @@ function Normalize-Target([string]$Value) {
 # ── ③ 확장 폴더 찾기 + ④ 이름 변경 ──────────────────────────────────────────
 $entries = @(Get-ExtensionEntries)
 $found = Get-BestExtension $entries
+Log ('chrome/edge extension entries: ' + $entries.Count + '  best=' + $(if ($found) { $found.Id + ' / ' + $found.Name } else { '(none)' }))
 
 $targetDir = ''
 $changedFiles = 0
@@ -2171,6 +2183,7 @@ if (($changedFiles -eq 0) -and ($blockedPacked -gt 0)) {
 if ($targetDir) {
     try { [System.IO.File]::WriteAllText($ExtPathFile, $targetDir.TrimEnd('\') + "`r`n", (New-Object System.Text.UTF8Encoding($false))) } catch { }
 }
+Log ('targetDir=' + $targetDir + '  changedFiles=' + $changedFiles + '  blockedPacked=' + $blockedPacked)
 
 # ── ⑤ 주소 ──────────────────────────────────────────────────────────────────
 $SavedUrl = ''
@@ -2298,6 +2311,7 @@ try {
 } catch { }
 
 Write-Host ''
+Log ('done. url=' + $targetUrl)
 Write-Host '  설치 끝.' -ForegroundColor Cyan -NoNewline
 Write-Host '  바탕화면 ‘SRT×4’ 아이콘을 두 번 누르면 4분할 화면이 2번 모니터에 뜹니다.' -ForegroundColor White
 if ($changedFiles -gt 0) {
