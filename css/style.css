@@ -150,22 +150,41 @@ a.st{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .ic-sand{background:#F6E7C6;color:#96702A}
 
 /* ── market ticker strip ──────────────── */
+/* 2026-12-08: 코스피·S&P 500·나스닥·비트코인 4종을 2×2로 상시 노출 (390px 폰 기준)
+   — 노안이라 이름 13px·등락률 21px·값 12.5px·배지 10.5px로 키우고,
+     칸 하나가 통째로 인베스팅닷컴 직통 링크(<a>)다. */
 .ticker{
-  margin-top:10px;display:grid;grid-template-columns:repeat(3,1fr);
+  margin-top:10px;display:grid;grid-template-columns:repeat(2,1fr);
   background:#FFFDF9;border:1px solid #F3ECDD;border-radius:16px;
   box-shadow:0 4px 14px rgba(183,167,135,.10);
-  overflow:hidden;cursor:pointer;
+  overflow:hidden;
 }
-.ticker .tk{padding:7px 4px 7px;text-align:center;position:relative}
-.ticker .tk+.tk::before{content:'';position:absolute;left:0;top:11px;bottom:11px;width:1px;background:#F1EADC}
-.ticker .tk span{display:block;font-size:10.5px;color:var(--muted);letter-spacing:-0.2px;line-height:1.2}
-.ticker .tk b{display:block;font-size:14px;font-weight:800;margin-top:1px;letter-spacing:-0.4px;line-height:1.25}
+.ticker .tk-bar{
+  grid-column:1 / -1;display:flex;align-items:center;justify-content:space-between;
+  padding:8px 12px 6px;
+}
+.ticker .tk-cap{font-size:11px;font-weight:800;color:#A79E8B;letter-spacing:.2px}
+.ticker .tk-more{
+  border:0;background:transparent;padding:2px 0;cursor:pointer;
+  font-size:11.5px;font-weight:800;color:#8A7A56;letter-spacing:-0.2px;
+}
+.ticker .tk{
+  display:block;padding:8px 10px 10px;text-align:center;position:relative;
+  text-decoration:none;color:inherit;cursor:pointer;border-top:1px solid #F1EADC;
+}
+.ticker .tk:nth-child(odd){border-left:1px solid #F1EADC}
+.ticker .tk:active{background:#FBF7EE}
+.ticker .tk-hd{display:flex;align-items:center;justify-content:center;gap:5px;min-height:19px}
+.ticker .tk-nm{font-size:13px;font-weight:800;color:#5F594B;letter-spacing:-0.3px;white-space:nowrap}
+.ticker .tk b{display:block;font-size:21px;font-weight:900;margin-top:2px;letter-spacing:-0.7px;line-height:1.2}
+.ticker .tk-v{display:block;font-size:12.5px;font-weight:700;color:#8E8778;margin-top:1px;
+  text-decoration:none;letter-spacing:-0.2px;line-height:1.25;white-space:nowrap}
 /* 2026-12-03 사용자 지시: 지수 아래 장전·장중(점멸)·장마감·실시간 */
 .ticker .tk-st{
-  display:inline-flex;align-items:center;gap:3px;margin-top:3px;
-  font-style:normal;font-size:10px;font-weight:800;line-height:1;letter-spacing:-0.1px;
-  padding:2px 6px 2px 5px;border-radius:8px;background:#F2EEE5;color:#6E6656;
-  vertical-align:top;white-space:nowrap;
+  display:inline-flex;align-items:center;gap:3px;
+  font-style:normal;font-size:10.5px;font-weight:800;line-height:1;letter-spacing:-0.2px;
+  padding:3px 6px 3px 5px;border-radius:8px;background:#F2EEE5;color:#6E6656;
+  vertical-align:top;white-space:nowrap;flex:none;
 }
 .ticker .tk-dot{display:block;flex:none;width:5px;height:5px;border-radius:50%;background:currentColor}
 .ticker .tk-st.tk-open{background:#DFF2D0;color:#2C7529}

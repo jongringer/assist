@@ -1233,9 +1233,11 @@
     wxSync();                            // 날씨 뱃지 동네(근무 중 여의도/그 외 목동, GPS) 먼저 반영
     var todayShift = shiftOf(iso(new Date()));
     var groups = (data.market && data.market.groups) || [];
+    /* 2026-12-08: data.json 그룹 제목에 날짜가 붙어('국내 증시 12/7(월) 장 마감…') 정확 일치가
+       빗나가 종합 뱃지가 '시황'으로만 뜨던 것을 앞부분 일치로 고침 */
     function rowOf(title, name) {
-      var g = groups.filter(function (x) { return x.title === title; })[0];
-      return g ? (g.rows || []).filter(function (r) { return r.name === name; })[0] : null;
+      var g = groups.filter(function (x) { return String(x.title || '').indexOf(title) === 0; })[0];
+      return g ? (g.rows || []).filter(function (r) { return String(r.name || '').indexOf(name) === 0; })[0] : null;
     }
     var kospi = rowOf('국내 증시', '코스피');
     var nasdaq = rowOf('미국 증시', '나스닥 종합');
@@ -1270,37 +1272,78 @@
     nwMount($('#newsBar .nb-body'));      // 속보·주요뉴스 미터기는 같은 노드를 옮겨 애니메이션이 끊기지 않게
   }
 
-  function renderTicker() {
-    /* 2026-11-30 사용자 지시: 코스피 → 나스닥 → 비트코인 순서 */
-    var SPEC = [
-      { label: '코스피', key: '코스피' },
-      { label: '나스닥', key: '나스닥' },
-      { label: '비트코인', key: 'BTC' }
-    ];
-    var pick = [
-      { k: '코스피', p: 4.34, v: '4,915.68' },
-      { k: '나스닥', p: 2.31, v: '24,129.50' },
-      { k: '비트코인', p: 1.42, v: '$60,165' }
-    ];
-    if (data.market && data.market.homeRows) {
-      pick = [];
-      SPEC.forEach(function (s) {
-        var found = null;
-        if (s.key === '코스피') {
-          var g = (data.market.groups || []).filter(function (x) { return x.title === '국내 증시'; })[0];
-          if (g) found = g.rows.filter(function (r) { return r.name === '코스피'; })[0];
-        } else {
-          found = data.market.homeRows.filter(function (r) { return r.k === s.key; })[0];
+  /* ── 홈 지수 티커: 코스피 · S&P 500 · 나스닥 · 비트코인 4종 상시 노출 ──────
+     2026-12-08 사용자 지시: "나스닥 비트코인만 보이네. 코스피 S&P500 넣어줘"
+     → 낮/밤에 따라 칸을 갈아 끼우거나 숨기지 않고 네 지수를 2×2로 늘 함께 보여 준다.
+        (이전에는 '국내 증시'·'나스닥' 같은 그룹 제목을 정확히 찾다가, data.json 쪽 제목에
+         날짜가 붙으면서 코스피가 조용히 빠져 2칸만 그려졌다. 이제 이름은 느슨하게 찾는다.)
+     각 칸: 이름 · 등락률(▲/▼) · 지수 값 · 장 상태 배지 — 배지는 tickerState 그대로
+        (코스피 KST 09:00~15:30, S&P 500·나스닥 ET 09:30~16:00, 비트코인 상시 실시간).
+     칸을 누르면 kr.investing.com 두 직통 페이지가 새 탭으로 열린다(invUrl). */
+  var TICKER_SPEC = [
+    { label: '코스피',   kind: 'kr',  live: 'KOSPI', t: 'idx',  inv: '코스피',   names: ['코스피', 'KOSPI'] },
+    { label: 'S&P 500', kind: 'us',  live: '^GSPC', t: 'idx',  inv: 'S&P 500', names: ['S&P 500', 'S&P500', 'US 500'] },
+    { label: '나스닥',   kind: 'us',  live: '^IXIC', t: 'idx',  inv: '나스닥',   names: ['나스닥 종합', '나스닥', 'NASDAQ'] },
+    { label: '비트코인', kind: 'btc', live: 'BTC',   t: 'usd0', inv: '비트코인', names: ['비트코인 (BTC)', '비트코인', 'BTC'] }
+  ];
+
+  /* 지수 이름으로 data.market 안의 행을 찾는다 (homeRows · brief · groups 어디에 있든).
+     처음엔 공백·대소문자를 지운 정확 일치, 없으면 앞부분 일치 → '나스닥'이 '나스닥 100'을
+     잘못 집지 않으면서, 제목에 날짜가 붙은 그룹('국내 증시 12/7(월) 장 마감…')도 걸린다. */
+  function marketRowByNames(names) {
+    var m = (data && data.market) || {};
+    var pools = [];
+    if (m.brief) { pools.push(m.brief.highlights || []); pools.push(m.brief.rest || []); }
+    pools.push(m.homeRows || []);
+    (m.groups || []).forEach(function (g) { pools.push(g.rows || []); });
+    function norm(s) { return String(s == null ? '' : s).replace(/\s+/g, '').toUpperCase(); }
+    var wants = (names || []).map(norm);
+    var mode, w, p, rows, r, nm;
+    for (mode = 0; mode < 2; mode++) {
+      for (w = 0; w < wants.length; w++) {
+        for (p = 0; p < pools.length; p++) {
+          rows = pools[p];
+          for (r = 0; r < rows.length; r++) {
+            nm = norm(rows[r] && (rows[r].k || rows[r].name));
+            if (!nm) continue;
+            if (mode === 0 ? nm === wants[w] : nm.indexOf(wants[w]) === 0) return rows[r];
+          }
         }
-        if (found) pick.push({ k: s.label, p: found.pct, v: found.v || found.value });
-      });
+      }
     }
-    $('#ticker').innerHTML = pick.map(function (t) {
-      var kind = t.k === '코스피' ? 'kr' : (t.k === '나스닥' ? 'us' : 'btc');
-      var ss = tickerSession(kind);
-      return '<div class="tk"><span>' + esc(t.k) + '</span><b class="' + pctClass(t.p) + '">' + pctText(t.p) + '</b>' +
-        '<em class="tk-st tk-' + ss.key + '"><i class="tk-dot"></i>' + ss.label + '</em></div>';
+    return null;
+  }
+
+  /* 한 칸의 등락률·값 — data.json(이미 applyLive가 실시간으로 덮어쓴 상태) 우선,
+     행이 아예 없으면 LIVE(야후·네이버·코인게코)에서 직접 채운다. */
+  function tickerQuote(s) {
+    var row = marketRowByNames(s.names);
+    var pct = row && row.pct != null && isFinite(row.pct) ? Number(row.pct) : null;
+    var val = row ? (row.value != null ? row.value : row.v) : null;
+    var q = s.live && LIVE ? LIVE[s.live] : null;
+    if (q && q.px != null) {
+      if (pct == null && q.chg != null && isFinite(q.chg)) pct = Math.round(q.chg * 100) / 100;
+      if (val == null || val === '') val = fmtLive(q.px, s.t);
+    }
+    return { pct: pct, val: val == null ? '' : String(val) };
+  }
+
+  function renderTicker() {
+    var cells = TICKER_SPEC.map(function (s) {
+      var q = tickerQuote(s);
+      var ss = tickerSession(s.kind);
+      var href = invUrl(s.inv);
+      return '<a class="tk" href="' + esc(href) + '" target="_blank" rel="noopener"' +
+        ' aria-label="' + esc(s.label + ' ' + (q.pct == null ? '' : pctText(q.pct)) + ' · 인베스팅닷컴') + '">' +
+        '<span class="tk-hd"><span class="tk-nm">' + esc(s.label) + '</span>' +
+          '<em class="tk-st tk-' + ss.key + '"><i class="tk-dot"></i>' + ss.label + '</em></span>' +
+        '<b class="' + pctClass(q.pct) + '">' + pctText(q.pct) + '</b>' +
+        '<u class="tk-v">' + (q.val ? esc(q.val) : '—') + '</u>' +
+      '</a>';
     }).join('');
+    $('#ticker').innerHTML =
+      '<div class="tk-bar"><span class="tk-cap">주요 지수</span>' +
+        '<button class="tk-more" type="button" data-go="market">시황 전체 ›</button></div>' + cells;
   }
 
   /* ── 지수 아래 장 상태 표기 (2026-12-03 사용자 지시) ─────────────
@@ -4943,6 +4986,8 @@
       return;
     }
 
+    // 티커 칸(지수)은 인베스팅닷컴 직통 링크 — 새 탭으로만 열고 여기서는 손대지 않는다
+    if (t.closest('#ticker a')) return;
     // 티커 → 시황
     if (t.closest('#ticker')) { go('market'); return; }
 
