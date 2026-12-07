@@ -177,7 +177,7 @@ a.st{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .ticker .tk-hd{display:flex;align-items:center;justify-content:center;gap:5px;min-height:19px}
 .ticker .tk-nm{font-size:13px;font-weight:800;color:#5F594B;letter-spacing:-0.3px;white-space:nowrap}
 .ticker .tk b{display:block;font-size:21px;font-weight:900;margin-top:2px;letter-spacing:-0.7px;line-height:1.2}
-.ticker .tk-v{display:block;font-size:12.5px;font-weight:700;color:#8E8778;margin-top:1px;
+.ticker .tk-v{display:block;font-size:13.5px;font-weight:700;color:#847C6C;margin-top:1px;
   text-decoration:none;letter-spacing:-0.2px;line-height:1.25;white-space:nowrap}
 /* 2026-12-03 사용자 지시: 지수 아래 장전·장중(점멸)·장마감·실시간 */
 .ticker .tk-st{
