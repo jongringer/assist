@@ -484,9 +484,9 @@ a.st{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
    · 파트마다: 둥근 글래스 아이콘 뱃지 + 패널 위 3px 컬러 띠 + 위에서 아래로 사라지는 틴트 배경
    · 맨 위: 한눈 요약 타일 3개(참조 이미지의 지표 카드), 맨 아래: 딥네이비 요약 바(참조 이미지의 CTA 바)
    · 노안 배려: 잉크색 글자는 그대로, 요약 글씨는 12px로 살짝 키우고 대비는 낮추지 않는다 */
-.insights .sec-blue{--c-1:#E9EFF8;--c-ln:#DFE8F5;--c-tx:#3B638F;--c-dt:#8FB0D6}
-.insights .sec-sage{--c-1:#EEF3E3;--c-ln:#E3EAD4;--c-tx:#50703A;--c-dt:#A6C084}
-.insights .sec-plum{--c-1:#F3EDF9;--c-ln:#E9DFF4;--c-tx:#69548F;--c-dt:#B7A4D3}
+.insights .sec-blue{--c-1:#E9EFF8;--c-top:#F1F5FB;--c-ln:#DFE8F5;--c-tx:#3B638F;--c-dt:#8FB0D6}
+.insights .sec-sage{--c-1:#EEF3E3;--c-top:#F4F7ED;--c-ln:#E3EAD4;--c-tx:#50703A;--c-dt:#A6C084}
+.insights .sec-plum{--c-1:#F3EDF9;--c-top:#F7F3FB;--c-ln:#E9DFF4;--c-tx:#69548F;--c-dt:#B7A4D3}
 
 /* 파트 제목 — 컬러 뱃지 + 딥네이비 제목 */
 .insights .sec{margin-top:16px}
@@ -506,7 +506,7 @@ a.st{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .insights .sec .panel{
   position:relative;overflow:hidden;
   border-color:var(--c-ln);
-  background:linear-gradient(180deg,var(--c-1) 0px,#FFFDF9 84px);
+  background:linear-gradient(180deg,var(--c-top) 0px,#FFFDF9 68px);
   box-shadow:0 8px 20px rgba(150,138,116,.10);
 }
 .insights .sec .panel::before{
@@ -520,8 +520,9 @@ a.st{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
   border-radius:8px;padding:2px 8px;
 }
 .insights .news p,.insights .trk p{font-size:12px;line-height:1.6}
-.insights .sec-sage .trk .dot{background:var(--c-dt)}
-.insights .sec-plum .trk .dot{background:var(--c-dt)}
+.insights .sec-sage .trk .dot:not(.hot){background:var(--c-dt)}
+.insights .sec-plum .trk .dot:not(.hot){background:var(--c-dt)}
+.insights .sec .trk .dot.hot{background:#D2453C}
 .insights .sec .trk .when{background:rgba(255,255,255,.8);border:1px solid #F1E3C6}
 
 /* 한눈 요약 타일 — 참조 이미지 하단 지표 카드의 결(옅은 바탕 + 큰 컬러 숫자) */
@@ -537,7 +538,7 @@ a.st{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
   font-size:21px;font-weight:900;line-height:1;letter-spacing:-0.8px;color:var(--c-tx);
   font-variant-numeric:tabular-nums;
 }
-.in-t i{font-style:normal;font-size:11px;font-weight:800;color:#A79F8D;margin-left:1px}
+.in-t i{font-style:normal;font-size:11px;font-weight:800;color:#8E8674;margin-left:1px}
 .in-t.t-blue{--c-1:#E9EFF8;--c-tx:#3B638F;border-color:#E2EAF6}
 .in-t.t-sage{--c-1:#EEF3E3;--c-tx:#50703A;border-color:#E6ECDA}
 .in-t.t-plum{--c-1:#F3EDF9;--c-tx:#69548F;border-color:#EBE2F5}
