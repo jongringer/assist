@@ -506,7 +506,8 @@ a.st{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .insights .sec .panel{
   position:relative;overflow:hidden;
   border-color:var(--c-ln);
-  background:linear-gradient(180deg,var(--c-top) 0px,#FFFDF9 68px);
+  /* 틴트는 첫 항목 위쪽에서 사라지게 — 줄 경계와 맞아떨어져 '선택된 줄'처럼 보이지 않도록 44px에 끝낸다 */
+  background:linear-gradient(180deg,var(--c-top) 0px,#FFFDF9 44px);
   box-shadow:0 8px 20px rgba(150,138,116,.10);
 }
 .insights .sec .panel::before{
