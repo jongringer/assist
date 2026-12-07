@@ -709,7 +709,7 @@ if ($renamedFiles -gt 0) {
     Say ('  바꾼 파일 ' + $renamedFiles + '개 — 폴더: ' + $renamedDir) 'DarkGray'
     try { [System.IO.File]::WriteAllText($ExtPathFile, $renamedDir + "`r`n", (New-Object System.Text.UTF8Encoding($false))) } catch { }
 } elseif ($renameDirs.Count -gt 0) {
-    Say '이 확장 폴더의 이름은 이미 4분할 SRT 멀티뷰 입니다 (바꿀 파일 없음).' 'DarkGray'
+    Say '이 확장 폴더에는 바꿀 예전 이름이 없습니다 — 이미 4분할 SRT 멀티뷰이거나, 파일 쓰기 권한이 없을 수 있습니다.' 'DarkGray'
 } else {
     Say '설치된 확장 폴더를 찾지 못해 이름 변경은 건너뜁니다(아이콘 실행 때 한 번 더 확인합니다).' 'DarkGray'
 }
