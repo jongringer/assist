@@ -1,6 +1,16 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""SRT×4 바탕화면 아이콘 설치 .bat 생성기 (rev 4 — 확장 이름 4분할 SRT 멀티뷰 자동 반영판).
+"""SRT×4 바탕화면 아이콘 설치 .bat 생성기 (rev 5 — ConvertFrom-Json 제거판).
+
+rev 5 에서 바뀐 것
+  · 크롬 Preferences / Secure Preferences 를 ConvertFrom-Json 으로 읽지 않는다.
+    (PowerShell 5.1 은 대소문자만 다른 중복 키가 있는 실제 파일에서 예외를 던진다)
+    → "확장ID": { ... } 블록을 중괄호 짝으로 잘라 내고 안의 "path"·"name" 만 정규식으로 뽑는다.
+  · 그래도 못 찾으면 사용자 폴더(다운로드·바탕화면·문서·OneDrive, 3단계)에서
+    manifest.json 을 직접 찾아 '4분할 보안 멀티뷰'/'4분할 SRT 멀티뷰'/'4split' 폴더를 잡는다.
+  · 그래도 없으면 압축을 풀어 둔 폴더 경로를 한 번만 물어본다.
+  · 콘솔 출력은 ①~⑥ 진행 상태 몇 줄로 줄인다(노란 안내문 여러 줄 없음).
+  · 확장 ID 는 manifest.json 의 "key" 로도 계산한다(SHA256 → a~p 32자리) — 저장 정보를 못 읽어도 주소가 맞는다.
 
 구성(설치 .bat 한 파일, UTF-8(BOM 없음) + CRLF):
   · 앞부분: 순수 ASCII 배치 헤더 — PowerShell 을 불러 자기 파일의 PS 블록만 잘라 실행
@@ -11,11 +21,7 @@
           SRT-4split.cmd      (런처 호출용 배치, base64 내장)
           srt-x4-url.txt      (4분할 화면 주소 = chrome-extension://<ID>/viewer.html)
         를 풀고, 바탕화면(OneDrive 포함)에 'SRT×4.lnk' 바로가기를 만든다.
-      - 설치 때 크롬(User Data\\*\\Secure Preferences·Preferences)을 훑어
-        '4분할 SRT 멀티뷰'(예전 이름 '4분할 보안 멀티뷰') 확장의 32자리 ID 를 자동 탐색해
-        기본 주소로 제시한다. (Enter = 그대로 사용 / 다른 주소 붙여넣기 허용)
-      - 찾은 확장 폴더의 manifest.json·viewer.html·_locales·popup.html 등에서
-        '4분할 보안 멀티뷰' → '4분할 SRT 멀티뷰' 로 안전하게(UTF-8 BOM 없음) 치환한다.
+      - 설치 때 확장 폴더를 찾아 '4분할 보안 멀티뷰' → '4분할 SRT 멀티뷰' 로 안전하게(UTF-8 BOM 없음) 치환한다.
         실행 런처에도 같은 치환을 가볍게 1회 넣어, 아이콘만 다시 눌러도 이름이 맞춰진다.
 """
 import base64
@@ -41,6 +47,15 @@ def b64(path, width=76):
 
 
 # ──────────────────────────────────────────────────────────────────────────────
+# 두 스크립트(설치·런처)가 함께 쓰는 이름
+# ──────────────────────────────────────────────────────────────────────────────
+CONST_PS = r"""
+$ExtNameOld = '4분할 보안 멀티뷰'
+$ExtNameNew = '4분할 SRT 멀티뷰'
+"""
+
+
+# ──────────────────────────────────────────────────────────────────────────────
 # 확장 이름 치환 (설치 PowerShell·실행 런처가 함께 쓰는 블록)
 #   - 대상: 확장 폴더의 manifest.json · viewer.html · popup.html · viewer.js ·
 #           background.js · viewer.css · placement.js · README.md · _locales/*/messages.json
@@ -48,8 +63,7 @@ def b64(path, width=76):
 #   - 웹스토어 설치본(...\Extensions\<id>\<version>)은 서명 검증 때문에 건드리지 않는다
 # ──────────────────────────────────────────────────────────────────────────────
 RENAME_PS = r"""
-$ExtNameOld = '4분할 보안 멀티뷰'
-$ExtNameNew = '4분할 SRT 멀티뷰'
+$script:RenameErrors = New-Object 'System.Collections.Generic.List[string]'
 
 function Test-PackedExtensionFolder([string]$Folder) {
     if (-not $Folder) { return $true }
@@ -85,13 +99,223 @@ function Rename-ExtensionFolder([string]$Folder) {
         try {
             $tmp = $p + '.srt4new'
             [System.IO.File]::WriteAllText($tmp, $text.Replace($ExtNameOld, $ExtNameNew), $enc)
+            try {
+                $item = Get-Item -LiteralPath $p -Force -ErrorAction Stop
+                if ($item.IsReadOnly) { $item.IsReadOnly = $false }
+            } catch { }
             Move-Item -LiteralPath $tmp -Destination $p -Force
             $changed++
         } catch {
             try { if (Test-Path -LiteralPath ($p + '.srt4new')) { Remove-Item -LiteralPath ($p + '.srt4new') -Force } } catch { }
+            try { [void]$script:RenameErrors.Add($p + ' — ' + $_.Exception.Message) } catch { }
         }
     }
     return $changed
+}
+"""
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# 크롬/엣지 저장 정보 읽기 — ConvertFrom-Json 을 쓰지 않는 파서
+#   실물 Preferences 는 수 MB 이고 대소문자만 다른 중복 키가 섞여 있어
+#   PowerShell 5.1 의 ConvertFrom-Json 이 예외를 던진다.
+#   → "확장ID": { ... } 블록만 중괄호 짝으로 잘라 내고(문자열 안의 중괄호는 무시)
+#     그 안의 "path"·"name"·"state" 만 정규식으로 뽑는다.
+# ──────────────────────────────────────────────────────────────────────────────
+PREFS_PS = r"""
+function Get-JsonBlockText([string]$Text, [int]$OpenIndex) {
+    if (-not $Text) { return '' }
+    if (($OpenIndex -lt 0) -or ($OpenIndex -ge $Text.Length)) { return '' }
+    $depth = 0
+    $inString = $false
+    $escaped = $false
+    for ($i = $OpenIndex; $i -lt $Text.Length; $i++) {
+        $c = $Text[$i]
+        if ($inString) {
+            if ($escaped) { $escaped = $false }
+            elseif ($c -eq [char]'\') { $escaped = $true }
+            elseif ($c -eq [char]'"') { $inString = $false }
+            continue
+        }
+        if ($c -eq [char]'"') { $inString = $true }
+        elseif ($c -eq [char]'{') { $depth = $depth + 1 }
+        elseif ($c -eq [char]'}') {
+            $depth = $depth - 1
+            if ($depth -le 0) { return $Text.Substring($OpenIndex, $i - $OpenIndex + 1) }
+        }
+    }
+    return ''
+}
+
+function Expand-JsonString([string]$Value) {
+    # "C:\\Users\\me\\4split" → C:\Users\me\4split
+    if ([string]::IsNullOrEmpty($Value)) { return '' }
+    if ($Value.IndexOf('\') -lt 0) { return $Value }
+    $sb = New-Object System.Text.StringBuilder
+    $i = 0
+    $n = $Value.Length
+    while ($i -lt $n) {
+        $c = $Value[$i]
+        if (($c -ne [char]'\') -or (($i + 1) -ge $n)) { [void]$sb.Append($c); $i = $i + 1; continue }
+        $x = $Value[$i + 1]
+        if ($x -eq [char]'\') { [void]$sb.Append('\'); $i = $i + 2 }
+        elseif ($x -eq [char]'"') { [void]$sb.Append('"'); $i = $i + 2 }
+        elseif ($x -eq [char]'/') { [void]$sb.Append('/'); $i = $i + 2 }
+        elseif ($x -eq [char]'n') { [void]$sb.Append("`n"); $i = $i + 2 }
+        elseif ($x -eq [char]'r') { [void]$sb.Append("`r"); $i = $i + 2 }
+        elseif ($x -eq [char]'t') { [void]$sb.Append("`t"); $i = $i + 2 }
+        elseif ($x -eq [char]'u') {
+            $code = 0
+            if (($i + 5) -lt $n) {
+                $hex = $Value.Substring($i + 2, 4)
+                $ok = [int]::TryParse($hex, [System.Globalization.NumberStyles]::HexNumber, [System.Globalization.CultureInfo]::InvariantCulture, [ref]$code)
+                if ($ok) { [void]$sb.Append([char]$code) }
+            }
+            $i = $i + 6
+        }
+        else { [void]$sb.Append($x); $i = $i + 2 }
+    }
+    return $sb.ToString()
+}
+
+function Get-JsonField([string]$Block, [string]$Key) {
+    if (-not $Block) { return '' }
+    $m = [regex]::Match($Block, '"' + [regex]::Escape($Key) + '"\s*:\s*"((?:[^"\\]|\\.)*)"')
+    if (-not $m.Success) { return '' }
+    return (Expand-JsonString $m.Groups[1].Value)
+}
+
+function Get-ExtensionEntriesFromText([string]$Text) {
+    # "확장ID": { ... } 마다 항목 1개 (값으로만 나오는 ID 는 제외)
+    $list = New-Object 'System.Collections.Generic.List[object]'
+    if (-not $Text) { return $list }
+    $rx = [regex]'"(?<id>[a-p]{32})"\s*:\s*\{'
+    foreach ($m in $rx.Matches($Text)) {
+        $id = $m.Groups['id'].Value
+        $open = $m.Index + $m.Length - 1
+        $block = Get-JsonBlockText $Text $open
+        if (-not $block) { continue }
+        $name = ''
+        $names = @()
+        $mm = [regex]::Match($block, '"manifest"\s*:\s*\{')
+        if ($mm.Success) {
+            $manifestBlock = Get-JsonBlockText $block ($mm.Index + $mm.Length - 1)
+            if ($manifestBlock) { $names = @([regex]::Matches($manifestBlock, '"name"\s*:\s*"((?:[^"\\]|\\.)*)"')) }
+        }
+        if ($names.Count -eq 0) { $names = @([regex]::Matches($block, '"name"\s*:\s*"((?:[^"\\]|\\.)*)"')) }
+        $firstName = ''
+        foreach ($nm in $names) {
+            $v = Expand-JsonString $nm.Groups[1].Value
+            if (-not $firstName) { $firstName = $v }
+            if ($v -match '4분할|멀티뷰|4split|multiview') { $name = $v; break }
+        }
+        if (-not $name) { $name = $firstName }
+        $path = Get-JsonField $block 'path'
+        $state = -1
+        $sm = [regex]::Match($block, '"state"\s*:\s*(-?\d+)')
+        if ($sm.Success) { try { $state = [int]$sm.Groups[1].Value } catch { $state = -1 } }
+        $list.Add([pscustomobject]@{ Id = $id; Name = $name; Path = $path; State = $state })
+    }
+    return $list
+}
+
+function Get-ExtIdFromManifest([string]$ManifestPath) {
+    # manifest.json 의 "key" → SHA256 앞 16바이트 → a~p 32자리 (크롬 확장 ID 규칙)
+    if (-not $ManifestPath) { return '' }
+    $text = ''
+    try { $text = [System.IO.File]::ReadAllText($ManifestPath, [System.Text.Encoding]::UTF8) } catch { return '' }
+    $m = [regex]::Match($text, '"key"\s*:\s*"((?:[^"\\]|\\.)*)"')
+    if (-not $m.Success) { return '' }
+    $key = Expand-JsonString $m.Groups[1].Value
+    if (-not $key) { return '' }
+    try {
+        $bytes = [Convert]::FromBase64String($key)
+        $sha = [System.Security.Cryptography.SHA256]::Create()
+        $hash = $sha.ComputeHash($bytes)
+        $sha.Dispose()
+        $sb = New-Object System.Text.StringBuilder
+        for ($i = 0; $i -lt 16; $i++) {
+            $v = [int]$hash[$i]
+            $hi = [int][math]::Floor($v / 16)
+            $lo = $v % 16
+            [void]$sb.Append([char]([int][char]'a' + $hi))
+            [void]$sb.Append([char]([int][char]'a' + $lo))
+        }
+        return $sb.ToString()
+    } catch { return '' }
+}
+"""
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# 사용자 폴더에서 확장 폴더 직접 찾기 (Preferences 를 못 읽을 때의 확실한 폴백)
+# ──────────────────────────────────────────────────────────────────────────────
+SCAN_PS = r"""
+function Get-ManifestHit([string]$ManifestPath) {
+    # '' 없음 / 'old' 예전 이름 / 'new' 새 이름 / 'other' 4분할·멀티뷰 단서만
+    if (-not $ManifestPath) { return '' }
+    $text = ''
+    try { $text = [System.IO.File]::ReadAllText($ManifestPath, [System.Text.Encoding]::UTF8) } catch { return '' }
+    if ($text.IndexOf('manifest_version') -lt 0) { return '' }
+    if ($text.IndexOf($ExtNameOld) -ge 0) { return 'old' }
+    if ($text.IndexOf($ExtNameNew) -ge 0) { return 'new' }
+    if (($text.IndexOf('4split') -ge 0) -or ($text.IndexOf('멀티뷰') -ge 0) -or ($text.IndexOf('multiview') -ge 0)) { return 'other' }
+    return ''
+}
+
+function Find-ManifestFolder([string]$Dir, [int]$Depth) {
+    if (-not $Dir) { return '' }
+    if ($Depth -lt 0) { return '' }
+    $leaf = ''
+    try { $leaf = [System.IO.Path]::GetFileName($Dir.TrimEnd('\')) } catch { $leaf = '' }
+    if (($leaf -eq 'node_modules') -or ($leaf -eq '.git') -or ($leaf -eq '.svn')) { return '' }
+    $man = Join-Path $Dir 'manifest.json'
+    try {
+        if (Test-Path -LiteralPath $man) {
+            if ((Get-ManifestHit $man) -ne '') { return $Dir }
+        }
+    } catch { }
+    if ($Depth -eq 0) { return '' }
+    $subs = @()
+    try { $subs = @(Get-ChildItem -LiteralPath $Dir -Directory -Force -ErrorAction SilentlyContinue) } catch { $subs = @() }
+    foreach ($s in $subs) {
+        $hit = Find-ManifestFolder $s.FullName ($Depth - 1)
+        if ($hit) { return $hit }
+    }
+    return ''
+}
+
+function Get-ScanRoots {
+    $roots = New-Object 'System.Collections.Generic.List[string]'
+    $dirs = @()
+    if ($env:USERPROFILE) {
+        $dirs += (Join-Path $env:USERPROFILE 'Downloads')
+        $dirs += (Join-Path $env:USERPROFILE 'Desktop')
+        $dirs += (Join-Path $env:USERPROFILE 'Documents')
+    }
+    foreach ($v in @($env:OneDrive, $env:OneDriveConsumer, $env:OneDriveCommercial)) {
+        if (-not $v) { continue }
+        $dirs += $v
+        $dirs += (Join-Path $v 'Desktop')
+        $dirs += (Join-Path $v 'Downloads')
+        $dirs += (Join-Path $v 'Documents')
+    }
+    foreach ($d in $dirs) {
+        if (-not $d) { continue }
+        try { if (-not (Test-Path -LiteralPath $d)) { continue } } catch { continue }
+        $full = $d
+        try { $full = (Get-Item -LiteralPath $d -Force -ErrorAction Stop).FullName } catch { }
+        if (-not $roots.Contains($full)) { $roots.Add($full) }
+    }
+    return $roots
+}
+
+function Find-ExtensionFolder([int]$Depth = 3) {
+    foreach ($root in @(Get-ScanRoots)) {
+        $hit = Find-ManifestFolder $root $Depth
+        if ($hit) { return $hit }
+    }
+    return ''
 }
 """
 
@@ -110,8 +334,9 @@ $Here       = Split-Path -Parent $MyInvocation.MyCommand.Path
 $UrlFile    = Join-Path $Here 'srt-x4-url.txt'
 $LogFile    = Join-Path $Here 'srt-x4-last.log'
 $ExtPathFile = Join-Path $Here 'srt-x4-extpath.txt'
+$ExtId      = '__EXT_ID__'
 $DefaultUrl = 'chrome-extension://__EXT_ID__/__VIEWER__'
-
+__CONST_PS__
 function Write-Log([string]$Text) {
     try {
         $line = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss') + '  ' + $Text + "`r`n"
@@ -126,9 +351,9 @@ function Show-Notice([string]$Text) {
         [void][System.Windows.Forms.MessageBox]::Show($Text, 'SRT×4', [System.Windows.Forms.MessageBoxButtons]::OK, [System.Windows.Forms.MessageBoxIcon]::Warning)
     } catch { }
 }
-__RENAME_PS__
+__RENAME_PS____PREFS_PS__
 function Get-ExtFolderCandidates {
-    # 빠른 경로: 설치 때 저장해 둔 확장 폴더. 없을 때만 기본 프로필 저장 정보를 한 번 읽는다.
+    # 빠른 경로: 설치 때 저장해 둔 확장 폴더. 없을 때만 프로필 저장 정보를 한 번 읽는다.
     $out = New-Object 'System.Collections.Generic.List[string]'
     if (Test-Path -LiteralPath $ExtPathFile) {
         try {
@@ -137,7 +362,7 @@ function Get-ExtFolderCandidates {
             if ($first -and (Test-Path -LiteralPath $first.Trim())) { $out.Add($first.Trim()) }
         } catch { }
     }
-    if ($out.Count -gt 0) { return $out.ToArray() }
+    if ($out.Count -gt 0) { return $out }
 
     $profiles = @()
     if ($env:LOCALAPPDATA) {
@@ -149,23 +374,19 @@ function Get-ExtFolderCandidates {
         foreach ($fname in @('Secure Preferences', 'Preferences')) {
             $file = Join-Path $dir $fname
             if (-not (Test-Path -LiteralPath $file)) { continue }
-            $raw = $null
+            $raw = ''
             try { $raw = [System.IO.File]::ReadAllText($file, [System.Text.Encoding]::UTF8) } catch { continue }
-            if ($raw.IndexOf('__EXT_ID__') -lt 0) { continue }
-            try {
-                $settings = ($raw | ConvertFrom-Json).extensions.settings
-                if ($settings) {
-                    foreach ($p in $settings.PSObject.Properties) {
-                        if ($p.Name -ne '__EXT_ID__') { continue }
-                        $path = ''
-                        try { if ($p.Value.path) { $path = [string]$p.Value.path } } catch { }
-                        if ($path -and (Test-Path -LiteralPath $path) -and (-not $out.Contains($path))) { $out.Add($path) }
-                    }
-                }
-            } catch { }
+            if (($raw.IndexOf('4분할') -lt 0) -and ($raw.IndexOf('4split') -lt 0) -and ($raw.IndexOf('multiview') -lt 0) -and ($raw.IndexOf($ExtId) -lt 0)) { continue }
+            foreach ($mm in [regex]::Matches($raw, '"path"\s*:\s*"((?:[^"\\]|\\.)*)"')) {
+                $path = Expand-JsonString $mm.Groups[1].Value
+                if (-not $path) { continue }
+                if (-not (Test-Path -LiteralPath $path)) { continue }
+                if ($out.Contains($path)) { continue }
+                $out.Add($path)
+            }
         }
     }
-    return $out.ToArray()
+    return $out
 }
 
 function Repair-ExtensionName {
@@ -182,7 +403,7 @@ function Repair-ExtensionName {
     if ($changed -gt 0) {
         Write-Log ('extension name -> ' + $ExtNameNew + '  files=' + $changed + '  dir=' + $where)
         try { [System.IO.File]::WriteAllText($ExtPathFile, $where + "`r`n", (New-Object System.Text.UTF8Encoding($false))) } catch { }
-        Show-Notice ("확장 이름을 ‘4분할 SRT 멀티뷰’로 바꿨습니다.`r`n`r`n크롬 주소창에 chrome://extensions 를 열고 이 확장의 새로고침(↻)을 한 번 누르면 이름과 화면 제목까지 바뀝니다.`r`n`r`n확인을 누르면 4분할 화면을 이어서 엽니다.")
+        Show-Notice ("확장 이름을 '4분할 SRT 멀티뷰'로 바꿨습니다.`r`n`r`n크롬 주소창에서 chrome://extensions 를 열고 이 확장의 새로고침(↻)을 한 번 누르면 이름까지 바뀝니다.`r`n`r`n확인을 누르면 4분할 화면을 이어서 엽니다.")
     } else {
         Write-Log 'extension name already up to date (no change)'
     }
@@ -473,7 +694,9 @@ catch {
 
 LAUNCHER = (LAUNCHER.replace("__EXT_ID__", EXT_ID)
                     .replace("__VIEWER__", VIEWER_PATH)
+                    .replace("__CONST_PS__", CONST_PS)
                     .replace("__RENAME_PS__", RENAME_PS)
+                    .replace("__PREFS_PS__", PREFS_PS)
                     .replace("\n", "\r\n"))
 
 # 런처 호출용 배치 (ASCII 만) — 콘솔은 최소화해서 띄우고 바로 빠진다
@@ -508,34 +731,37 @@ $ErrorActionPreference = 'Stop'
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
 try { $Host.UI.RawUI.WindowTitle = 'SRT×4 바탕화면 아이콘 설치' } catch { }
 
+__CONST_PS__
+$KnownId = '__EXT_ID__'
+
 function Say([string]$Text, [string]$Color = 'Gray') { Write-Host ('  ' + $Text) -ForegroundColor $Color }
-function Head([string]$Text) {
-    Write-Host ''
-    Say $Text 'Cyan'
-    Say ('=' * 64) 'DarkCyan'
+function Step([string]$No, [string]$Label, [string]$Value, [string]$Color = 'Green') {
+    Write-Host ('  ' + $No + ' ' + $Label.PadRight(9) + ' ') -NoNewline -ForegroundColor $Color
+    Write-Host $Value -ForegroundColor 'White'
 }
 
 $Root = Join-Path $env:LOCALAPPDATA 'SRT-4split'
 New-Item -ItemType Directory -Force -Path $Root | Out-Null
+
+Write-Host ''
+Write-Host '  SRT×4 설치 — 4분할 화면 아이콘 (2번 모니터)' -ForegroundColor Cyan
+Write-Host ('  ' + $Root) -ForegroundColor DarkGray
+Write-Host ''
 
 function Write-B64File([string]$Path, [string]$B64) {
     $clean = ($B64 -replace '\s', '')
     [System.IO.File]::WriteAllBytes($Path, [Convert]::FromBase64String($clean))
 }
 
-Head 'SRT×4 — 바탕화면 아이콘 설치 (4분할 확장 화면 연결)'
-Say ('설치 폴더: ' + $Root)
-Write-Host ''
-
-# ── 1) 아이콘 ────────────────────────────────────────────────────────────────
+# ── ① 아이콘 ────────────────────────────────────────────────────────────────
 $IcoPath = Join-Path $Root 'srt-x4.ico'
 $IcoB64 = @'
 __ICO__
 '@
 Write-B64File $IcoPath $IcoB64
-Say ('① 아이콘 저장 완료  srt-x4.ico  (' + [Math]::Round((Get-Item -LiteralPath $IcoPath).Length / 1024, 1) + ' KB)') 'Green'
+Step '①' '아이콘' ('srt-x4.ico  ' + [Math]::Round((Get-Item -LiteralPath $IcoPath).Length / 1024, 1) + ' KB')
 
-# ── 2) 실행 런처 ─────────────────────────────────────────────────────────────
+# ── ② 실행 런처 ─────────────────────────────────────────────────────────────
 $LauncherPs1 = Join-Path $Root 'SRT-4split.ps1'
 $LauncherCmd = Join-Path $Root 'SRT-4split.cmd'
 $Ps1B64 = @'
@@ -546,72 +772,62 @@ __RUNNER__
 '@
 Write-B64File $LauncherPs1 $Ps1B64
 Write-B64File $LauncherCmd $CmdB64
-Say '② 실행 런처 저장 완료  (SRT-4split.ps1 · SRT-4split.cmd)' 'Green'
+Step '②' '실행 런처' 'SRT-4split.ps1 · SRT-4split.cmd'
 
-# ── 3) 4분할 화면 주소 — 크롬 저장 정보에서 확장 ID 자동 탐색 ────────────────
-$KnownId = '__EXT_ID__'
-$ExtName = '4분할 보안 멀티뷰'
+__RENAME_PS__
+__PREFS_PS__
+__SCAN_PS__
+
 $UrlFile = Join-Path $Root 'srt-x4-url.txt'
 $ExtPathFile = Join-Path $Root 'srt-x4-extpath.txt'
 
-__RENAME_PS__
 function Get-ExtensionEntries {
+    # 크롬·엣지 모든 프로필의 Preferences / Secure Preferences 에서 확장 항목을 모은다
     $list = New-Object 'System.Collections.Generic.List[object]'
-    $roots = New-Object 'System.Collections.Generic.List[object]'
+    $roots = @()
     if ($env:LOCALAPPDATA) {
-        $roots.Add([pscustomobject]@{ Path = (Join-Path $env:LOCALAPPDATA 'Google\Chrome\User Data'); Browser = '크롬' })
-        $roots.Add([pscustomobject]@{ Path = (Join-Path $env:LOCALAPPDATA 'Microsoft\Edge\User Data'); Browser = '엣지' })
+        $roots += [pscustomobject]@{ Path = (Join-Path $env:LOCALAPPDATA 'Google\Chrome\User Data'); Browser = '크롬' }
+        $roots += [pscustomobject]@{ Path = (Join-Path $env:LOCALAPPDATA 'Microsoft\Edge\User Data'); Browser = '엣지' }
     }
     foreach ($root in $roots) {
+        if (-not $root.Path) { continue }
         if (-not (Test-Path -LiteralPath $root.Path)) { continue }
-        $dirs = @(Get-ChildItem -LiteralPath $root.Path -Directory -ErrorAction SilentlyContinue)
+        $dirs = @(Get-ChildItem -LiteralPath $root.Path -Directory -Force -ErrorAction SilentlyContinue)
         foreach ($d in $dirs) {
             foreach ($fname in @('Secure Preferences', 'Preferences')) {
                 $file = Join-Path $d.FullName $fname
                 if (-not (Test-Path -LiteralPath $file)) { continue }
-                $raw = $null
+                $raw = ''
                 try { $raw = [System.IO.File]::ReadAllText($file, [System.Text.Encoding]::UTF8) } catch { continue }
-                $settings = $null
-                try { $settings = ($raw | ConvertFrom-Json).extensions.settings } catch { $settings = $null }
-                $countBefore = $list.Count
-                if ($settings) {
-                foreach ($p in $settings.PSObject.Properties) {
-                    $id = [string]$p.Name
-                    if ($id -notmatch '^[a-p]{32}$') { continue }
-                    $s = $p.Value
-                    $name = ''
-                    $path = ''
-                    $state = -1
-                    try { if ($s.manifest -and $s.manifest.name) { $name = [string]$s.manifest.name } } catch { }
-                    try { if ($s.path) { $path = [string]$s.path } } catch { }
-                    try { if ($null -ne $s.state) { $state = [int]$s.state } } catch { }
+                if (($raw.IndexOf($KnownId) -lt 0) -and ($raw.IndexOf('4분할') -lt 0) -and ($raw.IndexOf('4split') -lt 0) -and ($raw.IndexOf('multiview') -lt 0)) { continue }
+                $count = 0
+                foreach ($e in @(Get-ExtensionEntriesFromText $raw)) {
+                    $count++
                     $list.Add([pscustomobject]@{
                         Browser = $root.Browser
                         Profile = $d.Name
-                        Id      = $id
-                        Name    = $name
-                        Path    = $path
-                        State   = $state
+                        Id      = $e.Id
+                        Name    = $e.Name
+                        Path    = $e.Path
+                        State   = $e.State
                         Source  = $fname
                     })
                 }
-                }
-                # JSON 해석이 실패했거나 항목을 못 읽어도, 파일 안에 확장 ID 문자열이 있으면 인정한다
-                if (($list.Count -eq $countBefore) -and ($raw -match [regex]::Escape($KnownId))) {
+                if (($count -eq 0) -and ($raw.IndexOf($KnownId) -ge 0)) {
                     $list.Add([pscustomobject]@{
                         Browser = $root.Browser
                         Profile = $d.Name
                         Id      = $KnownId
-                        Name    = $ExtName
+                        Name    = $ExtNameNew
                         Path    = ''
                         State   = -1
-                        Source  = $fname + ' (본문 검색)'
+                        Source  = $fname + ' (본문)'
                     })
                 }
             }
         }
     }
-    return $list.ToArray()
+    return $list
 }
 
 function Get-BestExtension($Entries) {
@@ -621,7 +837,7 @@ function Get-BestExtension($Entries) {
         $score = 0
         $matched = $false
         if ($e.Id -eq $KnownId) { $score += 100; $matched = $true }
-        if ($e.Name -eq $ExtName) { $score += 60; $matched = $true }
+        if ($e.Name -eq $ExtNameOld) { $score += 60; $matched = $true }
         elseif ($e.Name -eq $ExtNameNew) { $score += 60; $matched = $true }
         elseif ($e.Name -match '4분할|멀티뷰|4split|multiview') { $score += 40; $matched = $true }
         if ($e.Path -match '4split|multiview') { $score += 20; $matched = $true }
@@ -642,96 +858,154 @@ function Normalize-Target([string]$Value) {
     return 'https://' + $u
 }
 
-Head '4분할 화면 주소 확인'
+# ── ③ 확장 폴더 찾기 + ④ 이름 변경 ──────────────────────────────────────────
+$entries = @(Get-ExtensionEntries)
+$found = Get-BestExtension $entries
 
+$targetDir = ''
+$changedFiles = 0
+$blockedPacked = 0
+
+$renameDirs = New-Object 'System.Collections.Generic.List[string]'
+$seen = @{}
+if (Test-Path -LiteralPath $ExtPathFile) {
+    try {
+        $first = (Get-Content -LiteralPath $ExtPathFile -Encoding UTF8 |
+                  Where-Object { $_.Trim() -ne '' } | Select-Object -First 1)
+        if ($first) { $renameDirs.Add($first.Trim()) }
+    } catch { }
+}
+foreach ($e in $entries) {
+    if (-not $e.Path) { continue }
+    if (Test-PackedExtensionFolder $e.Path) { continue }
+    if (-not (Test-Path -LiteralPath $e.Path)) { continue }
+    $k = ([string]$e.Path).TrimEnd('\').ToLower()
+    if ($seen.ContainsKey($k)) { continue }
+    $seen[$k] = $true
+    $renameDirs.Add($e.Path)
+}
+
+foreach ($dir in $renameDirs) {
+    $hit = ''
+    $man = Join-Path $dir 'manifest.json'
+    $exists = $false
+    try { $exists = Test-Path -LiteralPath $man } catch { $exists = $false }
+    if ($exists) { try { $hit = Get-ManifestHit $man } catch { $hit = '' } }
+    if ($hit -eq 'old') {
+        $n = Rename-ExtensionFolder $dir
+        if ($n -gt 0) {
+            $changedFiles += $n
+            if (-not $targetDir) { $targetDir = $dir }
+        } elseif (Test-PackedExtensionFolder $dir) {
+            $blockedPacked++
+        }
+    } elseif (($hit -eq 'new') -or ($hit -eq 'other')) {
+        if (-not $targetDir) { $targetDir = $dir }
+    }
+}
+
+if ($changedFiles -eq 0) {
+    # 저장 정보에 경로가 없거나 못 읽었을 때 — 사용자 폴더에서 manifest.json 직접 찾기
+    Write-Host '  · 사용자 폴더에서 확장 폴더 찾는 중…' -ForegroundColor DarkGray
+    $scanHit = ''
+    try { $scanHit = Find-ExtensionFolder 3 } catch { $scanHit = '' }
+    if ($scanHit) {
+        $hit = ''
+        $man = Join-Path $scanHit 'manifest.json'
+        $exists = $false
+        try { $exists = Test-Path -LiteralPath $man } catch { $exists = $false }
+        if ($exists) { try { $hit = Get-ManifestHit $man } catch { $hit = '' } }
+        if ($hit -eq 'old') {
+            $n = Rename-ExtensionFolder $scanHit
+            if ($n -gt 0) { $changedFiles += $n }
+        }
+        if (-not $targetDir) { $targetDir = $scanHit }
+    }
+}
+
+if ($targetDir) {
+    Step '③' '확장 폴더' $targetDir
+} else {
+    Step '③' '확장 폴더' '찾지 못함' 'Yellow'
+}
+
+if ($changedFiles -gt 0) {
+    Step '④' '이름 변경' ('4분할 SRT 멀티뷰  ·  파일 ' + $changedFiles + '개')
+} elseif ($targetDir) {
+    Step '④' '이름 변경' '이미 4분할 SRT 멀티뷰 (바꿀 것 없음)' 'Gray'
+} else {
+    Step '④' '이름 변경' '건너뜀' 'Gray'
+}
+if ($script:RenameErrors.Count -gt 0) {
+    Say ('일부 파일을 바꾸지 못했습니다(권한·잠금): ' + $script:RenameErrors[0]) 'Yellow'
+}
+if (($changedFiles -eq 0) -and ($blockedPacked -gt 0)) {
+    Say '이 확장은 웹스토어/정책 설치본이라 파일 이름을 바꿀 수 없습니다 — 새 ZIP으로 다시 로드해 주세요.' 'Yellow'
+}
+
+if ($targetDir) {
+    try { [System.IO.File]::WriteAllText($ExtPathFile, $targetDir.TrimEnd('\') + "`r`n", (New-Object System.Text.UTF8Encoding($false))) } catch { }
+}
+
+# ── ⑤ 주소 ──────────────────────────────────────────────────────────────────
 $SavedUrl = ''
 if (Test-Path -LiteralPath $UrlFile) {
     try {
-        $first = (Get-Content -LiteralPath $UrlFile -Encoding UTF8 |
-                  Where-Object { $_.Trim() -ne '' -and (-not $_.Trim().StartsWith('#')) } |
-                  Select-Object -First 1)
-        if ($first) { $SavedUrl = $first.Trim() }
+        $firstUrl = (Get-Content -LiteralPath $UrlFile -Encoding UTF8 |
+                     Where-Object { $_.Trim() -ne '' -and (-not $_.Trim().StartsWith('#')) } |
+                     Select-Object -First 1)
+        if ($firstUrl) { $SavedUrl = $firstUrl.Trim() }
     } catch { }
 }
 
-$entries = @(Get-ExtensionEntries)
-$found = Get-BestExtension $entries
-$defaultUrl = ''
+$manifestId = ''
+if ($targetDir) { $manifestId = Get-ExtIdFromManifest (Join-Path $targetDir 'manifest.json') }
+$extId = $manifestId
+if (-not $extId) { if ($found) { $extId = [string]$found.Id } }
+if (-not $extId) { $extId = $KnownId }
 
-if ($found) {
-    $defaultUrl = 'chrome-extension://' + $found.Id + '/viewer.html'
-    Say '크롬 저장 정보에서 4분할 확장을 찾았습니다.' 'Green'
-    $stateText = '사용 안 함'
-    if ($found.State -eq 1) { $stateText = '사용' }
-    Say ('  브라우저: ' + $found.Browser + '   프로필: ' + $found.Profile + '   상태: ' + $stateText)
-    if ($found.Name) { Say ('  확장 이름: ' + $found.Name) }
-    Say ('  주소: ' + $defaultUrl) 'White'
-    if (($found.Browser -eq '엣지') -or (($found.Profile -ne 'Default') -and ($found.Profile -ne ''))) {
-        Say "  안내 — 이 확장이 다른 브라우저/프로필에 있습니다. 아이콘은 크롬(기본 프로필)로 열리므로, 그 화면이 안 뜨면 크롬을 그 프로필로 열어 둔 뒤 다시 눌러 보세요." 'Yellow'
-    }
-} else {
-    Say ('크롬 저장 정보에서 ‘4분할 멀티뷰’ 확장 ID를 찾지 못했습니다.') 'Yellow'
-    Say '  크롬에서 4분할 화면을 한 번 연 뒤, 주소창의 chrome-extension://.../viewer.html 주소를 복사해 붙여넣어 주세요.'
-    Say ('  (Enter만 누르면 예전에 만든 4분할 확장의 고정 주소를 씁니다: chrome-extension://' + $KnownId + '/viewer.html)') 'DarkGray'
-    Say ('  크롬·엣지에서 읽은 확장 항목: ' + $entries.Count + '개') 'DarkGray'
-    if ($SavedUrl) { $defaultUrl = $SavedUrl }
-    else { $defaultUrl = 'chrome-extension://' + $KnownId + '/viewer.html' }
-}
+$defaultUrl = 'chrome-extension://' + $extId + '/viewer.html'
+$knownUrl = 'chrome-extension://' + $KnownId + '/viewer.html'
+if ($SavedUrl -and ($SavedUrl -ne $knownUrl)) { $defaultUrl = $SavedUrl }
 
-if ($SavedUrl -and ($SavedUrl -ne $defaultUrl)) {
-    Say ('  지난번에 저장해 둔 주소: ' + $SavedUrl) 'DarkGray'
-}
-
-# ── 3-b) 이미 설치된 확장 폴더의 이름을 '4분할 SRT 멀티뷰'로 바꾼다 ──────────
-Head '확장 이름 변경 (4분할 보안 멀티뷰 → 4분할 SRT 멀티뷰)'
-$renameDirs = New-Object 'System.Collections.Generic.List[string]'
-$renameKeys = @{}
-foreach ($e in $entries) {
-    if (-not $e.Path) { continue }
-    if (-not (Test-Path -LiteralPath $e.Path)) { continue }
-    if (Test-PackedExtensionFolder $e.Path) { continue }
-    $key = ([string]$e.Path).TrimEnd('\').ToLower()
-    if ($renameKeys.ContainsKey($key)) { continue }
-    $renameKeys[$key] = $true
-    $renameDirs.Add($e.Path)
-}
-$renamedFiles = 0
-$renamedDir = ''
-foreach ($dir in $renameDirs) {
-    $n = Rename-ExtensionFolder $dir
-    if ($n -gt 0) {
-        $renamedFiles += $n
-        if ($renamedDir -eq '') { $renamedDir = $dir }
+$targetUrl = $defaultUrl
+if (-not $found -and (-not $targetDir) -and (-not $SavedUrl)) {
+    Say '확장을 자동으로 찾지 못했습니다. 주소를 직접 넣어 주세요.' 'Yellow'
+    Say ('  (Enter만 누르면 예전 확장의 고정 주소: ' + $knownUrl + ')') 'DarkGray'
+    $answer = ''
+    try { $answer = Read-Host '  주소' } catch { $answer = '' }
+    if ($answer -and $answer.Trim() -ne '') { $targetUrl = Normalize-Target $answer }
+} elseif (-not $targetDir) {
+    Say '압축을 풀어 둔 4split-multiview 폴더 경로를 입력하면 이름까지 바꿔 드립니다.' 'Yellow'
+    $folderAns = ''
+    try { $folderAns = Read-Host '  폴더 경로 (Enter = 건너뛰기)' } catch { $folderAns = '' }
+    if ($folderAns -and $folderAns.Trim() -ne '') {
+        $p = $folderAns.Trim().Trim('"').Trim("'")
+        $p = $p -replace '^file:/+', ''
+        if ($p -match 'manifest\.json$') { $p = Split-Path -Parent $p }
+        if (Test-Path -LiteralPath $p) {
+            $n = Rename-ExtensionFolder $p
+            $changedFiles += $n
+            $targetDir = $p
+            if ($n -gt 0) { Step '④' '이름 변경' ('4분할 SRT 멀티뷰  ·  파일 ' + $n + '개') }
+            try { [System.IO.File]::WriteAllText($ExtPathFile, $p.TrimEnd('\') + "`r`n", (New-Object System.Text.UTF8Encoding($false))) } catch { }
+            $mid = Get-ExtIdFromManifest (Join-Path $p 'manifest.json')
+            if ($mid) { $targetUrl = 'chrome-extension://' + $mid + '/viewer.html' }
+        } else {
+            Say ('  폴더를 찾을 수 없습니다: ' + $p) 'Yellow'
+        }
     }
 }
-if ($renamedFiles -gt 0) {
-    Say '확장 이름 변경 완료: 4분할 SRT 멀티뷰 (크롬 확장 새로고침 또는 크롬 재시작 시 반영)' 'Green'
-    Say ('  바꾼 파일 ' + $renamedFiles + '개 — 폴더: ' + $renamedDir) 'DarkGray'
-    try { [System.IO.File]::WriteAllText($ExtPathFile, $renamedDir + "`r`n", (New-Object System.Text.UTF8Encoding($false))) } catch { }
-} elseif ($renameDirs.Count -gt 0) {
-    Say '이 확장 폴더에는 바꿀 예전 이름이 없습니다 — 이미 4분할 SRT 멀티뷰이거나, 파일 쓰기 권한이 없을 수 있습니다.' 'DarkGray'
-} else {
-    Say '설치된 확장 폴더를 찾지 못해 이름 변경은 건너뜁니다(아이콘 실행 때 한 번 더 확인합니다).' 'DarkGray'
+
+$targetUrl = Normalize-Target $targetUrl
+if ($targetUrl -eq '') { $targetUrl = $knownUrl }
+if ($targetUrl -match '^(chrome|edge|about):' -and ($targetUrl -notmatch '^chrome-extension://')) {
+    Say '  chrome-extension://.../viewer.html 또는 http(s) 주소를 권합니다.' 'Yellow'
 }
+[System.IO.File]::WriteAllText($UrlFile, $targetUrl + "`r`n", (New-Object System.Text.UTF8Encoding($false)))
+Step '⑤' '주소' $targetUrl
 
-Write-Host ''
-$answer = ''
-try { $answer = Read-Host ('  주소 [Enter = ' + $defaultUrl + ']') } catch { $answer = '' }
-
-$target = $defaultUrl
-if ($answer -and $answer.Trim() -ne '') { $target = $answer }
-$target = Normalize-Target $target
-if ($target -eq '') { $target = $defaultUrl }
-
-if ($target -match '^(chrome|edge|about):') {
-    Say ('  주의: ' + $target + ' 은(는) 브라우저가 밖에서 열어 주지 않는 형식입니다. chrome-extension://.../viewer.html 또는 http(s) 주소를 권합니다.') 'Yellow'
-}
-
-[System.IO.File]::WriteAllText($UrlFile, $target + "`r`n", (New-Object System.Text.UTF8Encoding($false)))
-Say ('③ 주소 저장 완료: ' + $target) 'Green'
-Say ('   (' + $UrlFile + ')') 'DarkGray'
-
-# ── 4) 바탕화면 바로가기 'SRT×4' ────────────────────────────────────────────
+# ── ⑥ 바탕화면 바로가기 'SRT×4' ────────────────────────────────────────────
 function Get-DesktopDirs {
     $list = New-Object 'System.Collections.Generic.List[string]'
     $reg = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders'
@@ -757,7 +1031,7 @@ function Get-DesktopDirs {
 
 $desktops = Get-DesktopDirs
 if ($desktops.Count -eq 0) {
-    Say '바탕화면 폴더를 찾지 못했습니다. 아래 파일을 직접 바탕화면으로 복사한 뒤, 오른쪽 클릭 → 바로가기 만들기로 아이콘을 지정하세요.' 'Yellow'
+    Say '바탕화면 폴더를 찾지 못했습니다. 아래 파일을 바탕화면에 복사한 뒤 바로가기를 직접 만들어 주세요.' 'Yellow'
     Say ('  ' + $LauncherCmd)
     Say ('  ' + $IcoPath)
     exit 1
@@ -765,6 +1039,7 @@ if ($desktops.Count -eq 0) {
 
 $sh = New-Object -ComObject WScript.Shell
 $made = 0
+$lastLnk = ''
 foreach ($desk in $desktops) {
     $lnk = Join-Path $desk 'SRT×4.lnk'
     if (Test-Path -LiteralPath $lnk) {
@@ -775,10 +1050,7 @@ foreach ($desk in $desktops) {
             try {
                 if (Test-Path -LiteralPath $bak) { Remove-Item -LiteralPath $bak -Force }
                 Move-Item -LiteralPath $lnk -Destination $bak -Force
-                Say ('   같은 이름의 예전 바로가기를 ‘’SRT×4 (예전).lnk’’로 옮겨 두었습니다: ' + $desk) 'Yellow'
-            } catch {
-                Say ('   예전 바로가기를 옮기지 못했습니다(그대로 덮어씁니다): ' + $_.Exception.Message) 'Yellow'
-            }
+            } catch { }
         }
     }
     $sc = $sh.CreateShortcut($lnk)
@@ -788,9 +1060,10 @@ foreach ($desk in $desktops) {
     $sc.Description = 'SRT×4 — 4분할 확장 화면을 2번 모니터에 최대화로 열기'
     $sc.WindowStyle = 7
     $sc.Save()
-    Say ('④ 바로가기 만들기 완료: ' + $lnk) 'Green'
     $made++
+    $lastLnk = $lnk
 }
+Step '⑥' '바탕화면' ($made.ToString() + '곳  ' + $lastLnk)
 
 # 아이콘 캐시 새로 고침을 요청(탐색기)
 try {
@@ -800,22 +1073,20 @@ try {
 } catch { }
 
 Write-Host ''
-Say '설치가 끝났습니다. 바탕화면의 ‘SRT×4’ 아이콘을 두 번 누르면 4분할 화면이 2번 모니터에 최대화로 열립니다.' 'White'
-Say '· 이미 4분할 창이 떠 있으면 새로 열지 않고 그 창을 2번 모니터로 옮깁니다.'
-Say ('· 주소를 바꾸려면 이 파일을 고치세요: ' + $UrlFile)
-Say '· 아이콘이 옛 모양으로 보이면 바탕화면에서 F5(새로 고침)를 한 번 눌러 주세요.'
-if ($renamedFiles -gt 0) {
-    Say '· 확장 이름이 아직 예전 이름으로 보이면 chrome://extensions 에서 이 확장의 새로고침(↻)을 한 번 눌러 주세요.' 'Yellow'
+Write-Host '  설치 끝.' -ForegroundColor Cyan -NoNewline
+Write-Host '  바탕화면 ‘SRT×4’ 아이콘을 두 번 누르면 4분할 화면이 2번 모니터에 뜹니다.' -ForegroundColor White
+if ($changedFiles -gt 0) {
+    Say '이름이 아직 예전대로 보이면 chrome://extensions 에서 이 확장의 새로고침(↻)을 한 번 누르세요.' 'Gray'
 }
-Write-Host ''
+if ($made -gt 0 -and -not ($made -eq 1)) {
+    Say ('바로가기를 만든 바탕화면 폴더: ' + $desktops.Count + '곳') 'DarkGray'
+}
 
 $tryRun = ''
-try { $tryRun = Read-Host '  지금 한 번 시험 실행할까요? (y = 지금 열기 / Enter = 나중에)' } catch { $tryRun = '' }
+try { $tryRun = Read-Host '  지금 시험 실행할까요? (y = 열기 / Enter = 나중에)' } catch { $tryRun = '' }
 if ($tryRun -and $tryRun.Trim().ToLower().StartsWith('y')) {
-    Say '시험 실행 중...' 'Cyan'
     try {
         Start-Process -FilePath 'powershell.exe' -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $LauncherPs1 + '"') | Out-Null
-        Say '창이 2번 모니터에 뜨지 않으면, 열린 창을 그 모니터로 끌어다 놓고 다시 시험해 보세요.' 'DarkGray'
     } catch {
         Say ('시험 실행 실패: ' + $_.Exception.Message) 'Yellow'
     }
@@ -842,13 +1113,12 @@ def build():
     header = (
         "@echo off\r\n"
         "rem ===========================================================================\r\n"
-        "rem  SRT x4 - desktop shortcut installer (icon + 4-split extension view)\r\n"
+        "rem  SRT x4 - desktop shortcut installer (icon + 4-split extension view)  rev 5\r\n"
         "rem  One click: writes the icon, the launcher and the target address to\r\n"
         "rem  %LOCALAPPDATA%\\SRT-4split and creates a desktop shortcut named SRT x4.\r\n"
-        "rem  The installer reads Chrome's profile files to find the 4-split extension ID\r\n"
-        "rem  and asks for chrome-extension://<ID>/viewer.html (Enter keeps it).\r\n"
-        "rem  It also renames the installed extension folder from the old Korean name\r\n"
-        "rem  to the new one (4-split SRT multiview) when that folder is found.\r\n"
+        "rem  Finds the 4-split extension folder (Chrome/Edge profile files are read with\r\n"
+        "rem  a brace/quote scanner, never with ConvertFrom-Json) or by searching the user's\r\n"
+        "rem  folders for manifest.json, then renames the old Korean name to the new one.\r\n"
         "rem  Everything after the marker line below is PowerShell (read as UTF-8).\r\n"
         "rem ===========================================================================\r\n"
         "chcp 65001 >nul\r\n"
@@ -872,8 +1142,11 @@ def build():
     ps = ps.replace("__ICO__", ico_b64)
     ps = ps.replace("__LAUNCHER__", launcher_b64)
     ps = ps.replace("__RUNNER__", runner_b64)
-    ps = ps.replace("__EXT_ID__", EXT_ID)
+    ps = ps.replace("__CONST_PS__", CONST_PS)
     ps = ps.replace("__RENAME_PS__", RENAME_PS)
+    ps = ps.replace("__PREFS_PS__", PREFS_PS)
+    ps = ps.replace("__SCAN_PS__", SCAN_PS)
+    ps = ps.replace("__EXT_ID__", EXT_ID)
 
     text = header + ps.replace("\r\n", "\n").replace("\n", "\r\n")
     out = os.path.join(FILES, "srt-x4-desktop-setup.bat")

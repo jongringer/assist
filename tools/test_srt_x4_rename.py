@@ -184,7 +184,8 @@ def run():
     check("설치 파트가 @echo off 로 시작", text.split("\r\n", 1)[0].strip().lower() == "@echo off")
     check("chcp 65001", "chcp 65001" in text)
     bat_ps = text.split(MARKER, 1)[1]
-    check("성공 문구", "확장 이름 변경 완료: 4분할 SRT 멀티뷰 (크롬 확장 새로고침 또는 크롬 재시작 시 반영)" in bat_ps)
+    check("성공 문구(④ 이름 변경 줄)", "Step '④' '이름 변경'" in bat_ps)
+    check("ConvertFrom-Json 없음", "ConvertFrom-Json" not in bat_ps)
 
     print("[8] PowerShell 문법 (tree-sitter-powershell)")
     parser = Parser(Language(tsp.language()))
@@ -221,14 +222,39 @@ def run():
         check("bat 포함: " + snippet[:52], snippet in bat_ps)
 
     check("런처에 치환 블록", "function Rename-ExtensionFolder([string]$Folder)" in launcher_src)
+
+    print("[11] .bat 에 박은 base64 가 build 산출물과 같은지")
+    import base64 as _b64
+
+    def embedded(name):
+        m = re.search(r"\$" + name + r" = @'\r\n(.*?)\r\n'@", text, re.S)
+        if not m:
+            return b""
+        return _b64.b64decode("".join(m.group(1).split()))
+
+    got_ps1 = embedded("Ps1B64")
+    got_cmd = embedded("CmdB64")
+    got_ico = embedded("IcoB64")
+    check("런처 PS1 base64 == build/SRT-4split.ps1",
+          got_ps1 == open(LAUNCHER, "rb").read(), (len(got_ps1),))
+    check("런처 CMD base64 == build/SRT-4split.cmd",
+          got_cmd == open(os.path.join(HERE, "build", "SRT-4split.cmd"), "rb").read(), (len(got_cmd),))
+    check("아이콘 base64 == files/srt-x4.ico",
+          got_ico == open(os.path.join(ASSIST, "files", "srt-x4.ico"), "rb").read(), (len(got_ico),))
+    check("아이콘은 ICO 헤더", got_ico[:4] == b"\x00\x00\x01\x00", got_ico[:6])
+    check("런처 PS1 은 UTF-8 BOM 으로 저장", got_ps1.startswith(b"\xef\xbb\xbf"))
     check("런처가 저장된 확장 경로를 먼저 본다", "srt-x4-extpath.txt" in launcher_src)
     check("런처가 실행 때 1회 점검", "Repair-ExtensionName" in launcher_src and "try { Repair-ExtensionName }" in launcher_src)
     check("설치 때 경로 캐시 저장", "srt-x4-extpath.txt" in bat_ps and "WriteAllText($ExtPathFile" in bat_ps)
 
     print("[10] 설치 PowerShell 이 Preferences 의 path 로 확장 폴더를 찾는지")
     check("Path 수집", "if (-not (Test-Path -LiteralPath $e.Path)) { continue }" in bat_ps)
-    check("중복 폴더 제거", "$renameKeys.ContainsKey($key)" in bat_ps)
+    check("중복 폴더 제거", "$seen.ContainsKey($k)" in bat_ps)
     check("패키지 설치본 제외", "if (Test-PackedExtensionFolder $e.Path) { continue }" in bat_ps)
+    check("정규식 블록 파서", "function Get-JsonBlockText([string]$Text, [int]$OpenIndex)" in bat_ps)
+    check("사용자 폴더 스캔 폴백", "function Find-ExtensionFolder([int]$Depth = 3)" in bat_ps)
+    check("폴더 경로 입력 프롬프트", "Read-Host '  폴더 경로 (Enter = 건너뛰기)'" in bat_ps)
+    check("manifest key 로 ID 계산", "function Get-ExtIdFromManifest([string]$ManifestPath)" in bat_ps)
 
     print()
     print("통과 %d / 실패 %d" % (ok, len(fail)))
