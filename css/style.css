@@ -2078,11 +2078,11 @@ a.trk.trk-go .dot{margin-top:6px}
   filter:drop-shadow(0 2px 4px rgba(120,100,60,.16))}
 .pc-stamp-fr{position:absolute;inset:-3px;width:calc(100% + 6px);height:calc(100% + 6px)}
 .pc-stamp-art{
-  position:absolute;left:8px;right:8px;top:8px;bottom:25px;border-radius:2px;
+  position:absolute;left:8px;right:8px;top:8px;bottom:27px;border-radius:2px;
   background:#F6EEDC;border:1px solid #E3D3B2;display:grid;place-items:center;overflow:hidden;
 }
 .pc-stamp-art img{width:78%;height:78%;object-fit:contain}
 .pc-stamp-cap{
-  position:absolute;left:1px;right:1px;bottom:12px;text-align:center;
-  font-size:5.8px;font-weight:900;color:#96702A;letter-spacing:.1px;line-height:1;
+  position:absolute;left:1px;right:1px;bottom:16px;text-align:center;
+  font-size:5.9px;font-weight:900;color:#96702A;letter-spacing:0;line-height:1;
 }
