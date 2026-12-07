@@ -305,6 +305,21 @@
     return Math.floor(h / 24) + '일 후';
   }
 
+  /* ── 내려간 안내 정리 ───────────────────────
+     2026-12-07 사용자 요청: 예전에 넣어 둔 안내 두 건을 보안상 이유로 전부 내려 달라.
+     data.json의 presetTasks에서 빠져도, 그때 이 기기(localStorage) '내 할 일'로 들어간 항목은
+     남으므로, data.json에 더 이상 없는 presetId의 항목은 기기에서도 지운다(내용을 알 필요 없이 id만 대조). */
+  function dropGonePresets(store, list) {
+    if (!store || !Array.isArray(store.items) || !store.items.length) return false;
+    var keep = {};
+    (list || []).forEach(function (p) { if (p && p.id) keep[p.id] = 1; });
+    var before = store.items.length;
+    store.items = store.items.filter(function (t) {
+      return !(t && t.presetId && !keep[t.presetId]);
+    });
+    return store.items.length !== before;
+  }
+
   /* ── 할 일 저장소 (노트 형식) ────────────────── */
   function loadTasks() {
     var raw = null;
@@ -362,8 +377,7 @@
     autoTasks(true).forEach(function (a) { delete o[a.key]; });
     saveAutoHidden(o);
   }
-  /* ── data.json이 넣어 주는 할 일(presetTasks) — 2026-12-06 사용자 요청 ────────
-     "할 일 목록에 회사 2번 모니터 4분할 멀티뷰 설치 안내와 실행파일 3종을 넣어 배포해 줘"
+  /* ── data.json이 넣어 주는 할 일(presetTasks) ────────
      · 할 일은 이 기기(localStorage)에만 있으므로, data.json의 presetTasks를 읽어 아직 없는 항목만
        '내 할 일' 맨 위에 한 번 넣는다(id 기준).
      · 한 번 완료하거나 지운 presetId는 PRESET_KEY에 남겨, 앱을 다시 열거나 캐시가 비어도
@@ -381,8 +395,12 @@
   }
   function syncPresetTasks(j) {
     var list = (j && Array.isArray(j.presetTasks)) ? j.presetTasks : [];
-    if (!list.length) return false;
     var store = loadTasks();
+    var purged = dropGonePresets(store, list);             // data.json에서 내려간 안내는 이 기기에서도 지운다
+    if (!list.length) {                                   // 넣을 안내가 없어도 지운 것은 기기에 반영
+      if (purged) { saveTasks(store, true); return true; }
+      return false;
+    }
     var handled = loadPresetHandled();
     var byPid = {};
     store.items.forEach(function (t) { if (t.presetId) byPid[t.presetId] = t; });
@@ -393,7 +411,7 @@
       if (cur) {                                   // 이미 있는 항목 → 안내 문구·링크만 최신으로
         if (p.rev && cur.rev !== p.rev) {
           /* 제목: 우리가 마지막으로 쓴 제목 그대로일 때만 새 제목으로 바꾼다(사용자가 고쳐 쓴 제목은 보존).
-             presetTasks 의 rename[{from,to}] 는 예전 이름이 남은 제목을 골라 고치는 안전장치(예: 4분할 확장 이름 변경). */
+             presetTasks 의 rename[{from,to}] 는 예전 이름이 남은 제목을 골라 고치는 안전장치다. */
           var newText = String(p.title);
           if (cur.presetText && cur.text === cur.presetText) cur.text = newText;
           if (Array.isArray(p.rename)) {
@@ -427,7 +445,7 @@
       store.items = fresh.concat(store.items);
       changed = true;
     }
-    if (!changed) return false;
+    if (!changed && !purged) return false;
     saveTasks(store, true);
     return true;
   }
