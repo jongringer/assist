@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=114">
+<link rel="stylesheet" href="css/style.css?v=129rc1">
 <script>
 /* 점검용: 주소에 ?diag=1을 붙여 열면 스크립트 오류를 화면 아래 빨간 띠로 모아 보여 준다.
    평소에는 아무것도 하지 않고, 오류목록만 window.__errs에 남긴다. */
@@ -174,19 +174,38 @@ window.addEventListener('unhandledrejection', function (e) {
     </section>
 
     <!-- 인사이트 -->
-    <section class="view" data-view="insights">
-      <div class="sec">
-        <div class="sec-head"><h3>주요 경제뉴스</h3><span id="newsDate"></span></div>
+    <!-- 2026-12-08 사용자 요청: 첨부한 4컬러 SaaS 카드 디자인(경리나라)의 결을 비서실 크림·딥네이비·골드 톤에
+         '사알짝' 녹여 넣기 → 세 파트(뉴스·추적·대기)를 은은한 블루·세이지·플럼으로 나누고(상단 컬러 띠 +
+         둥근 글래스 아이콘 뱃지 + 은은한 틴트 배경), 맨 위에 한눈 요약 타일 3개, 맨 아래에 딥네이비 요약 바를
+         두었다. 숫자는 모두 기존 data.json 값에서 세어 넣는다(새 데이터·새 동작 없음). -->
+    <section class="view insights" data-view="insights">
+      <div class="in-sum" id="inSum" aria-label="인사이트 한눈 요약"></div>
+
+      <div class="sec sec-blue">
+        <div class="sec-head">
+          <h3><i class="sh-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h11.5v12.5H6a2 2 0 0 1-2-2z"/><path d="M15.5 9.5H18a1.5 1.5 0 0 1 1.5 1.5v6a2 2 0 0 1-2 2h-2"/><path d="M7 10h5.5M7 13h5.5M7 16h3"/></svg></i>주요 경제뉴스</h3>
+          <span id="newsDate"></span>
+        </div>
         <div class="panel" id="newsPanel"></div>
       </div>
-      <div class="sec">
-        <div class="sec-head"><h3>추적 중인 이슈</h3><span id="trkCount"></span></div>
+
+      <div class="sec sec-sage">
+        <div class="sec-head">
+          <h3><i class="sh-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.4"/><path d="M12 4v1.6M12 18.4V20M4 12h1.6M18.4 12H20"/></svg></i>추적 중인 이슈</h3>
+          <span id="trkCount"></span>
+        </div>
         <div class="panel" id="trkPanel"></div>
       </div>
-      <div class="sec">
-        <div class="sec-head"><h3>대기 중</h3><span>종철님이 결정할 것</span></div>
+
+      <div class="sec sec-plum">
+        <div class="sec-head">
+          <h3><i class="sh-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 7.6v4.6l3 1.8"/></svg></i>대기 중</h3>
+          <span>종철님이 결정할 것</span>
+        </div>
         <div class="panel" id="waitPanel"></div>
       </div>
+
+      <div class="in-bar" id="inBar"></div>
     </section>
   </main>
 </div>
@@ -699,6 +718,6 @@ window.addEventListener('unhandledrejection', function (e) {
 
 <div class="toast" id="toast"></div>
 
-<script src="js/app.js?v=129"></script>
+<script src="js/app.js?v=129rc1"></script>
 </body>
 </html>

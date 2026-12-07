@@ -2758,10 +2758,15 @@
   }
 
   /* ── 렌더: 인사이트 ─────────────────────────── */
+  /* 2026-12-08: 4색 톤(블루·세이지·플럼·골드)을 사알짝 — 맨 위 한눈 요약 타일과 맨 아래 딥네이비 요약 바.
+     숫자는 모두 data.json의 기존 배열 길이에서만 센다(새 값·새 동작 없음). */
+  var IN_BAR_ICON = '<span class="ib-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M12 3.6l1.9 4.7 4.7 1.9-4.7 1.9L12 16.8l-1.9-4.7L5.4 10.2l4.7-1.9z"/><path d="M17.6 16.2l.7 1.7 1.7.7-1.7.7-.7 1.7-.7-1.7-1.7-.7 1.7-.7z"/></svg></span>';
   function renderInsights() {
     var d = new Date();
     $('#newsDate').textContent = (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
-    $('#newsPanel').innerHTML = (data.news || []).map(function (n) {
+    var news = data.news || [];
+    $('#newsPanel').innerHTML = news.map(function (n) {
       return '<a class="news" href="' + esc(n.url) + '" target="_blank" rel="noopener">' +
         '<span class="tag">' + esc(n.tag) + '</span>' +
         '<h5>' + esc(n.title) + '</h5>' +
@@ -2780,8 +2785,25 @@
 
     var wait = waitingItems();
     $('#waitPanel').innerHTML = wait.map(function (w) {
-      return '<div class="trk"><span class="dot" style="background:#C9BE9F"></span><div><h5 style="font-size:13px">' + esc(w.title) + '</h5><p>' + esc(w.detail) + '</p></div></div>';
+      return '<div class="trk"><span class="dot"></span><div><h5 style="font-size:13px">' + esc(w.title) + '</h5><p>' + esc(w.detail) + '</p></div></div>';
     }).join('') || '<div class="tiny muted">대기 중인 건이 없습니다.</div>';
+
+    /* 한눈 요약 타일 3개 — 뉴스·추적·결정 대기 건수 */
+    var sumEl = $('#inSum');
+    if (sumEl) {
+      sumEl.innerHTML =
+        '<div class="in-t t-blue"><span>경제뉴스</span><b>' + news.length + '</b><i>건</i></div>' +
+        '<div class="in-t t-sage"><span>추적 중</span><b>' + trk.length + '</b><i>건</i></div>' +
+        '<div class="in-t t-plum"><span>결정 대기</span><b>' + wait.length + '</b><i>건</i></div>';
+    }
+
+    /* 딥네이비 요약 바 — 오늘 챙길 것 한 줄 */
+    var barEl = $('#inBar');
+    if (barEl) {
+      barEl.innerHTML = IN_BAR_ICON +
+        '<span class="ib-tx"><b>오늘 챙길 것 <em>' + (news.length + trk.length + wait.length) + '</em>건</b>' +
+        '<i>뉴스 ' + news.length + ' · 추적 ' + trk.length + ' · 결정 대기 ' + wait.length + '</i></span>';
+    }
   }
 
   /* ── 렌더: 종합 overview ────────────────────── */
