@@ -8,23 +8,31 @@ iframe{display:block;width:390px;height:844px;border:0;background:#FAF6EE}
 </style>
 </head><body>
 <div class="row">
-  <figure><figcaption>매일경제</figcaption><iframe id="fmk" src="./index.html?cb=mk1209"></iframe></figure>
-  <figure><figcaption>한국경제</figcaption><iframe id="fhk" src="./index.html?cb=hk1209"></iframe></figure>
+  <figure><figcaption>매일경제</figcaption><iframe id="fmk" src="./index.html?cb=mk1210"></iframe></figure>
+  <figure><figcaption>한국경제</figcaption><iframe id="fhk" src="./index.html?cb=hk1210"></iframe></figure>
 </div>
 <script>
-function boot(id, src){
-  var f = document.getElementById(id), w = f.contentWindow, d = f.contentDocument;
-  try {
-    var dr = d.getElementById('drPaper');
-    if (dr) dr.click();
-    if (src === 'hk') {
-      var b = d.querySelector('[data-paper-src="hk"]');
-      if (b) b.click();
-    }
-  } catch (e) {}
+/* 앱이 준비될 때까지 기다렸다가 서랍의 '경제신문'을 눌러 그 화면을 연다 (확인용 임시 페이지) */
+function openPaper(id, src, n){
+  var f = document.getElementById(id);
+  if (!f) return;
+  var d;
+  try { d = f.contentDocument; } catch (e) { return; }
+  if (!d) return;
+  var dr = d.getElementById('drPaper');
+  var paperOn = d.querySelector('.view.paper.on');
+  if (!dr) {                       // 아직 앱이 안 떴으면 조금 뒤 다시
+    if (n > 0) setTimeout(function(){ openPaper(id, src, n - 1); }, 400);
+    return;
+  }
+  if (!paperOn) dr.click();
+  if (src === 'hk') {
+    var b = d.querySelector('[data-paper-src="hk"]');
+    if (b && !b.classList.contains('on')) b.click();
+  }
 }
 window.addEventListener('load', function () {
-  setTimeout(function(){ boot('fmk','mk'); boot('fhk','hk'); }, 1500);
+  setTimeout(function(){ openPaper('fmk', 'mk', 40); openPaper('fhk', 'hk', 40); }, 900);
 });
 </script>
 </body></html>
