@@ -3359,6 +3359,11 @@
       delete PPV.pts[e.pointerId];
       PPV.pn = Object.keys(PPV.pts).length;
       if (PPV.pn < 2) PPV.pinch = null;
+      if (PPV.pn === 1) {
+        /* 두 손가락에서 하나를 떼면 남은 손가락으로 바로 끌어 옮길 수 있게 이어 준다 */
+        var left = Object.keys(PPV.pts)[0], lp = PPV.pts[left];
+        PPV.drag = { x0: lp.x, y0: lp.y, sx: PPV.x, sy: PPV.y, moved: 99, t: Date.now() };
+      }
       if (!had) return;
       var st = ppv$('ppvStage');
       if (!st) return;
