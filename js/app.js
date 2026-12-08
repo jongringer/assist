@@ -3235,18 +3235,27 @@
     if (s) s.textContent = (im.face || '') + ' · 전체 ' + (day.pages || '') + '면';
     ppvPills();
     PPV.s = 1; PPV.x = 0; PPV.y = 0;
+    PPV.iw = im.w || 1150; PPV.ih = im.h || 1577;
+    ppvFit();                      /* 원본 크기를 먼저 알기 때문에 받는 동안에도 지면 자리를 잡아 둔다 */
+    ppvApply();
     if (ld) { ld.classList.remove('err'); ld.classList.add('on'); ld.innerHTML = '<i></i>지면 불러오는 중…'; }
     if (img) {
-      img.onload = function () {
-        ppvFit();
-        ppvApply();
+      var tries = 0;
+      var done = function () {
+        ppvFit(); ppvClamp(); ppvApply();
         if (ld) ld.classList.remove('on');
       };
+      img.onload = done;
       img.onerror = function () {
+        if (tries++ < 1) {                       /* 한 번은 다시 받아 본다(지면 서버가 느리거나 잠깐 끊길 때) */
+          setTimeout(function () { img.src = im.url + (im.url.indexOf('?') < 0 ? '?' : '&') + 'r=' + Date.now(); }, 600);
+          return;
+        }
         if (ld) { ld.classList.remove('on'); ld.classList.add('err'); ld.innerHTML = '<b>지면 이미지를 불러오지 못했어요</b><span>잠시 뒤 다시 열어 주세요</span>'; }
       };
-      img.src = im.url;
       img.alt = nm + ' ' + (day.chip || '') + ' ' + (im.face || '');
+      img.src = im.url;
+      if (img.complete && img.naturalWidth) done();   /* 이미 받아 둔 그림이면 바로 */
     }
     /* 다른 면은 미리 받아 두어 면 전환이 바로 되게 */
     for (var i = 0; i < imgs.length; i++) {
