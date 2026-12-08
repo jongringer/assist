@@ -392,14 +392,17 @@ def main():
         keep = {}
         for f in old.get('faces', []):
             for it in f.get('articles', []):
-                if it.get('summary'):
-                    keep[(f['face'], it['id'])] = (it['summary'], it.get('url', ''), it.get('aid', ''))
+                if it.get('summary') or it.get('url'):
+                    keep[(f['face'], it['id'])] = (it.get('summary', ''), it.get('url', ''), it.get('aid', ''))
         for f in hk['faces']:
             for it in f.get('articles', []):
                 k = keep.get((f['face'], it['id']))
-                if k and not it.get('summary'):
-                    it['summary'], it['url'], it['aid'] = k[0], it['url'] or k[1], it['aid'] or k[2]
-                    it['paid'] = False
+                if k:
+                    if not it.get('summary') and k[0]:
+                        it['summary'] = k[0]
+                    it['url'] = it.get('url') or k[1]
+                    it['aid'] = it.get('aid') or k[2]
+                    it['paid'] = not bool(it.get('summary'))
     data['newspaperHK'] = hk                       # 다른 필드는 손대지 않는다
     with open(a.out, 'w', encoding='utf-8') as f:
         json.dump(data, f, ensure_ascii=False, indent=1)
