@@ -8782,7 +8782,7 @@
     if (!box) return;
     var items = rnItems();
     if (!items.length) { box.innerHTML = '<div class="rn-empty">아직 쌓인 부동산 소식이 없어요.</div>'; return; }
-    var h = '<div class="rn-top"><b>📰 부동산 뉴스</b><span>새 소식부터</span><span class="sp"></span><span>' + items.length + '건</span></div>';
+    var h = '<div class="rn-top"><span>월간 모멘텀 · 리치고 · 호갱노노 소식 중 골랐어요</span><span class="sp"></span><span>총 ' + items.length + '건</span></div>';
     h += items.map(function (it) {
       var open = RN.open === it.id;
       return '<article class="rn-card' + (open ? ' open' : '') + '" data-rn-card="' + esc(it.id) + '">' +
@@ -8801,6 +8801,7 @@
         '<div class="rn-body"' + (open ? '' : ' hidden') + '>' + rnBlocks(it) + '</div>' +
       '</article>';
     }).join('');
+    h += '<p class="rn-foot">새 부동산 소식이 들어오면 이 탭에 카드로 하나씩 쌓입니다. 카드를 누르면 그림과 해설까지 펼쳐져요.</p>';
     box.innerHTML = h;
   }
 
