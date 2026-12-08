@@ -3027,12 +3027,17 @@
   }
 
   function renderPaper() {
+    if (PAPER_SRC === 'hk') { renderPaperHK(); return; }
+    renderPaperMK();
+  }
+
+  function renderPaperMK() {
     var box = $('#paperBody');
     if (!box) return;
     var n = paperN(), p = paperMK(), days = paperDays();
     if (!p) {
-      box.innerHTML = '<div class="pp-empty"><b>매일경제 지면을 아직 받지 못했어요</b>' +
-        '<span>잠시 뒤 새로고침하면 오늘 지면과 1·2면 이미지가 들어옵니다.</span></div>';
+      box.innerHTML = '<div class="pp">' + paperSwitchHTML() + '<div class="pp-empty"><b>매일경제 지면을 아직 받지 못했어요</b>' +
+        '<span>잠시 뒤 새로고침하면 오늘 지면과 1·2면 이미지가 들어옵니다.</span></div></div>';
       return;
     }
     if (PAPER.day < 0 || PAPER.day >= days.length) PAPER.day = 0;
@@ -3040,8 +3045,7 @@
     var ck = pjLoad(PAPER_CK_KEY);
     var day = paperDay(PAPER.day);
     var dayToday = !!(day && (day.today || day.date === dk));
-    var h = '<div class="pp">';
-
+    var h = '<div class="pp">' + paperSwitchHTML();
     /* 제호 — 실제 지면에서 뜬 매일경제 로고 + 주황 띠(img/mk-masthead.png) + 빨간 테두리 [신문보기] + 날짜·보관 안내 */
     h += '<div class="pp-mast">';
     h += '<div class="pp-title-row"><h1 class="pp-name"><img class="pp-logo" src="img/mk-masthead.png" width="196" height="68" alt="' + esc(p.name || '매일경제') + '"></h1>' +
@@ -3138,12 +3142,166 @@
     box.innerHTML = h;
   }
 
+  /* ══ 📰 한국경제 — 매일경제 옆 코너 (2026-12-09 사용자 요청) ═══════════════
+     "매일경제 옆에 한국경제" · "글씨체도 PDF 참고해서 최대한 비슷하게" · "비서실 기본 UI 존중"
+     · 데이터: data.json 의 newspaperHK (scripts/fetch_hankyung.py 가 매일 아침 수집)
+       — 지면 목록·면 이름·기사 제목: pdf.hankyung.com 기사보기
+       — 무료 원본 지면: 1~3면 (2300×3348, 300dpi) / 나머지 면: 464×675 미리보기
+       — PDF 파일은 한경 유료(1개월·1일 결제) 전용이라 쓰지 않는다. PDF인 척하지 않는다.
+     · 글씨: 제목·머리글 = 지면 헤드라인처럼 굵은 고딕, 본문 요약 = 지면 본문처럼 명조
+     · 읽음 체크(기사) · 읽음 표시(면) · 한줄 메모(면)는 이 기기 localStorage 에만 저장 */
+  var PAPER_SRC = 'mk';
+  var HK = { tab: 'text', filter: 'all' };
+  var HK_CK_KEY = 'pickleOffice.hkCheck.v1';
+  var HK_READ_KEY = 'pickleOffice.hkPageRead.v1';
+  var HK_MEMO_KEY = 'pickleOffice.hkMemo.v1';
+
+  function paperSwitchHTML() {
+    return '<div class="psw" role="tablist" aria-label="신문 고르기">' +
+      '<button class="psw-b' + (PAPER_SRC !== 'hk' ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (PAPER_SRC !== 'hk') + '" data-paper-src="mk">매일경제</button>' +
+      '<button class="psw-b' + (PAPER_SRC === 'hk' ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (PAPER_SRC === 'hk') + '" data-paper-src="hk">한국경제</button>' +
+      '</div>';
+  }
+
+  function hkN() { return (data && data.newspaperHK) || null; }
+  function hkFaces() { var n = hkN(); return (n && n.faces) || []; }
+  function hkFaceOf(code) {
+    var a = hkFaces();
+    for (var i = 0; i < a.length; i++) if (a[i].face === code) return a[i];
+    return null;
+  }
+  function hkToday() { var n = hkN(); return (n && n.date) || iso(new Date()); }
+  function hkBadge(f) { return (f.part || String(f.face).charAt(0)) + f.no; }
+  function hkGroups(f) { return f.group || 'etc'; }
+  function hkFacesWhere(fn) { return hkFaces().filter(fn); }
+  function hkTextView(flt) {
+    return hkFaces().filter(function (f) {
+      var g = hkGroups(f);
+      if (!(f.articles || []).length || g === 'etc') return false;
+      if (flt === 'all') return g === 'lead' || g === 'market' || g === 'land';
+      return g === flt;
+    });
+  }
+  function hkMarketFaces() { return hkFacesWhere(function (f) { return hkGroups(f) === 'market' || hkGroups(f) === 'land'; }); }
+  function hkPartFaces(part) { return hkFacesWhere(function (f) { return f.part === part; }); }
+
+  function hkCk() { return pjLoad(HK_CK_KEY); }
+  function hkArtOn(face, id) { return !!hkCk()[hkToday() + '|' + face + '|' + id]; }
+  function hkArtToggle(face, id) {
+    var o = hkCk(), k = hkToday() + '|' + face + '|' + id;
+    if (o[k]) delete o[k]; else o[k] = 1;
+    pjSave(HK_CK_KEY, o);
+    return !!o[k];
+  }
+  function hkReadOn(face) { return !!pjLoad(HK_READ_KEY)[hkToday() + '|' + face]; }
+  function hkReadToggle(face) {
+    var o = pjLoad(HK_READ_KEY), k = hkToday() + '|' + face;
+    if (o[k]) delete o[k]; else o[k] = 1;
+    pjSave(HK_READ_KEY, o);
+    return !!o[k];
+  }
+  function hkMemoGet(face) { return String(pjLoad(HK_MEMO_KEY)[hkToday() + '|' + face] || ''); }
+  function hkMemoSet(face, v) {
+    var o = pjLoad(HK_MEMO_KEY), k = hkToday() + '|' + face;
+    if (v) o[k] = v; else delete o[k];
+    pjSave(HK_MEMO_KEY, o);
+  }
+
+  function hkItemHTML(f, a) {
+    var on = hkArtOn(f.face, a.id);
+    var go = a.url
+      ? '<a class="hk-it-go" href="' + esc(a.url) + '" target="_blank" rel="noopener">기사 읽기 ›</a>'
+      : '<a class="hk-it-go" href="' + esc(f.viewUrl || '#') + '" target="_blank" rel="noopener">지면에서 ›</a>';
+    return '<div class="hk-item' + (on ? ' on' : '') + '">' +
+      '<button class="hk-ck" type="button" data-hk-ck="' + esc(f.face + '|' + a.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(a.title) + ' 읽음 표시">' + PP_CK + '</button>' +
+      '<div class="hk-it">' +
+        '<div class="hk-it-hd"><h3 class="hk-it-t">' + esc(a.title) + '</h3>' + go + '</div>' +
+        (a.summary ? '<p class="hk-it-d">' + esc(a.summary) + '</p>'
+          : '<p class="hk-it-none">본문은 한경 지면에서 봅니다 · 위 <b>지면에서 ›</b></p>') +
+        '<div class="hk-it-m"><span class="hk-pill b">' + esc(hkBadge(f)) + '면</span>' +
+        '<span class="hk-pill">' + esc(f.name || '') + '</span>' +
+        (a.paid ? '<span class="hk-pill n">미리보기</span>' : '') + '</div>' +
+      '</div></div>';
+  }
+
+  function hkCardHTML(f) {
+    var read = hkReadOn(f.face);
+    var top = (f.articles || [])[0];
+    var code = hkBadge(f);
+    return '<div class="hk-pg" data-hk-open="' + esc(f.face) + '" role="button" tabindex="0" aria-label="' + esc(code + '면 ' + (f.name || '') + ' 크게 보기') + '">' +
+      '<span class="hk-pg-im">' +
+        '<img src="' + esc(f.preview) + '" alt="' + esc('한국경제 ' + code + '면 ' + (f.name || '')) + '" loading="lazy" decoding="async">' +
+        '<i class="hk-badge">' + esc(code) + '</i>' +
+        '<button class="hk-read' + (read ? ' on' : '') + '" type="button" data-hk-read="' + esc(f.face) + '" aria-pressed="' + (read ? 'true' : 'false') + '" aria-label="' + esc(code + '면 읽음 표시') + '">' + PP_CK + '</button>' +
+      '</span>' +
+      '<span class="hk-pg-t">' + esc(code) + '<span>' + esc(f.name || '') + '</span></span>' +
+      (top ? '<span class="hk-pg-h">' + esc(top.title) + '</span>' : '') +
+      '</div>';
+  }
+
+  function renderPaperHK() {
+    var box = $('#paperBody');
+    if (!box) return;
+    var n = hkN();
+    var h = '<div class="hk">' + paperSwitchHTML();
+    if (!n || !hkFaces().length) {
+      box.innerHTML = h + '<div class="hk-empty"><b>한국경제 지면을 아직 받지 못했어요</b>' +
+        '<span>아침 6시 갱신 때 한국경제 지면 목록과 이미지를 받아 옵니다. 잠시 뒤 다시 열어 주세요.</span></div></div>';
+      return;
+    }
+
+    /* 제호 — 굵은 검정 제호 + 날짜·면수 + 검은 구분선(참고 화면 그대로) */
+    h += '<div class="hk-mast"><h1 class="hk-logo">한국경제</h1>' +
+      '<div class="hk-meta"><span>' + esc(n.dateLabel || '') + '</span><b>' + esc(String(n.pages || hkFaces().length)) + '면</b></div></div>' +
+      '<div class="hk-rule"></div>';
+
+    /* 탭 — 텍스트 읽기 · 증권·부동산 · A·종합 · B·2부 · C·3부(그날 있는 부만) */
+    var tabs = [{ k: 'text', t: '텍스트 읽기' }, { k: 'stocks', t: '증권·부동산' }];
+    (n.sections || []).forEach(function (s) { tabs.push({ k: s.id, t: s.name + '<small>' + s.count + '</small>' }); });
+    h += '<div class="hk-tabs" role="tablist" aria-label="한국경제 지면">' + tabs.map(function (t) {
+      var on = HK.tab === t.k;
+      return '<button class="hk-tab' + (on ? ' on' : '') + '" type="button" role="tab" aria-selected="' + on + '" data-hk-tab="' + t.k + '">' + t.t + '</button>';
+    }).join('') + '</div>';
+
+    if (HK.tab === 'text') {
+      var FL = [{ k: 'all', t: '전체 주요' }, { k: 'lead', t: '1~3면' }, { k: 'market', t: '증권·마켓' }, { k: 'land', t: '부동산' }];
+      h += '<div class="hk-filter" role="tablist" aria-label="기사 고르기">' + FL.map(function (f) {
+        return '<button class="hk-chip' + (HK.filter === f.k ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (HK.filter === f.k) + '" data-hk-filter="' + f.k + '">' + f.t + '</button>';
+      }).join('') + '</div>';
+
+      var list = hkTextView(HK.filter);
+      if (!list.length) {
+        h += '<div class="hk-empty"><b>이 묶음에 기사가 없어요</b><span>다른 탭에서 지면으로 볼 수 있습니다.</span></div>';
+      }
+      list.forEach(function (f) {
+        h += '<div class="hk-sec"><div class="hk-sec-l"><b>' + esc(hkBadge(f)) + '면</b><span>' + esc(f.name || '') + '</span></div>' +
+          '<button class="hk-sec-go" type="button" data-hk-view="' + esc(f.face) + '">지면 보기 ›</button></div>';
+        h += '<div class="hk-list">' + (f.articles || []).map(function (a) { return hkItemHTML(f, a); }).join('') + '</div>';
+      });
+      h += '<p class="hk-foot">기사 제목·면 구성은 한국경제 지면보기에서, 요약은 공개된 기사 앞부분에서 가져왔습니다.</p>';
+    } else if (HK.tab === 'stocks') {
+      var mk = hkMarketFaces();
+      h += '<div class="hk-note">증권·마켓·파이낸스·부동산 면만 모았습니다. 1~3면은 <b>300dpi 원본</b>, 나머지 면은 공개된 <b>미리보기(464px)</b>입니다.</div>';
+      h += '<div class="hk-grid">' + mk.map(hkCardHTML).join('') + '</div>';
+      h += '<p class="hk-foot">면을 누르면 크게 보기 · 두 손가락 확대 · 이전/다음 면</p>';
+    } else {
+      var pf = hkPartFaces(HK.tab);
+      var sec = (n.sections || []).filter(function (s) { return s.id === HK.tab; })[0];
+      h += '<div class="hk-note"><b>' + esc(sec ? sec.name : HK.tab) + ' ' + pf.length + '면</b> — 면을 누르면 확대 뷰어가 열립니다. 오른쪽 위 동그라미를 누르면 읽음 표시.</div>';
+      h += '<div class="hk-grid">' + pf.map(hkCardHTML).join('') + '</div>';
+      h += '<p class="hk-foot">지면 이미지는 한국경제 지면보기에서 받습니다 · 1~3면 원본(2300×3348, 300dpi)</p>';
+    }
+
+    h += '</div>';
+    box.innerHTML = h;
+  }
+
   /* ── 🖼 지면 확대 뷰어 — 전체화면 · 핀치 줌(최대 5배) · 드래그 · 면 전환 ─────
      touch-action:none + CSS transform 만으로 움직인다(스크롤·확대 흔들림 없음).
      · 두 손가락: 손가락 사이 중간점을 붙잡은 채 확대/축소
      · 한 손가락: 확대 상태에서 드래그 이동, 원래 크기에서는 좌우로 밀어 면 전환
      · 두 번 탭: 누른 자리 중심 2.6배 ↔ 원래 크기 */
-  var PPV = { on: false, day: 0, page: 0, s: 1, x: 0, y: 0, w: 0, h: 0, iw: 1150, ih: 1577, pts: {}, pn: 0, drag: null, pinch: null, tap: null, lastTap: null, hintT: 0 };
+  var PPV = { on: false, src: 'mk', list: null, day: 0, page: 0, s: 1, x: 0, y: 0, w: 0, h: 0, iw: 1150, ih: 1577, pts: {}, pn: 0, drag: null, pinch: null, tap: null, lastTap: null, hintT: 0 };
   var PPV_MAX = 5;
   var PPV_MIN = 1;
 
@@ -3189,7 +3347,7 @@
   }
 
   function ppvZoomAt(ns, px, py) {
-    ns = Math.min(PPV_MAX, Math.max(PPV_MIN, ns));
+    ns = Math.min(PPV.max || PPV_MAX, Math.max(PPV_MIN, ns));
     var st = ppvStageSize();
     var cx = st.w / 2, cy = st.h / 2;
     var ux = (px - cx - PPV.x) / PPV.s, uy = (py - cy - PPV.y) / PPV.s;
@@ -3206,35 +3364,102 @@
     ppvApply();
   }
 
+  /* 뷰어가 넘기는 단위 — 매일경제는 날짜(그날 지면 1~2면), 한국경제는 면 하나하나 */
+  function ppvItems() {
+    if (PPV.src === 'hk') {
+      var n = hkN() || {};
+      var nm = (n.paper && n.paper.name) || '한국경제';
+      return (PPV.list || hkFaces()).map(function (f) {
+        return {
+          title: nm + ' ' + (n.chip || '') + ' ' + hkBadge(f) + '면',
+          chip: n.chip || '', weekday: '', pages: n.pages,
+          face: f,
+          imgs: [{
+            face: hkBadge(f) + '면 ' + (f.name || ''),
+            url: f.hi || f.preview,
+            w: f.hi ? 2300 : 464, h: f.hi ? 3348 : 675,
+            hi: !!f.hi, viewUrl: f.viewUrl, articles: f.articles || []
+          }]
+        };
+      });
+    }
+    var nm = (paperMK() && paperMK().name) || '매일경제';
+    return paperDays().map(function (d) {
+      return {
+        title: nm + ' ' + (d.chip || '') + ' ' + (d.weekday || ''),
+        chip: d.chip || '', weekday: d.weekday || '', pages: d.pages,
+        imgs: (d.images || []).map(function (im) { return { face: im.face, url: im.url, w: im.w, h: im.h }; })
+      };
+    });
+  }
+  function ppvItem(i) { var a = ppvItems(); return a[i] || a[0] || null; }
+
   function ppvPills() {
     var box = ppv$('ppvPills');
-    var day = paperDay(PPV.day);
-    if (!box || !day) return;
-    var imgs = day.images || [];
+    var it = ppvItem(PPV.day);
+    if (!box || !it) return;
+    var imgs = it.imgs || [];
     box.innerHTML = imgs.map(function (im, i) {
       return '<button type="button" class="ppv-pill' + (i === PPV.page ? ' on' : '') + '" data-ppv-page="' + i + '" aria-pressed="' + (i === PPV.page) + '">' + esc(im.face || (i + 1) + '면') + '</button>';
     }).join('');
     var pv = ppv$('ppvPrev'), nx = ppv$('ppvNext');
-    if (pv) pv.disabled = PPV.page <= 0;
-    if (nx) nx.disabled = PPV.page >= imgs.length - 1;
+    if (pv) pv.disabled = PPV.page <= 0 && PPV.day <= 0;
+    if (nx) nx.disabled = (PPV.page >= imgs.length - 1) && (PPV.day >= ppvItems().length - 1);
+  }
+
+  /* 한국경제 면 머리(기사 링크·원본 보기·품질·메모) — 매일경제에서는 숨긴다 */
+  function ppvHkBar(im, it) {
+    var bar = ppv$('ppvHk'), head = ppv$('ppvHkHead'), src = ppv$('ppvHkSrc'), q = ppv$('ppvHkQ');
+    var memoBtn = ppv$('ppvMemoBtn'), memo = ppv$('ppvMemo');
+    var isHk = PPV.src === 'hk';
+    if (bar) bar.hidden = !isHk;
+    if (memoBtn) memoBtn.hidden = !isHk;
+    if (!isHk) {
+      if (memo) memo.hidden = true;
+      if (memoBtn) memoBtn.classList.remove('on');
+      return;
+    }
+    var top = (im.articles || [])[0];
+    if (head) {
+      if (top && top.url) {
+        head.href = top.url; head.target = '_blank'; head.rel = 'noopener';
+        head.textContent = (top.title || '') + '  ›';
+        head.hidden = false;
+      } else if (top) {
+        head.removeAttribute('href');
+        head.textContent = top.title || '';
+        head.hidden = false;
+      } else { head.hidden = true; }
+    }
+    if (src) {
+      src.href = im.viewUrl || (hkN() && hkN().paper && hkN().paper.paperUrl) || '#';
+      src.textContent = '한경에서 원본으로 크게 보기 ↗';
+    }
+    if (q) q.textContent = im.hi ? '원본 300dpi' : '미리보기 464px';
+    if (memo && memo.hidden) {
+      var tx = ppv$('ppvMemoTx');
+      if (tx && document.activeElement !== tx) tx.value = hkMemoGet(it.face.face);
+    }
   }
 
   function ppvShow(dayIdx, pageIdx) {
-    var days = paperDays();
-    if (!days.length) return;
-    PPV.day = Math.min(Math.max(0, dayIdx | 0), days.length - 1);
-    var day = days[PPV.day];
-    var imgs = day.images || [];
+    var items = ppvItems();
+    if (!items.length) return;
+    PPV.day = Math.min(Math.max(0, dayIdx | 0), items.length - 1);
+    var it = items[PPV.day];
+    var imgs = it.imgs || [];
     PPV.page = Math.min(Math.max(0, pageIdx | 0), Math.max(0, imgs.length - 1));
     var im = imgs[PPV.page];
     if (!im) return;
     var t = ppv$('ppvTitle'), s = ppv$('ppvSub'), img = ppv$('ppvImg'), ld = ppv$('ppvLoad');
-    var nm = (paperMK() && paperMK().name) || '매일경제';
-    if (t) t.textContent = nm + ' ' + (day.chip || '') + ' ' + (day.weekday || '');
-    if (s) s.textContent = (im.face || '') + ' · 전체 ' + (day.pages || '') + '면';
+    var nm = PPV.src === 'hk' ? ((hkN() && hkN().paper && hkN().paper.name) || '한국경제') : ((paperMK() && paperMK().name) || '매일경제');
+    if (t) t.textContent = it.title;
+    if (s) s.textContent = (im.face || '') + ' · 전체 ' + (it.pages || '') + '면' + (PPV.src === 'hk' ? (im.hi ? ' · 300dpi 원본' : ' · 미리보기') : '');
+    ppvHkBar(im, it);
     ppvPills();
     PPV.s = 1; PPV.x = 0; PPV.y = 0;
     PPV.iw = im.w || 1150; PPV.ih = im.h || 1577;
+    PPV.max = (PPV.src === 'hk' && !im.hi) ? 3 : PPV_MAX;   /* 미리보기는 흐려지므로 3배까지만 */
     ppvFit();                      /* 원본 크기를 먼저 알기 때문에 받는 동안에도 지면 자리를 잡아 둔다 */
     ppvApply();
     if (ld) { ld.classList.remove('err'); ld.classList.add('on'); ld.innerHTML = '<i></i>지면 불러오는 중…'; }
@@ -3252,20 +3477,29 @@
         }
         if (ld) { ld.classList.remove('on'); ld.classList.add('err'); ld.innerHTML = '<b>지면 이미지를 불러오지 못했어요</b><span>잠시 뒤 다시 열어 주세요</span>'; }
       };
-      img.alt = nm + ' ' + (day.chip || '') + ' ' + (im.face || '');
+      img.alt = nm + ' ' + (it.chip || '') + ' ' + (im.face || '');
       img.src = im.url;
       if (img.complete && img.naturalWidth) done();   /* 이미 받아 둔 그림이면 바로 */
     }
     /* 다른 면은 미리 받아 두어 면 전환이 바로 되게 */
+    var pre = [];
     for (var i = 0; i < imgs.length; i++) {
-      if (i !== PPV.page && imgs[i].url) { var pre = new Image(); pre.src = imgs[i].url; }
+      if (i !== PPV.page && imgs[i].url) { var p1 = new Image(); p1.src = imgs[i].url; pre.push(p1); }
+    }
+    if (PPV.src === 'hk') {                    /* 앞뒤 면 한 장씩 미리 */
+      [PPV.day - 1, PPV.day + 1].forEach(function (k) {
+        var nx = items[k];
+        if (nx && nx.imgs[0] && nx.imgs[0].url) { var p2 = new Image(); p2.src = nx.imgs[0].url; pre.push(p2); }
+      });
     }
   }
 
-  function ppvOpen(dayIdx, pageIdx) {
+  function ppvOpen(dayIdx, pageIdx, src, list) {
     var v = ppv$('paperViewer');
     if (!v) return;
     PPV.on = true;
+    PPV.src = src === 'hk' ? 'hk' : 'mk';
+    PPV.list = (PPV.src === 'hk' && list && list.length) ? list : null;
     v.classList.add('open');
     v.removeAttribute('aria-hidden');
     document.body.style.overflow = 'hidden';
@@ -3289,12 +3523,15 @@
   }
 
   function ppvPage(step) {
-    var day = paperDay(PPV.day);
-    if (!day) return;
-    var n = (day.images || []).length;
+    var items = ppvItems();
+    if (!items.length) return;
+    var imgs = items[PPV.day].imgs || [];
     var i = PPV.page + step;
-    if (i < 0 || i >= n) return;
-    ppvShow(PPV.day, i);
+    if (i >= 0 && i < imgs.length) { ppvShow(PPV.day, i); return; }
+    /* 다음 면으로 넘어가면 그 면의 첫 이미지 */
+    var d = PPV.day + (step > 0 ? 1 : -1);
+    if (d < 0 || d >= items.length) return;
+    ppvShow(d, step > 0 ? 0 : Math.max(0, (items[d].imgs || []).length - 1));
   }
 
   /* 포인터(터치·마우스) 하나로 처리 */
@@ -3453,6 +3690,65 @@
       if (item) item.classList.toggle('on', on);
       return;
     }
+
+    /* ── 한국경제 ── */
+    var sb = t.closest('[data-paper-src]');
+    if (sb) {
+      PAPER_SRC = sb.getAttribute('data-paper-src') === 'hk' ? 'hk' : 'mk';
+      renderPaper();
+      return;
+    }
+    if (t.closest('#ppvMemoBtn')) {
+      var mb = ppv$('ppvMemoBtn'), mp = ppv$('ppvMemo');
+      if (mp) {
+        mp.hidden = !mp.hidden;
+        if (mb) mb.classList.toggle('on', !mp.hidden);
+        if (!mp.hidden) {
+          var it0 = ppvItem(PPV.day), tx0 = ppv$('ppvMemoTx');
+          if (it0 && it0.face && tx0) { tx0.value = hkMemoGet(it0.face.face); tx0.focus(); }
+        }
+      }
+      return;
+    }
+    var htb = t.closest('[data-hk-tab]');
+    if (htb) { HK.tab = htb.getAttribute('data-hk-tab'); renderPaper(); return; }
+    var hfl = t.closest('[data-hk-filter]');
+    if (hfl) { HK.filter = hfl.getAttribute('data-hk-filter'); renderPaper(); return; }
+    var hck = t.closest('[data-hk-ck]');
+    if (hck) {
+      var raw = hck.getAttribute('data-hk-ck'), cut = raw.indexOf('|');
+      var on2 = hkArtToggle(raw.slice(0, cut), raw.slice(cut + 1));
+      hck.setAttribute('aria-pressed', on2 ? 'true' : 'false');
+      var hi2 = hck.closest('.hk-item');
+      if (hi2) hi2.classList.toggle('on', on2);
+      return;
+    }
+    var hrd = t.closest('[data-hk-read]');
+    if (hrd) {
+      e.preventDefault();
+      var ron = hkReadToggle(hrd.getAttribute('data-hk-read'));
+      hrd.classList.toggle('on', ron);
+      hrd.setAttribute('aria-pressed', ron ? 'true' : 'false');
+      return;
+    }
+    var hvw = t.closest('[data-hk-view]');
+    if (hvw) {
+      var fv = hkFaceOf(hvw.getAttribute('data-hk-view'));
+      if (fv) {
+        var lv = hkPartFaces(fv.part);
+        ppvOpen(Math.max(0, lv.indexOf(fv)), 0, 'hk', lv);
+      }
+      return;
+    }
+    var hop = t.closest('[data-hk-open]');
+    if (hop) {
+      var fo = hkFaceOf(hop.getAttribute('data-hk-open'));
+      if (fo) {
+        var lo = HK.tab === 'stocks' ? hkMarketFaces() : (HK.tab === 'text' ? hkPartFaces(fo.part) : hkPartFaces(HK.tab));
+        ppvOpen(Math.max(0, lo.indexOf(fo)), 0, 'hk', lo);
+      }
+      return;
+    }
   });
 
   /* 뷰어 키보드 — Esc 닫기, ← → 면 전환 */
@@ -3477,6 +3773,18 @@
   /* 한줄 메모는 적는 즉시 이 기기에 저장한다 (두 탭의 메모 칸을 서로 맞춘다) */
   document.addEventListener('input', function (e) {
     var tx = e.target;
+    /* 한국경제 지면 뷰어 한줄 메모 */
+    if (tx && tx.id === 'ppvMemoTx') {
+      var it = ppvItem(PPV.day);
+      if (it && it.face) hkMemoSet(it.face.face, tx.value);
+      var st2 = ppv$('ppvMemoState');
+      if (st2) {
+        st2.textContent = '저장됨 ✓';
+        clearTimeout(PAPER.memoT);
+        PAPER.memoT = setTimeout(function () { if (st2) st2.textContent = '자동 저장'; }, 1400);
+      }
+      return;
+    }
     if (!tx || !tx.hasAttribute || !tx.hasAttribute('data-paper-memo')) return;
     paperMemoSet(tx.value);
     var all = document.querySelectorAll('[data-paper-memo]');
@@ -5367,7 +5675,7 @@
   };
   /* data.json이 매일 갱신돼도 서랍 항목 이름·설명이 흔들리지 않게 여기서 고정한다 */
   var DR_FIXED = [
-    { k: 'paper', id: 'drPaper', tone: 'c-sand', emoji: '📰', b: '경제신문', s: '매일경제 1면 지면 · 확대 뷰어 · 실시간 경제뉴스' },
+    { k: 'paper', id: 'drPaper', tone: 'c-sand', emoji: '📰', b: '경제신문', s: '매일경제·한국경제 지면 · 확대 뷰어 · 실시간 경제뉴스' },
     { k: 'auto', id: 'drAuto', tone: 'c-indigo', ico: 'bot', b: 'AI 자동매매', s: '자동매매 성과판 · 수익률 확인' },
     { k: 'tr', id: 'drTr', tone: 'c-teal', emoji: '🗣️', b: '통역기', s: '한국어 ↔ 내가 남긴 언어 칩 · 밀면 지워져요' },
     { k: 'apts', id: 'drApts', tone: 'c-apricot', emoji: '🏠', b: '관심 아파트', s: '관심 단지 매매 호가 · 실거래가 · 급매 추정' },
