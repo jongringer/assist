@@ -3070,7 +3070,7 @@
       h += '<p class="pp-foot">매일경제 홈페이지의 최신 기사 중 경제·증시·부동산 소식만 골라 담았습니다.</p>';
       h += paperMemoHTML();
     } else {
-      /* ── 지면: 3일 날짜 칩 + 그날 지면 머리 ── */
+      /* ── 지면: 3일 날짜 칩 + 그날 지면 머리 (제목 고딕 · 요약 타자체) ── */
       h += '<div class="pp-days" role="tablist" aria-label="지면 날짜">' + days.map(function (x, i) {
         var on = i === PAPER.day;
         return '<button class="pp-day' + (on ? ' on' : '') + '" type="button" role="tab" aria-selected="' + on + '" data-paper-day="' + i + '">' +
@@ -3085,7 +3085,7 @@
         '</div>';
 
       if (dayToday) {
-        /* 1면 톱 — 신문 헤드라인 바 + 굵은 명조 제목 */
+        /* 1면 톱 — 신문 헤드라인 바 + 굵은 고딕 제목(요약은 CSS에서 타자체) */
         var lead = p.lead || (p.articles || [])[0];
         if (lead) {
           h += '<div class="pp-hero">' +
