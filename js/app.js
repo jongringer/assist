@@ -3077,7 +3077,6 @@
         return '<button class="pp-day' + (on ? ' on' : '') + '" type="button" role="tab" aria-selected="' + on + '" data-paper-day="' + i + '">' +
           '<b>' + esc(x.chip || '') + '</b>' +
           '<span>' + esc(x.weekday || '') + ' · ' + esc(String(x.pages || '')) + '면</span>' +
-          (x.today ? '<em>TODAY</em>' : '') +
           '</button>';
       }).join('') + '</div>';
 
@@ -3232,8 +3231,8 @@
     if (!im) return;
     var t = ppv$('ppvTitle'), s = ppv$('ppvSub'), img = ppv$('ppvImg'), ld = ppv$('ppvLoad');
     var nm = (paperMK() && paperMK().name) || '매일경제';
-    if (t) t.textContent = nm + ' ' + (day.chip || '');
-    if (s) s.textContent = (day.weekday || '') + ' · ' + (im.face || '') + ' · ' + (day.pages || '') + '면 중';
+    if (t) t.textContent = nm + ' ' + (day.chip || '') + ' ' + (day.weekday || '');
+    if (s) s.textContent = (im.face || '') + ' · 전체 ' + (day.pages || '') + '면';
     ppvPills();
     PPV.s = 1; PPV.x = 0; PPV.y = 0;
     if (ld) { ld.classList.remove('err'); ld.classList.add('on'); ld.innerHTML = '<i></i>지면 불러오는 중…'; }
