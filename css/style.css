@@ -2716,6 +2716,8 @@ a.trk.trk-go .dot{margin-top:6px}
 }
 
 /* 지면 뷰어 — 한국경제 머리줄·메모 */
+/* hidden 속성이 display:flex 규칙에 덮이지 않게 (매일경제 지면에서는 이 줄·목록·메모를 숨긴다) */
+.ppv-hkbar[hidden],.ppv-arts[hidden],.ppv-memo[hidden]{display:none!important}
 .ppv-hkbar{
   flex:none;display:flex;align-items:center;gap:8px;padding:7px 12px;
   background:#221D15;border-bottom:1px solid rgba(255,255,255,.08);

@@ -3544,6 +3544,8 @@
     if (t) t.textContent = it.title;
     if (s) s.textContent = (im.face || '') + ' · 전체 ' + (it.pages || '') + '면' + (PPV.src !== 'mk' ? (im.hi ? ' · 300dpi 원본' : ' · 미리보기') : '');
     ppvHkBar(im, it);
+    var vEl0 = ppv$('paperViewer');
+    if (vEl0) vEl0.setAttribute('aria-label', (PPV.src === 'mk' ? '매일경제' : '한국경제') + ' 지면 확대');
     ppvPills();
     PPV.s = 1; PPV.x = 0; PPV.y = 0;
     PPV.iw = im.w || 1150; PPV.ih = im.h || 1577;
@@ -3571,8 +3573,10 @@
     }
     /* 다른 면은 미리 받아 두어 면 전환이 바로 되게 */
     var pre = [];
-    for (var i = 0; i < imgs.length; i++) {
-      if (i !== PPV.page && imgs[i].url) { var p1 = new Image(); p1.src = imgs[i].url; pre.push(p1); }
+    if (PPV.src !== 'hkd') {                  /* 한국경제 1~3면 원본은 장당 2MB — 미리 받지 않는다 */
+      for (var i = 0; i < imgs.length; i++) {
+        if (i !== PPV.page && imgs[i].url) { var p1 = new Image(); p1.src = imgs[i].url; pre.push(p1); }
+      }
     }
     if (PPV.src !== 'mk') {                    /* 앞뒤 면 한 장씩 미리 */
       [PPV.day - 1, PPV.day + 1].forEach(function (k) {
