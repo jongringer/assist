@@ -3268,6 +3268,21 @@
     }).join('') + '</div>';
 
     if (HK.tab === 'text') {
+      /* 1면 톱 — 매일경제 코너처럼 제목·부제·원문이 먼저 읽히는 신문 머리 */
+      var leadF = hkFaceOf('A001') || hkFaceOf('A002');
+      var leadA = leadF && (leadF.articles || [])[0];
+      if (leadA) {
+        h += '<div class="hk-hero">' +
+          '<div class="hk-hero-hd"><span>1면 톱</span><i>' + esc((n.paper && n.paper.name) || '한국경제') + ' ' + esc(n.chip || '') + '</i></div>' +
+          '<a href="' + esc(leadA.url || (leadF && leadF.viewUrl) || '#') + '" target="_blank" rel="noopener">' +
+            '<h2>' + esc(leadA.title) + '</h2>' +
+            (leadA.summary ? '<p class="hk-deck">' + esc(leadA.summary) + '</p>' : '') +
+          '</a>' +
+          '<div class="hk-hero-ft"><span class="hk-pill b">' + esc(hkBadge(leadF)) + '면</span>' +
+            '<button class="hk-sec-go" type="button" data-hk-view="' + esc(leadF.face) + '">지면 보기 ›</button>' +
+            (leadA.url ? '<a class="hk-go" href="' + esc(leadA.url) + '" target="_blank" rel="noopener">기사 읽기 ›</a>' : '') +
+          '</div></div>';
+      }
       var FL = [{ k: 'all', t: '전체 주요' }, { k: 'lead', t: '1~3면' }, { k: 'market', t: '증권·마켓' }, { k: 'land', t: '부동산' }];
       h += '<div class="hk-filter" role="tablist" aria-label="기사 고르기">' + FL.map(function (f) {
         return '<button class="hk-chip' + (HK.filter === f.k ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (HK.filter === f.k) + '" data-hk-filter="' + f.k + '">' + f.t + '</button>';
@@ -3282,6 +3297,13 @@
           '<button class="hk-sec-go" type="button" data-hk-view="' + esc(f.face) + '">지면 보기 ›</button></div>';
         h += '<div class="hk-list">' + (f.articles || []).map(function (a) { return hkItemHTML(f, a); }).join('') + '</div>';
       });
+      /* 그 아래에 무료 공개 1~3면 고화질 지면 — 텍스트 다음에 지면이 이어지는 신문 결 */
+      var freeF = hkFaces().filter(function (f) { return !!f.hi; });
+      if (freeF.length) {
+        h += '<div class="hk-sec"><div class="hk-sec-l"><b>지면으로 보기</b><span>1~3면 원본 300dpi · 눌러서 크게</span></div>' +
+          '<button class="hk-sec-go" type="button" data-hk-tab="A">전체 지면 ›</button></div>';
+        h += '<div class="hk-grid">' + freeF.map(hkCardHTML).join('') + '</div>';
+      }
       h += '<p class="hk-foot">기사 제목·면 구성은 한국경제 지면보기에서, 요약은 공개된 기사 앞부분에서 가져왔습니다.</p>';
     } else if (HK.tab === 'stocks') {
       var mk = hkMarketFaces();
