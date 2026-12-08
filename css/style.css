@@ -2486,8 +2486,8 @@ a.trk.trk-go .dot{margin-top:6px}
 }
 .ppv-pg{
   flex:none;width:38px;height:34px;border-radius:10px;cursor:pointer;
-  border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#F6EFDF;
-  font-size:19px;line-height:1;font-weight:700;
+  border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.11);color:#FFF8E9;
+  font-size:20px;line-height:1;font-weight:800;
 }
 .ppv-pg:disabled{opacity:.3}
 .ppv-pills{flex:1;display:flex;justify-content:center;gap:6px;min-width:0}
