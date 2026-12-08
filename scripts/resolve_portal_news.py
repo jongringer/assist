@@ -69,7 +69,7 @@ def log(*a):
 
 
 # ── 요청 ────────────────────────────────────────────────────────────────
-def fetch(url, timeout=25, tries=4, ua=UA, gap=GAP):
+def fetch(url, timeout=20, tries=3, ua=UA, gap=GAP):
     wait = 2.0
     for attempt in range(tries):
         g = _last[0] + gap - time.time()
@@ -239,19 +239,11 @@ def resolve_one(paper, title, origin_url):
     # 1) 네이버 뉴스
     cands = []
     for c in naver_search(title):
-        if c['oid'] != oid_want or not c['naver']:
+        if c['oid'] != oid_want or not c['naver'] or not c['pairs']:
             continue
-        hit = False
-        if o_id:
-            for href, txt in c['pairs']:
-                if origin_id(href, paper) == o_id:
-                    hit = True
-                    break
-        else:
-            for href, txt in c['pairs']:
-                if norm(txt) == norm(title):
-                    hit = True
-                    break
+        # 결과 덩어리의 **첫 제목**(그 기사 자신)이 우리 기사와 같은가 — 관련기사(하위 제목)는 보지 않는다
+        href0, txt0 = c['pairs'][0]
+        hit = (origin_id(href0, paper) == o_id) if o_id else (norm(txt0) == norm(title))
         if hit and c['naver'] not in cands:
             cands.append(c['naver'])
     for u in cands[:2]:
@@ -260,11 +252,9 @@ def resolve_one(paper, title, origin_url):
             return {'portal': 'naver', 'url': u, 'origin': v['origin'], 'how': 'origin-id' if o_id else 'title'}
 
     # 2) 다음 뉴스
-    for d in daum_results(title)[:6]:
-        if d['press'] != p['name']:
+    for d in daum_results(title)[:8]:
+        if d['press'] != p['name'] or norm(d['title']) != norm(title):
             continue
-        if not (o_id and norm(d['title']) == norm(title)) and not (not o_id and norm(d['title']) == norm(title)):
-            pass
         v = daum_verify(d['url'], paper, o_id, title)
         if v and v['ok']:
             return {'portal': 'daum', 'url': d['url'], 'origin': '', 'how': 'title' if not o_id else 'origin-id'}
