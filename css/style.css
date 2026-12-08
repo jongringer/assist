@@ -2210,6 +2210,10 @@ a.trk.trk-go .dot{margin-top:6px}
   background:linear-gradient(90deg,#241F18,#3A3327);opacity:.9;
 }
 .pp-logo{display:block;width:196px;height:auto;mix-blend-mode:multiply}
+/* 한국경제 제호 — 매일경제 제호와 같은 높이(68px)로 맞춰 아래 요소 위치를 1px까지 같게 */
+.pp-logo.hkl{height:68px;object-fit:contain}
+/* 한국경제 1면 톱 요약 — 매일경제 톱 요약과 같은 3줄 */
+.pp-deck.hkdeck{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .pp-title-row{
   display:flex;align-items:center;justify-content:center;gap:9px;
   margin:8px 0 3px;min-width:0;

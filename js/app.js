@@ -3209,7 +3209,7 @@
     return '<div class="pp-hero">' +
       '<div class="pp-hero-hd"><span>1면 톱</span><i>' + esc((p && p.name) || '한국경제') + '</i></div>' +
       '<a href="' + esc(href) + '" target="_blank" rel="noopener"><h2>' + esc(a.title) + '</h2>' +
-      (a.summary ? '<p class="pp-deck">' + esc(a.summary) + '</p>' : '') + '</a>' +
+      (a.summary ? '<p class="pp-deck hkdeck">' + esc(a.summary) + '</p>' : '') + '</a>' +
       '<div class="pp-hero-meta"><span class="pp-face">' + esc(f.no) + '면 · ' + esc(hkName(f)) + '</span>' +
       '<a class="pp-go" href="' + esc(href) + '" target="_blank" rel="noopener">' + go + '</a></div>' +
       '</div>';
@@ -3276,7 +3276,7 @@
 
     /* 제호 — 신문 1면에서 뽑은 제호 이미지(img/hk-masthead.png) + 빨간 테두리 [신문보기] + 날짜·보관 안내 */
     h += '<div class="pp-mast">';
-    h += '<div class="pp-title-row"><h1 class="pp-name"><img class="pp-logo" src="img/hk-masthead.png" width="196" height="48" alt="' + esc(nm) + '"></h1>' +
+    h += '<div class="pp-title-row"><h1 class="pp-name"><img class="pp-logo hkl" src="img/hk-masthead.png" width="196" height="68" alt="' + esc(nm) + '"></h1>' +
       '<a class="pp-open" href="' + esc((p && p.paperUrl) || '#') + '" target="_blank" rel="noopener" aria-label="한국경제 오늘 지면 열기">신문보기</a></div>';
     h += '<div class="pp-dateline">' + esc(n.dateLabel || '') + ' · 지면 ' + days.length + '일 보관</div>';
     h += '</div>';
