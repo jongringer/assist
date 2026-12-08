@@ -2238,7 +2238,8 @@
         } else {
           liveTxt = '실시간 · ' + hmN + ' 현재';
         }
-        var stale = /예상|장\s*마감|정규장|\d{1,2}\/\d{1,2}\(/;
+        /* 어제 문구뿐 아니라 앞서 이 코드가 써 둔 '· 09:24 현재'도 다시 시각으로 갱신한다 */
+        var stale = /예상|장\s*마감|정규장|\d{1,2}\/\d{1,2}\(|·\s*\d{2}:\d{2}\s*현재/;
         if (typeof row.sub === 'string' && stale.test(row.sub)) row.sub = liveTxt;
         if (typeof row.note === 'string' && stale.test(row.note)) row.note = liveTxt;   // 브리핑 요약은 note를 쓴다
       }
