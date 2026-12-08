@@ -1,6 +1,6 @@
 /* 피클 비서실 · Pickle Office */
 @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');
-@import url('https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Gowun+Dodum&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Noto+Serif+KR:wght@400;500;600;700;900&family=Gowun+Dodum&display=swap');
 
 :root{
   --cream:#FAF6EE;
@@ -2181,6 +2181,8 @@ a.trk.trk-go .dot{margin-top:6px}
    노안 배려: 본문 12.5~15.5px·행간 1.6~1.7, 가로 넘침 없이 줄바꿈
    ───────────────────────────────────────────── */
 .pp{
+  font-family:'Noto Serif KR','Nanum Myeongjo',MaruBuri,Batang,'바탕',serif;
+  -webkit-font-smoothing:antialiased;
   --pp-ink:#221D15;
   --pp-ink2:#5E5546;
   --pp-mute:#8D836E;
@@ -2202,23 +2204,19 @@ a.trk.trk-go .dot{margin-top:6px}
   content:'';display:block;height:2.5px;margin:0 -16px 13px;
   background:linear-gradient(90deg,#241F18,#3A3327);opacity:.9;
 }
-.pp-eyebrow{
-  font-size:9px;font-weight:800;letter-spacing:.3em;color:#9B9078;
-  text-transform:uppercase;line-height:1.2;
-}
+.pp-logo{display:block;width:178px;height:auto;mix-blend-mode:multiply}
 .pp-title-row{
   display:flex;align-items:center;justify-content:center;gap:9px;
   margin:8px 0 3px;min-width:0;
 }
 .pp-name{
-  margin:0;font-family:'Nanum Myeongjo','MaruBuri',serif;
-  font-size:34px;font-weight:800;line-height:1.08;letter-spacing:-2.4px;
-  color:#191510;white-space:nowrap;
+  margin:0;line-height:0;
 }
 .pp-open{
   flex:none;display:inline-block;border:1.6px solid var(--pp-red);border-radius:5px;background:#FFFDF7;
   color:var(--pp-red);font-size:11px;font-weight:800;letter-spacing:-.3px;
   padding:4px 6px;line-height:1.2;cursor:pointer;text-decoration:none;
+  font-family:'Pretendard Variable',Pretendard,system-ui,sans-serif;
 }
 .pp-open:active{background:#FBEDEA}
 .pp-dateline{
@@ -2250,8 +2248,8 @@ a.trk.trk-go .dot{margin-top:6px}
   background:linear-gradient(180deg,#FFFDF7,#FBF5E7);color:#4A4234;
   box-shadow:0 2px 7px rgba(160,143,110,.09);
 }
-.pp-day b{display:block;font-size:16px;font-weight:900;letter-spacing:-.6px;line-height:1.15}
-.pp-day span{display:block;margin-top:3px;font-size:10.5px;font-weight:800;letter-spacing:-.3px;color:#9A9078;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pp-day b{display:block;font-size:16px;font-weight:700;letter-spacing:-.3px;line-height:1.15}
+.pp-day span{display:block;margin-top:3px;font-family:'Pretendard Variable',Pretendard,system-ui,sans-serif;font-size:10.5px;font-weight:800;letter-spacing:-.3px;color:#9A9078;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pp-day.on{
   background:linear-gradient(150deg,#1E2E4E 0%,#26395E 60%,#1B2947 100%);color:#fff;border-color:#1B2947;
   box-shadow:0 6px 14px rgba(30,46,78,.26);
@@ -2261,11 +2259,11 @@ a.trk.trk-go .dot{margin-top:6px}
 .pp-dayhead{display:block;margin:12px 2px 0}
 .pp-dh-l{display:flex;align-items:center;gap:8px;min-width:0}
 .pp-dh-l h2{
-  margin:0;font-family:'Nanum Myeongjo','MaruBuri',serif;font-size:22px;font-weight:800;
+  margin:0;font-family:'Noto Serif KR','Nanum Myeongjo','MaruBuri',Batang,serif;font-size:22px;font-weight:800;
   letter-spacing:-1px;color:#191510;white-space:nowrap;
 }
-.pp-today{flex:none;font-size:10px;font-weight:900;letter-spacing:.08em;color:#fff;background:var(--pp-red);border-radius:6px;padding:3px 7px;line-height:1.1}
-.pp-dh-s{margin:5px 0 0;font-size:12px;font-weight:800;letter-spacing:-.3px;color:#8D836E}
+.pp-today{flex:none;font-family:'Pretendard Variable',Pretendard,system-ui,sans-serif;font-size:10px;font-weight:900;letter-spacing:.08em;color:#fff;background:var(--pp-red);border-radius:6px;padding:3px 7px;line-height:1.1}
+.pp-dh-s{margin:5px 0 0;font-family:'Pretendard Variable',Pretendard,system-ui,sans-serif;font-size:12px;font-weight:800;letter-spacing:-.3px;color:#8D836E}
 
 /* 지난 지면 안내 */
 .pp-past{
@@ -2294,7 +2292,7 @@ a.trk.trk-go .dot{margin-top:6px}
 .pp-hero a{display:block;padding:13px 14px 8px;color:inherit}
 .pp-hero h2{
   margin:0;padding-left:11px;border-left:4px solid var(--pp-red);
-  font-family:'Nanum Myeongjo','MaruBuri',serif;
+  font-family:'Noto Serif KR','Nanum Myeongjo','MaruBuri',Batang,serif;
   font-size:21px;font-weight:800;line-height:1.45;letter-spacing:-1px;
   color:#1A1610;word-break:keep-all;
 }
@@ -2309,7 +2307,8 @@ a.trk.trk-go .dot{margin-top:6px}
 
 /* 공통: 면 표시 · 원문 링크 */
 .pp-face{
-  display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:-.2px;
+  display:inline-block;font-family:'Pretendard Variable',Pretendard,system-ui,sans-serif;
+  font-size:10.5px;font-weight:800;letter-spacing:-.2px;
   color:#6F6349;background:#F2EAD6;border:1px solid #E6DAC0;border-radius:6px;
   padding:2px 6px;line-height:1.4;white-space:nowrap;
 }
@@ -2321,7 +2320,7 @@ a.trk.trk-go .dot{margin-top:6px}
   margin:20px 2px 8px;
 }
 .pp-sec h3{
-  margin:0;font-family:'Nanum Myeongjo','MaruBuri',serif;
+  margin:0;font-family:'Noto Serif KR','Nanum Myeongjo','MaruBuri',Batang,serif;
   font-size:16px;font-weight:800;letter-spacing:-.6px;color:#2A241B;
 }
 .pp-sec>span{font-size:11px;font-weight:800;color:#A2977F;letter-spacing:-.2px}
@@ -2338,12 +2337,12 @@ a.trk.trk-go .dot{margin-top:6px}
 .pp-item.on .pp-ck svg{opacity:1}
 .pp-it{flex:1;min-width:0}
 .pp-it-t{
-  display:block;font-size:15.5px;font-weight:800;line-height:1.45;
+  display:block;font-size:15.5px;font-weight:700;line-height:1.52;
   letter-spacing:-.6px;color:#221D15;word-break:keep-all;
 }
 .pp-item.on .pp-it-t{color:#8A8270}
 .pp-it-d{
-  margin:5px 0 0;font-size:12.5px;line-height:1.65;color:#726857;
+  margin:5px 0 0;font-size:12.5px;line-height:1.72;color:#726857;
   letter-spacing:-.2px;word-break:keep-all;
 }
 .pp-it-m{display:flex;align-items:center;gap:8px;margin-top:7px}
@@ -2383,7 +2382,7 @@ a.trk.trk-go .dot{margin-top:6px}
 /* ── 실시간 뉴스 ──────────────────────── */
 .pp-live-hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:16px 2px 4px}
 .pp-live-hd b{
-  font-family:'Nanum Myeongjo','MaruBuri',serif;font-size:16px;font-weight:800;
+  font-family:'Noto Serif KR','Nanum Myeongjo','MaruBuri',Batang,serif;font-size:16px;font-weight:800;
   letter-spacing:-.6px;color:#2A241B;
 }
 .pp-live-hd span{font-size:11px;font-weight:800;color:#A2977F;letter-spacing:-.2px}
@@ -2392,11 +2391,12 @@ a.trk.trk-go .dot{margin-top:6px}
 .pp-li-hd{display:flex;align-items:center;gap:7px;margin-bottom:6px}
 .pp-time{font-size:11px;font-weight:900;letter-spacing:-.2px;color:var(--pp-red)}
 .pp-paper{
+  font-family:'Pretendard Variable',Pretendard,system-ui,sans-serif;
   font-size:10px;font-weight:800;letter-spacing:-.2px;color:#6F6349;
   background:#F2EAD6;border:1px solid #E6DAC0;border-radius:5px;padding:1px 5px;
 }
-.pp-li-t{font-size:15px;font-weight:800;line-height:1.45;letter-spacing:-.55px;color:#221D15;word-break:keep-all}
-.pp-li-d{margin:5px 0 0;font-size:12.5px;line-height:1.65;color:#726857;letter-spacing:-.2px;word-break:keep-all}
+.pp-li-t{font-size:15px;font-weight:700;line-height:1.52;letter-spacing:-.55px;color:#221D15;word-break:keep-all}
+.pp-li-d{margin:5px 0 0;font-size:12.5px;line-height:1.72;color:#726857;letter-spacing:-.2px;word-break:keep-all}
 .pp-li-go{margin-top:7px;font-size:11px;font-weight:800;letter-spacing:-.3px;color:var(--pp-red)}
 .pp-foot{
   margin:14px 6px 0;font-size:11px;line-height:1.6;letter-spacing:-.2px;
@@ -2418,10 +2418,11 @@ a.trk.trk-go .dot{margin-top:6px}
   display:flex;align-items:baseline;justify-content:space-between;gap:6px;
   padding:7px 9px 8px;border-top:1px solid #EFE6d3;background:#FDF8EE;
 }
-.pp-page-ft b{font-size:12.5px;font-weight:900;letter-spacing:-.3px;color:#2A241B}
-.pp-page-ft i{font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:-.2px;color:#A79D87;white-space:nowrap}
+.pp-page-ft b{font-size:12.5px;font-weight:900;letter-spacing:-.3px;color:#2A241B;font-family:'Pretendard Variable',Pretendard,system-ui,sans-serif}
+.pp-page-ft i{font-style:normal;font-family:'Pretendard Variable',Pretendard,system-ui,sans-serif;font-size:9.5px;font-weight:800;letter-spacing:-.2px;color:#A79D87;white-space:nowrap}
 .pp-zoom-badge{
   position:absolute;right:6px;bottom:34px;padding:3px 7px;border-radius:6px;
+  font-family:'Pretendard Variable',Pretendard,system-ui,sans-serif;
   background:rgba(20,17,12,.78);color:#fff;font-size:10px;font-weight:900;letter-spacing:-.2px;
   box-shadow:0 2px 6px rgba(0,0,0,.25);pointer-events:none;
 }
@@ -2438,7 +2439,7 @@ a.trk.trk-go .dot{margin-top:6px}
   background:#1C1811;border-bottom:1px solid rgba(255,255,255,.08);
 }
 .ppv-tt{flex:1;min-width:0}
-.ppv-tt b{display:block;font-family:'Nanum Myeongjo','MaruBuri',serif;font-size:15px;font-weight:800;color:#F6EFDF;letter-spacing:-.4px;line-height:1.25}
+.ppv-tt b{display:block;font-family:'Noto Serif KR','Nanum Myeongjo','MaruBuri',Batang,serif;font-size:15px;font-weight:800;color:#F6EFDF;letter-spacing:-.4px;line-height:1.25}
 .ppv-tt span{display:block;margin-top:2px;font-size:10.5px;font-weight:700;color:#A99C82;letter-spacing:-.2px}
 .ppv-zoom{
   flex:none;font-size:11px;font-weight:900;color:#E0B45B;background:rgba(224,180,91,.13);

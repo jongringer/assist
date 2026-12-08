@@ -16,7 +16,7 @@
     + '(function(){var ce=console.error;console.error=function(){__E.push("console.error: "+Array.prototype.join.call(arguments," "));ce.apply(console,arguments);};})();'
     + '<\/script>';
   var f = document.getElementById('f390');
-  fetch('index.html?v=139', { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (html) {
+  fetch('index.html?v=141', { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (html) {
     var out = html.replace(/<head([^>]*)>/i, '<head$1>' + HOOK);
     var d = f.contentDocument;
     d.open();
