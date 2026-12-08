@@ -2216,9 +2216,9 @@ a.trk.trk-go .dot{margin-top:6px}
   color:#191510;white-space:nowrap;
 }
 .pp-open{
-  flex:none;border:1.6px solid var(--pp-red);border-radius:5px;background:#FFFDF7;
+  flex:none;display:inline-block;border:1.6px solid var(--pp-red);border-radius:5px;background:#FFFDF7;
   color:var(--pp-red);font-size:11px;font-weight:800;letter-spacing:-.3px;
-  padding:4px 6px;line-height:1.2;cursor:pointer;
+  padding:4px 6px;line-height:1.2;cursor:pointer;text-decoration:none;
 }
 .pp-open:active{background:#FBEDEA}
 .pp-papers{

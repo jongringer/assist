@@ -3030,7 +3030,7 @@
     h += '<div class="pp-mast">';
     h += '<div class="pp-eyebrow">ECONOMIC DAILY NEWSPAPER</div>';
     h += '<div class="pp-title-row"><h1 class="pp-name">' + esc(p.name) + '</h1>' +
-      '<button class="pp-open" id="paperOpen" type="button" aria-label="' + esc(p.name) + ' 오늘 지면 열기">신문보기</button></div>';
+      '<a class="pp-open" href="' + esc(p.paperUrl || '#') + '" target="_blank" rel="noopener" aria-label="' + esc(p.name) + ' 오늘 지면 열기">신문보기</a></div>';
     h += '<div class="pp-papers">' + papers.map(function (x, i) {
       return '<span class="' + (i === PAPER.idx ? 'on' : '') + '">' + esc(x.name) + '</span>';
     }).join('<i>·</i>') + '</div>';
@@ -3125,11 +3125,6 @@
     if (sw) {
       PAPER.idx = Number(sw.getAttribute('data-paper-switch')) || 0;
       renderPaper();
-      return;
-    }
-    if (t.closest('#paperOpen')) {
-      var pp = ((data && data.newspaper && data.newspaper.papers) || [])[PAPER.idx];
-      if (pp && pp.paperUrl) window.open(pp.paperUrl, '_blank', 'noopener');
       return;
     }
     var ckb = t.closest('[data-paper-check]');
