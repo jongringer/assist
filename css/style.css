@@ -2242,7 +2242,7 @@ a.trk.trk-go .dot{margin-top:6px}
 }
 
 /* ── 3일 날짜 칩 + 그날 지면 머리 ────────── */
-.pp-days{display:flex;gap:7px;margin:15px -2px 0;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.pp-days{display:flex;gap:7px;margin:9px -2px 0;padding:9px 2px 2px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .pp-days::-webkit-scrollbar{display:none}
 .pp-day{
   flex:1 1 0;min-width:0;position:relative;cursor:pointer;text-align:center;
@@ -2252,7 +2252,7 @@ a.trk.trk-go .dot{margin-top:6px}
 }
 .pp-day b{display:block;font-size:16px;font-weight:900;letter-spacing:-.6px;line-height:1.15}
 .pp-day span{display:block;margin-top:3px;font-size:10.5px;font-weight:800;letter-spacing:-.3px;color:#9A9078;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pp-day em{position:absolute;top:-7px;right:-3px;font-style:normal;font-size:8.5px;font-weight:900;letter-spacing:.06em;color:#fff;background:var(--pp-red);border-radius:6px;padding:2px 5px;box-shadow:0 2px 5px rgba(163,43,34,.28)}
+.pp-day em{position:absolute;top:-8px;right:-2px;font-style:normal;font-size:8.5px;font-weight:900;letter-spacing:.06em;color:#fff;background:var(--pp-red);border-radius:6px;padding:2px 5px;box-shadow:0 2px 5px rgba(163,43,34,.28)}
 .pp-day.on{
   background:linear-gradient(150deg,#1E2E4E 0%,#26395E 60%,#1B2947 100%);color:#fff;border-color:#1B2947;
   box-shadow:0 6px 14px rgba(30,46,78,.26);
@@ -2260,15 +2260,14 @@ a.trk.trk-go .dot{margin-top:6px}
 .pp-day.on span{color:rgba(255,255,255,.74)}
 .pp-day.on em{background:#E0B45B;color:#2A2118}
 
-.pp-dayhead{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:16px 2px 0}
+.pp-dayhead{display:block;margin:12px 2px 0}
 .pp-dh-l{display:flex;align-items:center;gap:8px;min-width:0}
 .pp-dh-l h2{
   margin:0;font-family:'Nanum Myeongjo','MaruBuri',serif;font-size:22px;font-weight:800;
   letter-spacing:-1px;color:#191510;white-space:nowrap;
 }
 .pp-today{flex:none;font-size:10px;font-weight:900;letter-spacing:.08em;color:#fff;background:var(--pp-red);border-radius:6px;padding:3px 7px;line-height:1.1}
-.pp-dh-s{margin:4px 2px 0;font-size:12px;font-weight:800;letter-spacing:-.3px;color:#8D836E}
-.pp-dayhead+.pp-dh-s{margin-top:0}
+.pp-dh-s{margin:5px 0 0;font-size:12px;font-weight:800;letter-spacing:-.3px;color:#8D836E}
 
 /* 지난 지면 안내 */
 .pp-past{

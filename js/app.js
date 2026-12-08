@@ -2998,6 +2998,11 @@
     return [];
   }
   function paperDay(i) { var a = paperDays(); return a[i] || a[0] || null; }
+  /* 카드 썸네일 — 매일경제 이미지 서버의 resize(300×411)로 작게 받아 빠르게 띄우고, 누르면 원본 */
+  function paperThumb(url) {
+    var m = String(url || '').match(/^(https?:\/\/wimg\.mk\.co\.kr\/)mkde\//);
+    return m ? (m[1] + 'resize/300/411/mkde/' + String(url).split('/mkde/')[1]) : url;
+  }
   function paperDate() { var n = paperN(); return (n && n.date) || iso(new Date()); }
   function paperMemoGet() { return String(pjLoad(PAPER_MEMO_KEY)[paperDate()] || ''); }
   function paperMemoSet(v) {
@@ -3123,7 +3128,7 @@
       h += '<div class="pp-sec pp-sec-pg"><h3>지면으로 보기</h3><span>탭해서 크게 · 두 손가락 확대</span></div>';
       h += '<div class="pp-pages">' + imgs.map(function (im, i) {
         return '<button class="pp-page" type="button" data-paper-page="' + i + '" aria-label="' + esc(im.face || (i + 1) + '면') + ' 크게 보기">' +
-          '<span class="pp-page-im"><img src="' + esc(im.url) + '" alt="' + esc((p.name || '매일경제') + ' ' + (day.chip || '') + ' ' + (im.face || '')) + '" loading="lazy" decoding="async"></span>' +
+          '<span class="pp-page-im"><img src="' + esc(paperThumb(im.url)) + '" alt="' + esc((p.name || '매일경제') + ' ' + (day.chip || '') + ' ' + (im.face || '')) + '" loading="eager" decoding="async" onerror="this.onerror=null;this.src=\'' + esc(im.url) + '\'"></span>' +
           '<span class="pp-page-ft"><b>' + esc(im.face || (i + 1) + '면') + '</b><i>탭해서 크게</i></span>' +
           '<span class="pp-zoom-badge">확대</span>' +
           '</button>';
