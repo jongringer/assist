@@ -3225,7 +3225,7 @@
       '<a class="pp-it-t" href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(a.title) + '</a>' +
       (a.summary ? '<p class="pp-it-d">' + esc(a.summary) + '</p>'
         : '<p class="pp-it-none">본문은 한경 지면에서 봅니다</p>') +
-      '<div class="pp-it-m"><span class="pp-face">' + esc(hkBadge(f)) + '면 · ' + esc(hkName(f)) + '</span>' +
+      '<div class="pp-it-m"><span class="pp-face">' + esc(f.no) + '면 · ' + esc(hkName(f)) + '</span>' +
       '<a class="pp-go" href="' + esc(href) + '" target="_blank" rel="noopener">' + (a.url ? '원문 ↗' : '지면에서 ↗') + '</a></div>' +
       '</div></div>';
   }
