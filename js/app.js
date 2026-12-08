@@ -1360,12 +1360,16 @@
     var m = t.mins;
     var isOpen = kind === 'kr' ? (m >= 540 && m <= 930) : (m >= 570 && m < 960);
     var isPre = kind === 'kr' ? (m < 540) : (m >= 240 && m < 570);
-    var st = String(liveSt || '').toUpperCase();
-    var seenFresh = liveSeen && (Date.now() - liveSeen) < 15 * 60000;   // 15분 안에 받은 장 상태만 믿는다
+    /* 2026-12-08 수정: 네이버 장 상태(LIVE_KR)는 한국장 상태다. 미국 칸에 그대로 쓰면
+       한국장이 열린 낮에 미국(S&P·나스닥)까지 '장중'으로 잘못 뜬다(실제 19시 ET 애프터마켓).
+       그래서 LIVE_KR은 kind === 'kr'에만 반영한다. */
+    var st = kind === 'kr' ? String(liveSt || '').toUpperCase() : '';
+    var seenFresh = kind === 'kr' && liveSeen && (Date.now() - liveSeen) < 15 * 60000;   // 15분 안에 받은 장 상태만 믿는다
     if (seenFresh && st === 'OPEN') return { key: 'open', label: '장중' };
     if (seenFresh && st === 'CLOSE' && isOpen) return { key: 'closed', label: '장마감' };  // 휴장일·조기마감
     if (isOpen) return { key: 'open', label: '장중' };
     if (isPre) return { key: 'pre', label: '장전' };
+    if (kind === 'us' && m >= 960 && m < 1200) return { key: 'after', label: '애프터마켓' };
     return { key: 'closed', label: '장마감' };
   }
   function tickerSession(kind) {
@@ -1398,10 +1402,11 @@
       else if (m >= 930 && m < 1200) clock = { key: 'after', label: '애프터마켓' };
       else clock = { key: 'closed', label: '장마감' };
     }
-    // 네이버 장 상태가 있으면 공휴일까지 반영
+    // 네이버 장 상태가 있으면 공휴일까지 반영 (15분 안에 받은 값만 믿는다 — 어제 'OPEN'이 남아 휴장일에 장중으로 보이지 않게)
     var st = String(LIVE_KR.status || '').toUpperCase();
-    if (st === 'OPEN') return { key: 'open', label: '장중' };
-    if (st === 'CLOSE' && clock.key === 'open') return { key: 'closed', label: '장마감' };
+    var fresh = LIVE_KR.seen && (Date.now() - LIVE_KR.seen) < 15 * 60000;
+    if (fresh && st === 'OPEN') return { key: 'open', label: '장중' };
+    if (fresh && st === 'CLOSE' && clock.key === 'open') return { key: 'closed', label: '장마감' };
     return clock;
   }
   function usSession() {
@@ -1412,6 +1417,62 @@
     if (m >= 570 && m < 960) return { key: 'open', label: '장중' };
     if (m >= 960 && m < 1200) return { key: 'after', label: '애프터마켓' };
     return { key: 'closed', label: '장마감' };
+  }
+  /* ── 시황 라벨·시각 문구 (2026-12-08) ─────────────────────────────
+     사용자 지적: "오늘 화요일인데 실시간 업데이트가 안 되고 월요일 장마감이라고 나온다".
+     값은 살아나도 data.json에 박힌 '12/7(월) 장 마감' 라벨·asOf가 그대로 남아 있었음.
+     표시 문구는 저장값이 아니라 지금 시각의 장 상태로 만든다. */
+  var WD_KO = ['일', '월', '화', '수', '목', '금', '토'];
+  function kstNow() {
+    var o = {};
+    try {
+      new Intl.DateTimeFormat('en-US', {
+        timeZone: 'Asia/Seoul', month: '2-digit', day: '2-digit', weekday: 'short',
+        hour: '2-digit', minute: '2-digit', hour12: false
+      }).formatToParts(new Date()).forEach(function (p) { o[p.type] = p.value; });
+    } catch (e) { return { md: '', hm: '' }; }
+    var h = parseInt(o.hour, 10) % 24;
+    return {
+      md: parseInt(o.month, 10) + '/' + parseInt(o.day, 10) + '(' + (WD_KO[['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(o.weekday)] || '') + ')',
+      hm: (h < 10 ? '0' : '') + h + ':' + o.minute
+    };
+  }
+  function krStateText(s) {          // 코스피 표기: 장전 / 장중 / 시간외 / 정규장 마감
+    s = s || krSession();
+    return s.key === 'open' ? '장중' : s.key === 'pre' ? '장전' : s.key === 'after' ? '시간외' : '정규장 마감';
+  }
+  function usStateText(s) {          // 미국 표기: 프리마켓 / 장중 / 애프터마켓 / 장마감
+    s = s || usSession();
+    return s.key === 'open' ? '장중' : s.key === 'pre' ? '프리마켓' : s.key === 'after' ? '애프터마켓' : '장마감';
+  }
+  function marketAsOfText() {
+    var n = kstNow();
+    return n.md + ' ' + n.hm + ' · 코스피 ' + krStateText() + ' · 미국 ' + usStateText() +
+      (marketLiveFresh() ? ' · 실시간 반영' : ' · 아침 06:00 브리핑 값');
+  }
+  function marketLiveFresh() {        // 10분 안에 실시간 시세가 반영됐는가
+    return !!(data && data.marketLive && data.marketLive.at && (Date.now() - data.marketLive.at) < 10 * 60000);
+  }
+  /* 그룹 제목의 '12/7(월) 장 마감' 같은 정적 문구를 지금 장 상태로 바꾼다 */
+  function marketGroupTitle(t) {
+    var s = String(t || '');
+    var fresh = marketLiveFresh();
+    if (/^국내\s*증시/.test(s)) return '국내 증시 · ' + krStateText() + ' (한국거래소)';
+    if (/^국내\s*주요\s*종목/.test(s)) return '국내 주요 종목 · ' + krStateText();
+    if (/^미국\s*증시/.test(s)) {        // 현물 지수는 정규장 종가까지만 움직인다 — 시간외는 '지수 선물' 줄이 보여 준다
+      return '미국 증시 · ' + (usSession().key === 'open' ? '장중' : '정규장 마감');
+    }
+    if (/^미국\s*주요\s*종목/.test(s)) return '미국 주요 종목 · ' + usStateText();
+    if (/^인기\s*종목/.test(s)) return '인기 종목 · ' + usStateText();
+    /* 원자재·가상자산·금리는 실시간 값이 들어오면 제목에 박힌 정산 날짜를 지운다 */
+    if (fresh && /^원자재/.test(s)) return '원자재 · 실시간 (COMEX·ICE)';
+    if (fresh && /^가상자산/.test(s)) return '가상자산 · 24시간 실시간';
+    if (fresh && /^금리/.test(s)) return '금리 · 환율 · 실시간';
+    return s;
+  }
+  function marketHeroLabel() {
+    var n = kstNow();
+    return marketLiveFresh() ? '실시간 ' + krStateText() : n.md + ' ' + krStateText();
   }
   function sessionBadges() {
     var kr = krSession(), us = usSession();
@@ -1452,23 +1513,34 @@
     if (i < 0 || j < i) throw new Error('not json');
     return JSON.parse(txt.slice(i, j + 1));
   }
+  /* 2026-12-08 실측: allorigins·codetabs·cors.lol은 지금 죽었거나 CORS를 거부하고 r.jina.ai만 살아 있다.
+     r.jina.ai를 두 번째에 두어 먼저 붙게 하고, 기본 제한 시간을 10초로 늘렸다(처음 호출은 2~9초). */
   var PX_ROUTES = [
     function (u) { return u; },
+    function (u) { return 'https://r.jina.ai/' + u; },
     function (u) { return 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u); },
     function (u) { return 'https://api.codetabs.com/v1/proxy/?quest=' + encodeURIComponent(u); },
-    function (u) { return 'https://api.cors.lol/?url=' + encodeURIComponent(u); },
-    function (u) { return 'https://r.jina.ai/' + u; }
+    function (u) { return 'https://api.cors.lol/?url=' + encodeURIComponent(u); }
   ];
-  function proxyGet(target, ms) {     // 여러 경로를 동시에 던져 먼저 성공한 응답을 쓴다
+  /* 1차(직접·r.jina.ai)를 동시에 던지고, 둘 다 실패했을 때만 나머지 프록시를 시도한다.
+     매번 5개를 다 던지면 폰 데이터만 축내고 죽은 프록시 응답만 쌓인다. */
+  function proxyGet(target, ms) {
     return new Promise(function (resolve, reject) {
-      var done = false, fails = 0;
-      PX_ROUTES.forEach(function (f) {
-        getText(f(target), ms || 6500).then(jsonLoose).then(function (d) {
-          if (done) return;
-          done = true; resolve(d);
-        }).catch(function () {
-          if (!done && ++fails === PX_ROUTES.length) reject(new Error('all routes failed'));
+      var done = false;
+      function wave(list, timeout, next) {
+        var fails = 0;
+        if (!list.length) { if (next) next(); else reject(new Error('all routes failed')); return; }
+        list.forEach(function (f) {
+          getText(f(target), timeout).then(jsonLoose).then(function (d) {
+            if (done) return;
+            done = true; resolve(d);
+          }).catch(function () {
+            if (!done && ++fails === list.length && next) next();
+          });
         });
+      }
+      wave(PX_ROUTES.slice(0, 2), ms || 10000, function () {
+        wave(PX_ROUTES.slice(2), 6000, null);
       });
     });
   }
@@ -1481,11 +1553,13 @@
      Yahoo spark는 한 번에 20심볼까지만 받는다(24심볼로 보내면 'Number of symbols needs to be less than or equal to 20'으로
      통째로 실패해 지수·금·환율까지 멈춘다) → 18개씩 나눠 병렬로 부른다. */
   var YAHOO_SYMS = ['^GSPC', '^DJI', '^IXIC', '^NDX', '^RUT', '^SOX', '^VIX', '^KS200', 'GC=F', 'CL=F', 'BZ=F', 'KRW=X', '^TNX',
-    'NQ=F', 'ES=F', 'NVDA', 'MU', 'TSLA', 'SOXL', 'SKHY', 'SI=F', 'NG=F', 'JPY=X', 'JPYKRW=X'];
+    'NQ=F', 'ES=F', 'NVDA', 'MU', 'TSLA', 'SOXL', 'SKHY', 'SI=F', 'NG=F', 'JPY=X', 'JPYKRW=X',
+    /* 2026-12-08: 시황 '미국 주요 종목 10선'·달러인덱스도 실시간으로 */
+    'AVGO', 'AMD', 'TSM', 'MSFT', 'META', 'AAPL', 'GOOGL', 'DX-Y.NYB'];
   function fetchYahooChunk(syms) {
     var target = 'https://query1.finance.yahoo.com/v8/finance/spark?symbols=' +
       encodeURIComponent(syms.join(',')) + '&range=1d&interval=1d&_=' + Date.now();
-    return proxyGet(target, 6000).then(function (d) {
+    return proxyGet(target, 10000).then(function (d) {
       var n = 0;
       syms.forEach(function (sym) {
         var node = d && d[sym];
@@ -1521,7 +1595,7 @@
   /* 2) 네이버 증권 polling — 코스피·코스닥, 삼성전자·SK하이닉스 */
   function fetchNaver(path, codes) {
     var target = 'https://polling.finance.naver.com/api/realtime/' + path + '/' + codes.join(',') + '?_=' + Date.now();
-    return proxyGet(target, 6500).then(function (d) {
+    return proxyGet(target, 10000).then(function (d) {
       var arr = d && d.datas;
       if (!Array.isArray(arr) || !arr.length) throw new Error('bad payload');
       var n = 0;
@@ -1543,7 +1617,17 @@
     });
   }
 
-  /* 3) CoinGecko — 비트코인·이더리움 */
+  /* 3) CoinGecko — 비트코인·이더리움 (가끔 429가 나서 코인파프리카를 보험으로 둔다) */
+  function cryptoCp(id, sym) {
+    return withTimeout(fetch('https://api.coinpaprika.com/v1/tickers/' + id + '?quotes=USD&_=' + Date.now(), { cache: 'no-store' }), 6000)
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function (j) {
+        var q = j && j.quotes && j.quotes.USD;
+        if (!q || !isFinite(q.price)) throw new Error('bad crypto');
+        LIVE[sym] = { px: q.price, chg: q.percent_change_24h };
+        return 1;
+      });
+  }
   function fetchCrypto() {
     return withTimeout(fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd&include_24hr_change=true&_=' + Date.now(), { cache: 'no-store' }), 6000)
       .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
@@ -1553,13 +1637,23 @@
         if (q && q.ethereum) { LIVE['ETH'] = { px: q.ethereum.usd, chg: q.ethereum.usd_24h_change }; n++; }
         if (!n) throw new Error('no crypto');
         return n;
+      })
+      .catch(function () {
+        return Promise.all([
+          cryptoCp('btc-bitcoin', 'BTC').catch(function () { return 0; }),
+          cryptoCp('eth-ethereum', 'ETH').catch(function () { return 0; })
+        ]).then(function (ns) {
+          if (!ns[0] && !ns[1]) throw new Error('no crypto');
+          return ns[0] + ns[1];
+        });
       });
   }
 
   /* 4) 금 현물(XAU/USD) — api.gold-api.com (CORS 허용, 키 없음). COMEX 선물(GC=F)과 다른 '현물' 값
      2026-12-01 사용자 요청: 브리핑 굵직한 타일의 브렌트유 자리를 금 현물로 교체 */
   function fetchGoldSpot() {
-    return withTimeout(fetch('https://api.gold-api.com/price/XAU?_=' + Date.now(), { cache: 'no-store' }), 6000)
+    /* 2026-12-08 수정: 이 API는 주소에 ?_= 같은 쿼리를 붙이면 404를 낸다(실측). 쿼리 없이 cache:'no-store'로만 부른다. */
+    return withTimeout(fetch('https://api.gold-api.com/price/XAU', { cache: 'no-store' }), 6000)
       .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
       .then(function (j) {
         var px = num(j && j.price);
@@ -2045,7 +2139,7 @@
     'VIX': { sym: '^VIX', t: 'idx' },
     '코스피': { sym: 'KOSPI', t: 'idx' },
     '코스닥': { sym: 'KOSDAQ', t: 'idx' },
-    '코스피200': { sym: '^KS200', t: 'idx' },
+    '코스피200': { sym: 'KPI200', t: 'idx' },   // 2026-12-08: Yahoo ^KS200은 장중에 안 움직인다 → 네이버 KPI200(실시간)
     '삼성전자': { sym: '005930', t: 'kr' },
     'SK하이닉스': { sym: '000660', t: 'kr' },
     '비트코인': { sym: 'BTC', t: 'usd0' },
@@ -2060,11 +2154,23 @@
     '브렌트유': { sym: 'BZ=F', t: 'usd' },
     '원/달러': { sym: 'KRW=X', t: 'krw' },
     '미 국채 10년물': { sym: '^TNX', t: 'pct' },
+    '미국채 10년물': { sym: '^TNX', t: 'pct' },   // 브리핑 요약은 띄어쓰기 없는 이름을 쓴다
     /* 인베스팅닷컴 인기 종목 (2026-12-03) */
     'US Tech 100': { sym: 'NQ=F', t: 'idx' },
     'US 500': { sym: 'ES=F', t: 'idx' },
     '엔비디아 (NVDA)': { sym: 'NVDA', t: 'usd', ext: true },
     '마이크론 테크놀로지 (MU)': { sym: 'MU', t: 'usd', ext: true },
+    '브로드컴 AVGO': { sym: 'AVGO', t: 'usd', ext: true },
+    'AMD': { sym: 'AMD', t: 'usd', ext: true },
+    '마이크론 MU': { sym: 'MU', t: 'usd', ext: true },
+    'TSMC ADR TSM': { sym: 'TSM', t: 'usd', ext: true },
+    '마이크로소프트 MSFT': { sym: 'MSFT', t: 'usd', ext: true },
+    '메타 META': { sym: 'META', t: 'usd', ext: true },
+    '애플 AAPL': { sym: 'AAPL', t: 'usd', ext: true },
+    '알파벳 GOOGL': { sym: 'GOOGL', t: 'usd', ext: true },
+    '엔비디아 NVDA': { sym: 'NVDA', t: 'usd', ext: true },
+    '테슬라 TSLA': { sym: 'TSLA', t: 'usd', ext: true },
+    '달러인덱스 (DXY)': { sym: 'DX-Y.NYB', t: 'idx' },
     '테슬라 (TSLA)': { sym: 'TSLA', t: 'usd', ext: true },
     'SOXL (반도체 3배)': { sym: 'SOXL', t: 'usd', ext: true },
     'SK하이닉스 ADR (SKHY)': { sym: 'SKHY', t: 'usd', ext: true },
@@ -2120,8 +2226,29 @@
         else st += Math.abs(dd).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         row.sub = st;
       }
+      /* 2026-12-08: 국내 행의 '12/7(월) 장 마감 · -4.12'·'예상 181,935원(-1.92%)' 같은 어제 문구가
+         실시간 값 옆에 그대로 남지 않게 지금 시세로 다시 적는다. */
+      if (a.t === 'kr' || a.sym === 'KOSPI' || a.sym === 'KOSDAQ') {
+        var hmN = kstNow().hm, liveTxt;
+        if (q.prev != null && isFinite(q.prev)) {
+          var d2 = q.px - q.prev;
+          liveTxt = (d2 >= 0 ? '+' : '-') +
+            (a.t === 'kr' ? Math.abs(Math.round(d2)).toLocaleString('ko-KR') + '원' : Math.abs(d2).toFixed(2)) +
+            ' · ' + hmN + ' 현재';
+        } else {
+          liveTxt = '실시간 · ' + hmN + ' 현재';
+        }
+        var stale = /예상|장\s*마감|정규장|\d{1,2}\/\d{1,2}\(/;
+        if (typeof row.sub === 'string' && stale.test(row.sub)) row.sub = liveTxt;
+        if (typeof row.note === 'string' && stale.test(row.note)) row.note = liveTxt;   // 브리핑 요약은 note를 쓴다
+      }
+      /* 환율: 어제 마감 대비 '원' 표기를 실시간 차이로 */
+      if (a.t === 'krw' && q.prev != null && isFinite(q.prev)) {
+        var wd = q.px - q.prev;
+        row.sub = (wd >= 0 ? '+' : '-') + Math.abs(wd).toFixed(2) + '원';
+      }
       /* 미국 종목: 정규장 종가가 기준이고, 시간외(프리/애프터) 거래가 있으면 그 값을 함께 적는다 */
-      if (row.ext && q.fdPx != null && isFinite(q.fdPx) && Math.abs(q.fdPx - q.px) > 0.004) {
+      if ((row.ext || a.ext) && q.fdPx != null && isFinite(q.fdPx) && Math.abs(q.fdPx - q.px) > 0.004) {
         var fd = q.fdPx, fdd = fd - q.px;
         var fpp = q.px ? (fdd / q.px * 100) : null;
         row.sub = '시간외 ' + fmtLive(fd, 'usd') + ' ' + (fdd >= 0 ? '+' : '-') + Math.abs(fdd).toFixed(2) +
@@ -2152,21 +2279,44 @@
     }
     if (changed) {
       data.liveAt = new Date().toISOString();
-      var hhmm = new Date().toLocaleTimeString('ko-KR', { hour12: false, hour: '2-digit', minute: '2-digit' });
+      data.marketLive = { at: Date.now(), n: changed };     // '실시간 반영' 판단용
       if (LIVE_BASE_ASOF == null) LIVE_BASE_ASOF = m.asOf || '';
-      m.asOf = '실시간 ' + hhmm + ' · ' + LIVE_BASE_ASOF;
+      /* 저장값의 '12/7(월) 정규장 마감 · 12/8(화) 06:00 아침 브리핑'을 그대로 뒤에 붙이면
+         화요일 장중에 '월요일 장마감'이 계속 보인다 → 지금 장 상태로 다시 쓴다. */
+      m.asOf = marketAsOfText();
+      if (m.hero) {
+        m.hero.label = marketHeroLabel();
+        var hq = LIVE['KOSPI'];
+        if (hq && hq.px != null) {
+          var nw = kstNow(), dTxt = '';
+          if (hq.prev != null && isFinite(hq.prev)) {
+            var hd = hq.px - hq.prev;
+            dTxt = ' · 전일 대비 ' + (hd >= 0 ? '+' : '-') + Math.abs(hd).toFixed(2);
+          }
+          m.hero.sub = nw.md + ' ' + krStateText() + dTxt + ' · ' + nw.hm + ' 현재';
+        }
+      }
+      if (m.brief && m.brief.asOf) m.brief.asOf = m.asOf;
+    } else if (m && !marketLiveFresh()) {
+      /* 실시간 값을 하나도 못 받아도 시각·장 상태 문구는 지금 것으로 (월요일 문구가 남지 않게) */
+      m.asOf = marketAsOfText();
       if (m.brief && m.brief.asOf) m.brief.asOf = m.asOf;
     }
     return changed;
   }
 
+  var liveRetry = null;
+  function scheduleLiveRetry() {          // 첫 호출이 프록시 지연으로 비면 12초 뒤 한 번 더
+    if (liveRetry) return;
+    liveRetry = setTimeout(function () { liveRetry = null; refreshMarketLive(true); }, 12000);
+  }
   // 시황 새로고침: data.json + 실시간 시세(지수·국내주식·코인)
   function refreshMarketLive(silent) {
     if (!silent) toast('시황 새로고침 중…', 1200);
     var loadP = silent ? Promise.resolve(null) : loadData().catch(function () { return null; });
     var jobs = [
       fetchYahoo().catch(function () { return 0; }),
-      fetchNaver('domestic/index', ['KOSPI', 'KOSDAQ']).catch(function () { return 0; }),
+      fetchNaver('domestic/index', ['KOSPI', 'KOSDAQ', 'KPI200']).catch(function () { return 0; }),
       fetchNaver('domestic/stock', ['005930', '000660']).catch(function () { return 0; }),
       fetchCrypto().catch(function () { return 0; }),
       fetchGoldSpot().catch(function () { return 0; })
@@ -2180,6 +2330,8 @@
       if (!silent) {
         if (n) toast('시황 새로고침 · ' + n + '개 지표 실시간 반영', 2600);
         else toast('시황 새로고침 · 지금은 저장된 값으로 표시해요', 2600);
+      } else if (!n) {
+        scheduleLiveRetry();
       }
     });
   }
@@ -2466,7 +2618,7 @@
       { name: 'US Tech 100', sub: '나스닥100 선물 (NQ)', value: '—' },
       { name: 'US 500', sub: 'S&P 500 선물 (ES)', value: '—' }
     ] },
-    { title: '미국 주요 종목', anchor: /지수\s*선물/, note: '미국 정규장 · 시간외(애프터) 병기', rows: [
+    { title: '인기 종목', anchor: /지수\s*선물/, note: '미국 정규장 · 시간외(애프터) 병기', rows: [
       { name: '엔비디아 (NVDA)', value: '—', ext: true },
       { name: '마이크론 테크놀로지 (MU)', value: '—', ext: true },
       { name: '테슬라 (TSLA)', value: '—', ext: true },
@@ -2527,7 +2679,7 @@
     var m = data.market;
     ensureMarketExtras(m);
     $('#marketHero').innerHTML = invLink('hero hero-inv', m.hero.name,
-      '<span class="lbl">' + esc(m.hero.name) + (m.hero.label ? ' · ' + esc(m.hero.label) : '') + INV_ARW + '</span>' +
+      '<span class="lbl">' + esc(m.hero.name) + ' · ' + esc(marketHeroLabel()) + INV_ARW + '</span>' +
       '<span class="big"><b>' + esc(m.hero.value) + '</b><span class="chip ' + pctClass(m.hero.pct) + '">' + pctText(m.hero.pct) + '</span></span>' +
       '<p>' + esc(m.hero.sub) + '</p>');
 
@@ -2538,12 +2690,13 @@
           '<span class="nm">' + esc(r.name) + INV_ARW + (r.sub ? '<i>' + esc(r.sub) + '</i>' : '') + '</span>' +
           (r.value && r.value !== '—' ? '<span class="vl">' + esc(r.value) + '</span>' : '') + chip);
       }).join('');
-      return '<div class="sec"><div class="sec-head"><h3 style="font-size:14.5px">' + esc(g.title) + '</h3><span>' + esc(g.note || '') + '</span></div><div class="panel">' + rows + '</div></div>';
+      var gnote = (marketLiveFresh() && /^국내\s*주요\s*종목/.test(String(g.title))) ? '코스피 현재가 · 실시간' : (g.note || '');
+      return '<div class="sec"><div class="sec-head"><h3 style="font-size:14.5px">' + esc(marketGroupTitle(g.title)) + '</h3><span>' + esc(gnote) + '</span></div><div class="panel">' + rows + '</div></div>';
     }).join('');
     $('#marketGroups').innerHTML = groupsHtml +
       '<p class="inv-hint">↗ 지수·종목·원자재·환율을 누르면 인베스팅닷컴에서 바로 열립니다</p>';
 
-    $('#marketAsOf').textContent = m.asOf || '';
+    $('#marketAsOf').textContent = marketAsOfText();
     $('#marketNotes').innerHTML = (m.notes || []).map(function (n) {
       return '<h4>' + esc(n.title) + '</h4><p style="margin:0;font-size:12.5px;line-height:1.65;color:#6F6858">' + esc(n.body) + '</p>';
     }).join('') || '<div class="tiny muted">정리된 메모가 없습니다.</div>';
@@ -4932,7 +5085,9 @@
     }).catch(function () {
       // 네트워크 없이 처음 열린 경우 캐시된 사본 시도
       fetch(DATA_URL).then(function (r) { return r.json(); }).then(function (j) {
-        data = j; renderAll(); toast('저장된 최신 사본으로 열었어요');
+        data = j; renderAll();
+        refreshMarketLive(true);          // 2026-12-08: 사본으로 열렸을 때도 실시간 시세는 별도로 받는다
+        toast('저장된 최신 사본으로 열었어요');
       }).catch(function () {
         $('#grid').innerHTML = '<div class="panel" style="grid-column:1/-1">데이터를 불러오지 못했어요.<br><span class="tiny muted">data.json을 찾을 수 없습니다. 잠시 후 새로고침해 주세요.</span></div>';
         toast('데이터를 불러오지 못했어요');
@@ -7950,6 +8105,7 @@
   setInterval(function () {
     if (data) renderStatus();            // 종합(코스피↔나스닥)·근무 뱃지도 30초마다 갱신
     if (data) renderTicker();            // 지수 아래 장전→장중(점멸)→장마감 표기도 30초마다
+    if (data) renderSession();           // 🇰🇷/🇺🇸 장 상태·현재 시각도 30초마다 (60초이던 것)
     paintWeatherBadge();
   }, 30000);                                                                  // 현재 시각·근무 경계 갱신
   document.addEventListener('visibilitychange', function () {
@@ -7970,6 +8126,16 @@
     drawerOrder: drOrderKeys,                  // 점검용 — 서랍에 저장된 차례
     memoRun: memoRun,
     marketMode: marketModeNow,
+    marketDbg: function () {               // 점검용 — 실시간 시세·장 상태 문구
+      return {
+        liveKeys: Object.keys(LIVE).length, live: LIVE,
+        krStatus: LIVE_KR.status || '', krSeenAgo: LIVE_KR.seen ? Math.round((Date.now() - LIVE_KR.seen) / 1000) + 's' : null,
+        asOf: (data && data.market && data.market.asOf) || '',
+        marketLive: (data && data.marketLive) || null,
+        hero: (data && data.market && data.market.hero) || null,
+        label: marketHeroLabel(), kr: krStateText(), us: usStateText()
+      };
+    },
     tickerState: tickerState,                  // 점검용 — 시각을 넣어 장 상태 판정을 시험한다 (2026-12-03)
     tickerNow: function () {
       return ['kr', 'us', 'btc'].map(function (k) {

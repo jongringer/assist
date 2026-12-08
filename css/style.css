@@ -193,6 +193,8 @@ a.st{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .ticker .tk-st.tk-live .tk-dot{background:#10A08A}
 .ticker .tk-st.tk-pre{background:#E4EDFA;color:#345F94}
 .ticker .tk-st.tk-pre .tk-dot{background:#4A86C8}
+.ticker .tk-st.tk-after{background:#EFE7F7;color:#5B3E86}
+.ticker .tk-st.tk-after .tk-dot{background:#8B6BB5}
 .ticker .tk-st.tk-closed{background:#F2EEE5;color:#6E6656}
 .ticker .tk-st.tk-closed .tk-dot{background:#A9A08C}
 @keyframes tkBlink{0%,100%{opacity:1;transform:scale(1);box-shadow:0 0 0 0 rgba(34,160,56,.45)}50%{opacity:.28;transform:scale(.8);box-shadow:0 0 0 3px rgba(34,160,56,0)}}
