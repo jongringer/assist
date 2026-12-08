@@ -3158,10 +3158,13 @@
   var HK_CK_KEY = 'pickleOffice.hkCheck.v1';
   var HK_MEMO_KEY = 'pickleOffice.hkMemo.v1';
 
+  /* 신문 고르기 스위치 — 글자 대신 각 신문 제호 이미지 (2026-12-09 사용자 지시) */
   function paperSwitchHTML() {
     return '<div class="psw" role="tablist" aria-label="신문 고르기">' +
-      '<button class="psw-b' + (PAPER_SRC !== 'hk' ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (PAPER_SRC !== 'hk') + '" data-paper-src="mk">매일경제</button>' +
-      '<button class="psw-b' + (PAPER_SRC === 'hk' ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (PAPER_SRC === 'hk') + '" data-paper-src="hk">한국경제</button>' +
+      '<button class="psw-b' + (PAPER_SRC !== 'hk' ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (PAPER_SRC !== 'hk') + '" data-paper-src="mk">' +
+        '<img src="img/mk-masthead.png" alt="매일경제" width="78" height="27"></button>' +
+      '<button class="psw-b' + (PAPER_SRC === 'hk' ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (PAPER_SRC === 'hk') + '" data-paper-src="hk">' +
+        '<img src="img/hk-masthead.png" alt="한국경제" width="110" height="27"></button>' +
       '</div>';
   }
 
