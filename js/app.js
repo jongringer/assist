@@ -3151,7 +3151,7 @@
      · 글씨: 제목·머리글 = 지면 헤드라인처럼 굵은 고딕, 본문 요약 = 지면 본문처럼 명조
      · 읽음 체크(기사) · 읽음 표시(면) · 한줄 메모(면)는 이 기기 localStorage 에만 저장 */
   var PAPER_SRC = 'mk';
-  var HK = { tab: 'text', filter: 'all' };
+  var HK = { tab: 'stocks', filter: 'all' };
   var HK_CK_KEY = 'pickleOffice.hkCheck.v1';
   var HK_READ_KEY = 'pickleOffice.hkPageRead.v1';
   var HK_MEMO_KEY = 'pickleOffice.hkMemo.v1';
@@ -3257,8 +3257,11 @@
       '<div class="hk-rule"></div>';
 
     /* 탭 — 텍스트 읽기 · 증권·부동산 · A·종합 · B·2부 · C·3부(그날 있는 부만) */
-    var tabs = [{ k: 'text', t: '텍스트 읽기' }, { k: 'stocks', t: '증권·부동산' }];
+    /* 2026-12-09 사용자 지시: 지면이 먼저, 텍스트 읽기는 맨 뒤 */
+    var tabs = [{ k: 'stocks', t: '증권·부동산' }];
     (n.sections || []).forEach(function (s) { tabs.push({ k: s.id, t: s.name + '<small>' + s.count + '</small>' }); });
+    tabs.push({ k: 'text', t: '텍스트 읽기' });
+    if (!tabs.some(function (t) { return t.k === HK.tab; })) HK.tab = 'stocks';
     h += '<div class="hk-tabs" role="tablist" aria-label="한국경제 지면">' + tabs.map(function (t) {
       var on = HK.tab === t.k;
       return '<button class="hk-tab' + (on ? ' on' : '') + '" type="button" role="tab" aria-selected="' + on + '" data-hk-tab="' + t.k + '">' + t.t + '</button>';

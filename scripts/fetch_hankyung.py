@@ -190,40 +190,48 @@ def articles_by_face(date):
 
 
 # ── 3. 기사 본문(공개된 앞부분) + 기사번호 ──────────────────────────────
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None          # 302 를 따라가지 않고 Location 만 읽는다
+
+
+_opener = urllib.request.build_opener(_NoRedirect)
+
+
+def _aid_of(url):
+    """pdf 지면기사 → 기사번호(aid). 302 의 Location 에 들어 있다."""
+    gap = _last[0] + MIN_GAP - time.time()
+    if gap > 0:
+        time.sleep(gap)
+    _last[0] = time.time()
+    try:
+        r = _opener.open(urllib.request.Request(url, headers={'User-Agent': UA}), timeout=25)
+        fin = r.geturl()
+        r.read(1)
+    except urllib.error.HTTPError as e:      # 302 는 HTTPError 로 올라온다
+        fin = e.headers.get('Location') or ''
+    m = re.search(r'aid=(\d{10,20})', fin)
+    return m.group(1) if m else ''
+
+
 def read_article(date, face, org_id):
-    """{'aid','url','raw'} — 유료 면은 앞 몇 문단만 온다.
-    지면 서버가 429 로 막을 때는 r.jina.ai 를 거쳐 같은 문서를 읽는다(서버 쪽에서 받아 오므로 우리 IP 차단과 무관)."""
-    url = (f'{BASE}/apps/newsinside.view?date={date}&face={face}'
-           f'&orgId={org_id}&gnb=no')
-    if os.environ.get('HK_PROXY') == '1':
-        return _via_proxy(url)
-    try:
-        final, page = get_text(url, tries=2)
-        aid = re.search(r'[?&]aid=(\d{10,20})', final)
-        if not aid:
-            aid = re.search(r'data-aid="(\d{10,20})"', page)
-        aid = aid.group(1) if aid else ''
-        bm = re.search(r'<div class="articleContent">(.*?)</div>', page, re.S)
-        body = bm.group(1) if bm else ''
-        return {'aid': aid, 'url': f'https://www.hankyung.com/article/{aid}' if aid else '', 'raw': body}
-    except urllib.error.URLError as e:
-        log(f'    · 직접 실패({getattr(e, "code", "")}) — 프록시로')
-    return _via_proxy(url)
-
-
-def _via_proxy(url):
-    try:
-        _, md = get_text('https://r.jina.ai/' + url, timeout=45)
-    except urllib.error.URLError as e:
-        log(f"    ! 기사 실패: {e}")
+    """{'aid','url','raw'} — 기사번호는 지면기사 리다이렉트에서, 본문은 한경 웹 기사에서(무료).
+    plus.hankyung.com 지면기사 본문은 유료라 앞 몇 문단만 주므로, 공개된 www 기사 본문을 쓴다."""
+    aid = _aid_of(f'{BASE}/apps/newsinside.view?date={date}&face={face}&orgId={org_id}&gnb=no')
+    if not aid:
+        log('    ! 기사번호를 찾지 못함')
         return None
-    aid = re.search(r'aid=(\d{10,20})', md)
-    aid = aid.group(1) if aid else ''
-    body = md.split('Markdown Content:', 1)[-1]
-    body = re.sub(r'!\[[^\]]*\]\([^)]*\)', ' ', body)
-    body = re.sub(r'\[([^\]]*)\]\([^)]*\)', r'\1', body)
-    body = re.split(r'\n\s*회원로그인|\n\s*모바일한경은|\n\s*한경 프리미엄9', body)[0]
-    return {'aid': aid, 'url': f'https://www.hankyung.com/article/{aid}' if aid else '', 'raw': body}
+    url = f'https://www.hankyung.com/article/{aid}'
+    try:
+        _, page = get_text(url, tries=3)
+    except urllib.error.URLError as e:
+        log(f'    ! 본문 실패 {aid}: {e}')
+        return None
+    bm = re.search(r'<div class="article-body"[^>]*id="articletxt"[^>]*>(.*?)</div>\s*<div class="article-copyright"', page, re.S)
+    if not bm:
+        bm = re.search(r'id="articletxt"[^>]*>(.*?)</div>', page, re.S)
+    body = bm.group(1) if bm else ''
+    return {'aid': aid, 'url': url, 'raw': body}
 
 
 # ── 4. 면 이미지 ─────────────────────────────────────────────────────────
