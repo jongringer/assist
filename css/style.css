@@ -2480,7 +2480,7 @@ a.trk.trk-go .dot{margin-top:6px}
 }
 .ppv-hint.on{opacity:1;transform:translate(-50%,0)}
 .ppv-bar{
-  flex:none;display:flex;align-items:center;gap:8px;padding:9px 10px;
+  flex:none;display:flex;align-items:center;gap:9px;padding:9px 12px;overflow:hidden;
   background:#1C1811;border-top:1px solid rgba(255,255,255,.08);
 }
 .ppv-pg{
@@ -2489,7 +2489,7 @@ a.trk.trk-go .dot{margin-top:6px}
   font-size:19px;line-height:1;font-weight:700;
 }
 .ppv-pg:disabled{opacity:.3}
-.ppv-pills{flex:1;display:flex;justify-content:center;gap:5px;min-width:0}
+.ppv-pills{flex:1;display:flex;justify-content:center;gap:6px;min-width:0}
 .ppv-pill{
   border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#CBBEA6;
   border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:900;letter-spacing:-.2px;cursor:pointer;
