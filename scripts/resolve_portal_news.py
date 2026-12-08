@@ -92,7 +92,7 @@ def fetch(url, timeout=20, tries=3, ua=UA, gap=GAP):
             raise
         except (urllib.error.URLError, TimeoutError) as e:
             if attempt < tries - 1:
-                log(f'    · 연결 실패({e}) — {wait:.0f}초 뒤 다시')
+                log(f'    · 연결 실패({e}) — {wait:.0f}초 뒤 다시 {url[:70]}')
                 time.sleep(wait)
                 wait = min(12, wait * 2)
                 continue
