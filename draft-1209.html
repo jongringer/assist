@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#003960">
+<title>12/9 모닝 시황 — 서식 복사용</title>
+<link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css">
+<style>
+:root{
+  --navy:#003960; --navy-2:#0a4b78; --gold:#c9a227; --silk:#f5f0e4;
+  --cream:#faf7f0; --ink:#1b1b1b; --muted:#5b6672; --line:#e3d9c8;
+}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  margin:0; padding:0 0 60px; background:#efe9dc; color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,'Pretendard','Apple SD Gothic Neo',
+              'Malgun Gothic','Noto Sans KR',Roboto,sans-serif;
+  font-size:17px; line-height:1.6; word-break:keep-all;
+}
+.wrap{max-width:760px; margin:0 auto; padding:0 14px;}
+
+/* ── 상단 고정 바 ── */
+.topbar{position:sticky; top:0; z-index:50; background:rgba(255,255,255,.97);
+  border-bottom:1px solid var(--line); box-shadow:0 2px 12px rgba(0,0,0,.06);
+  padding-top:env(safe-area-inset-top);}
+.topbar .wrap{display:flex; align-items:center; gap:8px; padding:10px 14px;}
+.tb-name{flex:1 1 auto; min-width:0; font-size:16px; font-weight:800; color:var(--navy);
+  letter-spacing:-.02em; line-height:1.25;}
+.tb-btns{display:flex; gap:7px; flex:0 0 auto; margin-left:auto;}
+.tb-name small{display:block; font-size:12.5px; font-weight:600; color:var(--muted); letter-spacing:0;}
+.btn{font-family:inherit; font-size:16.5px; font-weight:800; border:0; border-radius:14px;
+  min-height:50px; padding:0 16px; cursor:pointer; -webkit-tap-highlight-color:transparent;
+  transition:transform .06s ease, filter .12s ease;}
+.btn:active{transform:scale(.98);}
+.btn-primary{background:var(--navy); color:#fff; box-shadow:0 4px 12px rgba(0,57,96,.28);}
+.btn-gold{background:var(--gold); color:#231c00; box-shadow:0 4px 12px rgba(201,162,39,.32);}
+.btn-ghost{background:#fff; color:var(--navy); border:1.5px solid #c8d5e0;}
+.btn-block{display:block; width:100%;}
+.btn-sm{min-height:42px; font-size:15px; padding:0 12px; border-radius:11px;}
+
+/* ── 안내 카드 ── */
+.card{background:#fff; border:1px solid var(--line); border-radius:18px;
+  padding:16px 16px 14px; margin:14px 0; box-shadow:0 2px 10px rgba(0,0,0,.04);}
+.card h2{margin:0 0 10px; font-size:18px; color:var(--navy); letter-spacing:-.02em;}
+.steps{margin:0; padding:0 0 0 0; list-style:none; counter-reset:s;}
+.steps li{position:relative; padding:0 0 12px 34px; font-size:16px; line-height:1.55;}
+.steps li:last-child{padding-bottom:0;}
+.steps li::before{counter-increment:s; content:counter(s); position:absolute; left:0; top:1px;
+  width:24px; height:24px; border-radius:50%; background:var(--navy); color:#fff;
+  font-size:13.5px; font-weight:800; text-align:center; line-height:24px;}
+.steps b{color:var(--navy);}
+.note{font-size:14.5px; color:var(--muted); line-height:1.55; margin:10px 0 0;
+  background:var(--cream); border-left:4px solid var(--gold); border-radius:0 10px 10px 0;
+  padding:10px 12px;}
+
+/* ── 제목 카드 ── */
+.label{font-size:13.5px; font-weight:800; color:var(--muted); letter-spacing:.02em; margin-bottom:6px;}
+#titleText{margin:0 0 12px; font-size:21px; line-height:1.45; color:#12303f; font-weight:800;
+  letter-spacing:-.02em;}
+.tbtn-row{display:flex; gap:8px;}
+
+/* ── 본문 영역 ── */
+.bodyhead{display:flex; align-items:center; justify-content:space-between; gap:8px;
+  margin:22px 2px 8px;}
+.bodyhead .t{font-size:15px; font-weight:800; color:var(--navy);}
+.bodyhead .n{font-size:13px; color:var(--muted); white-space:nowrap;}
+.art-frame{border:2px dashed #b9c6d2; border-radius:18px; padding:14px 14px 6px;
+  background:#fff;}
+.art-hint{font-size:13.5px; color:var(--muted); margin:0 0 12px; line-height:1.5;}
+#article{font-family:'MaruBuri','마루 부리',serif; font-size:15px; line-height:1.78;
+  color:#111; -webkit-tap-highlight-color:transparent;}
+#article p{margin:0 0 14px;}
+#article b{font-weight:700;}
+#article table{width:100%; border-collapse:collapse; margin:10px 0 16px; font-size:13px;
+  table-layout:fixed; display:table;}
+#article th, #article td{word-break:break-word;}
+#article th span, #article td span{white-space:normal;}
+#article blockquote{margin:14px 0; background:#fbf8ef; border-radius:0 12px 12px 0;}
+#article ::selection{background:#ffe9a8;}
+
+/* ── 사진 자리 ── */
+.slot{margin:6px 0 20px; padding:12px; border:1.5px dashed var(--navy); border-radius:14px;
+  background:#f4f8fb;}
+.slot-head{font-size:14px; font-weight:800; color:var(--navy); margin-bottom:8px;}
+.slot-img{display:block; width:100%; height:auto; border-radius:10px; background:#dfe6ea;}
+.slot figcaption{font-size:13px; color:var(--muted); margin:8px 0 8px; line-height:1.5;}
+.slot-save{display:inline-block; font-size:13.5px; font-weight:800; color:var(--navy);
+  text-decoration:none; border-bottom:1.5px solid var(--navy); padding-bottom:1px;}
+
+/* ── 사진 안내 목록 ── */
+.plist{margin:0; padding:0; list-style:none;}
+.plist li{display:flex; gap:10px; align-items:center; padding:9px 0; border-bottom:1px solid #f0eadf;}
+.plist li:last-child{border-bottom:0;}
+.plist img{width:62px; height:62px; object-fit:cover; border-radius:9px; flex:0 0 auto; background:#e9e4da;}
+.plist .pi{flex:1 1 auto; min-width:0;}
+.plist .pn{font-size:15px; font-weight:800; color:#16394d;}
+.plist .pd{font-size:13px; color:var(--muted); line-height:1.4;}
+.plist a{font-size:13px; font-weight:800; color:var(--navy); text-decoration:none;
+  border:1.5px solid #c8d5e0; border-radius:9px; padding:7px 10px; white-space:nowrap;}
+
+/* ── 접이식 ── */
+details{background:#fff; border:1px solid var(--line); border-radius:16px; padding:0 15px;
+  margin:14px 0;}
+details[open]{padding-bottom:14px;}
+summary{cursor:pointer; list-style:none; font-size:16px; font-weight:800; color:var(--navy);
+  padding:14px 0; display:flex; align-items:center; justify-content:space-between; gap:10px;}
+summary::-webkit-details-marker{display:none;}
+summary::after{content:'▾'; font-size:15px; color:var(--muted); transition:transform .15s;}
+details[open] summary::after{transform:rotate(180deg);}
+.dbody{font-size:15px; line-height:1.6; color:#2b3a45;}
+.dbody p{margin:0 0 10px;}
+
+/* 붙여넣기 테스트 상자 */
+#pasteTest{min-height:120px; border:2px dashed #c8d5e0; border-radius:12px; padding:12px;
+  background:#fcfaF5; font-size:15px; line-height:1.7; overflow:auto;}
+#pasteTest:empty::before{content:'여기를 길게 눌러 붙여넣기'; color:#9aa7b2; font-size:14px;}
+.segrow{display:flex; flex-wrap:wrap; gap:7px; margin-top:4px;}
+
+/* ── 토스트 ── */
+#toast{white-space:pre-line; position:fixed; left:50%; bottom:calc(20px + env(safe-area-inset-bottom));
+  transform:translate(-50%, 24px); z-index:99; max-width:92vw; opacity:0; pointer-events:none;
+  background:#12303f; color:#fff; font-size:15.5px; font-weight:700; line-height:1.45;
+  padding:14px 18px; border-radius:14px; box-shadow:0 10px 30px rgba(0,0,0,.28);
+  transition:opacity .18s ease, transform .18s ease; text-align:center;}
+#toast.on{opacity:1; transform:translate(-50%,0);}
+#toast.err{background:#8c2f27;}
+.foot{font-size:12.5px; color:#8b8577; text-align:center; margin:22px 0 0; line-height:1.5;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap">
+    <div class="tb-name">12/9 모닝 시황<small>서식 복사용 페이지</small></div>
+    <div class="tb-btns">
+      <button class="btn btn-ghost btn-sm" id="btnTitle">제목</button>
+      <button class="btn btn-primary btn-sm" id="btnCopy">본문 전체 복사</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <section class="card">
+    <h2>이렇게 쓰세요 (3단계)</h2>
+    <ol class="steps">
+      <li><b>제목</b> 버튼을 눌러 복사 → 네이버 블로그 앱 글쓰기 <b>제목칸</b>에 붙여넣기.</li>
+      <li><b>본문 전체 복사</b> 버튼을 누른 뒤 → 앱 본문에 <b>길게 눌러 붙여넣기</b>. (서식이 살아서 들어갑니다)</li>
+      <li>사진 6장은 복사에 안 들어갑니다. 아래 <b>사진 자리</b>에서 폰에 저장한 뒤, 붙여넣은 본문의 같은 위치에서 <b>사진 첨부</b>.</li>
+    </ol>
+    <p class="note">복사가 안 되면 본문 영역을 길게 눌러 <b>전체 선택 → 복사</b>하시면 됩니다. 붙여넣은 뒤 굵게·색·표가 조금 달라지면 그 부분만 에디터에서 손보시면 됩니다.</p>
+  </section>
+
+  <section class="card">
+    <div class="label">제목 (1탭 복사)</div>
+    <p id="titleText">외국인 1조 판 날 코스피 2% 급등 — 야간선물 -0.85%, FOMC 하루 전 반도체는 3일째 약세 (12월 9일 수요일 시황)</p>
+    <button class="btn btn-ghost btn-block" id="btnTitle2">제목 복사하기</button>
+  </section>
+
+  <div class="bodyhead">
+    <span class="t">본문 — 복사 대상</span>
+    <span class="n" id="charCount">약 7,500자 (공백 제외) · 표 10개</span>
+  </div>
+  <div class="art-frame">
+    <p class="art-hint">아래 점선 안쪽이 블로그에 들어갈 본문입니다. 버튼을 쓰지 않고 <b>직접 길게 눌러 선택</b>해도 됩니다(사진 자리 카드는 복사에서 빠집니다).</p>
+    <article id="article">
+
+<p><span style="font-family:'MaruBuri','마루 부리',sans-serif;font-size:15px;">12월 8일(화) 국내 증시는 <b>'수급이 뒤집힌 날'</b>이었습니다. 코스피 <b>5,328.41(+2.00%)</b>, 코스닥 <b>729.53(+3.15%)</b>. 지수가 2% 오르는 동안 <b>외국인은 1조65억원을 순매도</b>했습니다. 지수를 밀어올린 쪽은 기관(+3,083억원)과 기타법인(+9,142억원)이었고, 기타법인 매수의 상당 부분은 SK하이닉스 자사주였습니다. 📈</span></p>
+
+<p><span style="font-family:'MaruBuri','마루 부리',sans-serif;font-size:15px;">같은 날 뉴욕은 다른 그림이었습니다. 다우 +0.63%, S&amp;P500 +0.48%, 나스닥 +0.84%로 지수는 올랐지만, 필라델피아 반도체지수(SOX)는 <b>-0.65%</b>로 사흘 연속 내렸습니다. 마이크로소프트 +3.99%, 오라클 +2.53%, 아마존 +1.63%, 메타 +1.54%가 지수를 끌어올린 반면 AMD -2.27%, 마이크론 -1.93%, TSMC ADR -0.93%, 엔비디아 -0.77%는 밀렸습니다.</span></p>
+
+<p><span style="font-family:'MaruBuri','마루 부리',sans-serif;font-size:15px;">밤사이 가격은 이 온도차를 그대로 반영했습니다. 코스피200 야간선물은 <b>813.75</b>로 마감해 정규장 종가(820.75)보다 <b>0.85%</b> 낮습니다. 코스피랩 추정가는 삼성전자 <b>183,900원(-1.64%)</b>, SK하이닉스 <b>1,247,800원(-1.75%)</b>. 오늘 09:00 개장은 '지수는 보합, 반도체는 약세'로 출발할 가능성이 큽니다. 그리고 내일 새벽 04:00, 연준이 올해 마지막 결정을 내립니다. ⏰</span></p>
+
+<figure class="slot" data-n="1"><div class="slot-head">📍 사진 1 · 01-cover.jpg</div><img class="slot-img" src="draft-1209-img/01-cover.jpg" alt="사진 1 미리보기" loading="lazy"><figcaption>표지 · 도입부 3문단 뒤 — 게시할 때 이 자리에 그대로 첨부</figcaption><a class="slot-save" href="draft-1209-img/01-cover.jpg" download>폰에 저장 (길게 눌러 저장도 가능)</a></figure>
+
+<p><span style="font-family:'MaruBuri','마루 부리',sans-serif;font-size:15px;font-size:24px;color:#003960;font-weight:bold;">① 🖥️ 지수는 올랐는데 반도체는 3일째 — MSFT +3.99%가 만든 하루</span></p>
+
+<p><span style="font-family:'MaruBuri','마루 부리',sans-serif;font-size:15px;">먼저 12월 8일(화) 뉴욕 성적표입니다. 네 지수가 모두 올랐고, 오른 폭은 지수마다 달랐습니다. 반도체 비중이 큰 나스닥100이 +0.90%로 가장 강했고, 다우는 +0.63%로 뒤처졌습니다.</span></p>
+
+<table style="border-collapse:collapse;width:100%;margin:10px 0;"><tbody><tr><th style="border:1px solid #b8c2cc;width:32%;background-color:#eef2f6;padding:6px 8px;text-align:center;font-weight:bold;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">지수</span></th><th style="border:1px solid #b8c2cc;width:35%;background-color:#eef2f6;padding:6px 8px;text-align:center;font-weight:bold;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">12/8(화) 종가 (등락률)</span></th><th style="border:1px solid #b8c2cc;width:33%;background-color:#eef2f6;padding:6px 8px;text-align:center;font-weight:bold;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">장중 고 / 저</span></th></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">다우존스 산업평균</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">50,738.44 (+0.63%)</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">50,771.34 / 50,262.12</span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">S&amp;P 500</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">7,256.94 (+0.48%)</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">7,270.10 / 7,204.89</span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">나스닥 종합</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">24,026.11 (+0.84%)</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">24,086.85 / 23,804.60</span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">나스닥 100</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">26,691.38 (+0.90%)</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">26,785.72 / 26,456.17</span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">필라델피아 반도체(SOX)</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;"><b>8,933.75 (-0.65%)</b></span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">9,121.32 / 8,851.35</span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">VIX (공포지수)</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">21.59 (-7.18%)</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">23.66 / 21.40</span></td></tr></tbody></table>
+
+<p><span style="font-family:'MaruBuri','마루 부리',sans-serif;font-size:15px;">눈에 띄는 건 SOX의 장중 움직임입니다. 9,121.32까지 올랐다가 8,851.35까지 밀린 뒤 8,933.75에 마감했습니다. 장중 고점 대비 <b>2.06%</b> 낮은 자리입니다. 반대로 VIX는 21.59(-7.18%)로 내리며 장중 23.66에서 21.40까지 진정됐습니다. 지수가 오른 날 공포지수가 7% 빠진 것은 '위험 선호가 돌아왔다'는 뜻이지, '반도체가 살아났다'는 뜻은 아닙니다.</span></p>
+
+<p><span style="font-family:'MaruBuri','마루 부리',sans-serif;font-size:15px;">종목별로 내려가면 갈림이 더 선명합니다.</span></p>
+
+<table style="border-collapse:collapse;width:100%;margin:10px 0;"><tbody><tr><th style="border:1px solid #b8c2cc;width:50%;background-color:#eef2f6;padding:6px 8px;text-align:center;font-weight:bold;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">종목</span></th><th style="border:1px solid #b8c2cc;width:25%;background-color:#eef2f6;padding:6px 8px;text-align:center;font-weight:bold;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">종가 (USD)</span></th><th style="border:1px solid #b8c2cc;width:25%;background-color:#eef2f6;padding:6px 8px;text-align:center;font-weight:bold;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">등락률</span></th></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">마이크로소프트 (MSFT)</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">476.88</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;"><b>+3.99%</b></span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">오라클 (ORCL)</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">97.20</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;"><b>+2.53%</b></span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">아마존 (AMZN)</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">259.43</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">+1.63%</span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">메타 (META)</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">660.62</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">+1.54%</span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">애플 (AAPL)</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">354.05</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">+1.31%</span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">브로드컴 (AVGO)</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">312.04</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">+0.59%</span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">엔비디아 (NVDA)</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">129.86</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">-0.77%</span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">TSMC ADR (TSM)</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">337.63</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">-0.93%</span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">테슬라 (TSLA)</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">364.70</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">-0.93%</span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">알파벳 (GOOGL)</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">284.55</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">-1.11%</span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">마이크론 (MU)</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">665.05</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;"><b>-1.93%</b></span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">AMD</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">418.96</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;"><b>-2.27%</b></span></td></tr></tbody></table>
+
+<p><span style="font-family:'MaruBuri','마루 부리',sans-serif;font-size:15px;">올라간 쪽은 소프트웨어·클라우드·광고입니다. 마이크로소프트 +3.99%는 하루 상승폭으로는 이례적입니다. 오라클 +2.53%, 아마존 +1.63%, 메타 +1.54%가 뒤를 받쳤습니다. 시장이 'AI에 돈을 쓰는 회사'와 'AI 설비를 파는 회사'를 다시 구분하기 시작한 것입니다. 설비를 파는 쪽(반도체)은 그 지출이 계속될지 의심받고, 지출하는 쪽(하이퍼스케일러)은 그 지출이 매출로 이어질 것이라는 기대를 받습니다.</span></p>
+
+<p><span style="font-family:'MaruBuri','마루 부리',sans-serif;font-size:15px;">반대로 반도체는 사흘째입니다. AMD -2.27%, 마이크론 -1.93%, TSMC ADR -0.93%, 엔비디아 -0.77%. 브로드컴 +0.59%만 플러스였습니다. 엔비디아는 오늘(12/9)이 <b>10-Q 제출 시한</b>입니다. 지난주 제출을 미루고 5일 연장한 마감일이라, 장 마감 뒤 서류가 나오는지가 반도체 심리에 직접 영향을 줍니다. 테슬라는 -0.93%로 이틀째 약세였습니다. 스페이스X와의 합병 협상이 기업가치 평가에서 결렬된 뒤, 전일(-10.36%) 급락을 이어 간 것입니다. 🚗</span></p>
+
+<blockquote style="border-left:4px solid #c9a227;padding:10px 16px;margin:14px 0;color:#33414f;font-style:italic;"><span style="font-family:'MaruBuri','마루 부리',sans-serif;font-size:15px;">지수가 오른 날 반도체가 빠졌다면, 오른 것은 시장 전체가 아니라 '반도체를 뺀 시장'입니다.</span></blockquote>
+
+<figure class="slot" data-n="2"><div class="slot-head">📍 사진 2 · 02-dc.jpg</div><img class="slot-img" src="draft-1209-img/02-dc.jpg" alt="사진 2 미리보기" loading="lazy"><figcaption>① 미 증시 챕터 끝 — 게시할 때 이 자리에 그대로 첨부</figcaption><a class="slot-save" href="draft-1209-img/02-dc.jpg" download>폰에 저장 (길게 눌러 저장도 가능)</a></figure>
+
+<p><span style="font-family:'MaruBuri','마루 부리',sans-serif;font-size:15px;font-size:24px;color:#003960;font-weight:bold;">② 🌙 야간선물 813.75 — -0.85%와 +1.99%가 같이 도는 이유</span></p>
+
+<p><span style="font-family:'MaruBuri','마루 부리',sans-serif;font-size:15px;">오늘 아침 시황 기사마다 야간선물 등락률이 다르게 적혀 있을 겁니다. 같은 813.75인데 <b>-0.85%</b>와 <b>+1.99%</b>가 함께 돕니다. 비교 기준이 다르기 때문입니다.</span></p>
+
+<table style="border-collapse:collapse;width:100%;margin:10px 0;"><tbody><tr><th style="border:1px solid #b8c2cc;width:24%;background-color:#eef2f6;padding:6px 8px;text-align:center;font-weight:bold;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">구분</span></th><th style="border:1px solid #b8c2cc;width:26%;background-color:#eef2f6;padding:6px 8px;text-align:center;font-weight:bold;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">값</span></th><th style="border:1px solid #b8c2cc;width:50%;background-color:#eef2f6;padding:6px 8px;text-align:center;font-weight:bold;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">비고</span></th></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">시가</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">821.10</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">정규장 종가(820.75)보다 높게 출발</span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">장중 고가</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">824.40</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">정규장 종가 위까지 상승</span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">장중 저가</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;"><b>802.20</b></span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">반도체 약세를 반영한 구간</span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">야간 마감</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;"><b>813.75</b></span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">12/9 06:00 세션 종료</span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">정규장 종가 대비</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;"><b>-7.00p (-0.85%)</b></span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">12/8 낮 820.75와 비교</span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">전일 야간 대비</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;"><b>+15.85p (+1.99%)</b></span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">12/7 야간 마감 797.90과 비교</span></td></tr></tbody></table>
+
+<p><span style="font-family:'MaruBuri','마루 부리',sans-serif;font-size:15px;">-0.85%는 어제 정규장 종가(820.75)와 비교한 값이고, +1.99%는 그 전날 야간 마감(797.90)과 비교한 값입니다. 우리 시장이 이어받는 기준은 정규장 종가이므로, 오늘 갭을 가늠할 때는 -0.85%를 먼저 보십시오. 다만 +1.99%가 말해 주는 것도 있습니다. <b>야간시장은 이틀 연속 올라온 것</b>입니다.</span></p>
+
+<p><span style="font-family:'MaruBuri','마루 부리',sans-serif;font-size:15px;">흐름은 더 중요합니다. 821.10에 출발해 장중 824.40까지 올랐고, 802.20까지 밀렸다가 813.75에서 마감했습니다. 저점에서 <b>1.44%</b>를 되돌린 것입니다. 미국장에서 반도체가 사흘째 약했던 구간을 받은 뒤, 마감까지 매수세가 들어왔다는 뜻입니다. 다만 야간선물은 정규장보다 거래가 얇아, 09:00 개장 직후 가격과는 다를 수 있습니다.</span></p>
+
+<table style="border-collapse:collapse;width:100%;margin:10px 0;"><tbody><tr><th style="border:1px solid #b8c2cc;width:44%;background-color:#eef2f6;padding:6px 8px;text-align:center;font-weight:bold;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">구분</span></th><th style="border:1px solid #b8c2cc;width:56%;background-color:#eef2f6;padding:6px 8px;text-align:center;font-weight:bold;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">값 (등락)</span></th></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">코스피 (12/8 종가)</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">5,328.41 (+2.00%)</span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">코스닥 (12/8 종가)</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">729.53 (+3.15%)</span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">삼성전자 (추정)</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;"><b>183,900원 (-1.64%)</b></span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">SK하이닉스 (추정)</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;"><b>1,247,800원 (-1.75%)</b></span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">원/달러 (06:00)</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">1,318.82 (+2.91원)</span></td></tr></tbody></table>
+
+<p><span style="font-family:'MaruBuri','마루 부리',sans-serif;font-size:15px;">국내 추정가는 SOX 낙폭(-0.65%)보다 훨씬 큽니다. 삼성전자 -1.64%, SK하이닉스 -1.75%는 지수 하락폭의 두 배가 넘습니다. 코스피랩 추정가는 야간선물과 개별 종목의 괴리를 반영하는데, 어제 코스피가 +2% 급등한 뒤라 <b>차익 실현 물량</b>이 반도체에 먼저 나올 수 있다는 해석이 가능합니다.</span></p>
+
+<p><span style="font-family:'MaruBuri','마루 부리',sans-serif;font-size:15px;">원/달러는 1,318.82원(+2.91원)으로 1,310원대 후반까지 올라왔습니다. 환율이 1,320원을 넘어서면 외국인 수급이 먼저 흔들립니다. 오늘은 원/달러와 외국인 순매수 방향을 같이 보십시오.</span></p>
+
+<p style="background-color:#f5f0e4;"><span style="font-family:'MaruBuri','마루 부리',sans-serif;font-size:15px;color:#1e88e5;font-weight:bold;">야간선물 813.75 — 정규장 종가 대비 -0.85% · 전일 야간 대비 +1.99%. 장중 저점 802.20에서 1.44% 만회. 삼성전자 -1.64%·SK하이닉스 -1.75% 추정, 원/달러 1,318.82원</span></p>
+
+<figure class="slot" data-n="3"><div class="slot-head">📍 사진 3 · 03-night.jpg</div><img class="slot-img" src="draft-1209-img/03-night.jpg" alt="사진 3 미리보기" loading="lazy"><figcaption>② 밤사이 가격 챕터 끝 — 게시할 때 이 자리에 그대로 첨부</figcaption><a class="slot-save" href="draft-1209-img/03-night.jpg" download>폰에 저장 (길게 눌러 저장도 가능)</a></figure>
+
+<p><span style="font-family:'MaruBuri','마루 부리',sans-serif;font-size:15px;font-size:24px;color:#003960;font-weight:bold;">③ ⏰ 내일 새벽 04:00 FOMC — 25bp 인상은 기정사실, 점도표가 변수</span></p>
+
+<p><span style="font-family:'MaruBuri','마루 부리',sans-serif;font-size:15px;">연준은 12/8~9 이틀 회의를 열고, 결과를 12월 10일 새벽 04:00(한국시간)에 발표합니다. 시장은 CME·LSEG 모두 <b>25bp 인상(4.00~4.25%)</b>을 사실상 확정으로 반영하고 있습니다. 오늘 하루는 '결과를 기다리는 관망장'입니다.</span></p>
+
+<table style="border-collapse:collapse;width:100%;margin:10px 0;"><tbody><tr><th style="border:1px solid #b8c2cc;width:27%;background-color:#eef2f6;padding:6px 8px;text-align:center;font-weight:bold;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">날짜 (KST)</span></th><th style="border:1px solid #b8c2cc;width:43%;background-color:#eef2f6;padding:6px 8px;text-align:center;font-weight:bold;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">일정</span></th><th style="border:1px solid #b8c2cc;width:30%;background-color:#eef2f6;padding:6px 8px;text-align:center;font-weight:bold;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">메모</span></th></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">12/9(수)</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">FOMC 1일차 · 엔비디아 10-Q 제출 시한</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">지난주 5일 연장한 마감일</span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">12/10(목) 04:00</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;"><b>FOMC 결과 · 점도표 · 워시 의장 회견</b></span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">25bp 인상(4.00~4.25%) 반영</span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">12/10(목)</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">젠슨 황, 미 하원 정보위 출석</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">대중 수출 규제 논란</span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">12/10(목) 22:30</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">미 11월 CPI</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">FOMC 하루 뒤 겹친 물가 지표</span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">12/22(화)</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">대미투자 76억달러 송금 기한</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">텍사스 엔시날 발전소 2차분</span></td></tr></tbody></table>
+
+<p><span style="font-family:'MaruBuri','마루 부리',sans-serif;font-size:15px;">관건은 금리 숫자가 아니라 <b>점도표</b>입니다. 내년 금리 경로를 몇 번의 인하로 그리느냐에 따라 5%대 미 10년물이 더 오를지 내릴지가 갈립니다. 미 10년물은 어제 5.004%로 보합이었습니다. 5% 선에 다시 붙어 있다는 것 자체가 성장주 밸류에이션에는 부담입니다.</span></p>
+
+<p><span style="font-family:'MaruBuri','마루 부리',sans-serif;font-size:15px;">워시 의장의 기자회견도 변수입니다. 시장은 '인상은 하되, 내년에는 쉬어 갈 것'이라는 신호를 기대합니다. 그 신호가 약하면 지수가 오른 자리에서 다시 조정이 나올 수 있습니다. 반대로 점도표가 인하 쪽으로 움직이면 어제의 순환매가 한 번 더 강해질 수 있습니다.</span></p>
+
+<p><span style="font-family:'MaruBuri','마루 부리',sans-serif;font-size:15px;">같은 날 밤 22:30에는 <b>미 11월 CPI</b>도 나옵니다. FOMC 결과와 CPI가 24시간 안에 겹치는 드문 주간입니다. 이 두 개가 지나가면 2026년 남은 일정에는 대형 이벤트가 거의 없습니다.</span></p>
+
+<p><span style="font-family:'MaruBuri','마루 부리',sans-serif;font-size:15px;">정치 쪽 재료도 있습니다. 미국은 대미투자 1호인 텍사스 엔시날 가스복합발전소에 <b>76억달러 추가 송금</b>을 요구했고, 기한은 <b>12월 22일</b>입니다. 9월 보낸 24억달러를 더하면 총사업비(223억달러)의 45%를 착공 전에 내는 셈입니다. 오늘 아침 매일경제 1면도 이 문제를 다뤘습니다. 원전을 짓지 않은 대가로 석탄 발전이 3년 만에 최대 발전원이 됐다는 진단도 같은 지면에 실렸습니다.</span></p>
+
+<blockquote style="border-left:4px solid #c9a227;padding:10px 16px;margin:14px 0;color:#33414f;font-style:italic;"><span style="font-family:'MaruBuri','마루 부리',sans-serif;font-size:15px;">FOMC에서 시장이 보는 것은 '오늘 몇 bp'가 아니라 '내년 몇 번'입니다.</span></blockquote>
+
+<figure class="slot" data-n="4"><div class="slot-head">📍 사진 4 · 04-fed.jpg</div><img class="slot-img" src="draft-1209-img/04-fed.jpg" alt="사진 4 미리보기" loading="lazy"><figcaption>③ FOMC·일정 챕터 끝 — 게시할 때 이 자리에 그대로 첨부</figcaption><a class="slot-save" href="draft-1209-img/04-fed.jpg" download>폰에 저장 (길게 눌러 저장도 가능)</a></figure>
+
+<p><span style="font-family:'MaruBuri','마루 부리',sans-serif;font-size:15px;font-size:24px;color:#003960;font-weight:bold;">④ 🇰🇷 외국인 1조 순매도인데 코스피 +2% — 누가 샀나</span></p>
+
+<p><span style="font-family:'MaruBuri','마루 부리',sans-serif;font-size:15px;">어제 국내 증시의 핵심은 지수보다 수급입니다. 코스피가 2.00% 오르는 동안 외국인은 1조65억원을 팔았습니다. 이 자리를 기관과 기타법인이 받았습니다.</span></p>
+
+<table style="border-collapse:collapse;width:100%;margin:10px 0;"><tbody><tr><th style="border:1px solid #b8c2cc;width:40%;background-color:#eef2f6;padding:6px 8px;text-align:center;font-weight:bold;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">주체 (12/8 코스피)</span></th><th style="border:1px solid #b8c2cc;width:60%;background-color:#eef2f6;padding:6px 8px;text-align:center;font-weight:bold;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">순매수 대금</span></th></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">기관</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">+3,083억원</span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">기타법인</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;"><b>+9,142억원 (SK하이닉스 자사주)</b></span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">외국인</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;"><b>-1조65억원</b></span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">코스피 지수</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">+104.47p (+2.00%)</span></td></tr></tbody></table>
+
+<p><span style="font-family:'MaruBuri','마루 부리',sans-serif;font-size:15px;">기타법인 9,142억원은 규모로 보아 SK하이닉스 자사주 매입이 중심입니다. 자사주 매수는 회사가 자기 주식을 사서 소각·보유하는 것이라, 시장 전체 수급으로 보면 외국인 매도보다 강한 버팀목이 됩니다. 여기에 <b>'주가누르기 방지법'</b>이 국회를 통과했습니다.</span></p>
+
+<p><span style="font-family:'MaruBuri','마루 부리',sans-serif;font-size:15px;">이 법은 상속·증여세를 매길 때 PBR 0.8배 미만 상장주를 비상장주처럼 평가해 세금을 더 물리던 관행을 막는 내용입니다. 2028년 시행을 앞두고, 그동안 '일부러 주가를 눌러 왔다'는 평가를 받아 온 지주사들이 일제히 올랐습니다. 보도에 따르면 HD현대·LS 등 지주사 주가가 45% 안팎 급등했습니다.</span></p>
+
+<p><span style="font-family:'MaruBuri','마루 부리',sans-serif;font-size:15px;">코스닥이 +3.15%로 더 강했던 것도 같은 맥락입니다. LG에너지솔루션은 사이버 공격으로 멈췄던 생산라인을 재가동하며 <b>+7.95%</b> 올랐습니다. 정책 재료와 개별 재료가 겹친, '지수는 강하지만 주도주는 좁은' 장이었습니다.</span></p>
+
+<p><span style="font-family:'MaruBuri','마루 부리',sans-serif;font-size:15px;">중장기 재료도 하나 있습니다. 매일경제 1면 보도에 따르면 이재용 삼성전자 회장과 최태원 SK그룹 회장이 내년 1월 7~10일 함께 광주를 찾아 반도체 국가산단 입주 협약을 맺습니다. 250만평 부지에 삼성·SK가 2기씩 총 4기 팹을 짓는 계획이 구체화되고, 2030년 6월 첫 양산이 목표입니다. 오늘 주가에 바로 반영될 재료는 아니지만, 반도체 업종의 '설비 사이클' 논쟁에 힘을 보태는 소식입니다.</span></p>
+
+<p><span style="font-family:'MaruBuri','마루 부리',sans-serif;font-size:15px;">오늘 이 흐름이 이어질지는 두 가지에 달려 있습니다. 첫째, <b>외국인이 돌아오는지</b>. 이틀째 매도가 이어지면 기관·자사주만으로 2%를 다시 만들기는 어렵습니다. 둘째, <b>반도체가 반등하는지</b>. 야간선물과 코스피랩 추정가는 아직 반도체 약세를 가리키고 있습니다.</span></p>
+
+<p style="background-color:#f5f0e4;"><span style="font-family:'MaruBuri','마루 부리',sans-serif;font-size:15px;color:#1e88e5;font-weight:bold;">코스피 +2.00%인데 외국인 -1조65억 · 기관 +3,083억 · 기타법인 +9,142억(SK하이닉스 자사주). 지주사·주주환원 정책 재료가 만든 반등</span></p>
+
+<figure class="slot" data-n="5"><div class="slot-head">📍 사진 5 · 05-kospi.jpg</div><img class="slot-img" src="draft-1209-img/05-kospi.jpg" alt="사진 5 미리보기" loading="lazy"><figcaption>④ 국내 증시 챕터 끝 — 게시할 때 이 자리에 그대로 첨부</figcaption><a class="slot-save" href="draft-1209-img/05-kospi.jpg" download>폰에 저장 (길게 눌러 저장도 가능)</a></figure>
+
+<p><span style="font-family:'MaruBuri','마루 부리',sans-serif;font-size:15px;font-size:24px;color:#003960;font-weight:bold;">⑤ 🏠 서울 아파트값 95주 만에 하락 — 그런데 전세는 전고점을 넘었다</span></p>
+
+<p><span style="font-family:'MaruBuri','마루 부리',sans-serif;font-size:15px;">주식 밖에서도 방향이 바뀐 숫자가 나왔습니다. 한국부동산원 기준 서울 아파트 매매가격이 11월 30일 기준 <b>-0.01%</b>로, <b>95주 만에 하락</b>으로 돌아섰습니다. 0에 가까운 숫자지만, 2년 가까이 이어진 상승의 방향이 꺾였다는 신호입니다.</span></p>
+
+<table style="border-collapse:collapse;width:100%;margin:10px 0;"><tbody><tr><th style="border:1px solid #b8c2cc;width:46%;background-color:#eef2f6;padding:6px 8px;text-align:center;font-weight:bold;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">지표</span></th><th style="border:1px solid #b8c2cc;width:54%;background-color:#eef2f6;padding:6px 8px;text-align:center;font-weight:bold;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">값 (비고)</span></th></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">서울 아파트 매매 (부동산원, 11/30 기준)</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;"><b>-0.01% (95주 만에 하락 전환)</b></span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">같은 기간 KB 매매</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">+0.09% (133주 연속 상승)</span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">서울 아파트 전세</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">+0.09% (상승폭 축소, 전주 +0.14%)</span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">서울 전세지수</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;"><b>104.03 (2022년 1월 고점 103.83 상회)</b></span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">서울 전세 매물 (12/8 아실)</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">2만2,833건 (3개월 전 +2,500건)</span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">서울 매수우위지수 (KB)</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">46.9 (전주 -4.2p, 1년 9개월 만에 50 아래)</span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">12월 분양전망지수 (주산연)</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">72.9 (전월 -8.4p, 6월 이후 최저)</span></td></tr></tbody></table>
+
+<p><span style="font-family:'MaruBuri','마루 부리',sans-serif;font-size:15px;">같은 기간 두 통계가 반대로 나온 것도 짚어야 합니다. 부동산원은 -0.01%, KB는 +0.09%입니다. 표본(3만3,500가구 대 6만2,200가구)과 호가 반영 방식이 달라서인데, 두 통계 모두 <b>강남3구 약세·외곽 강세</b>라는 구도는 일치합니다. 송파 -0.57%, 강남 -0.35%, 서초 -0.28%인 반면 노원·성북·중랑은 0.2%대 상승을 지켰습니다.</span></p>
+
+<p><span style="font-family:'MaruBuri','마루 부리',sans-serif;font-size:15px;">더 눈에 띄는 건 전세입니다. 매매가 하락으로 돌아선 같은 주에 전세는 +0.09% 올라 <b>전세지수가 104.03</b>을 기록했습니다. 2022년 1월 고점(103.83)을 넘어선 것입니다. 매매와 전세가 반대로 가는 전형적인 '디커플링'입니다. 매수를 기다리던 수요가 전세로 남고, 집주인은 매매가를 쉽게 내리지 않으면서 전세 가격만 오르는 구조입니다. 전세 매물은 2만2,833건으로 3개월 전보다 2,500건 늘었지만, 2년 전보다는 1만건 가까이 줄어든 수준입니다. 매물이 회복됐다기보다 여전히 얇다는 뜻입니다.</span></p>
+
+<p><span style="font-family:'MaruBuri','마루 부리',sans-serif;font-size:15px;">수요 지표는 식고 있습니다. KB 매수우위지수는 46.9로 전주보다 4.2포인트 떨어져 2025년 2월 이후 처음 50 아래로 내려왔고, 12월 분양전망지수는 72.9로 전월보다 8.4포인트 빠져 6월 이후 최저입니다. 기준선 100을 전 지역이 밑돌았습니다.</span></p>
+
+<table style="border-collapse:collapse;width:100%;margin:10px 0;"><tbody><tr><th style="border:1px solid #b8c2cc;width:22%;background-color:#eef2f6;padding:6px 8px;text-align:center;font-weight:bold;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">보도 (12/8)</span></th><th style="border:1px solid #b8c2cc;width:78%;background-color:#eef2f6;padding:6px 8px;text-align:center;font-weight:bold;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">제목</span></th></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">매일경제</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">압구정 18억 '뚝' 남산타운 19억 신고가…94주 상승 멈춘 서울 집값</span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">매일경제</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">"지금 아파트값 떨어졌어요? 올라갔어요?"…엇갈린 서울 매매가 통계 왜</span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">매일경제</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">뜨겁던 강남아파트 경매…몸값 낮춰도 싸늘 (낙찰률 15.2%)</span></td></tr></tbody></table>
+
+<p><span style="font-family:'MaruBuri','마루 부리',sans-serif;font-size:15px;">고가 아파트부터 온도가 내려가는 조짐도 보입니다. 10~11월 서울에서 감정가 30억원 이상 아파트 경매 33건 중 낙찰은 5건, 낙찰률 15.2%로 지난해(71.4%)의 5분의 1 수준입니다. 반면 분양가상한제가 적용되는 강남권 신축은 3.3㎡당 평균 분양가가 5,455만원으로, 비강남권보다 싸게 공급되는 가격 역전이 나타나고 있습니다. 단지별·평형별로 방향이 갈리는 장입니다. 🏢</span></p>
+
+<p style="background-color:#f5f0e4;"><span style="font-family:'MaruBuri','마루 부리',sans-serif;font-size:15px;color:#1e88e5;font-weight:bold;">매매 -0.01%(95주 만 하락) · 전세 +0.09%(전세지수 104.03, 2022년 1월 고점 103.83 상회) · 매수우위 46.9 · 분양전망 72.9</span></p>
+
+<figure class="slot" data-n="6"><div class="slot-head">📍 사진 6 · 06-apt.jpg</div><img class="slot-img" src="draft-1209-img/06-apt.jpg" alt="사진 6 미리보기" loading="lazy"><figcaption>⑤ 부동산 챕터 끝 — 게시할 때 이 자리에 그대로 첨부</figcaption><a class="slot-save" href="draft-1209-img/06-apt.jpg" download>폰에 저장 (길게 눌러 저장도 가능)</a></figure>
+
+<p><span style="font-family:'MaruBuri','마루 부리',sans-serif;font-size:15px;font-size:24px;color:#003960;font-weight:bold;">⑥ 💰 코인·금·유가·환율, 그리고 오늘 아침 볼 것 다섯</span></p>
+
+<p><span style="font-family:'MaruBuri','마루 부리',sans-serif;font-size:15px;">마지막으로 지난밤 자산시장을 한 표로 모았습니다. 주식이 오른 자리에서 무엇이 같이 움직였는지가 오늘의 온도를 알려 줍니다.</span></p>
+
+<table style="border-collapse:collapse;width:100%;margin:10px 0;"><tbody><tr><th style="border:1px solid #b8c2cc;width:40%;background-color:#eef2f6;padding:6px 8px;text-align:center;font-weight:bold;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">지표</span></th><th style="border:1px solid #b8c2cc;width:60%;background-color:#eef2f6;padding:6px 8px;text-align:center;font-weight:bold;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">값 (등락)</span></th></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">비트코인 (OKX)</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">$47,441 (-0.63%) · 24h 48,178.5~46,201.3</span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">이더리움 (OKX)</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">$1,431.64 (-1.84%) · 24h 1,467.03~1,406.51</span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">업비트 BTC</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">63,963,000원 (-0.38%)</span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">금 현물 (XAU/oz)</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">$3,761.16</span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">금 COMEX (12월물)</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">$3,789.50 (+0.12%)</span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">WTI (1월물)</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">$82.25 (+0.81%)</span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">브렌트유 (2월물)</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">$90.74 (+0.95%)</span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">미 국채 10년물</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">5.004% (보합)</span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">달러인덱스</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">104.713 (+0.07%)</span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">원/달러 (06:00 역외)</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">1,318.82원 (+2.91원)</span></td></tr></tbody></table>
+
+<p><span style="font-family:'MaruBuri','마루 부리',sans-serif;font-size:15px;">비트코인은 47,441달러(-0.63%)로 이틀 상승을 멈췄습니다. 24시간 범위(46,201~48,178달러)의 가운데에 머물러 방향이 정해지지 않은 모습입니다. 업비트 원화 가격은 6,396만3,000원으로, 원화 환산(약 6,257만원)보다 <b>2.2%</b> 높은 김치 프리미엄이 붙어 있습니다. 이더리움은 -1.84%로 더 약했습니다.</span></p>
+
+<p><span style="font-family:'MaruBuri','마루 부리',sans-serif;font-size:15px;">유가는 이틀째 올랐습니다. WTI 82.25달러(+0.81%), 브렌트 90.74달러(+0.95%). 브렌트가 90달러를 넘어선 채로 버티면 정유·운송 업종의 원가 부담이 다시 커집니다. 금은 현물 3,761.16달러, COMEX 3,789.50달러(+0.12%)로 조용했습니다. 10년물이 5.004%로 보합인 가운데 달러인덱스는 104.713(+0.07%)으로 거의 움직이지 않았습니다.</span></p>
+
+<p><span style="font-family:'MaruBuri','마루 부리',sans-serif;font-size:15px;">그래서 오늘 아침에 볼 것은 다섯 가지입니다.</span></p>
+
+<table style="border-collapse:collapse;width:100%;margin:10px 0;"><tbody><tr><th style="border:1px solid #b8c2cc;width:7%;background-color:#eef2f6;padding:6px 8px;text-align:center;font-weight:bold;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">#</span></th><th style="border:1px solid #b8c2cc;width:28%;background-color:#eef2f6;padding:6px 8px;text-align:center;font-weight:bold;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">볼 것</span></th><th style="border:1px solid #b8c2cc;width:65%;background-color:#eef2f6;padding:6px 8px;text-align:center;font-weight:bold;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">왜</span></th></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">1</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">09:00 시초가</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">야간선물 -0.85%를 단순 환산하면 5,280선 부근 출발 (참고치)</span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">2</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">외국인 수급</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">이틀째 순매도인지 · 원/달러 1,320원 돌파 여부와 함께</span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">3</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">엔비디아 10-Q</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">오늘 제출 시한 — 장 마감 뒤 공시가 나오는지</span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">4</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">내일 04:00 FOMC</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">점도표(내년 인하 횟수) · 22:30 미 CPI까지</span></td></tr><tr><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:center;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">5</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">반도체</span></td><td style="border:1px solid #b8c2cc;padding:6px 8px;text-align:left;"><span style="font-family:'NanumGothic','나눔고딕',sans-serif;font-size:13px;">SOX 3일 연속 하락이 4일째로 이어지는지 — 반도체 vs 비반도체</span></td></tr></tbody></table>
+
+<p><span style="font-family:'MaruBuri','마루 부리',sans-serif;font-size:15px;">이 글은 투자 권유가 아니라 <b>12월 9일 오전 6시까지 확인된 수치의 정리</b>입니다. 보도별로 엇갈리거나 공식 확인이 없는 값은 본문에 그 사실을 적었습니다. 오늘 서울은 종일 흐리고 이슬비입니다(최저 4℃·최고 7℃, 강수확률 88%). 오전 7시부터 오후 1시 사이에 이슬비가 잇따르고, 오후 2시부터 흐림, 밤 10시 이후 다시 약한 이슬비가 예상됩니다. 출근길 우산을 챙기십시오. 미세먼지는 PM10 4·PM2.5 1㎍/㎥로 '좋음'입니다(영등포구 측정소 기준, 양천구 측정소는 통신장애). 일출 07:34, 일몰 17:14. 오늘 하루도 차분하게 시작하십시오. ☕</span></p>
+
+</article>
+  </div>
+
+  <section class="card" style="margin-top:18px;">
+    <h2>사진 6장 (별도 첨부)</h2>
+    <ul class="plist">
+      <li><img src="draft-1209-img/01-cover.jpg" alt=""><div class="pi"><div class="pn">1. 01-cover.jpg</div><div class="pd">표지 · 도입부 3문단 뒤</div></div><a href="draft-1209-img/01-cover.jpg" download>저장</a></li>
+      <li><img src="draft-1209-img/02-dc.jpg" alt=""><div class="pi"><div class="pn">2. 02-dc.jpg</div><div class="pd">① 미 증시 챕터 끝</div></div><a href="draft-1209-img/02-dc.jpg" download>저장</a></li>
+      <li><img src="draft-1209-img/03-night.jpg" alt=""><div class="pi"><div class="pn">3. 03-night.jpg</div><div class="pd">② 밤사이 가격 챕터 끝</div></div><a href="draft-1209-img/03-night.jpg" download>저장</a></li>
+      <li><img src="draft-1209-img/04-fed.jpg" alt=""><div class="pi"><div class="pn">4. 04-fed.jpg</div><div class="pd">③ FOMC·일정 챕터 끝</div></div><a href="draft-1209-img/04-fed.jpg" download>저장</a></li>
+      <li><img src="draft-1209-img/05-kospi.jpg" alt=""><div class="pi"><div class="pn">5. 05-kospi.jpg</div><div class="pd">④ 국내 증시 챕터 끝</div></div><a href="draft-1209-img/05-kospi.jpg" download>저장</a></li>
+      <li><img src="draft-1209-img/06-apt.jpg" alt=""><div class="pi"><div class="pn">6. 06-apt.jpg</div><div class="pd">⑤ 부동산 챕터 끝</div></div><a href="draft-1209-img/06-apt.jpg" download>저장</a></li>
+    </ul>
+    <p class="note">사진은 리치 복사에 포함되지 않습니다(앱이 외부 이미지를 못 가져옵니다). 위 <b>저장</b>을 누르거나 이미지를 길게 눌러 폰 갤러리에 저장한 뒤 앱에서 첨부하세요.</p>
+  </section>
+
+  <details>
+    <summary>붙여넣기 자가 테스트 (권장)</summary>
+    <div class="dbody">
+      <p>아래 상자에 <b>길게 눌러 붙여넣기</b> 해 보세요. 소제목이 크고 남색으로, 표가 줄로 나오면 서식이 살아서 복사된 것입니다. 회색 글씨만 들어가면 서식 없이 복사된 것이니, 그때는 네이버 <b>PC 화면(blog.naver.com 글쓰기)</b>에서 붙여넣는 편이 확실합니다.</p>
+      <div id="pasteTest" contenteditable="true" spellcheck="false"></div>
+    </div>
+  </details>
+
+  <details>
+    <summary>부분 복사 · 사진 링크까지 함께(고급)</summary>
+    <div class="dbody">
+      <p><b>챕터별로 나눠 붙여넣기</b> — 전체 복사가 한 번에 안 될 때, 1→7 순서로 붙여넣고 사이에 사진을 넣으세요.</p>
+      <div class="segrow">
+        <button class="btn btn-ghost btn-sm" data-seg="0">1/7 도입</button>
+        <button class="btn btn-ghost btn-sm" data-seg="1">2/7 ①</button>
+        <button class="btn btn-ghost btn-sm" data-seg="2">3/7 ②</button>
+        <button class="btn btn-ghost btn-sm" data-seg="3">4/7 ③</button>
+        <button class="btn btn-ghost btn-sm" data-seg="4">5/7 ④</button>
+        <button class="btn btn-ghost btn-sm" data-seg="5">6/7 ⑤</button>
+        <button class="btn btn-ghost btn-sm" data-seg="6">7/7 ⑥·마무리</button>
+      </div>
+      <p style="margin-top:14px;"><b>사진 링크 포함 복사(시험용)</b> — 본문에 사진 주소를 넣어 복사합니다. 네이버가 외부 이미지를 못 불러오면 깨진 그림 상자가 생기니, 그때는 실행 취소하고 위 3단계대로 사진만 따로 첨부하세요.</p>
+      <button class="btn btn-gold btn-block" id="btnCopyImg">본문 + 사진 링크 복사 (시험)</button>
+    </div>
+  </details>
+
+  <p class="foot">12월 9일(수) 모닝 시황 · 네이버 블로그 rosette21 발행용<br>서식: 마루부리 15px · 소제목 24px 딥네이비 #003960 · 표 나눔고딕 13px · 실크 #f5f0e4</p>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  var article = document.getElementById('article');
+  var TITLE = document.getElementById('titleText').textContent.trim();
+  var toastEl = document.getElementById('toast');
+  var toastTimer = null;
+
+  function toast(msg, isErr){
+    toastEl.textContent = msg;
+    toastEl.className = 'on' + (isErr ? ' err' : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.className = isErr ? 'err' : ''; }, 4200);
+  }
+
+  /* 사진 자리(figure.slot)를 빼거나, 사진 링크 문단으로 바꾼 복제본 */
+  function buildClone(node, withImages){
+    var c = node.cloneNode(true);
+    var slots = c.querySelectorAll('figure.slot');
+    for (var i = 0; i < slots.length; i++){
+      var s = slots[i];
+      if (withImages){
+        var img = s.querySelector('img');
+        var p = document.createElement('p');
+        var im = document.createElement('img');
+        im.setAttribute('src', new URL(img.getAttribute('src'), location.href).href);
+        im.setAttribute('alt', '');
+        p.appendChild(im);
+        s.parentNode.replaceChild(p, s);
+      } else {
+        s.parentNode.removeChild(s);
+      }
+    }
+    return c;
+  }
+
+  /* 떨어진 노드의 innerText는 줄바꿈이 사라지므로, 화면 밖에 잠깐 붙여 읽는다 */
+  function plainOfHtml(html){
+    var host = document.createElement('div');
+    host.setAttribute('aria-hidden', 'true');
+    host.style.cssText = 'position:fixed;left:-10000px;top:0;width:640px;font-size:15px;line-height:1.75;';
+    host.innerHTML = html;
+    document.body.appendChild(host);
+    var t = host.innerText || host.textContent || '';
+    document.body.removeChild(host);
+    return t.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  }
+
+  function legacyCopy(node){
+    try{
+      var sel = window.getSelection();
+      var range = document.createRange();
+      range.selectNodeContents(node);
+      sel.removeAllRanges();
+      sel.addRange(range);
+      var ok = document.execCommand('copy');
+      sel.removeAllRanges();
+      window.getSelection().removeAllRanges();
+      return ok;
+    } catch(e){ return false; }
+  }
+
+  function copyRich(node, withImages, label){
+    var clone = buildClone(node, withImages);
+    var html = clone.innerHTML.trim();
+    var plain = plainOfHtml(html);
+    var chars = plain.replace(/\s/g, '').length;
+
+    function done(mode){
+      if (mode === 'api'){
+        toast(label + ' 복사됨 · ' + chars.toLocaleString() + '자\n앱 본문에 길게 눌러 붙여넣기 하세요');
+      } else if (mode === 'exec'){
+        toast(label + ' 복사됨(선택 복사 방식) · ' + chars.toLocaleString() + '자');
+      } else {
+        toast('복사가 막혔습니다. 본문을 길게 눌러 전체 선택 → 복사 해 주세요', true);
+      }
+    }
+
+    if (navigator.clipboard && window.ClipboardItem){
+      var item;
+      try{
+        item = new ClipboardItem({
+          'text/html': new Blob([html], {type: 'text/html'}),
+          'text/plain': new Blob([plain], {type: 'text/plain'})
+        });
+      } catch(e){ item = null; }
+
+      if (item){
+        navigator.clipboard.write([item]).then(function(){
+          done('api');
+        }).catch(function(err){
+          if (legacyCopy(node)) done('exec');
+          else { done('fail'); console.warn('clipboard.write failed:', err); }
+        });
+        return;
+      }
+    }
+    done(legacyCopy(node) ? 'exec' : 'fail');
+  }
+
+  function copyText(text, label){
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      var ok = false;
+      try{ ok = document.execCommand('copy'); } catch(e){ ok = false; }
+      document.body.removeChild(ta);
+      toast(ok ? label + ' 복사됨' : '복사가 막혔습니다. 제목을 길게 눌러 직접 복사해 주세요', !ok);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){
+        toast(label + ' 복사됨 · ' + text.length + '자');
+      }).catch(fallback);
+    } else { fallback(); }
+  }
+
+  document.getElementById('btnCopy').addEventListener('click', function(){
+    copyRich(article, false, '본문');
+  });
+  document.getElementById('btnCopyImg').addEventListener('click', function(){
+    copyRich(article, true, '본문+사진링크');
+  });
+  document.getElementById('btnTitle').addEventListener('click', function(){
+    copyText(TITLE, '제목');
+  });
+  document.getElementById('btnTitle2').addEventListener('click', function(){
+    copyText(TITLE, '제목');
+  });
+
+  /* 챕터별 복사 */
+  var segButtons = document.querySelectorAll('[data-seg]');
+  for (var k = 0; k < segButtons.length; k++){
+    (function(btn){
+      btn.addEventListener('click', function(){
+        var idx = parseInt(btn.getAttribute('data-seg'), 10);
+        /* 세그먼트 경계: figure.slot 앞에서 끊는다 */
+        var blocks = [];
+        var kids = article.children;
+        var cur = [];
+        var segCount = 0;
+        for (var i = 0; i < kids.length; i++){
+          var el = kids[i];
+          if (el.classList.contains('slot')){
+            blocks.push(cur); cur = [];
+          } else {
+            cur.push(el);
+          }
+        }
+        blocks.push(cur);
+        var target = blocks[idx];
+        if (!target || !target.length){ toast('구간을 찾지 못했습니다', true); return; }
+        var tmp = document.createElement('div');
+        for (var j = 0; j < target.length; j++) tmp.appendChild(target[j].cloneNode(true));
+        copyRich(tmp, false, (idx + 1) + '/7 구간');
+      });
+    })(segButtons[k]);
+  }
+
+  /* iOS/안드로이드: 복사 직후 선택영역이 남지 않게 */
+  document.addEventListener('copy', function(){ setTimeout(function(){
+    if (window.getSelection) window.getSelection().removeAllRanges();
+  }, 60); });
+
+  /* 글자수 표시를 실제 복사 본문과 같은 기준으로 맞춤 */
+  try{
+    var cc = plainOfHtml(buildClone(article, false).innerHTML);
+    document.getElementById('charCount').textContent =
+      '약 ' + cc.replace(/\s/g, '').length.toLocaleString() + '자 (공백 제외) · 표 10개';
+  } catch(e){}
+})();
+</script>
+</body>
+</html>
