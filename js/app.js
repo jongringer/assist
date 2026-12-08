@@ -3044,7 +3044,7 @@
 
     /* 제호 — 실제 지면에서 뜬 매일경제 로고 + 주황 띠(img/mk-masthead.png) + 빨간 테두리 [신문보기] + 날짜·보관 안내 */
     h += '<div class="pp-mast">';
-    h += '<div class="pp-title-row"><h1 class="pp-name"><img class="pp-logo" src="img/mk-masthead.png" width="178" height="62" alt="' + esc(p.name || '매일경제') + '"></h1>' +
+    h += '<div class="pp-title-row"><h1 class="pp-name"><img class="pp-logo" src="img/mk-masthead.png" width="196" height="68" alt="' + esc(p.name || '매일경제') + '"></h1>' +
       '<a class="pp-open" href="' + esc(p.paperUrl || '#') + '" target="_blank" rel="noopener" aria-label="매일경제 오늘 지면 열기">신문보기</a></div>';
     h += '<div class="pp-dateline">' + esc(n.dateLabel || '') + ' · 지면 ' + (days.length || 1) + '일 보관</div>';
     h += '</div>';
