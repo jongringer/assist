@@ -102,10 +102,25 @@ def norm(s):
 TEASER = ('한경 프리미엄9', '프리미엄9', '구독하시면 더 많은', '유료 플랫폼',
           '회원 전용', '유료 회원에게 제공')
 
+LEAD_CAP = re.compile(r'^(?:/\s*)?(?:독자|연합뉴스|뉴스1|게티이미지뱅크|한경DB)?\s*(?:[가-힣A-Za-z0-9&]{1,12}\s*)?제공\s*')
+PHOTO_CAP = re.compile(r'^사진\s*=\s*\S+\s*(?:기자)?\s*')
+
+
+def strip_caption(t):
+    """앞 두 문장에 붙은 사진 설명(사진=…, …제공)을 떼어 낸다."""
+    parts = re.split(r'(?<=[.!?])\s+', t)
+    out = []
+    for i, p in enumerate(parts):
+        if i < 2:
+            p = PHOTO_CAP.sub('', LEAD_CAP.sub('', p))
+        if p:
+            out.append(p)
+    return ' '.join(out).strip()
+
 
 def clean_summary(text, title=''):
     """첫 두 문장. 제목만 되풀이하거나 구독 안내 문구뿐이면 빈 문자열(공개 본문 없음)."""
-    t = first_sentences(text)
+    t = strip_caption(first_sentences(text))
     if len(t) < 30:
         return ''
     if any(k in t for k in TEASER):
