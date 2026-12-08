@@ -118,6 +118,14 @@ details[open] summary::after{transform:rotate(180deg);}
 #pasteTest:empty::before{content:'여기를 길게 눌러 붙여넣기'; color:#9aa7b2; font-size:14px;}
 .segrow{display:flex; flex-wrap:wrap; gap:7px; margin-top:4px;}
 
+/* 표마다 붙는 '표만 복사' 버튼 (복사 대상에서는 빠짐) */
+.tcopy{display:flex; justify-content:flex-end; margin:14px 0 -2px;}
+.tcopy .tbtn{font-family:-apple-system,BlinkMacSystemFont,'Pretendard','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',Roboto,sans-serif;
+  font-size:13.5px; font-weight:800; color:var(--navy); background:#eef2f6;
+  border:1.5px solid #c8d5e0; border-radius:10px; padding:0 12px; min-height:40px;
+  cursor:pointer; -webkit-tap-highlight-color:transparent;}
+.tcopy .tbtn:active{transform:scale(.97);}
+
 /* ── 토스트 ── */
 #toast{white-space:pre-line; position:fixed; left:50%; bottom:calc(20px + env(safe-area-inset-bottom));
   transform:translate(-50%, 24px); z-index:99; max-width:92vw; opacity:0; pointer-events:none;
@@ -150,7 +158,7 @@ details[open] summary::after{transform:rotate(180deg);}
       <li><b>본문 전체 복사</b> 버튼을 누른 뒤 → 앱 본문에 <b>길게 눌러 붙여넣기</b>. (서식이 살아서 들어갑니다)</li>
       <li>사진 6장은 복사에 안 들어갑니다. 아래 <b>사진 자리</b>에서 폰에 저장한 뒤, 붙여넣은 본문의 같은 위치에서 <b>사진 첨부</b>.</li>
     </ol>
-    <p class="note">복사가 안 되면 본문 영역을 길게 눌러 <b>전체 선택 → 복사</b>하시면 됩니다. 붙여넣은 뒤 굵게·색·표가 조금 달라지면 그 부분만 에디터에서 손보시면 됩니다.</p>
+    <p class="note">복사가 안 되면 본문 영역을 길게 눌러 <b>전체 선택 → 복사</b>하시면 됩니다. 붙여넣은 뒤 <b>표만</b> 빠지거나 깨지면, 각 표 바로 위의 <b>표 N만 복사</b> 버튼으로 그 표만 다시 복사해 그 자리에 붙여넣으세요.</p>
   </section>
 
   <section class="card">
@@ -309,6 +317,7 @@ details[open] summary::after{transform:rotate(180deg);}
     <summary>붙여넣기 자가 테스트 (권장)</summary>
     <div class="dbody">
       <p>아래 상자에 <b>길게 눌러 붙여넣기</b> 해 보세요. 소제목이 크고 남색으로, 표가 줄로 나오면 서식이 살아서 복사된 것입니다. 회색 글씨만 들어가면 서식 없이 복사된 것이니, 그때는 네이버 <b>PC 화면(blog.naver.com 글쓰기)</b>에서 붙여넣는 편이 확실합니다.</p>
+      <p><b>표만 안 들어오면</b> — 본문의 각 표 바로 위에 있는 <b>표 1만 복사 · 표 2만 복사 …</b> 버튼을 누르고, 붙여넣은 글의 같은 자리에 붙여넣으세요. 표 복사는 이름표(테두리·음영·열 너비)까지 함께 들어갑니다.</p>
       <div id="pasteTest" contenteditable="true" spellcheck="false"></div>
     </div>
   </details>
@@ -350,7 +359,9 @@ details[open] summary::after{transform:rotate(180deg);}
     toastTimer = setTimeout(function(){ toastEl.className = isErr ? 'err' : ''; }, 4200);
   }
 
-  /* 사진 자리(figure.slot)를 빼거나, 사진 링크 문단으로 바꾼 복제본 */
+  /* 사진 자리(figure.slot)를 빼거나, 사진 링크 문단으로 바꾼 복제본.
+     복사 버튼(.no-copy)은 빼고, 붙여넣는 쪽(네이버 SmartEditor ONE)이 표를 알아보도록
+     인라인 스타일과 함께 border/cellspacing/cellpadding 속성도 넣는다 */
   function buildClone(node, withImages){
     var c = node.cloneNode(true);
     var slots = c.querySelectorAll('figure.slot');
@@ -368,7 +379,33 @@ details[open] summary::after{transform:rotate(180deg);}
         s.parentNode.removeChild(s);
       }
     }
+    var nc = c.querySelectorAll('.no-copy');
+    for (var q = 0; q < nc.length; q++) nc[q].parentNode.removeChild(nc[q]);
+    var tables = [];
+    if (c.nodeType === 1 && c.tagName === 'TABLE') tables.push(c);
+    var found = c.querySelectorAll('table');
+    for (var f = 0; f < found.length; f++) tables.push(found[f]);
+    for (var t = 0; t < tables.length; t++){
+      var tb = tables[t];
+      tb.setAttribute('border', '1');
+      tb.setAttribute('cellspacing', '0');
+      tb.setAttribute('cellpadding', '5');
+      tb.style.borderCollapse = 'collapse';
+      tb.style.border = '1px solid #b8c2cc';
+      tb.style.width = '100%';
+    }
+    var cells = c.querySelectorAll('td, th');
+    for (var k = 0; k < cells.length; k++){
+      cells[k].style.border = '1px solid #b8c2cc';
+      cells[k].style.padding = '6px 8px';
+    }
     return c;
+  }
+
+  /* 복제본을 HTML 문자열로. table 노드를 넘기면 <table> 태그까지 살아 있게 감싼다 */
+  function htmlOf(clone){
+    if (clone.nodeType === 1 && clone.tagName === 'TABLE') return clone.outerHTML.trim();
+    return clone.innerHTML.trim();
   }
 
   /* 떨어진 노드의 innerText는 줄바꿈이 사라지므로, 화면 밖에 잠깐 붙여 읽는다 */
@@ -383,56 +420,88 @@ details[open] summary::after{transform:rotate(180deg);}
     return t.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
   }
 
-  function legacyCopy(node){
+  var IS_ANDROID = /Android/i.test(navigator.userAgent);
+  var IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+               (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var IS_MOBILE = IS_ANDROID || IS_IOS;
+
+  /* 화면 밖에 복제본을 잠깐 붙여 선택한 뒤 execCommand('copy')
+     — 브라우저가 자기 선택 영역을 복사하는 방식이라 표 구조까지 그대로 들어간다.
+     (안드로이드 크롬은 ClipboardItem의 text/html 쓰기를 '성공'이라 답하고도 표를 빼먹는다) */
+  function execRichCopy(html){
+    var host = document.createElement('div');
+    host.setAttribute('aria-hidden', 'true');
+    /* 선택 영역을 복사하면 브라우저가 계산된 스타일을 그대로 HTML에 실어 보낸다.
+       그래서 이 상자의 너본·글꼴·바탕색이 붙여넣는 곳에 그대로 간다 → 본문과 같게 맞춰 둔다 */
+    var w = 0;
+    try{ w = Math.round(article.getBoundingClientRect().width) || 0; }catch(e){ w = 0; }
+    if (!w || w < 280) w = 340;
+    host.style.cssText = 'position:fixed;left:-20000px;top:0;margin:0;padding:0;background:#fff;color:#111;' +
+      'font-family:\'MaruBuri\',\'마루 부리\',serif;font-size:15px;line-height:1.78;word-break:keep-all;width:' + w + 'px;';
+    host.innerHTML = html;
+    document.body.appendChild(host);
+    var ok = false;
     try{
       var sel = window.getSelection();
       var range = document.createRange();
-      range.selectNodeContents(node);
+      range.selectNodeContents(host);
       sel.removeAllRanges();
       sel.addRange(range);
-      var ok = document.execCommand('copy');
+      ok = document.execCommand('copy');
       sel.removeAllRanges();
-      window.getSelection().removeAllRanges();
-      return ok;
-    } catch(e){ return false; }
+    } catch(e){ ok = false; }
+    if (host.parentNode) host.parentNode.removeChild(host);
+    return ok;
+  }
+
+  /* Clipboard API 경로. 성공 응답만 믿지 않고, 읽을 수 있으면 HTML이 실제로 들어갔는지 확인한다 */
+  function writeRichApi(html, plain){
+    if (!(navigator.clipboard && window.ClipboardItem)) return Promise.reject(new Error('no api'));
+    if (window.ClipboardItem.supports && !ClipboardItem.supports('text/html'))
+      return Promise.reject(new Error('text/html write unsupported'));
+    var item;
+    try{
+      item = new ClipboardItem({
+        'text/html': new Blob([html], {type: 'text/html'}),
+        'text/plain': new Blob([plain], {type: 'text/plain'})
+      });
+    } catch(e){ return Promise.reject(e); }
+
+    return navigator.clipboard.write([item]).then(function(){
+      if (!IS_MOBILE || !navigator.clipboard.read) return;
+      return navigator.clipboard.read().then(function(items){
+        var it = items && items[0];
+        if (it && it.types && it.types.indexOf('text/html') >= 0) return;
+        throw new Error('text/html missing after write');
+      }, function(){ /* 읽기 권한이 없으면 write 성공을 그대로 믿는다 */ });
+    });
   }
 
   function copyRich(node, withImages, label){
     var clone = buildClone(node, withImages);
-    var html = clone.innerHTML.trim();
+    var html = htmlOf(clone);
     var plain = plainOfHtml(html);
     var chars = plain.replace(/\s/g, '').length;
-
-    function done(mode){
-      if (mode === 'api'){
-        toast(label + ' 복사됨 · ' + chars.toLocaleString() + '자\n앱 본문에 길게 눌러 붙여넣기 하세요');
-      } else if (mode === 'exec'){
-        toast(label + ' 복사됨(선택 복사 방식) · ' + chars.toLocaleString() + '자');
-      } else {
-        toast('복사가 막혔습니다. 본문을 길게 눌러 전체 선택 → 복사 해 주세요', true);
-      }
+    var tcount = (html.match(/<table/gi) || []).length;
+    var isTable = (clone.nodeType === 1 && clone.tagName === 'TABLE');
+    function succeed(){
+      var detail = (!isTable && tcount) ? ' · 표 ' + tcount + '개 포함' : '';
+      toast(label + ' 복사됨 · ' + chars.toLocaleString() + '자' + detail +
+            (isTable ? '\n글의 같은 자리에 길게 눌러 붙여넣기' : '\n앱 본문에 길게 눌러 붙여넣기 하세요'));
+    }
+    function failed(){
+      toast('복사가 막혔습니다. 본문을 길게 눌러 전체 선택 → 복사 해 주세요', true);
     }
 
-    if (navigator.clipboard && window.ClipboardItem){
-      var item;
-      try{
-        item = new ClipboardItem({
-          'text/html': new Blob([html], {type: 'text/html'}),
-          'text/plain': new Blob([plain], {type: 'text/plain'})
-        });
-      } catch(e){ item = null; }
+    /* 모바일에서는 브라우저의 선택 복사가 표까지 가장 확실하다 */
+    if (IS_MOBILE && execRichCopy(html)){ succeed(); return; }
 
-      if (item){
-        navigator.clipboard.write([item]).then(function(){
-          done('api');
-        }).catch(function(err){
-          if (legacyCopy(node)) done('exec');
-          else { done('fail'); console.warn('clipboard.write failed:', err); }
-        });
-        return;
-      }
-    }
-    done(legacyCopy(node) ? 'exec' : 'fail');
+    writeRichApi(html, plain).then(function(){
+      succeed();
+    }, function(err){
+      if (execRichCopy(html)) succeed();
+      else { failed(); console.warn('rich copy failed:', err); }
+    });
   }
 
   function copyText(text, label){
@@ -503,6 +572,26 @@ details[open] summary::after{transform:rotate(180deg);}
   document.addEventListener('copy', function(){ setTimeout(function(){
     if (window.getSelection) window.getSelection().removeAllRanges();
   }, 60); });
+
+  /* 표마다 '표 N만 복사' 버튼 — 전체 복사에서 표가 빠졌을 때 하나씩 살린다 */
+  (function addTableButtons(){
+    var tables = article.querySelectorAll('table');
+    for (var i = 0; i < tables.length; i++){
+      (function(tb, n){
+        var bar = document.createElement('div');
+        bar.className = 'tcopy no-copy';
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'tbtn';
+        b.textContent = '표 ' + (n + 1) + '만 복사';
+        b.addEventListener('click', function(){
+          copyRich(tb, false, '표 ' + (n + 1));
+        });
+        bar.appendChild(b);
+        tb.parentNode.insertBefore(bar, tb);
+      })(tables[i], i);
+    }
+  })();
 
   /* 글자수 표시를 실제 복사 본문과 같은 기준으로 맞춤 */
   try{
