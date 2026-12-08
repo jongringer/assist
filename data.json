@@ -1296,7 +1296,7 @@
   "weekday": "수요일",
   "pages": 40,
   "faceNote": "오늘 지면 40면 · 1~3면 원본(300dpi)·나머지 면 미리보기",
-  "collectedAt": "2026-12-09T07:33:06+09:00",
+  "collectedAt": "2026-12-09T08:17:55+09:00",
   "collectedLabel": "한국경제 12.9 지면 40면 · 원본 1~3면 + 미리보기 37면 · 기사 125건",
   "paper": {
    "id": "hk",
@@ -1306,9 +1306,9 @@
    "paperUrlNote": "한경 지면보기 · 기사보기(1~3면 무료)",
    "lead": {
     "title": "SKY 나와도 최저임금 … 다시 군대 간다",
-    "deck": "",
+    "deck": "한 청년이 서울 구로디지털단지에서 구직을 원한다는 내용의 팻말을 들고 있다. 생성형 인공지능(AI) 확산과 경기 양극화로 청년 고용 한파가 거세지고 있다.",
     "face": "A1면 · 종합",
-    "url": ""
+    "url": "https://www.hankyung.com/article/2026120874821"
    }
   },
   "sections": [
@@ -1354,7 +1354,7 @@
      {
       "id": "YJA0000003583105",
       "title": "수도권 ‘출퇴근 60분’ … 환승센터 9곳 늘린다",
-      "summary": "국토교통부 대도시권광역교통위원회는 8일 ‘제2차 대도시권 광역교통기본계획’(2021~2040년) 변경안과 ‘제5차 대도시권 광역교통시행계획’(2026~2030년) 공청회를 열어 이 같은 내용을 공개했다.",
+      "summary": "정부가 광역교통사업 180개를 추진해 2040년까지 주요 대도시권을 ‘60분 생활권’으로 조성한다. 국토교통부 대도시권광역교통위원회는 8일 ‘제2차 대도시권 광역교통기본계획’(2021~2040년) 변경안과 ‘제5차 대도시권 광역교통시행계획’(2026~2030년) 공청회를 열어 이 같은 내용을 공개했다.",
       "url": "https://www.hankyung.com/article/2026120874901",
       "aid": "2026120874901",
       "paid": false
@@ -2832,6 +2832,182 @@
     "hi": "",
     "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261209&face=B008",
     "articles": []
+   }
+  ],
+  "days": [
+   {
+    "date": "2026-12-09",
+    "label": "12월 9일 수요일",
+    "chip": "12.09",
+    "weekday": "수요일",
+    "pages": 40,
+    "today": true,
+    "images": [
+     {
+      "face": "1면",
+      "page": 1,
+      "w": 2300,
+      "h": 3348,
+      "url": "https://plusimg.hankyung.com/apps/image.load?date=20261209&ftype=A&sz=myun2400&face=A001",
+      "thumb": "https://plusimg.hankyung.com/apps/image.load?date=20261209&ftype=A&sz=myun&face=A001"
+     },
+     {
+      "face": "2면",
+      "page": 2,
+      "w": 2300,
+      "h": 3348,
+      "url": "https://plusimg.hankyung.com/apps/image.load?date=20261209&ftype=A&sz=myun2400&face=A002",
+      "thumb": "https://plusimg.hankyung.com/apps/image.load?date=20261209&ftype=A&sz=myun&face=A002"
+     },
+     {
+      "face": "3면",
+      "page": 3,
+      "w": 2300,
+      "h": 3348,
+      "url": "https://plusimg.hankyung.com/apps/image.load?date=20261209&ftype=A&sz=myun2400&face=A003",
+      "thumb": "https://plusimg.hankyung.com/apps/image.load?date=20261209&ftype=A&sz=myun&face=A003"
+     }
+    ]
+   },
+   {
+    "date": "2026-12-08",
+    "label": "12월 8일 화요일",
+    "chip": "12.08",
+    "weekday": "화요일",
+    "pages": 44,
+    "today": false,
+    "images": [
+     {
+      "face": "1면",
+      "page": 1,
+      "w": 2300,
+      "h": 3348,
+      "url": "https://plusimg.hankyung.com/apps/image.load?date=20261208&ftype=A&sz=myun2400&face=A001",
+      "thumb": "https://plusimg.hankyung.com/apps/image.load?date=20261208&ftype=A&sz=myun&face=A001"
+     },
+     {
+      "face": "2면",
+      "page": 2,
+      "w": 2300,
+      "h": 3348,
+      "url": "https://plusimg.hankyung.com/apps/image.load?date=20261208&ftype=A&sz=myun2400&face=A002",
+      "thumb": "https://plusimg.hankyung.com/apps/image.load?date=20261208&ftype=A&sz=myun&face=A002"
+     },
+     {
+      "face": "3면",
+      "page": 3,
+      "w": 2300,
+      "h": 3348,
+      "url": "https://plusimg.hankyung.com/apps/image.load?date=20261208&ftype=A&sz=myun2400&face=A003",
+      "thumb": "https://plusimg.hankyung.com/apps/image.load?date=20261208&ftype=A&sz=myun&face=A003"
+     }
+    ]
+   },
+   {
+    "date": "2026-12-07",
+    "label": "12월 7일 월요일",
+    "chip": "12.07",
+    "weekday": "월요일",
+    "pages": 44,
+    "today": false,
+    "images": [
+     {
+      "face": "1면",
+      "page": 1,
+      "w": 2300,
+      "h": 3348,
+      "url": "https://plusimg.hankyung.com/apps/image.load?date=20261207&ftype=A&sz=myun2400&face=A001",
+      "thumb": "https://plusimg.hankyung.com/apps/image.load?date=20261207&ftype=A&sz=myun&face=A001"
+     },
+     {
+      "face": "2면",
+      "page": 2,
+      "w": 2300,
+      "h": 3348,
+      "url": "https://plusimg.hankyung.com/apps/image.load?date=20261207&ftype=A&sz=myun2400&face=A002",
+      "thumb": "https://plusimg.hankyung.com/apps/image.load?date=20261207&ftype=A&sz=myun&face=A002"
+     },
+     {
+      "face": "3면",
+      "page": 3,
+      "w": 2300,
+      "h": 3348,
+      "url": "https://plusimg.hankyung.com/apps/image.load?date=20261207&ftype=A&sz=myun2400&face=A003",
+      "thumb": "https://plusimg.hankyung.com/apps/image.load?date=20261207&ftype=A&sz=myun&face=A003"
+     }
+    ]
+   }
+  ],
+  "realtime": [
+   {
+    "when": "08:07",
+    "paper": "한국경제",
+    "title": "국제 금값 소폭 하락…Fed 금리 인상에 촉각",
+    "summary": "",
+    "url": "https://www.hankyung.com/article/202612098034i"
+   },
+   {
+    "when": "08:07",
+    "paper": "한국경제",
+    "title": "[오늘의 증권가 콜]HD현대·LG CNS, 자회사 가치 상승과 AI 인프라에 목표주가 '미소'",
+    "summary": "",
+    "url": "https://www.hankyung.com/article/202612097939i"
+   },
+   {
+    "when": "08:07",
+    "paper": "한국경제",
+    "title": "강원 향로봉 47.3㎝ 폭설…시간당 최대 4㎝ '눈폭탄'",
+    "summary": "설악산 중청대피소 일대. 강원 산지에 대설특보가 내려진 가운데 고성 향로봉에 47㎝가 넘는 폭설이 쏟아졌다.",
+    "url": "https://www.hankyung.com/article/202612098044i"
+   },
+   {
+    "when": "08:06",
+    "paper": "한국경제",
+    "title": "[마켓라이브]12월 9일 증시",
+    "summary": "",
+    "url": "https://www.hankyung.com/article/202612097934i"
+   },
+   {
+    "when": "08:03",
+    "paper": "한국경제",
+    "title": "\"군대 안 갑니다\" 웃던 이기혁…병역특례 절차 밟았다",
+    "summary": "채널 '오층스포츠부' 캡처 2026 아이치·나고야 아시안게임 금메달 획득 직후 “저 군대 안 갑니다”라고 말해 논란이 됐던 축구 국가대표 주장 이기혁이 체육요원 편입 절차에 들어간 것으로 확인됐다. 8일 더팩트가 김재원 조국혁신당 의원실 자료를 인용해 보도한 내용에 따르면 이기혁은 지난 4일 국민체육진흥공단에…",
+    "url": "https://www.hankyung.com/article/202612097989H"
+   },
+   {
+    "when": "08:02",
+    "paper": "한국경제",
+    "title": "[밤 사이 해외뉴스] \"5% 폭락 다음 날 6% 급등\"…증시 흔드는 '보이지 않는 손'",
+    "summary": "",
+    "url": "https://www.hankyung.com/article/202612097988i"
+   },
+   {
+    "when": "08:02",
+    "paper": "한국경제",
+    "title": "\"중국인들만 바글바글한 줄 알았는데\"…호텔株 들썩이는 이유",
+    "summary": "중국 국경절 연휴가 시작된 1일 서울 경복궁을 찾은 중국인 관광객들이 궁을 둘러보며 즐거운 시간을 보내고 있다. 중국은 오늘부터 7일간 국경절 황금연휴에 들어간다.",
+    "url": "https://www.hankyung.com/article/2026120979816"
+   },
+   {
+    "when": "08:01",
+    "paper": "한국경제",
+    "title": "\"제주항공, 일본·중국·지방공항 수요 확대 수혜 기대\"-한화",
+    "summary": "한화투자증권은 9일 제주항공에 대해 일본·중국 노선과 지방 공항발 근거리 국제선 수요 확대가 내년 실적과 주가의 핵심 동력이 될 것이라고 전망했다. 그러면서 이 종목을 항공 업종 내 '최선호주'(Top-Pick)로 제시하며 투자의견 ‘매수’와 목표주가 9000원을 유지했다.",
+    "url": "https://www.hankyung.com/article/2026120980016"
+   },
+   {
+    "when": "08:01",
+    "paper": "한국경제",
+    "title": "\"여행 성수기 진입…항공주 내년 실적 턴어라운드 전망\"-상상인",
+    "summary": "항공주에 대한 투자 기회가 내년에 한층 확대될 것이란 증권가 전망이 나왔다. 여객·화물 수요가 견조한 가운데 유가·환율 하락으로 비용 부담도 줄어들면서 실적이 개선될 것이란 이유에서다.",
+    "url": "https://www.hankyung.com/article/2026120979706"
+   },
+   {
+    "when": "08:00",
+    "paper": "한국경제",
+    "title": "\"자동차 업황, 내년 하반기 개선…연말·연초 모멘텀 투자 유효\" [프리미엄9 투자스쿨]",
+    "summary": "",
+    "url": "https://www.hankyung.com/article/202612074627i"
    }
   ]
  }

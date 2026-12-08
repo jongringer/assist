@@ -2,7 +2,7 @@
    - data.json과 페이지는 네트워크 우선 → 매일 06:00 갱신분이 열자마자 반영
    - 이미지·아이콘은 캐시 우선 후 백그라운드 갱신
 */
-var VERSION = 'pickle-office-v151';
+var VERSION = 'pickle-office-v152';
 var PRECACHE = [
   './',
   './index.html',
@@ -18,6 +18,7 @@ var PRECACHE = [
   './img/room.jpg',
   './img/pickle.png',
   './img/mk-masthead.png',
+  './img/hk-masthead.png',
   './img/illo_tasks.png',
   './img/illo_alarm.png',
   './img/illo_notes.png',

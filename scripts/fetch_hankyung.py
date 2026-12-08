@@ -249,6 +249,70 @@ def read_article(date, face, org_id):
     return {'aid': aid, 'url': url, 'raw': body}
 
 
+# ── 4. 실시간 뉴스 (한경 전체뉴스 RSS) ─────────────────────────────────
+def article_summary(url, title=''):
+    """한경 웹 기사 앞 두 문장 — 공개된 본문만. 못 받으면 빈 문자열."""
+    try:
+        _, page = get_text(url, tries=3)
+    except urllib.error.URLError:
+        return ''
+    bm = re.search(r'<div class="article-body"[^>]*id="articletxt"[^>]*>(.*?)</div>\s*<div class="article-copyright"', page, re.S)
+    if not bm:
+        bm = re.search(r'id="articletxt"[^>]*>(.*?)</div>', page, re.S)
+    return clean_summary(bm.group(1) if bm else '', title)
+
+
+RSS = 'https://www.hankyung.com/feed/all-news'
+
+
+def get_feed(url, timeout=25, tries=3):
+    """한경 RSS 피드는 브라우저 UA(Chrome…)를 403으로 막는다 — 단순 UA로만 받힌다."""
+    wait = 2
+    for attempt in range(tries):
+        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return r.read().decode('utf-8', 'ignore')
+        except urllib.error.HTTPError as e:
+            if e.code in (429, 500, 502, 503, 504) and attempt < tries - 1:
+                time.sleep(wait)
+                wait *= 2
+                continue
+            raise
+    return ''
+
+
+def realtime(limit=10):
+    """한경 전체뉴스 RSS 최신 기사 — 제목·링크·시각 + 공개 본문 앞 두 문장."""
+    try:
+        xml = get_feed(RSS)
+    except urllib.error.URLError as e:
+        log(f'  ! 실시간 뉴스 피드 실패: {e}')
+        return []
+    out = []
+    for m in re.finditer(r'<item>(.*?)</item>', xml, re.S):
+        blk = m.group(1)
+        tm = re.search(r'<title><!\[CDATA\[(.*?)\]\]></title>', blk, re.S) or re.search(r'<title>(.*?)</title>', blk, re.S)
+        lm = re.search(r'<link><!\[CDATA\[(.*?)\]\]></link>', blk, re.S) or re.search(r'<link>(.*?)</link>', blk, re.S)
+        pm = re.search(r'<pubDate>(.*?)</pubDate>', blk, re.S)
+        if not (tm and lm):
+            continue
+        title = norm(tm.group(1))
+        link = norm(lm.group(1))
+        when = ''
+        if pm:
+            try:
+                d = dt.datetime.strptime(pm.group(1).strip()[:25].strip(), '%a, %d %b %Y %H:%M:%S')
+                when = d.strftime('%H:%M')
+            except ValueError:
+                when = ''
+        out.append({'when': when, 'paper': '한국경제', 'title': title,
+                    'summary': article_summary(link, title), 'url': link})
+        if len(out) >= limit:
+            break
+    return out
+
+
 # ── 4. 면 이미지 ─────────────────────────────────────────────────────────
 def face_images(date, face, check_hi=True):
     prev = f'{IMG}?date={date}&ftype=A&sz=myun&face={face}'
@@ -263,6 +327,51 @@ def face_images(date, face, check_hi=True):
         except urllib.error.URLError:
             ok = False
     return prev, (hi if ok else '')
+
+
+# ── 4-2. 날짜 칩용 최근 발행일 (매일경제 코너의 3일 보관과 같은 구성) ──────
+def day_pages(date):
+    """그날 지면 면수 합계 — 지면이 없는 날(일요일 등)은 0."""
+    n = 0
+    for sec in ('A', 'B', 'C'):
+        n += len(faces_of(date, sec))
+    return n
+
+
+def day_entry(date, pages, today=False):
+    """날짜 칩 하나 — 그날 1~3면(무료 원본, 없으면 미리보기) 이미지."""
+    y, m, d = int(date[:4]), int(date[4:6]), int(date[6:8])
+    day = dt.date(y, m, d)
+    images = []
+    for no in (1, 2, 3):
+        prev, hi = face_images(date, 'A%03d' % no)
+        images.append({'face': '%d면' % no, 'page': no,
+                       'w': 2300 if hi else 464, 'h': 3348 if hi else 675,
+                       'url': hi or prev, 'thumb': prev})
+    return {
+        'date': f'{y:04d}-{m:02d}-{d:02d}',
+        'label': f'{m}월 {d}일 {WEEK[day.weekday()]}',
+        'chip': f'{m:02d}.{d:02d}',
+        'weekday': WEEK[day.weekday()],
+        'pages': pages,
+        'today': today,
+        'images': images,
+    }
+
+
+def recent_days(base, base_pages, n=3, max_back=10):
+    """오늘 + 직전 발행일 n-1개 (매일경제 코너의 3일 날짜 칩과 같은 구성)."""
+    out = [day_entry(base, base_pages, True)]
+    day = dt.datetime.strptime(base, '%Y%m%d').date()
+    back = 1
+    while len(out) < n and back <= max_back:
+        key = (day - dt.timedelta(days=back)).strftime('%Y%m%d')
+        back += 1
+        pg = day_pages(key)
+        if not pg:
+            continue
+        out.append(day_entry(key, pg))
+    return out
 
 # ── 5. 조립 ──────────────────────────────────────────────────────────────
 def build(date, only=None):
@@ -363,6 +472,8 @@ def build(date, only=None):
         },
         'sections': sections,
         'faces': out_faces,
+        'days': recent_days(date, pages),
+        'realtime': realtime(),
     }
 
 

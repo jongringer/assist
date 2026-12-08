@@ -2349,6 +2349,10 @@ a.trk.trk-go .dot{margin-top:6px}
   letter-spacing:-.6px;color:#221D15;word-break:keep-all;
 }
 .pp-item.on .pp-it-t{color:#8A8270}
+/* 한국경제 — 본문이 유료로 막힌 기사는 요약 대신 안내 한 줄 */
+.pp-it-none{
+  margin:5px 0 0;font-size:11.5px;font-weight:700;letter-spacing:-.2px;color:#A09580;
+}
 .pp-it-d{
   margin:5px 0 0;font-size:13px;line-height:1.65;color:#6B6150;
   font-family:'Nanum Gothic Coding','IBM Plex Mono',monospace;
@@ -2424,6 +2428,8 @@ a.trk.trk-go .dot{margin-top:6px}
 .pp-page:active{transform:translateY(1px)}
 .pp-page-im{display:block;position:relative;background:#F1EADA;overflow:hidden}
 .pp-page-im img{display:block;width:100%;height:auto;aspect-ratio:1150/1577;object-fit:cover;object-position:top center}
+/* 한국경제 1~3면 — 2300×3348 비율 그대로 */
+.pp-page-im.hkp img{aspect-ratio:2300/3348}
 .pp-page-ft{
   display:flex;align-items:baseline;justify-content:space-between;gap:6px;
   padding:7px 9px 8px;border-top:1px solid #EFE6d3;background:#FDF8EE;
@@ -2436,6 +2442,18 @@ a.trk.trk-go .dot{margin-top:6px}
   background:rgba(20,17,12,.78);color:#fff;font-size:10px;font-weight:900;letter-spacing:-.2px;
   box-shadow:0 2px 6px rgba(0,0,0,.25);pointer-events:none;
 }
+
+/* 나머지 면 목록 (한국경제 — 보조) */
+.pp-all{margin-top:10px;border-top:1px solid #EFE6D3}
+.pp-all-row{
+  display:flex;align-items:baseline;gap:9px;width:100%;border:0;border-bottom:1px solid #EFE6D3;
+  background:none;padding:11px 2px;text-align:left;cursor:pointer;
+  font-family:'Pretendard Variable',Pretendard,system-ui,sans-serif;
+}
+.pp-all-row b{flex:none;min-width:46px;font-size:13.5px;font-weight:900;letter-spacing:-.3px;color:#2A241B}
+.pp-all-row span{flex:1;min-width:0;font-size:13px;font-weight:800;letter-spacing:-.3px;color:#5E5546;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pp-all-row i{flex:none;font-style:normal;font-size:11px;font-weight:800;letter-spacing:-.2px;color:#A2977F}
+.pp-all-row:active{background:#FBF5E7}
 
 /* ── 🖼 지면 확대 뷰어 (전체화면) ─────────── */
 .ppv{
@@ -2676,9 +2694,8 @@ a.trk.trk-go .dot{margin-top:6px}
 
 /* ─────────────────────────────────────────────
    📰 경제신문 › 한국경제 (2026-12-09 사용자 요청)
-   · 제호·머리: 참고 화면(크림 바탕 · 굵은 검정 제호 · 검은 구분선 · 둥근 칩 탭 · 검정 면 배지)
-   · 글씨: 한국경제 지면 그대로 — 제목·머리글은 굵은 고딕(지면 헤드라인), 본문 요약은 명조(지면 본문)
-   · 비서실 기본 UI(상단 헤더·3선 메뉴·크림 톤·뒤로가기)는 그대로 두고 이 코너만 신문 결로
+   · 2026-12-09 사용자 지시 "매일경제와 똑같은 포맷으로" — 매일경제 코너와 같은 .pp-* 부품만 쓰고
+   · 한국경제 고유의 것(제호 이미지 · 1~3면 300dpi 원본 · 실시간 뉴스)만 바꿔 끼웠다
    ───────────────────────────────────────────── */
 .psw{
   display:flex;gap:6px;margin:2px 0 12px;padding:4px;
@@ -2693,148 +2710,6 @@ a.trk.trk-go .dot{margin-top:6px}
   background:#1B1811;color:#FBF5E6;
   box-shadow:0 3px 9px rgba(27,24,17,.22);
 }
-
-.hk{
-  --hk-ink:#17130C;
-  --hk-ink2:#4C4436;
-  --hk-mute:#8C8271;
-  --hk-line:#E0D5BE;
-  --hk-paper:#FFFDF6;
-  --hk-blue:#16356F;
-  font-family:'Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
-  -webkit-font-smoothing:antialiased;
-  padding-bottom:4px;
-}
-/* 제호 */
-.hk-mast{padding:2px 2px 0}
-.hk-logo{
-  margin:0;font-size:33px;font-weight:900;letter-spacing:-2.2px;line-height:1.06;color:#14100A;
-  font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo',system-ui,sans-serif;
-}
-.hk-meta{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-top:5px}
-.hk-meta span{font-size:12.5px;font-weight:700;letter-spacing:-.3px;color:#6F6654}
-.hk-meta b{font-size:15px;font-weight:900;letter-spacing:-.3px;color:#17130C}
-.hk-rule{height:0;margin:10px -2px 0;border-top:2.5px solid #17130C;box-shadow:0 3px 0 -0.5px #17130C}
-
-/* 탭 칩 (텍스트 읽기 · 증권·부동산 · A·종합 · B·2부 · C·3부) */
-.hk-tabs{
-  display:flex;gap:7px;margin:13px -16px 0;padding:1px 16px 2px;
-  overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;
-}
-.hk-tabs::-webkit-scrollbar{display:none}
-.hk-tab{
-  flex:none;border:1.4px solid #D9CEB6;background:#FFFDF7;color:#3A3327;cursor:pointer;
-  border-radius:999px;padding:8px 14px;font-size:13px;font-weight:800;letter-spacing:-.35px;
-  font-family:'Pretendard Variable',Pretendard,system-ui,sans-serif;white-space:nowrap;
-}
-.hk-tab.on{background:#17130C;border-color:#17130C;color:#FBF6E8;box-shadow:0 3px 9px rgba(23,19,12,.22)}
-.hk-tab small{font-size:10.5px;font-weight:800;opacity:.62;margin-left:3px;letter-spacing:0}
-
-/* 필터 칩 */
-.hk-filter{display:flex;gap:6px;margin:12px -16px 2px;padding:0 16px;overflow-x:auto;scrollbar-width:none}
-.hk-filter::-webkit-scrollbar{display:none}
-.hk-chip{
-  flex:none;border:1px solid #E3D8C1;background:#F8F1E1;color:#6B6049;cursor:pointer;
-  border-radius:9px;padding:6px 11px;font-size:12px;font-weight:800;letter-spacing:-.3px;
-  font-family:'Pretendard Variable',Pretendard,system-ui,sans-serif;white-space:nowrap;
-}
-.hk-chip.on{background:#EADFC4;border-color:#CDBE9D;color:#231E15}
-
-/* 면 머리 + 지면 보기 */
-.hk-sec{display:flex;align-items:center;gap:8px;margin:18px 2px 0}
-.hk-sec-l{flex:1;min-width:0;display:flex;align-items:baseline;gap:7px}
-.hk-sec-l b{font-size:15px;font-weight:900;letter-spacing:-.5px;color:#17130C;white-space:nowrap}
-.hk-sec-l span{font-size:12px;font-weight:700;letter-spacing:-.3px;color:#8C8271;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hk-sec-go{
-  flex:none;border:1px solid #CFC3A8;background:#FFFDF7;color:#16356F;cursor:pointer;
-  border-radius:8px;padding:5px 8px;font-size:11px;font-weight:800;letter-spacing:-.3px;
-  font-family:'Pretendard Variable',Pretendard,system-ui,sans-serif;
-}
-.hk-sec-go:active{background:#F0E8D6}
-
-/* 기사 목록 */
-.hk-list{border-top:1.6px solid #D8CBB0;margin-top:8px}
-.hk-item{display:flex;gap:9px;padding:13px 2px 12px;border-bottom:1px solid #EFE6D3}
-.hk-ck{
-  flex:none;width:22px;height:22px;margin-top:2px;border-radius:50%;cursor:pointer;
-  border:1.6px solid #CDBFA0;background:#FFFDF7;color:#FFFDF7;display:grid;place-items:center;padding:0;
-  transition:background .15s ease,border-color .15s ease;
-}
-.hk-ck svg{width:12px;height:12px;display:block;opacity:0}
-.hk-item.on .hk-ck{background:#16356F;border-color:#16356F}
-.hk-item.on .hk-ck svg{opacity:1}
-.hk-item.on .hk-it-t{color:#8F8776}
-.hk-it{flex:1;min-width:0}
-.hk-it-hd{display:flex;align-items:flex-start;gap:7px}
-.hk-it-t{
-  flex:1;min-width:0;margin:0;font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo',system-ui,sans-serif;
-  font-size:15.5px;font-weight:800;line-height:1.46;letter-spacing:-.7px;color:#17130C;word-break:keep-all;
-}
-.hk-it-go{
-  flex:none;margin-top:2px;font-size:11px;font-weight:800;letter-spacing:-.3px;color:#16356F;
-  white-space:nowrap;text-decoration:none;
-}
-.hk-it-d{
-  margin:6px 0 0;font-family:'Nanum Myeongjo','MaruBuri','Noto Serif KR',serif;
-  font-size:13px;line-height:1.78;letter-spacing:-.15px;color:#4C4436;word-break:keep-all;
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
-}
-.hk-it-none{
-  margin:6px 0 0;font-size:11.5px;font-weight:700;letter-spacing:-.2px;color:#A09580;
-}
-.hk-it-m{display:flex;align-items:center;gap:7px;margin-top:7px}
-.hk-pill{
-  font-family:'Pretendard Variable',Pretendard,system-ui,sans-serif;font-size:10.5px;font-weight:800;
-  letter-spacing:-.2px;color:#6F6349;background:#F2EAD6;border:1px solid #E6DAC0;border-radius:6px;
-  padding:2px 6px;line-height:1.4;white-space:nowrap;
-}
-.hk-pill.b{color:#fff;background:#17130C;border-color:#17130C}
-.hk-pill.n{color:#16356F;background:#E7EDF8;border-color:#CFDAF0}
-
-/* 지면 그리드 (2열 썸네일) */
-.hk-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px;margin-top:14px}
-.hk-pg{position:relative;padding:0;border:0;background:none;text-align:left;cursor:pointer}
-.hk-pg-im{
-  position:relative;display:block;border:1px solid #D7CBB0;border-radius:6px;overflow:hidden;
-  background:#F4EDDE;box-shadow:0 4px 12px rgba(140,124,92,.16);
-}
-.hk-pg-im img{display:block;width:100%;height:auto;aspect-ratio:464/675;object-fit:cover;object-position:top center}
-.hk-pg:active .hk-pg-im{transform:translateY(1px)}
-.hk-badge{
-  position:absolute;left:0;top:0;background:#17130C;color:#fff;font-style:normal;
-  font-family:'Pretendard Variable',Pretendard,system-ui,sans-serif;
-  font-size:11px;font-weight:900;letter-spacing:-.2px;padding:3px 7px 4px;line-height:1;border-radius:0 0 6px 0;
-}
-.hk-read{
-  position:absolute;right:6px;top:6px;width:21px;height:21px;border-radius:50%;border:1.6px solid #fff;
-  background:rgba(23,19,12,.34);color:#fff;display:grid;place-items:center;
-  font-size:12px;font-style:normal;line-height:1;box-shadow:0 2px 6px rgba(0,0,0,.25);
-}
-.hk-read.on{background:#16356F;border-color:#fff}
-.hk-read svg{width:12px;height:12px;display:block;opacity:0}
-.hk-read.on svg{opacity:1}
-.hk-pg-t{
-  display:block;margin:7px 1px 0;font-size:13px;font-weight:900;letter-spacing:-.4px;color:#17130C;line-height:1.3;
-}
-.hk-pg-t span{font-weight:700;color:#6F6654;margin-left:4px;font-size:12px;letter-spacing:-.3px}
-.hk-pg-h{
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
-  margin:4px 1px 0;font-family:'Nanum Myeongjo','MaruBuri','Noto Serif KR',serif;
-  font-size:11.8px;line-height:1.55;letter-spacing:-.2px;color:#5B5242;word-break:keep-all;
-}
-.hk-pg-q{position:absolute;right:6px;bottom:calc(100% - 74%);display:none}
-.hk-empty{
-  margin:26px 4px;padding:22px 16px;border:1px dashed #E3D8C1;border-radius:16px;
-  background:#FFFDF7;text-align:center;
-}
-.hk-empty b{display:block;font-size:14.5px;color:#4A4234;letter-spacing:-.4px}
-.hk-empty span{display:block;margin-top:6px;font-size:12.5px;color:#8D836E;line-height:1.6}
-.hk-note{
-  margin:14px 2px 0;padding:11px 12px;border:1px dashed #DCCBA8;border-radius:12px;background:#FBF5E7;
-  font-size:11.5px;line-height:1.65;letter-spacing:-.2px;color:#7E7460;word-break:keep-all;
-}
-.hk-note b{color:#5A4F38;font-weight:900}
-.hk-foot{margin:14px 6px 0;font-size:11px;line-height:1.6;letter-spacing:-.2px;color:#A79D87;text-align:center;word-break:keep-all}
 
 /* 지면 뷰어 — 한국경제 머리줄·메모 */
 .ppv-hkbar{
@@ -2865,7 +2740,7 @@ a.trk.trk-go .dot{margin-top:6px}
   display:block;width:100%;min-height:54px;resize:none;border:1px solid rgba(255,255,255,.14);
   border-radius:10px;background:#191510;color:#F3EAE0;padding:8px 10px;
   font-size:13.5px;line-height:1.6;letter-spacing:-.2px;outline:none;
-  font-family:'Nanum Myeongjo','MaruBuri',serif;
+  font-family:'Nanum Gothic Coding','IBM Plex Mono',monospace;
 }
 .ppv-hk-memo{
   flex:none;font-size:11px;font-weight:900;letter-spacing:-.2px;color:#E8DCC2;
@@ -2879,31 +2754,6 @@ a.trk.trk-go .dot{margin-top:6px}
   .psw{background:#2A2419;border-color:#3A3226}
   .psw-b{color:#B9AD94}
   .psw-b.on{background:#E9DFC8;color:#1B1811}
-  .hk{--hk-ink:#F2E9D8;--hk-ink2:#D6CBB4;--hk-mute:#A79B84;--hk-line:#3C3427;--hk-paper:#221D15;--hk-blue:#9FBBF0}
-  .hk-logo,.hk-meta b,.hk-sec-l b{color:#F5EDDD}
-  .hk-meta span,.hk-sec-l span{color:#B3A791}
-  .hk-rule{border-top-color:#E9DFC8;box-shadow:0 3px 0 -0.5px #E9DFC8}
-  .hk-tab{background:#2A2419;border-color:#453C2C;color:#E4D9C4}
-  .hk-tab.on{background:#EDE3CC;border-color:#EDE3CC;color:#1B1811}
-  .hk-chip{background:#2A2419;border-color:#453C2C;color:#CBBFA6}
-  .hk-chip.on{background:#4A3F2C;border-color:#5C4F38;color:#F5EDDD}
-  .hk-list{border-top-color:#4A4030}
-  .hk-item{border-bottom-color:#372F23}
-  .hk-it-t{color:#F5EDDD}
-  .hk-item.on .hk-it-t{color:#9C927E}
-  .hk-it-d{color:#D6CBB4}
-  .hk-it-go{color:#9FBBF0}
-  .hk-ck{background:#221D15;border-color:#5C4F38;color:#221D15}
-  .hk-sec-go{background:#2A2419;border-color:#4A4030;color:#9FBBF0}
-  .hk-pg-im{border-color:#4A4030;background:#2A2419}
-  .hk-pg-t{color:#F5EDDD}
-  .hk-pg-t span{color:#B3A791}
-  .hk-pg-h{color:#D6CBB4}
-  .hk-pill{background:#3A3226;border-color:#4A4030;color:#D6CBB4}
-  .hk-note{background:#2A2419;border-color:#4A4030;color:#B3A791}
-  .hk-note b{color:#E4D9C4}
-  .hk-empty{background:#221D15;border-color:#3C3427}
-  .hk-empty b{color:#E4D9C4}
 }
 
 /* 지면 뷰어 — 미리보기 면의 기사 목록 (464px 확대 대신 글로 읽기) */
@@ -2925,41 +2775,8 @@ a.trk.trk-go .dot{margin-top:6px}
 }
 .ppv-art span{
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
-  margin-top:4px;font-family:'Nanum Myeongjo','MaruBuri','Noto Serif KR',serif;
+  margin-top:4px;font-family:'Nanum Gothic Coding','IBM Plex Mono',monospace;
   font-size:12px;line-height:1.6;letter-spacing:-.2px;color:#C9BCA2;word-break:keep-all;
 }
 .ppv-art span.dim{color:#8E8269;font-family:'Pretendard Variable',Pretendard,system-ui,sans-serif;font-size:11px}
 .ppv-art i{margin-top:5px;display:block;font-style:normal;font-size:10.5px;font-weight:900;color:#E9C877;letter-spacing:-.2px}
-
-/* 한국경제 텍스트 읽기 — 1면 톱(매일경제 코너와 같은 결) */
-.hk-hero{
-  margin-top:14px;border:1px solid #E4D8BF;border-radius:16px;overflow:hidden;
-  background:linear-gradient(180deg,#FFFDF7 0%,#FCF6E8 100%);
-  box-shadow:0 3px 12px rgba(160,143,110,.12);
-}
-.hk-hero-hd{
-  display:flex;align-items:center;gap:7px;padding:7px 13px;
-  background:linear-gradient(118deg,#16356F 0%,#1D4488 55%,#122C5E 100%);
-  color:#fff;font-size:11px;font-weight:900;letter-spacing:.04em;
-}
-.hk-hero-hd i{font-style:normal;font-weight:800;color:#F2D089;letter-spacing:0}
-.hk-hero a{display:block;padding:13px 14px 8px;color:inherit;text-decoration:none}
-.hk-hero h2{
-  margin:0;padding-left:11px;border-left:4px solid #16356F;
-  font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo',system-ui,sans-serif;
-  font-size:20px;font-weight:900;line-height:1.45;letter-spacing:-.9px;color:#14100A;word-break:keep-all;
-}
-.hk-deck{
-  margin:9px 0 0;padding-left:15px;
-  font-family:'Nanum Myeongjo','MaruBuri','Noto Serif KR',serif;
-  font-size:13.5px;line-height:1.75;letter-spacing:-.15px;color:#4C4436;word-break:keep-all;
-  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
-}
-.hk-hero-ft{display:flex;align-items:center;gap:8px;padding:0 14px 12px 15px}
-.hk-hero-ft .hk-go{margin-left:auto;font-size:11.5px;font-weight:800;letter-spacing:-.3px;color:#16356F;text-decoration:none}
-@media (prefers-color-scheme: dark){
-  .hk-hero{background:#221D15;border-color:#3C3427}
-  .hk-hero h2{color:#F5EDDD;border-left-color:#9FBBF0}
-  .hk-deck{color:#D6CBB4}
-  .hk-hero-ft .hk-go{color:#9FBBF0}
-}
