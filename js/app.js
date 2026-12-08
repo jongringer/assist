@@ -3440,6 +3440,25 @@
       src.textContent = '한경에서 원본으로 크게 보기 ↗';
     }
     if (q) q.textContent = im.hi ? '원본 300dpi' : '미리보기 464px';
+    /* 미리보기(464px) 면은 확대해 봐야 글씨가 뭉개지므로, 그 면 기사 제목·요약·원문을 바로 펼쳐 준다 */
+    var ab = ppv$('ppvArts'), al = ppv$('ppvArtsList'), an = ppv$('ppvArtsN'), abt = ppv$('ppvArtsBtn');
+    var arts = im.articles || [];
+    if (abt) abt.hidden = !(isHk && arts.length);
+    if (al) {
+      al.innerHTML = arts.map(function (a) {
+        var u = a.url || im.viewUrl || '#';
+        return '<a class="ppv-art" href="' + esc(u) + '" target="_blank" rel="noopener">' +
+          '<b>' + esc(a.title) + '</b>' +
+          (a.summary ? '<span>' + esc(a.summary) + '</span>' : '<span class="dim">본문은 한경 지면에서 봅니다</span>') +
+          '<i>기사 읽기 ›</i></a>';
+      }).join('');
+    }
+    if (an) an.textContent = arts.length ? arts.length + '건 · 미리보기 면은 확대보다 이 목록으로' : '';
+    if (ab) {
+      if (!isHk) ab.hidden = true;
+      else if (!im.hi && arts.length) ab.hidden = false;
+    }
+    if (abt) abt.classList.toggle('on', !!(ab && !ab.hidden));
     var tx = ppv$('ppvMemoTx');
     if (tx && document.activeElement !== tx) tx.value = hkMemoGet(it.face.face);
     var vEl = ppv$('paperViewer');
@@ -3512,6 +3531,9 @@
     var mp0 = ppv$('ppvMemo'), mb0 = ppv$('ppvMemoBtn');
     if (mp0) mp0.hidden = true;
     if (mb0) mb0.classList.remove('on');
+    var ab0 = ppv$('ppvArts'), abt0 = ppv$('ppvArtsBtn');
+    if (ab0) ab0.hidden = true;
+    if (abt0) abt0.classList.remove('on');
     ppvShow(dayIdx, pageIdx);
     var hint = ppv$('ppvHint');
     if (hint) {
@@ -3572,7 +3594,7 @@
         var ids = Object.keys(PPV.pts);
         var a = PPV.pts[ids[0]], b = PPV.pts[ids[1]];
         var d = Math.hypot(a.x - b.x, a.y - b.y) || 1;
-        var ns = Math.min(PPV_MAX, Math.max(PPV_MIN, PPV.pinch.s0 * (d / PPV.pinch.d0)));
+        var ns = Math.min(PPV.max || PPV_MAX, Math.max(PPV_MIN, PPV.pinch.s0 * (d / PPV.pinch.d0)));
         var mx = (a.x + b.x) / 2 - r.left, my = (a.y + b.y) / 2 - r.top;
         /* 확대 중심을 손가락 중간점으로 옮긴다 */
         PPV.s = ns;
@@ -3703,6 +3725,14 @@
     if (sb) {
       PAPER_SRC = sb.getAttribute('data-paper-src') === 'hk' ? 'hk' : 'mk';
       renderPaper();
+      return;
+    }
+    if (t.closest('#ppvArtsBtn')) {
+      var ab1 = ppv$('ppvArts'), abt1 = ppv$('ppvArtsBtn');
+      if (ab1) {
+        ab1.hidden = !ab1.hidden;
+        if (abt1) abt1.classList.toggle('on', !ab1.hidden);
+      }
       return;
     }
     if (t.closest('#ppvMemoBtn')) {

@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=147">
+<link rel="stylesheet" href="css/style.css?v=148">
 <script>
 /* 점검용: 주소에 ?diag=1을 붙여 열면 스크립트 오류를 화면 아래 빨간 띠로 모아 보여 준다.
    평소에는 아무것도 하지 않고, 오류목록만 window.__errs에 남긴다. */
@@ -761,6 +761,10 @@ window.addEventListener('unhandledrejection', function (e) {
     <div class="ppv-load on" id="ppvLoad"><i></i>지면 불러오는 중…</div>
     <div class="ppv-hint" id="ppvHint">두 손가락으로 확대 · 두 번 탭 확대/복귀 · 좌우로 밀어 면 전환</div>
   </div>
+  <div class="ppv-arts" id="ppvArts" hidden>
+    <div class="ppv-arts-h"><b>이 면 기사</b><span id="ppvArtsN"></span></div>
+    <div class="ppv-arts-list" id="ppvArtsList"></div>
+  </div>
   <div class="ppv-memo" id="ppvMemo" hidden>
     <div class="ppv-memo-h"><b>한줄 메모</b><span id="ppvMemoState">자동 저장</span></div>
     <textarea class="ppv-memo-tx" id="ppvMemoTx" rows="2" placeholder="이 면에서 챙길 것 한 줄" aria-label="지면 한줄 메모"></textarea>
@@ -769,6 +773,7 @@ window.addEventListener('unhandledrejection', function (e) {
     <button class="ppv-pg" id="ppvPrev" type="button" aria-label="이전 면">‹</button>
     <div class="ppv-pills" id="ppvPills"></div>
     <button class="ppv-pg" id="ppvNext" type="button" aria-label="다음 면">›</button>
+    <button class="ppv-hk-memo" id="ppvArtsBtn" type="button" hidden>기사</button>
     <button class="ppv-hk-memo" id="ppvMemoBtn" type="button" hidden>메모</button>
   </div>
 </div>
@@ -795,6 +800,6 @@ window.addEventListener('unhandledrejection', function (e) {
   </div>
 </div>
 
-<script src="js/app.js?v=147"></script>
+<script src="js/app.js?v=148"></script>
 </body>
 </html>

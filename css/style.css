@@ -2905,3 +2905,28 @@ a.trk.trk-go .dot{margin-top:6px}
   .hk-empty{background:#221D15;border-color:#3C3427}
   .hk-empty b{color:#E4D9C4}
 }
+
+/* 지면 뷰어 — 미리보기 면의 기사 목록 (464px 확대 대신 글로 읽기) */
+.ppv-arts{
+  flex:none;max-height:42vh;display:flex;flex-direction:column;
+  padding:9px 12px 6px;background:#221D15;border-top:1px solid rgba(255,255,255,.08);
+}
+.ppv-arts-h{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}
+.ppv-arts-h b{font-size:11.5px;font-weight:900;letter-spacing:-.3px;color:#E8DCC2}
+.ppv-arts-h span{font-size:10.5px;font-weight:700;letter-spacing:-.2px;color:#A99C82}
+.ppv-arts-list{overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:7px;padding-bottom:3px}
+.ppv-art{
+  display:block;text-decoration:none;border-radius:10px;padding:9px 10px 8px;
+  background:#191510;border:1px solid rgba(255,255,255,.09);
+}
+.ppv-art b{
+  display:block;font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo',system-ui,sans-serif;
+  font-size:13px;font-weight:800;line-height:1.45;letter-spacing:-.4px;color:#F3E9D4;word-break:keep-all;
+}
+.ppv-art span{
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  margin-top:4px;font-family:'Nanum Myeongjo','MaruBuri','Noto Serif KR',serif;
+  font-size:12px;line-height:1.6;letter-spacing:-.2px;color:#C9BCA2;word-break:keep-all;
+}
+.ppv-art span.dim{color:#8E8269;font-family:'Pretendard Variable',Pretendard,system-ui,sans-serif;font-size:11px}
+.ppv-art i{margin-top:5px;display:block;font-style:normal;font-size:10.5px;font-weight:900;color:#E9C877;letter-spacing:-.2px}
