@@ -4173,6 +4173,7 @@
     if (VOICE.on) vStop(false);
     if (TR.recOn) trCancelRec();
     trSpeakStop();
+    if (RNV && RNV.on) rnvClose();          // 📰 뉴스 그림 확대도 함께 닫는다 (2026-12-08)
     var hadShiftEdit = $('#shiftEdit') && $('#shiftEdit').classList.contains('open');
     $$('.ov.open').forEach(function (o) { o.classList.remove('open'); });
     if (hadShiftEdit) { CAL.sel = null; renderMonth(); }   // 달력 선택 표시도 같이 지운다
@@ -8655,12 +8656,445 @@
   window.addEventListener('pagehide', function () { flushMemo(); });
   window.addEventListener('beforeunload', function () { flushMemo(); });
 
+  /* ══ 📰 부동산 뉴스 · 관심 아파트 탭 (2026-12-08 사용자 요청) ═════════════
+     · data/re-news.json — items 맨 앞에 같은 형식으로 넣으면 카드가 하나 늘어난다
+     · 카드를 누르면 그 자리에서 펼쳐지고, 그림을 누르면 전체화면 확대(핀치·두 번 탭·좌우 넘김)
+     · 노안 배려: 본문 15~15.5px · 행간 1.85 · 상승 빨강 / 하락 파랑 */
+  var RN_URL = 'data/re-news.json';
+  var RN = { data: null, loaded: false, loading: false, open: '', readyCbs: [] };
+
+  /* 작은 서식 — **굵게**, +18.3% 빨강, -0.18% 파랑 */
+  function rnFmt(s) {
+    return esc(s)
+      .replace(/([+\-])(\d+(?:\.\d+)?%)/g, function (m, sg, num) {
+        return '<i class="' + (sg === '+' ? 'rn-up' : 'rn-dn') + '">' + sg + num + '</i>';
+      })
+      .replace(/\*\*([\s\S]+?)\*\*/g, '<b>$1</b>');
+  }
+
+  /* 상단 탭 — 단지 시세 / 지도 / 부동산 뉴스 (지도는 지금처럼 전체화면 시트) */
+  function aptTab(name) {
+    if (name === 'map') { aptMapOpen(null); return; }
+    var pp = $('#aptPanePrice'), pn = $('#aptPaneNews');
+    if (!pp || !pn) return;
+    $$('#aptTabs .apt-tab').forEach(function (b) {
+      var on = b.getAttribute('data-apttab') === name;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    pp.hidden = name !== 'price';
+    pn.hidden = name !== 'news';
+    var news = name === 'news';
+    if ($('#aptTitle')) $('#aptTitle').hidden = news;
+    if ($('#aptTitleNews')) $('#aptTitleNews').hidden = !news;
+    if ($('#aptSubPrice')) $('#aptSubPrice').hidden = news;
+    if ($('#aptSubNews')) $('#aptSubNews').hidden = !news;
+    if (news) rnEnsure();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  function rnEnsure() {
+    if (RN.loaded || RN.loading) { if (RN.loaded) rnRender(); return; }
+    RN.loading = true;
+    var box = $('#rnList');
+    if (box) box.innerHTML = '<div class="rn-empty">부동산 뉴스를 불러오는 중…</div>';
+    fetch(RN_URL + '?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function (j) {
+        RN.data = j; RN.loaded = true; RN.loading = false;
+        rnRender();
+        if (RN.readyCbs) { RN.readyCbs.splice(0).forEach(function (f) { f(true); }); }
+      })
+      .catch(function () {
+        RN.loading = false;
+        if (box) box.innerHTML = '<div class="rn-empty">부동산 뉴스를 불러오지 못했어요.<br>잠시 뒤 다시 열어 주세요.</div>';
+        if (RN.readyCbs) { RN.readyCbs.splice(0).forEach(function (f) { f(false); }); }
+      });
+  }
+
+  function rnItems() { return (RN.data && RN.data.items) || []; }
+  function rnItem(id) { return rnItems().filter(function (x) { return x.id === id; })[0] || null; }
+  function rnFigs(it) { return ((it && it.blocks) || []).filter(function (b) { return b.t === 'fig'; }); }
+
+  function rnBlocks(it) {
+    var figs = rnFigs(it);
+    var h = '';
+    (it.blocks || []).forEach(function (b) {
+      if (b.t === 'lead' || b.t === 'note') {
+        h += '<p class="rn-lead">' + rnFmt(b.text) + '</p>';
+      } else if (b.t === 'glance') {
+        h += '<div class="rn-glance"><span class="hd">' + esc(b.h || '한눈에 보는 요약') + '</span>';
+        if (b.stats && b.stats.length) {
+          h += '<div class="stats">' + b.stats.map(function (s) {
+            return '<div class="st' + (s.tone ? ' ' + s.tone : '') + '"><span class="v">' + esc(s.v) + '</span><span class="k">' + esc(s.k) + '</span></div>';
+          }).join('') + '</div>';
+        }
+        if (b.lines && b.lines.length) {
+          h += '<ul>' + b.lines.map(function (l) { return '<li>' + rnFmt(l) + '</li>'; }).join('') + '</ul>';
+        }
+        h += '</div>';
+      } else if (b.t === 'point') {
+        h += '<div class="rn-pt"><span class="tag"><i>' + esc(b.no || '') + '</i>' + esc(b.tag || '') + '</span>' +
+          '<h3>' + rnFmt(b.h) + '</h3>';
+        if (b.body && b.body.length) {
+          h += '<ul>' + b.body.map(function (l) { return '<li>' + rnFmt(l) + '</li>'; }).join('') + '</ul>';
+        }
+        if (b.foot) h += '<p class="foot">' + rnFmt(b.foot) + '</p>';
+        h += '</div>';
+      } else if (b.t === 'fig') {
+        var fi = figs.indexOf(b);
+        h += '<div class="rn-fig">' +
+          '<button class="rn-fig-im" type="button" data-rn-fig="' + esc(it.id + ':' + fi) + '" aria-label="' + esc(b.title || '그림') + ' 크게 보기">' +
+            '<img src="' + esc(b.src) + '" alt="' + esc(b.alt || b.title || '') + '" loading="lazy" decoding="async">' +
+            '<span class="zb">🔍 탭해서 확대</span>' +
+          '</button>' +
+          (b.title ? '<h4 class="rn-fig-t">' + rnFmt(b.title) + '</h4>' : '') +
+          (b.cap ? '<p class="rn-fig-cap">' + rnFmt(b.cap) + '</p>' : '') +
+          ((b.how && b.how.length)
+            ? '<div class="rn-how"><span class="hd">이렇게 읽으세요</span><ul>' +
+              b.how.map(function (l) { return '<li>' + rnFmt(l) + '</li>'; }).join('') + '</ul></div>'
+            : '') +
+          (b.why ? '<p class="rn-why">→ ' + rnFmt(b.why) + '</p>' : '') +
+        '</div>';
+      } else if (b.t === 'table') {
+        h += '<div class="rn-tb"><div class="hd">' + rnFmt(b.h) + '</div><table><thead><tr>' +
+          (b.cols || []).map(function (c) { return '<th>' + rnFmt(c) + '</th>'; }).join('') +
+          '</tr></thead><tbody>' +
+          (b.rows || []).map(function (r) {
+            return '<tr>' + r.map(function (c, i) { return '<td>' + (i === 0 ? esc(c) : rnFmt(c)) + '</td>'; }).join('') + '</tr>';
+          }).join('') + '</tbody></table>' +
+          (b.note ? '<div class="nt">' + rnFmt(b.note) + '</div>' : '') + '</div>';
+      } else if (b.t === 'terms') {
+        h += '<div class="rn-terms"><div class="hd">' + esc(b.h || '알아두면 좋은 말') + '</div><dl>' +
+          (b.items || []).map(function (x) { return '<dt>' + esc(x.w) + '</dt><dd>' + rnFmt(x.d) + '</dd>'; }).join('') +
+          '</dl></div>';
+      } else if (b.t === 'end') {
+        h += '<div class="rn-end"><span class="hd">' + esc(b.h || '정리') + '</span>' +
+          (b.lines || []).map(function (l) { return '<p>' + rnFmt(l) + '</p>'; }).join('') + '</div>';
+      } else if (b.t === 'src') {
+        h += '<p class="rn-src">' + rnFmt(b.text) + '</p>';
+      }
+    });
+    return h;
+  }
+
+  function rnRender() {
+    var box = $('#rnList');
+    if (!box) return;
+    var items = rnItems();
+    if (!items.length) { box.innerHTML = '<div class="rn-empty">아직 쌓인 부동산 소식이 없어요.</div>'; return; }
+    var h = '<div class="rn-top"><b>📰 부동산 뉴스</b><span>새 소식부터</span><span class="sp"></span><span>' + items.length + '건</span></div>';
+    h += items.map(function (it) {
+      var open = RN.open === it.id;
+      return '<article class="rn-card' + (open ? ' open' : '') + '" data-rn-card="' + esc(it.id) + '">' +
+        '<button class="rn-head" type="button" data-rn-toggle="' + esc(it.id) + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+          '<span class="rn-thumb"><img src="' + esc(it.thumb) + '" alt="" loading="lazy" decoding="async"></span>' +
+          '<span class="rn-ht">' +
+            '<span class="rn-meta"><em>' + esc(it.src || '부동산 뉴스') + '</em><i>' + esc(it.dateLabel || it.date || '') + '</i></span>' +
+            '<b class="rn-title">' + rnFmt(it.title) + '</b>' +
+            '<span class="rn-sub">' + rnFmt(it.sub || '') + '</span>' +
+            ((it.tags && it.tags.length)
+              ? '<span class="rn-tags">' + it.tags.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</span>'
+              : '') +
+          '</span>' +
+        '</button>' +
+        '<button class="rn-more" type="button" data-rn-toggle="' + esc(it.id) + '">' + (open ? '접기 ▴' : '자세히 보기 ▾') + '</button>' +
+        '<div class="rn-body"' + (open ? '' : ' hidden') + '>' + rnBlocks(it) + '</div>' +
+      '</article>';
+    }).join('');
+    box.innerHTML = h;
+  }
+
+  function rnToggle(id) {
+    var card = document.querySelector('[data-rn-card="' + id + '"]');
+    var body = card && card.querySelector('.rn-body');
+    if (!card || !body) return;
+    var open = body.hasAttribute('hidden');
+    if (open) { body.removeAttribute('hidden'); card.classList.add('open'); }
+    else { body.setAttribute('hidden', ''); card.classList.remove('open'); }
+    RN.open = open ? id : '';
+    $$('[data-rn-toggle="' + id + '"]').forEach(function (b) {
+      b.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (b.classList.contains('rn-more')) b.textContent = open ? '접기 ▴' : '자세히 보기 ▾';
+    });
+    if (open) {
+      var y = card.getBoundingClientRect().top + window.pageYOffset - 66;
+      window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+    }
+  }
+
+  /* ── 🖼 그림 확대 뷰어 — 전체화면 · 핀치 줌(최대 5배) · 드래그 · 좌우로 다음 그림
+     지면 뷰어(PPV)와 같은 조작감이지만 뉴스 그림만 담당하는 별도 상태를 쓴다 */
+  var RNV = { on: false, id: '', imgs: [], i: 0, s: 1, x: 0, y: 0, w: 0, h: 0, iw: 1, ih: 1,
+    pts: {}, pn: 0, drag: null, pinch: null, tap: null, lastTap: null, hintT: 0 };
+  var RNV_MAX = 5;
+
+  function rnv$(id) { return document.getElementById(id); }
+  function rnvStageSize() {
+    var st = rnv$('rnvStage');
+    return st ? { w: st.clientWidth, h: st.clientHeight } : { w: 0, h: 0 };
+  }
+  function rnvFit() {
+    var pf = rnv$('rnvFrame'), st = rnvStageSize();
+    if (!pf || !st.w || !st.h) return;
+    var k = Math.min(st.w / (RNV.iw || 1), st.h / (RNV.ih || 1));
+    RNV.w = Math.round(RNV.iw * k);
+    RNV.h = Math.round(RNV.ih * k);
+    pf.style.width = RNV.w + 'px';
+    pf.style.height = RNV.h + 'px';
+    pf.style.left = Math.round((st.w - RNV.w) / 2) + 'px';
+    pf.style.top = Math.round((st.h - RNV.h) / 2) + 'px';
+  }
+  function rnvClamp() {
+    var st = rnvStageSize();
+    var vw = RNV.w * RNV.s, vh = RNV.h * RNV.s;
+    var mx = Math.max(0, (vw - st.w) / 2 + 12), my = Math.max(0, (vh - st.h) / 2 + 12);
+    if (RNV.s <= 1.001) { RNV.x = 0; RNV.y = 0; return; }
+    if (RNV.x > mx) RNV.x = mx;
+    if (RNV.x < -mx) RNV.x = -mx;
+    if (RNV.y > my) RNV.y = my;
+    if (RNV.y < -my) RNV.y = -my;
+  }
+  function rnvApply() {
+    var pf = rnv$('rnvFrame');
+    if (!pf) return;
+    pf.style.transform = 'translate3d(' + RNV.x.toFixed(1) + 'px,' + RNV.y.toFixed(1) + 'px,0) scale(' + RNV.s.toFixed(4) + ')';
+    var z = rnv$('rnvZoom');
+    if (z) z.textContent = '×' + RNV.s.toFixed(1);
+    var st = rnv$('rnvStage');
+    if (st) st.classList.toggle('zoomed', RNV.s > 1.02);
+  }
+  function rnvZoomAt(ns, px, py) {
+    ns = Math.min(RNV_MAX, Math.max(1, ns));
+    var st = rnvStageSize();
+    var cx = st.w / 2, cy = st.h / 2;
+    var ux = (px - cx - RNV.x) / RNV.s, uy = (py - cy - RNV.y) / RNV.s;
+    RNV.s = ns;
+    RNV.x = px - cx - ux * ns;
+    RNV.y = py - cy - uy * ns;
+    rnvClamp();
+    rnvApply();
+  }
+  function rnvReset() { RNV.s = 1; RNV.x = 0; RNV.y = 0; rnvClamp(); rnvApply(); }
+
+  function rnvShow(i) {
+    var im = RNV.imgs[i];
+    if (!im) return;
+    RNV.i = i;
+    RNV.s = 1; RNV.x = 0; RNV.y = 0;
+    RNV.iw = im.iw || 1600; RNV.ih = im.ih || 1050;
+    var it = rnItem(RNV.id);
+    var t = rnv$('rnvTitle'), s = rnv$('rnvSub'), img = rnv$('rnvImg'), ld = rnv$('rnvLoad');
+    if (t) t.textContent = (it && it.src ? it.src + ' ' + (it.dateLabel || '') : '부동산 뉴스');
+    if (s) s.textContent = '그림 ' + (i + 1) + ' / ' + RNV.imgs.length;
+    var box = rnv$('rnvPills');
+    if (box) {
+      box.innerHTML = RNV.imgs.map(function (x, k) {
+        return '<button type="button" class="ppv-pill' + (k === i ? ' on' : '') + '" data-rnv-page="' + k + '" aria-pressed="' + (k === i) + '">' + (k + 1) + ' 그림</button>';
+      }).join('');
+    }
+    var pv = rnv$('rnvPrev'), nx = rnv$('rnvNext');
+    if (pv) pv.disabled = i <= 0;
+    if (nx) nx.disabled = i >= RNV.imgs.length - 1;
+    rnvFit();
+    rnvApply();
+    if (ld) { ld.classList.remove('err'); ld.classList.add('on'); ld.innerHTML = '<i></i>그림 불러오는 중…'; }
+    if (img) {
+      img.onload = function () {
+        if (img.naturalWidth) { RNV.iw = img.naturalWidth; RNV.ih = img.naturalHeight; }
+        rnvFit(); rnvClamp(); rnvApply();
+        if (ld) ld.classList.remove('on');
+      };
+      img.onerror = function () {
+        if (ld) { ld.classList.remove('on'); ld.classList.add('err'); ld.innerHTML = '<b>그림을 불러오지 못했어요</b><span>잠시 뒤 다시 열어 주세요</span>'; }
+      };
+      img.alt = im.alt || im.title || '부동산 뉴스 그림';
+      img.src = im.src;
+      if (img.complete && img.naturalWidth && img.getAttribute('src') === im.src) img.onload();
+    }
+  }
+
+  function rnvOpen(id, figs, i) {
+    var v = rnv$('rnv');
+    if (!v || !figs || !figs.length) return;
+    RNV.on = true; RNV.id = id; RNV.imgs = figs; RNV.i = 0;
+    v.classList.add('open');
+    v.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    rnvShow(i || 0);
+    var hint = rnv$('rnvHint');
+    if (hint) {
+      hint.classList.add('on');
+      clearTimeout(RNV.hintT);
+      RNV.hintT = setTimeout(function () { hint.classList.remove('on'); }, 3800);
+    }
+  }
+  function rnvClose() {
+    var v = rnv$('rnv');
+    RNV.on = false;
+    RNV.pts = {}; RNV.pn = 0; RNV.drag = null; RNV.pinch = null; RNV.tap = null;
+    if (v) { v.classList.remove('open'); v.setAttribute('aria-hidden', 'true'); }
+    if (!$('.ov.open')) document.body.style.overflow = '';
+  }
+  function rnvStep(k) {
+    var i = RNV.i + k;
+    if (i < 0 || i >= RNV.imgs.length) return;
+    rnvShow(i);
+  }
+  function rnOpenFig(key) {
+    var parts = String(key).split(':');
+    var id = parts.slice(0, -1).join(':');
+    var idx = parseInt(parts[parts.length - 1], 10) || 0;
+    var it = rnItem(id);
+    if (!it) return;
+    rnvOpen(id, rnFigs(it), idx);
+  }
+
+  /* 그림 제스처 — 포인터 하나로 터치·마우스 모두 */
+  (function rnvGestures() {
+    document.addEventListener('pointerdown', function (e) {
+      var st = e.target && e.target.closest ? e.target.closest('#rnvStage') : null;
+      if (!st || !RNV.on) return;
+      RNV.pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+      RNV.pn = Object.keys(RNV.pts).length;
+      var r = st.getBoundingClientRect();
+      if (RNV.pn === 1) {
+        RNV.drag = { x0: e.clientX, y0: e.clientY, sx: RNV.x, sy: RNV.y, moved: 0, t: Date.now() };
+        RNV.tap = { x: e.clientX - r.left, y: e.clientY - r.top, t: Date.now(), moved: 0 };
+      } else if (RNV.pn === 2) {
+        var ids = Object.keys(RNV.pts), a = RNV.pts[ids[0]], b = RNV.pts[ids[1]];
+        RNV.pinch = { d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, s0: RNV.s, x0: RNV.x, y0: RNV.y,
+          mx: (a.x + b.x) / 2 - r.left, my: (a.y + b.y) / 2 - r.top };
+        RNV.drag = null;
+        rnvClamp();
+      }
+    }, { passive: true });
+
+    document.addEventListener('pointermove', function (e) {
+      if (!RNV.on || !RNV.pts[e.pointerId]) return;
+      RNV.pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+      var st = rnv$('rnvStage');
+      if (!st) return;
+      var r = st.getBoundingClientRect();
+      if (RNV.pinch && RNV.pn >= 2) {
+        var ids = Object.keys(RNV.pts), a = RNV.pts[ids[0]], b = RNV.pts[ids[1]];
+        var d = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+        var ns = Math.min(RNV_MAX, Math.max(1, RNV.pinch.s0 * (d / RNV.pinch.d0)));
+        var mx = (a.x + b.x) / 2 - r.left, my = (a.y + b.y) / 2 - r.top;
+        RNV.s = ns;
+        RNV.x = mx - r.width / 2 - ((RNV.pinch.mx - r.width / 2 - RNV.pinch.x0) / RNV.pinch.s0) * ns;
+        RNV.y = my - r.height / 2 - ((RNV.pinch.my - r.height / 2 - RNV.pinch.y0) / RNV.pinch.s0) * ns;
+        rnvClamp();
+        rnvApply();
+        if (RNV.tap) RNV.tap.moved = 99;
+        return;
+      }
+      if (RNV.drag) {
+        var dx = e.clientX - RNV.drag.x0, dy = e.clientY - RNV.drag.y0;
+        RNV.drag.moved = Math.max(RNV.drag.moved, Math.abs(dx) + Math.abs(dy));
+        if (RNV.tap) RNV.tap.moved = RNV.drag.moved;
+        if (RNV.s > 1.02) {
+          RNV.x = RNV.drag.sx + dx;
+          RNV.y = RNV.drag.sy + dy;
+          rnvClamp();
+          rnvApply();
+        }
+      }
+    }, { passive: true });
+
+    function endPointer(e) {
+      if (!RNV.on) { RNV.pts = {}; RNV.pn = 0; return; }
+      var had = RNV.pts[e.pointerId];
+      delete RNV.pts[e.pointerId];
+      RNV.pn = Object.keys(RNV.pts).length;
+      if (RNV.pn < 2) RNV.pinch = null;
+      if (RNV.pn === 1) {
+        var left = Object.keys(RNV.pts)[0], lp = RNV.pts[left];
+        RNV.drag = { x0: lp.x, y0: lp.y, sx: RNV.x, sy: RNV.y, moved: 99, t: Date.now() };
+      }
+      if (!had) return;
+      if (RNV.drag) {
+        var dx = e.clientX - RNV.drag.x0, dy = e.clientY - RNV.drag.y0;
+        var quick = Date.now() - RNV.drag.t < 320;
+        /* 원래 크기에서 좌우로 밀면 다음·이전 그림 */
+        if (RNV.s <= 1.02 && Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          rnvStep(dx < 0 ? 1 : -1);
+          RNV.drag = null; RNV.tap = null;
+          return;
+        }
+        /* 두 번 탭 = 확대/복귀 */
+        if (RNV.tap && RNV.tap.moved < 10 && quick) {
+          var now = Date.now(), lt = RNV.lastTap;
+          if (lt && now - lt.t < 340 && Math.abs(RNV.tap.x - lt.x) < 44 && Math.abs(RNV.tap.y - lt.y) < 44) {
+            if (RNV.s > 1.3) rnvReset();
+            else rnvZoomAt(2.6, RNV.tap.x, RNV.tap.y);
+            RNV.lastTap = null; RNV.tap = null; RNV.drag = null;
+            return;
+          }
+          RNV.lastTap = { t: now, x: RNV.tap.x, y: RNV.tap.y };
+        }
+      }
+      RNV.drag = null;
+    }
+    document.addEventListener('pointerup', endPointer, { passive: true });
+    document.addEventListener('pointercancel', endPointer, { passive: true });
+
+    /* 데스크톱 휠 확대 */
+    document.addEventListener('wheel', function (e) {
+      if (!RNV.on) return;
+      var st = e.target && e.target.closest ? e.target.closest('#rnvStage') : null;
+      if (!st) return;
+      e.preventDefault();
+      var r = st.getBoundingClientRect();
+      rnvZoomAt(RNV.s * (e.deltaY < 0 ? 1.14 : 0.88), e.clientX - r.left, e.clientY - r.top);
+    }, { passive: false });
+
+    document.addEventListener('gesturestart', function (e) { if (RNV.on) e.preventDefault(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && RNV.on) rnvClose(); });
+  })();
+
+  /* 뉴스 탭·카드·그림 클릭 */
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var tab = t.closest('[data-apttab]');
+    if (tab) { e.preventDefault(); aptTab(tab.getAttribute('data-apttab')); return; }
+    var tg = t.closest('[data-rn-toggle]');
+    if (tg) { rnToggle(tg.getAttribute('data-rn-toggle')); return; }
+    var fg = t.closest('[data-rn-fig]');
+    if (fg) { rnOpenFig(fg.getAttribute('data-rn-fig')); return; }
+    var pg = t.closest('[data-rnv-page]');
+    if (pg) { rnvShow(parseInt(pg.getAttribute('data-rnv-page'), 10) || 0); return; }
+    if (t.closest('#rnvClose')) { rnvClose(); return; }
+    if (t.closest('#rnvZoom')) {
+      var st = rnvStageSize();
+      if (RNV.s > 1.3) rnvReset(); else rnvZoomAt(2.4, st.w / 2, st.h / 2);
+      return;
+    }
+    if (t.closest('#rnvPrev')) { rnvStep(-1); return; }
+    if (t.closest('#rnvNext')) { rnvStep(1); return; }
+  });
+
   // 점검용 (앱 화면에는 영향 없음): 근무 판정·날씨 동네를 콘솔에서 확인
   window.PO = {
     isOnDutyNow: isOnDutyNow,
     memoCmd: memoCmdOf,                        // 점검용 — 메모가 무슨 명령으로 읽히는지 (2026-12-02)
     drawerOrder: drOrderKeys,                  // 점검용 — 서랍에 저장된 차례
     memoRun: memoRun,
+    reNews: {
+      /* 점검용 — 부동산 뉴스 탭 열기·상태·그림 뷰어 상태 (2026-12-08) */
+      open: function (tab) { go('apts'); aptTab(tab || 'news'); return RN.loaded ? rnItems().length : 'loading'; },
+      state: function () {
+        var pn = $('#aptPaneNews');
+        return { loaded: RN.loaded, items: rnItems().length, open: RN.open,
+                 tab: pn && !pn.hidden ? 'news' : 'price', title: $('#aptTitleNews') ? !$('#aptTitleNews').hidden : null };
+      },
+      items: function () { return rnItems().map(function (i) { return { id: i.id, title: i.title, figs: rnFigs(i).length }; }); },
+      toggle: rnToggle,
+      fig: rnOpenFig,
+      view: function () { return { on: RNV.on, i: RNV.i, s: RNV.s, n: RNV.imgs.length, w: RNV.w, h: RNV.h, src: rnv$('rnvImg') ? rnv$('rnvImg').getAttribute('src') : null }; },
+      close: rnvClose
+    },
     marketMode: marketModeNow,
     marketDbg: function () {               // 점검용 — 실시간 시세·장 상태 문구
       return {

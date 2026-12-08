@@ -2,7 +2,7 @@
    - data.json과 페이지는 네트워크 우선 → 매일 06:00 갱신분이 열자마자 반영
    - 이미지·아이콘은 캐시 우선 후 백그라운드 갱신
 */
-var VERSION = 'pickle-office-v139';
+var VERSION = 'pickle-office-v140';
 var PRECACHE = [
   './',
   './index.html',
@@ -10,6 +10,10 @@ var PRECACHE = [
   './js/app.js',
   './data.json',
   './data/apartments.json',
+  './data/re-news.json',
+  './img/re-news/momentum-11-fig1-chart.jpg',
+  './img/re-news/momentum-11-fig2-map.jpg',
+  './img/re-news/momentum-11-fig3-turning.jpg',
   './manifest.json',
   './img/room.jpg',
   './img/pickle.png',
@@ -48,6 +52,7 @@ self.addEventListener('activate', function (e) {
 function isFresh(url) {
   var p = url.pathname;
   return p.endsWith('/data.json') ||
+         p.endsWith('/re-news.json') ||          /* 부동산 뉴스 — 새 소식이 배포 즉시 보이게 (2026-12-08) */
          p.endsWith('/apartments.json') ||
          p.endsWith('/apt_search_index.json') ||
          p.indexOf('/data/map_chunks/') !== -1 ||   /* 지도 일반 단지(세대수·호가) — 배포 즉시 새 타일 */

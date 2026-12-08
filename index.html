@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=139">
+<link rel="stylesheet" href="css/style.css?v=140">
 <script>
 /* 점검용: 주소에 ?diag=1을 붙여 열면 스크립트 오류를 화면 아래 빨간 띠로 모아 보여 준다.
    평소에는 아무것도 하지 않고, 오류목록만 window.__errs에 남긴다. */
@@ -145,32 +145,47 @@ window.addEventListener('unhandledrejection', function (e) {
     <section class="view" data-view="apts">
       <div class="apt-head">
         <h2 class="apt-title" id="aptTitle">관심 아파트 <b id="aptCount">86</b>개 단지 매매 호가</h2>
-        <div class="apt-sub"><span id="aptBaseDate">불러오는 중…</span></div>
+        <h2 class="apt-title apt-title-news" id="aptTitleNews" hidden>📰 부동산 뉴스</h2>
+        <div class="apt-sub" id="aptSubPrice"><span id="aptBaseDate">불러오는 중…</span></div>
+        <div class="apt-sub" id="aptSubNews" hidden>관심 단지에 영향을 주는 시장 소식만 골라 쉽게 풀었습니다</div>
       </div>
-      <div class="apt-kpi" id="aptKpi"></div>
-      <div class="apt-note" id="aptNote">1층·탑층·저/고층 제외 · 단위 억원</div>
 
-      <div class="apt-tools">
-        <div class="apt-search-wrap">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.4"/><path d="M15.8 15.8 21 21"/></svg>
-          <input id="aptSearch" type="search" placeholder="단지명 · 지역 검색" autocomplete="off" aria-label="단지명이나 지역으로 검색">
+      <!-- 🧭 상단 탭 (2026-12-08 추가) · 지도는 지금처럼 전체화면 지도로 열린다 -->
+      <div class="apt-tabs" id="aptTabs" role="tablist" aria-label="관심 아파트 화면 선택">
+        <button class="apt-tab on" type="button" role="tab" data-apttab="price" aria-selected="true">🏢 단지 시세</button>
+        <button class="apt-tab" type="button" role="tab" data-apttab="map" aria-selected="false">🗺️ 지도</button>
+        <button class="apt-tab" type="button" role="tab" data-apttab="news" aria-selected="false">📰 부동산 뉴스</button>
+      </div>
+
+      <div class="apt-pane" id="aptPanePrice">
+        <div class="apt-kpi" id="aptKpi"></div>
+        <div class="apt-note" id="aptNote">1층·탑층·저/고층 제외 · 단위 억원</div>
+
+        <div class="apt-tools">
+          <div class="apt-search-wrap">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.4"/><path d="M15.8 15.8 21 21"/></svg>
+            <input id="aptSearch" type="search" placeholder="단지명 · 지역 검색" autocomplete="off" aria-label="단지명이나 지역으로 검색">
+          </div>
+          <button class="apt-add-btn" id="aptAddBtn" type="button">+ 단지 추가</button>
         </div>
-        <button class="apt-map-btn" id="aptMapBtn" type="button" aria-label="관심 아파트 지도 보기">🗺️ 지도</button>
-        <button class="apt-add-btn" id="aptAddBtn" type="button">+ 단지 추가</button>
+        <div class="apt-hits" id="aptHits" hidden></div>
+        <div class="apt-chips" id="aptGuChips"></div>
+
+        <div class="apt-sec" id="aptUpSec"></div>
+        <div class="apt-sec" id="aptDownSec"></div>
+
+        <div class="apt-deal" id="aptDealBox"></div>
+
+        <div class="apt-tablehead">
+          <span>타입</span><span>최저가</span><span>실거래가</span><span>전일 대비</span><span>첫 조회 대비</span>
+        </div>
+        <div class="apt-table" id="aptTable"></div>
+        <div class="apt-foot" id="aptFoot"></div>
       </div>
-      <div class="apt-hits" id="aptHits" hidden></div>
-      <div class="apt-chips" id="aptGuChips"></div>
 
-      <div class="apt-sec" id="aptUpSec"></div>
-      <div class="apt-sec" id="aptDownSec"></div>
-
-      <div class="apt-deal" id="aptDealBox"></div>
-
-      <div class="apt-tablehead">
-        <span>타입</span><span>최저가</span><span>실거래가</span><span>전일 대비</span><span>첫 조회 대비</span>
+      <div class="apt-pane" id="aptPaneNews" hidden>
+        <div class="rn-list" id="rnList"></div>
       </div>
-      <div class="apt-table" id="aptTable"></div>
-      <div class="apt-foot" id="aptFoot"></div>
     </section>
 
     <!-- 인사이트 -->
@@ -747,6 +762,28 @@ window.addEventListener('unhandledrejection', function (e) {
   </div>
 </div>
 
-<script src="js/app.js?v=139"></script>
+<!-- 🖼 부동산 뉴스 그림 확대 (2026-12-08) — 지면 뷰어와 같은 조작감 -->
+<div class="ppv" id="rnv" aria-hidden="true" role="dialog" aria-label="부동산 뉴스 그림 확대">
+  <div class="ppv-top">
+    <div class="ppv-tt">
+      <b id="rnvTitle">부동산 뉴스</b>
+      <span id="rnvSub"></span>
+    </div>
+    <button class="ppv-zoom" id="rnvZoom" type="button" aria-label="확대하기 · 원래 크기로">×1.0</button>
+    <button class="ppv-x" id="rnvClose" type="button" aria-label="닫기">✕</button>
+  </div>
+  <div class="ppv-stage" id="rnvStage">
+    <div class="ppv-frame" id="rnvFrame"><img id="rnvImg" alt="" decoding="async"></div>
+    <div class="ppv-load" id="rnvLoad"><i></i>그림 불러오는 중…</div>
+    <div class="ppv-hint" id="rnvHint">두 손가락으로 확대 · 두 번 탭 확대/복귀 · 좌우로 밀어 다음 그림</div>
+  </div>
+  <div class="ppv-bar">
+    <button class="ppv-pg" id="rnvPrev" type="button" aria-label="이전 그림">‹</button>
+    <div class="ppv-pills" id="rnvPills"></div>
+    <button class="ppv-pg" id="rnvNext" type="button" aria-label="다음 그림">›</button>
+  </div>
+</div>
+
+<script src="js/app.js?v=140"></script>
 </body>
 </html>
