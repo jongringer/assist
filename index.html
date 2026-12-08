@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=132">
+<link rel="stylesheet" href="css/style.css?v=133">
 <script>
 /* 점검용: 주소에 ?diag=1을 붙여 열면 스크립트 오류를 화면 아래 빨간 띠로 모아 보여 준다.
    평소에는 아무것도 하지 않고, 오류목록만 window.__errs에 남긴다. */
@@ -725,6 +725,29 @@ window.addEventListener('unhandledrejection', function (e) {
 
 <div class="toast" id="toast"></div>
 
-<script src="js/app.js?v=132"></script>
+<!-- 📰 지면 확대 뷰어 (2026-12-08 사용자 요청) — 전체화면 종이신문, 핀치 줌·드래그·면 전환 -->
+<div class="ppv" id="paperViewer" aria-hidden="true" role="dialog" aria-label="매일경제 지면 확대">
+  <div class="ppv-top">
+    <div class="ppv-tt">
+      <b id="ppvTitle">매일경제</b>
+      <span id="ppvSub"></span>
+    </div>
+    <span class="ppv-zoom" id="ppvZoom">×1.0</span>
+    <button class="ppv-x" id="ppvClose" type="button" aria-label="닫기">✕</button>
+  </div>
+  <div class="ppv-stage" id="ppvStage">
+    <div class="ppv-frame" id="ppvFrame"><img id="ppvImg" alt="" decoding="async"></div>
+    <div class="ppv-load on" id="ppvLoad"><i></i>지면 불러오는 중…</div>
+    <div class="ppv-hint" id="ppvHint">두 손가락으로 확대 · 두 번 탭 확대/복귀 · 좌우로 밀어 면 전환</div>
+  </div>
+  <div class="ppv-bar">
+    <button class="ppv-pg" id="ppvPrev" type="button" aria-label="이전 면">‹</button>
+    <div class="ppv-pills" id="ppvPills"></div>
+    <button class="ppv-pg" id="ppvNext" type="button" aria-label="다음 면">›</button>
+    <button class="ppv-reset" id="ppvReset" type="button">원래 크기</button>
+  </div>
+</div>
+
+<script src="js/app.js?v=133"></script>
 </body>
 </html>
