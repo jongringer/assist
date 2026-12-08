@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=131">
+<link rel="stylesheet" href="css/style.css?v=132">
 <script>
 /* 점검용: 주소에 ?diag=1을 붙여 열면 스크립트 오류를 화면 아래 빨간 띠로 모아 보여 준다.
    평소에는 아무것도 하지 않고, 오류목록만 window.__errs에 남긴다. */
@@ -206,6 +206,13 @@ window.addEventListener('unhandledrejection', function (e) {
       </div>
 
       <div class="in-bar" id="inBar"></div>
+    </section>
+
+    <!-- 📰 경제신문 (2026-12-08 사용자 요청) — 서랍 3선 메뉴 '경제신문'에서 연다.
+         종이 신문 감성(제호 + 크림 종이 톤 + 2탭 + 날짜 칩 + 한줄 메모 + 딥네이비 링크)은
+         첨부해 준 참고 화면의 결을 그대로 살리고, 기사·URL은 data.json 의 newspaper 값만 쓴다. -->
+    <section class="view paper" data-view="paper">
+      <div id="paperBody"></div>
     </section>
   </main>
 </div>
@@ -718,6 +725,6 @@ window.addEventListener('unhandledrejection', function (e) {
 
 <div class="toast" id="toast"></div>
 
-<script src="js/app.js?v=131"></script>
+<script src="js/app.js?v=132"></script>
 </body>
 </html>

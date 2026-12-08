@@ -2173,3 +2173,222 @@ a.trk.trk-go .dot{margin-top:6px}
   position:absolute;left:1px;right:1px;bottom:16px;text-align:center;
   font-size:5.9px;font-weight:900;color:#96702A;letter-spacing:0;line-height:1;
 }
+
+/* ─────────────────────────────────────────────
+   📰 경제신문 (2026-12-08)
+   매일경제 · 한국경제 1면 지면 + 실시간 경제뉴스
+   종이 신문 감성: 제호(명조) + 크림 종이 톤 + 붉은 액센트 + 딥네이비 링크
+   노안 배려: 본문 12.5~15.5px·행간 1.6~1.7, 가로 넘침 없이 줄바꿈
+   ───────────────────────────────────────────── */
+.pp{
+  --pp-ink:#221D15;
+  --pp-ink2:#5E5546;
+  --pp-mute:#8D836E;
+  --pp-line:#E7DCC5;
+  --pp-paper:#FFFDF7;
+  --pp-red:#A32B22;
+  padding-bottom:2px;
+}
+.pp-empty{
+  margin:26px 4px;padding:22px 16px;border:1px dashed #E3D8C1;border-radius:16px;
+  background:#FFFDF7;text-align:center;
+}
+.pp-empty b{display:block;font-size:14.5px;color:#4A4234;letter-spacing:-.4px}
+.pp-empty span{display:block;margin-top:6px;font-size:12.5px;color:#8D836E;line-height:1.6}
+
+/* ── 제호 ─────────────────────────── */
+.pp-mast{text-align:center;padding:0 0 13px;position:relative}
+.pp-mast::before{
+  content:'';display:block;height:2.5px;margin:0 -16px 13px;
+  background:linear-gradient(90deg,#241F18,#3A3327);opacity:.9;
+}
+.pp-eyebrow{
+  font-size:9px;font-weight:800;letter-spacing:.3em;color:#9B9078;
+  text-transform:uppercase;line-height:1.2;
+}
+.pp-title-row{
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  margin:8px 0 3px;min-width:0;
+}
+.pp-name{
+  margin:0;font-family:'Nanum Myeongjo','MaruBuri',serif;
+  font-size:34px;font-weight:800;line-height:1.08;letter-spacing:-2.4px;
+  color:#191510;white-space:nowrap;
+}
+.pp-open{
+  flex:none;border:1.6px solid var(--pp-red);border-radius:5px;background:#FFFDF7;
+  color:var(--pp-red);font-size:11px;font-weight:800;letter-spacing:-.3px;
+  padding:4px 6px;line-height:1.2;cursor:pointer;
+}
+.pp-open:active{background:#FBEDEA}
+.pp-papers{
+  margin-top:6px;font-size:11px;font-weight:800;letter-spacing:.1em;color:#B0A691;
+  display:flex;align-items:center;justify-content:center;gap:7px;
+}
+.pp-papers span{color:#A69B84}
+.pp-papers span.on{color:#3A3327}
+.pp-papers i{font-style:normal;color:#CBBEA6}
+.pp-dateline{
+  margin-top:8px;font-size:12.5px;line-height:1.55;color:var(--pp-mute);
+  letter-spacing:-.3px;word-break:keep-all;
+}
+
+/* ── 2탭 (지면 · 실시간 뉴스) ───────────── */
+.pp-tabs{
+  display:flex;margin:14px -16px 0;border-bottom:1px solid var(--pp-line);
+}
+.pp-tab{
+  flex:1;border:0;background:none;cursor:pointer;position:relative;
+  padding:12px 4px 10px;font-size:15px;font-weight:800;letter-spacing:-.5px;
+  color:#948A74;
+}
+.pp-tab.on{color:#1E1A13}
+.pp-tab.on::after{
+  content:'';position:absolute;left:14%;right:14%;bottom:-1px;height:3px;
+  border-radius:3px 3px 0 0;background:var(--pp-red);
+}
+
+/* ── 신문사 전환 + 날짜 칩 ─────────────── */
+.pp-switch{display:flex;align-items:center;gap:8px;margin:14px 0 0}
+.pp-pills{
+  display:flex;gap:3px;padding:3px;border-radius:999px;
+  background:#F4EDDD;border:1px solid #EADFC7;min-width:0;
+}
+.pp-pill{
+  border:0;background:none;cursor:pointer;border-radius:999px;
+  padding:7px 13px;font-size:13px;font-weight:800;letter-spacing:-.4px;color:#93886F;
+  white-space:nowrap;
+}
+.pp-pill.on{background:#FFFDF8;color:#1E1A13;box-shadow:0 2px 6px rgba(150,132,98,.18)}
+.pp-chip{
+  flex:none;margin-left:auto;text-align:center;color:#fff;border-radius:12px;
+  padding:7px 10px;line-height:1.28;
+  background:linear-gradient(118deg,#1E2E4E 0%,#26395E 52%,#1B2947 100%);
+  box-shadow:0 4px 12px rgba(30,46,78,.20);
+}
+.pp-chip b{display:block;font-size:12.5px;font-weight:900;letter-spacing:-.3px}
+.pp-chip span{display:block;margin-top:2px;font-size:9.5px;font-weight:900;letter-spacing:.12em;color:#F2D089}
+
+/* ── 1면 톱 강조 카드 ─────────────────── */
+.pp-hero{
+  margin-top:14px;border:1px solid #E4D8BF;border-radius:16px;overflow:hidden;
+  background:linear-gradient(180deg,#FFFDF7 0%,#FCF6E8 100%);
+  box-shadow:0 3px 12px rgba(160,143,110,.12);
+}
+.pp-hero-hd{
+  display:flex;align-items:center;gap:7px;padding:7px 13px;
+  background:linear-gradient(118deg,#1E2E4E 0%,#26395E 52%,#1B2947 100%);
+  color:#fff;font-size:11px;font-weight:900;letter-spacing:.04em;
+}
+.pp-hero-hd i{font-style:normal;font-weight:800;color:#F2D089;letter-spacing:0}
+.pp-hero a{display:block;padding:13px 14px 8px;color:inherit}
+.pp-hero h2{
+  margin:0;padding-left:11px;border-left:4px solid var(--pp-red);
+  font-family:'Nanum Myeongjo','MaruBuri',serif;
+  font-size:21px;font-weight:800;line-height:1.45;letter-spacing:-1px;
+  color:#1A1610;word-break:keep-all;
+}
+.pp-deck{
+  margin:9px 0 0;padding-left:15px;font-size:13px;line-height:1.65;
+  color:var(--pp-ink2);letter-spacing:-.3px;word-break:keep-all;
+}
+.pp-hero-meta{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:0 14px 12px 15px;
+}
+
+/* 공통: 면 표시 · 원문 링크 */
+.pp-face{
+  display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:-.2px;
+  color:#6F6349;background:#F2EAD6;border:1px solid #E6DAC0;border-radius:6px;
+  padding:2px 6px;line-height:1.4;white-space:nowrap;
+}
+.pp-go{font-size:11.5px;font-weight:800;letter-spacing:-.3px;color:var(--pp-red);white-space:nowrap}
+
+/* ── 주요 기사 체크리스트 ──────────────── */
+.pp-sec{
+  display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+  margin:20px 2px 8px;
+}
+.pp-sec h3{
+  margin:0;font-family:'Nanum Myeongjo','MaruBuri',serif;
+  font-size:16px;font-weight:800;letter-spacing:-.6px;color:#2A241B;
+}
+.pp-sec>span{font-size:11px;font-weight:800;color:#A2977F;letter-spacing:-.2px}
+.pp-list{border-top:1.5px solid #D8CBB0}
+.pp-item{display:flex;gap:9px;padding:13px 2px 12px;border-bottom:1px solid #EFE6D3}
+.pp-ck{
+  flex:none;width:23px;height:23px;margin-top:1px;border-radius:50%;cursor:pointer;
+  border:1.6px solid #CDBFA0;background:#FFFDF7;color:#FFFDF7;
+  display:grid;place-items:center;padding:0;
+  transition:background .15s ease,border-color .15s ease;
+}
+.pp-ck svg{width:13px;height:13px;display:block;opacity:0}
+.pp-item.on .pp-ck{background:#5E7C4B;border-color:#5E7C4B}
+.pp-item.on .pp-ck svg{opacity:1}
+.pp-it{flex:1;min-width:0}
+.pp-it-t{
+  display:block;font-size:15.5px;font-weight:800;line-height:1.45;
+  letter-spacing:-.6px;color:#221D15;word-break:keep-all;
+}
+.pp-item.on .pp-it-t{color:#8A8270}
+.pp-it-d{
+  margin:5px 0 0;font-size:12.5px;line-height:1.65;color:#726857;
+  letter-spacing:-.2px;word-break:keep-all;
+}
+.pp-it-m{display:flex;align-items:center;gap:8px;margin-top:7px}
+.pp-it-m .pp-go{margin-left:auto}
+
+/* ── 한줄 메모 ────────────────────────── */
+.pp-memo{
+  margin-top:18px;padding:12px 13px 13px;border:1px solid #E4D8BF;border-radius:16px;
+  background:var(--pp-paper);box-shadow:0 3px 12px rgba(160,143,110,.10);
+}
+.pp-memo-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.pp-memo-h b{font-size:13.5px;font-weight:800;letter-spacing:-.4px;color:#2A241B}
+.pp-memo-h span{font-size:10.5px;font-weight:800;letter-spacing:-.2px;color:#93A382}
+.pp-memo-tx{
+  display:block;width:100%;min-height:78px;resize:vertical;
+  border:1px solid #EFE6D3;border-radius:11px;background:#FBF7EC;
+  padding:10px 11px;font-size:14px;line-height:1.65;letter-spacing:-.3px;
+  color:#3A3327;outline:none;
+}
+.pp-memo-tx::placeholder{color:#B3A991}
+.pp-memo-tx:focus{border-color:#DCCBA8;background:#FFFDF7}
+
+/* ── 하단 딥네이비 링크 버튼 ───────────── */
+.pp-links{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+.pp-link{
+  display:flex;align-items:center;gap:10px;border-radius:14px;padding:13px 14px;
+  background:linear-gradient(118deg,#1E2E4E 0%,#26395E 52%,#1B2947 100%);
+  box-shadow:0 8px 18px rgba(30,46,78,.20);color:#fff;
+}
+.pp-link>div{flex:1;min-width:0}
+.pp-link b{display:block;font-size:13.5px;font-weight:800;letter-spacing:-.45px;line-height:1.35;word-break:keep-all}
+.pp-link span{display:block;margin-top:3px;font-size:11px;font-weight:700;letter-spacing:-.2px;
+  color:rgba(255,255,255,.72);line-height:1.45;word-break:keep-all}
+.pp-link i{flex:none;font-style:normal;font-size:14px;color:rgba(255,255,255,.72)}
+.pp-link:active{transform:translateY(1px)}
+
+/* ── 실시간 뉴스 ──────────────────────── */
+.pp-live-hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:16px 2px 4px}
+.pp-live-hd b{
+  font-family:'Nanum Myeongjo','MaruBuri',serif;font-size:16px;font-weight:800;
+  letter-spacing:-.6px;color:#2A241B;
+}
+.pp-live-hd span{font-size:11px;font-weight:800;color:#A2977F;letter-spacing:-.2px}
+.pp-live{border-top:1.5px solid #D8CBB0;margin-top:6px}
+.pp-li{display:block;padding:13px 2px 12px;border-bottom:1px dotted #E1D6BE}
+.pp-li-hd{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+.pp-time{font-size:11px;font-weight:900;letter-spacing:-.2px;color:var(--pp-red)}
+.pp-paper{
+  font-size:10px;font-weight:800;letter-spacing:-.2px;color:#6F6349;
+  background:#F2EAD6;border:1px solid #E6DAC0;border-radius:5px;padding:1px 5px;
+}
+.pp-li-t{font-size:15px;font-weight:800;line-height:1.45;letter-spacing:-.55px;color:#221D15;word-break:keep-all}
+.pp-li-d{margin:5px 0 0;font-size:12.5px;line-height:1.65;color:#726857;letter-spacing:-.2px;word-break:keep-all}
+.pp-li-go{margin-top:7px;font-size:11px;font-weight:800;letter-spacing:-.3px;color:var(--pp-red)}
+.pp-foot{
+  margin:14px 6px 0;font-size:11px;line-height:1.6;letter-spacing:-.2px;
+  color:#A79D87;text-align:center;word-break:keep-all;
+}

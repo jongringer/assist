@@ -66,7 +66,7 @@
   var memoDirty = false;        // 메모 칸에 적은 뒤 저장(디바운스) 전인지 — 시트를 닫거나 나갈 때 flush
   var memoStateT = null;        // 메모 칸 옆 상태 글씨('자동 저장')를 되돌리는 타이머
 
-  var VIEW_TITLE = { home: '피클 비서실', market: '시황', calendar: '캘린더', insights: '인사이트', apts: '관심 아파트' };
+  var VIEW_TITLE = { home: '피클 비서실', market: '시황', calendar: '캘린더', insights: '인사이트', apts: '관심 아파트', paper: '경제신문' };
 
   /* ── 작은 도우미 ───────────────────────────── */
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -2960,6 +2960,203 @@
     }
   }
 
+  /* ══ 📰 경제신문 (2026-12-08 사용자 요청) ═══════════════════════════════════
+     "피클비서실 3선 메뉴에 📰 경제신문 (매일경제 · 한국경제) 카테고리 넣어줘"
+     · 제호·탭·날짜 칩·1면 톱·체크리스트·한줄 메모·딥네이비 링크 = 종이 신문 감성
+     · 기사·URL 은 data.json 의 newspaper 값만 쓴다(화면에서 지어내지 않는다).
+       아침 6시 갱신 루틴이 오늘 자 매경·한경 1면 기사와 실시간 경제뉴스로 채운다.
+     · 체크 상태(기사별)·한줄 메모(날짜별)는 이 기기 localStorage 에만 저장한다. */
+  var PAPER_CK_KEY = 'pickleOffice.paperCheck.v1';
+  var PAPER_MEMO_KEY = 'pickleOffice.paperMemo.v1';
+  var PAPER = { tab: 'page', idx: 0, memoT: 0 };
+
+  function pjLoad(key) {
+    try {
+      var o = JSON.parse(localStorage.getItem(key) || '{}');
+      return (o && typeof o === 'object' && !(o instanceof Array)) ? o : {};
+    } catch (e) { return {}; }
+  }
+  function pjSave(key, o) { try { localStorage.setItem(key, JSON.stringify(o)); } catch (e) {} }
+  function paperDate() { return (data && data.newspaper && data.newspaper.date) || iso(new Date()); }
+  function paperMemoGet() { return String(pjLoad(PAPER_MEMO_KEY)[paperDate()] || ''); }
+  function paperMemoSet(v) {
+    var o = pjLoad(PAPER_MEMO_KEY);
+    if (v) o[paperDate()] = v; else delete o[paperDate()];
+    pjSave(PAPER_MEMO_KEY, o);
+  }
+  function paperCkToggle(key) {
+    var o = pjLoad(PAPER_CK_KEY);
+    if (o[key]) delete o[key]; else o[key] = 1;
+    pjSave(PAPER_CK_KEY, o);
+    return !!o[key];
+  }
+
+  var PP_CK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.6 10 17.6 19 7.4"/></svg>';
+
+  function paperMemoHTML() {
+    return '<div class="pp-memo">' +
+      '<div class="pp-memo-h"><b>한줄 메모</b><span data-paper-memo-state>자동 저장</span></div>' +
+      '<textarea class="pp-memo-tx" data-paper-memo rows="3" placeholder="이 날 지면에서 챙길 것 한 줄" aria-label="지면 한줄 메모">' + esc(paperMemoGet()) + '</textarea>' +
+      '</div>';
+  }
+  function paperLinksHTML(n) {
+    var links = (n && n.links) || [];
+    if (!links.length) return '';
+    return '<div class="pp-links">' + links.map(function (l) {
+      return '<a class="pp-link" href="' + esc(l.url) + '" target="_blank" rel="noopener">' +
+        '<div><b>' + esc(l.label) + '</b>' + (l.note ? '<span>' + esc(l.note) + '</span>' : '') + '</div>' +
+        '<i>↗</i></a>';
+    }).join('') + '</div>';
+  }
+
+  function renderPaper() {
+    var box = $('#paperBody');
+    if (!box) return;
+    var n = data && data.newspaper;
+    var papers = (n && n.papers) || [];
+    if (!papers.length) {
+      box.innerHTML = '<div class="pp-empty"><b>경제신문 데이터를 아직 받지 못했어요</b>' +
+        '<span>잠시 뒤 새로고침하면 매일경제·한국경제 오늘 지면이 들어옵니다.</span></div>';
+      return;
+    }
+    if (PAPER.idx < 0 || PAPER.idx >= papers.length) PAPER.idx = 0;
+    var p = papers[PAPER.idx];
+    var dk = paperDate();
+    var isToday = (dk === iso(new Date()));
+    var ck = pjLoad(PAPER_CK_KEY);
+    var h = '<div class="pp">';
+
+    /* 제호 — 영문 눈썹글씨 + 큰 명조 이름 + 빨간 테두리 [신문보기] + 날짜·안내 */
+    h += '<div class="pp-mast">';
+    h += '<div class="pp-eyebrow">ECONOMIC DAILY NEWSPAPER</div>';
+    h += '<div class="pp-title-row"><h1 class="pp-name">' + esc(p.name) + '</h1>' +
+      '<button class="pp-open" id="paperOpen" type="button" aria-label="' + esc(p.name) + ' 오늘 지면 열기">신문보기</button></div>';
+    h += '<div class="pp-papers">' + papers.map(function (x, i) {
+      return '<span class="' + (i === PAPER.idx ? 'on' : '') + '">' + esc(x.name) + '</span>';
+    }).join('<i>·</i>') + '</div>';
+    h += '<div class="pp-dateline">' + esc(n.dateLabel || '') + ' · ' + esc(p.faceNote || '지면 주요 기사') + '</div>';
+    h += '</div>';
+
+    /* 상단 2탭 */
+    h += '<div class="pp-tabs" role="tablist">' +
+      '<button class="pp-tab' + (PAPER.tab === 'live' ? '' : ' on') + '" type="button" role="tab" data-paper-tab="page" aria-selected="' + (PAPER.tab !== 'live') + '">📰 지면</button>' +
+      '<button class="pp-tab' + (PAPER.tab === 'live' ? ' on' : '') + '" type="button" role="tab" data-paper-tab="live" aria-selected="' + (PAPER.tab === 'live') + '">🗞️ 실시간 뉴스</button>' +
+      '</div>';
+
+    if (PAPER.tab === 'live') {
+      /* ── 실시간 경제뉴스 ── */
+      var list = n.realtime || [];
+      h += '<div class="pp-live-hd"><b>실시간 경제뉴스</b><span>최신 ' + list.length + '건</span></div>';
+      h += '<div class="pp-live">' + list.map(function (x) {
+        return '<a class="pp-li" href="' + esc(x.url) + '" target="_blank" rel="noopener">' +
+          '<div class="pp-li-hd"><span class="pp-time">' + esc(x.when || '') + '</span>' +
+          '<span class="pp-paper">' + esc(x.paper || '') + '</span></div>' +
+          '<div class="pp-li-t">' + esc(x.title) + '</div>' +
+          (x.summary ? '<p class="pp-li-d">' + esc(x.summary) + '</p>' : '') +
+          '<div class="pp-li-go">원문 보기 ↗</div></a>';
+      }).join('') + '</div>';
+      h += '<p class="pp-foot">매일경제·한국경제 홈페이지의 최신 기사 중 경제·증시·부동산 소식만 골라 담았습니다.</p>';
+      h += paperMemoHTML();
+      h += paperLinksHTML(n);
+    } else {
+      /* ── 지면: 신문사 전환 알약 + 날짜 칩 ── */
+      h += '<div class="pp-switch">';
+      h += '<div class="pp-pills">' + papers.map(function (x, i) {
+        return '<button class="pp-pill' + (i === PAPER.idx ? ' on' : '') + '" type="button" data-paper-switch="' + i + '" aria-pressed="' + (i === PAPER.idx) + '">' + esc(x.name) + '</button>';
+      }).join('') + '</div>';
+      h += '<div class="pp-chip" aria-label="' + esc((n.chip || '') + (isToday ? ' 오늘 지면' : '')) + '"><b>' + esc(n.chip || '') + '</b>' +
+        (isToday ? '<span>TODAY</span>' : '<span>지면</span>') + '</div>';
+      h += '</div>';
+
+      /* 1면 톱 — 신문 헤드라인 바 + 굵은 명조 제목 */
+      var lead = p.lead || (p.articles || [])[0];
+      if (lead) {
+        h += '<div class="pp-hero">' +
+          '<div class="pp-hero-hd"><span>1면 톱</span><i>' + esc(p.name) + '</i></div>' +
+          '<a href="' + esc(lead.url) + '" target="_blank" rel="noopener"><h2>' + esc(lead.title) + '</h2>' +
+          (lead.deck ? '<p class="pp-deck">' + esc(lead.deck) + '</p>' : '') + '</a>' +
+          '<div class="pp-hero-meta"><span class="pp-face">' + esc(lead.face || '1면') + '</span>' +
+          '<a class="pp-go" href="' + esc(lead.url) + '" target="_blank" rel="noopener">원문 보기 ↗</a></div>' +
+          '</div>';
+      }
+
+      /* 주요 기사 체크리스트 */
+      var arts = p.articles || [];
+      h += '<div class="pp-sec"><h3>주요 기사</h3><span>체크하며 보기 · ' + arts.length + '건</span></div>';
+      h += '<div class="pp-list">' + arts.map(function (a) {
+        var key = dk + '|' + a.id;
+        var on = !!ck[key];
+        return '<div class="pp-item' + (on ? ' on' : '') + '">' +
+          '<button class="pp-ck" type="button" data-paper-check="' + esc(key) + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(a.title) + ' 읽음 표시">' + PP_CK + '</button>' +
+          '<div class="pp-it">' +
+          '<a class="pp-it-t" href="' + esc(a.url) + '" target="_blank" rel="noopener">' + esc(a.title) + '</a>' +
+          (a.summary ? '<p class="pp-it-d">' + esc(a.summary) + '</p>' : '') +
+          '<div class="pp-it-m"><span class="pp-face">' + esc(a.face || '') + '</span>' +
+          '<a class="pp-go" href="' + esc(a.url) + '" target="_blank" rel="noopener">원문 ↗</a></div>' +
+          '</div></div>';
+      }).join('') + '</div>';
+
+      h += paperMemoHTML();
+      h += paperLinksHTML(n);
+      h += '<p class="pp-foot">지면 기사는 매일 아침 새로 받아 옵니다 · 지난 지면 전체는 PressReader에서 볼 수 있어요.</p>';
+    }
+
+    h += '</div>';
+    box.innerHTML = h;
+  }
+
+  /* 📰 경제신문 — 탭·신문사 전환·체크·[신문보기] */
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest('#drPaper')) {
+      e.preventDefault();
+      closeSheet('drawer');
+      go('paper');
+      return;
+    }
+    var tab = t.closest('[data-paper-tab]');
+    if (tab) {
+      PAPER.tab = tab.getAttribute('data-paper-tab') === 'live' ? 'live' : 'page';
+      renderPaper();
+      return;
+    }
+    var sw = t.closest('[data-paper-switch]');
+    if (sw) {
+      PAPER.idx = Number(sw.getAttribute('data-paper-switch')) || 0;
+      renderPaper();
+      return;
+    }
+    if (t.closest('#paperOpen')) {
+      var pp = ((data && data.newspaper && data.newspaper.papers) || [])[PAPER.idx];
+      if (pp && pp.paperUrl) window.open(pp.paperUrl, '_blank', 'noopener');
+      return;
+    }
+    var ckb = t.closest('[data-paper-check]');
+    if (ckb) {
+      var on = paperCkToggle(ckb.getAttribute('data-paper-check'));
+      ckb.setAttribute('aria-pressed', on ? 'true' : 'false');
+      var item = ckb.closest('.pp-item');
+      if (item) item.classList.toggle('on', on);
+      return;
+    }
+  });
+  /* 한줄 메모는 적는 즉시 이 기기에 저장한다 (두 탭의 메모 칸을 서로 맞춘다) */
+  document.addEventListener('input', function (e) {
+    var tx = e.target;
+    if (!tx || !tx.hasAttribute || !tx.hasAttribute('data-paper-memo')) return;
+    paperMemoSet(tx.value);
+    var all = document.querySelectorAll('[data-paper-memo]');
+    for (var i = 0; i < all.length; i++) { if (all[i] !== tx) all[i].value = tx.value; }
+    var st = document.querySelectorAll('[data-paper-memo-state]');
+    for (var j = 0; j < st.length; j++) st[j].textContent = '저장됨 ✓';
+    clearTimeout(PAPER.memoT);
+    PAPER.memoT = setTimeout(function () {
+      var s2 = document.querySelectorAll('[data-paper-memo-state]');
+      for (var k = 0; k < s2.length; k++) s2[k].textContent = '자동 저장';
+    }, 1400);
+  });
+
   /* ── 렌더: 종합 overview ────────────────────── */
   function renderOverview() {
     if (!data || !data.market) return;
@@ -3658,6 +3855,7 @@
     $('#brandText').textContent = VIEW_TITLE[view] || '피클 비서실';
     if (!opts.keepSheet) closeAll();
     if (view === 'apts') { aptEnsure(); aptLiveAudit(); aptIdxPrefetch(); }   // 🏠 관심 아파트는 처음 열 때 데이터를 받아 온다
+    if (view === 'paper') renderPaper();                                      // 📰 경제신문
     window.scrollTo({ top: 0, behavior: 'auto' });
     if (view === 'calendar' && opts.focus === 'alarm') {
       setTimeout(function () {
@@ -4770,6 +4968,7 @@
     renderMarket();
     renderCalendar();
     renderInsights();
+    if (currentView === 'paper') renderPaper();               // 📰 경제신문 — data.json 이 도착하면 다시 그린다
     $('#drawerUpdated').textContent = data.updatedLabel || '';
     renderSession();
     var ovEl = $('#overview');
@@ -4833,6 +5032,7 @@
   };
   /* data.json이 매일 갱신돼도 서랍 항목 이름·설명이 흔들리지 않게 여기서 고정한다 */
   var DR_FIXED = [
+    { k: 'paper', id: 'drPaper', tone: 'c-sand', emoji: '📰', b: '경제신문', s: '매일경제 · 한국경제 1면 · 실시간 경제뉴스' },
     { k: 'auto', id: 'drAuto', tone: 'c-indigo', ico: 'bot', b: 'AI 자동매매', s: '자동매매 성과판 · 수익률 확인' },
     { k: 'tr', id: 'drTr', tone: 'c-teal', emoji: '🗣️', b: '통역기', s: '한국어 ↔ 내가 남긴 언어 칩 · 밀면 지워져요' },
     { k: 'apts', id: 'drApts', tone: 'c-apricot', emoji: '🏠', b: '관심 아파트', s: '관심 단지 매매 호가 · 실거래가 · 급매 추정' },
