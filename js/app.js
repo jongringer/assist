@@ -3417,6 +3417,11 @@
     if (t.closest('#ppvPrev')) { ppvPage(-1); return; }
     if (t.closest('#ppvNext')) { ppvPage(1); return; }
     if (t.closest('#ppvReset')) { ppvReset(); return; }
+    if (t.closest('#ppvZoom')) {                       /* 위쪽 ×배율을 탭하면 확대 ↔ 원래 크기 */
+      if (PPV.s > 1.3) { ppvReset(); }
+      else { var ssz = ppvStageSize(); ppvZoomAt(2.5, ssz.w / 2, ssz.h / 2); }
+      return;
+    }
     var vp = t.closest('[data-ppv-page]');
     if (vp) { ppvShow(PPV.day, Number(vp.getAttribute('data-ppv-page')) || 0); return; }
     var tab = t.closest('[data-paper-tab]');

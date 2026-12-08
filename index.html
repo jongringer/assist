@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=136">
+<link rel="stylesheet" href="css/style.css?v=137">
 <script>
 /* 점검용: 주소에 ?diag=1을 붙여 열면 스크립트 오류를 화면 아래 빨간 띠로 모아 보여 준다.
    평소에는 아무것도 하지 않고, 오류목록만 window.__errs에 남긴다. */
@@ -732,7 +732,7 @@ window.addEventListener('unhandledrejection', function (e) {
       <b id="ppvTitle">매일경제</b>
       <span id="ppvSub"></span>
     </div>
-    <span class="ppv-zoom" id="ppvZoom">×1.0</span>
+    <button class="ppv-zoom" id="ppvZoom" type="button" aria-label="확대하기 · 원래 크기로">×1.0</button>
     <button class="ppv-x" id="ppvClose" type="button" aria-label="닫기">✕</button>
   </div>
   <div class="ppv-stage" id="ppvStage">
@@ -748,6 +748,6 @@ window.addEventListener('unhandledrejection', function (e) {
   </div>
 </div>
 
-<script src="js/app.js?v=136"></script>
+<script src="js/app.js?v=137"></script>
 </body>
 </html>

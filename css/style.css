@@ -2442,8 +2442,9 @@ a.trk.trk-go .dot{margin-top:6px}
 .ppv-tt span{display:block;margin-top:2px;font-size:10.5px;font-weight:700;color:#A99C82;letter-spacing:-.2px}
 .ppv-zoom{
   flex:none;font-size:11px;font-weight:900;color:#E0B45B;background:rgba(224,180,91,.13);
-  border:1px solid rgba(224,180,91,.28);border-radius:7px;padding:3px 7px;letter-spacing:0;
+  border:1px solid rgba(224,180,91,.28);border-radius:7px;padding:5px 9px;letter-spacing:0;cursor:pointer;
 }
+.ppv-zoom:active{background:rgba(224,180,91,.24)}
 .ppv-x{
   flex:none;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.14);
   background:rgba(255,255,255,.06);color:#F6EFDF;font-size:15px;line-height:1;cursor:pointer;
