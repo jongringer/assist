@@ -2714,7 +2714,7 @@ a.trk.trk-go .dot{margin-top:6px}
 .psw-b{
   flex:1 1 0;min-width:0;height:50px;display:flex;align-items:center;justify-content:center;
   border:0;background:#FFFDF7;cursor:pointer;border-radius:11px;padding:0 8px;
-  opacity:.58;transition:opacity .15s ease,box-shadow .15s ease,transform .06s ease;
+  opacity:.68;transition:opacity .15s ease,box-shadow .15s ease,transform .06s ease;
 }
 .psw-b img{display:block;height:22px;width:auto;max-width:100%;mix-blend-mode:multiply}
 .psw-b.on{
