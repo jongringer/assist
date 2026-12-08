@@ -3110,8 +3110,10 @@
           return '<div class="pp-item' + (on ? ' on' : '') + '">' +
             '<button class="pp-ck" type="button" data-paper-check="' + esc(key) + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(a.title) + ' 읽음 표시">' + PP_CK + '</button>' +
             '<div class="pp-it">' +
-            '<a class="pp-it-t" href="' + esc(a.url) + '" target="_blank" rel="noopener">' + esc(a.title) + '</a>' +
-            (a.summary ? '<p class="pp-it-d">' + esc(a.summary) + '</p>' : '') +
+            /* 제목 + 요약 전체가 기사 링크 — 2026-12-09 사용자 지시 "기사요약 부분 눌러도 기사로 이동" */
+            '<a class="pp-it-lnk" href="' + esc(a.url) + '" target="_blank" rel="noopener">' +
+            '<span class="pp-it-t">' + esc(a.title) + '</span>' +
+            (a.summary ? '<p class="pp-it-d">' + esc(a.summary) + '</p>' : '') + '</a>' +
             '<div class="pp-it-m"><span class="pp-face">' + esc(a.face || '') + '</span>' +
             '<a class="pp-go" href="' + esc(a.url) + '" target="_blank" rel="noopener">원문 ↗</a></div>' +
             '</div></div>';
@@ -3225,9 +3227,11 @@
     return '<div class="pp-item' + (on ? ' on' : '') + '">' +
       '<button class="pp-ck" type="button" data-hk-ck="' + esc(f.face + '|' + a.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(a.title) + ' 읽음 표시">' + PP_CK + '</button>' +
       '<div class="pp-it">' +
-      '<a class="pp-it-t" href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(a.title) + '</a>' +
+      /* 제목 + 요약 전체가 기사 링크 — 2026-12-09 사용자 지시 "기사요약 부분 눌러도 기사로 이동" */
+      '<a class="pp-it-lnk" href="' + esc(href) + '" target="_blank" rel="noopener">' +
+      '<span class="pp-it-t">' + esc(a.title) + '</span>' +
       (a.summary ? '<p class="pp-it-d">' + esc(a.summary) + '</p>'
-        : '<p class="pp-it-none">본문은 한경 지면에서 봅니다</p>') +
+        : '<p class="pp-it-none">본문은 한경 지면에서 봅니다</p>') + '</a>' +
       '<div class="pp-it-m"><span class="pp-face">' + esc(f.no) + '면 · ' + esc(hkName(f)) + '</span>' +
       '<a class="pp-go" href="' + esc(href) + '" target="_blank" rel="noopener">' + (a.url ? '원문 ↗' : '지면에서 ↗') + '</a></div>' +
       '</div></div>';

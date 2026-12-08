@@ -2347,6 +2347,9 @@ a.trk.trk-go .dot{margin-top:6px}
 .pp-item.on .pp-ck{background:#5E7C4B;border-color:#5E7C4B}
 .pp-item.on .pp-ck svg{opacity:1}
 .pp-it{flex:1;min-width:0}
+/* 제목 + 요약 전체가 기사 링크 (2026-12-09 사용자 지시) */
+.pp-it-lnk{display:block;color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.pp-it-lnk:active{opacity:.72}
 .pp-it-t{
   display:block;font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif;
   font-size:15.5px;font-weight:700;line-height:1.52;
