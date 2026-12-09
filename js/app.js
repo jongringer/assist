@@ -5956,7 +5956,7 @@
     var h = '<div class="res-card">';
     h += '<div class="res-top">' +
       '<div class="res-name"><b>' + esc(c.name || c.symbol) + '</b>' +
-      '<span class="res-sym">' + esc(c.symbol) + '</span></div>' +
+      '<span class="res-sym">· ' + esc(c.symbol) + '</span></div>' +
       '<div class="res-px"><b>' + esc(c.price) + '</b><i class="' + resPctClass(c.changePct) + '">' + esc(c.changePct) + '</i></div>' +
       '</div>';
     h += '<div class="res-tag ' + tone + '">' + esc(c.verdict) + ' ' + (c.score > 0 ? '+' : '') + esc(c.score) +
@@ -5990,7 +5990,7 @@
     if (tabs) {
       tabs.innerHTML = keys.length > 1 ? keys.map(function (k) {
         var v = r.markets[k] || {};
-        var label = k === 'kr' ? '🇰🇷 코스피' : '🇺🇸 미국장';
+        var label = k === 'kr' ? '코스피' : '미국장';   // 국기 이모지는 윈도우 크롬에서 'US' 글자로 보인다
         var on = (RES.market || keys[0]) === k ? ' on' : '';
         return '<button type="button" class="res-tab' + on + '" data-res-mkt="' + esc(k) + '">' + label +
           ' <b>' + esc((v.cards || []).length) + '</b></button>';
@@ -6001,7 +6001,7 @@
     var h = '<div class="res-head">' +
       '<p class="res-sum">' + esc(v.headline || '') + '</p>' +
       '<p class="res-meta">' + esc(v.asOfLabel || '') +
-      (v.breadth ? ' · 200일선 위 ' + esc(v.breadth.aboveSma200) + '/' + esc(v.breadth.total) + '종목' : '') +
+      (v.cards ? ' · ' + esc((v.cards || []).length) + '종목' : '') +
       '</p></div>';
     h += '<div class="res-list">' + (v.cards || []).map(resCard).join('') + '</div>';
     h += '<button type="button" class="res-open" id="resOpenBoard">자동매매 성과판 열기 →</button>';
