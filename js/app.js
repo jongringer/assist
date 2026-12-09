@@ -3269,13 +3269,16 @@
     t = lnUnesc(t.replace(/<[^>]*>/g, ' '));
     return t.replace(/\s+/g, ' ').trim();
   }
-  /* RSS description 이 있으면 앞 두 문장만 — 없으면 빈 문자열(제목·시각·링크는 그대로 보인다) */
+  /* RSS description 이 있으면 앞 두 문장만 — 없으면 빈 문자열(제목·시각·링크는 그대로 보인다)
+     매일경제 RSS 본문은 '..' 로 잘려 오고 소제목과 본문이 붙어 있어, 홀로 남은 마침표를 턴다 */
   function lnSentences(s, n) {
     var t = lnText(s);
     if (!t) return '';
     var m = t.match(/[^.!?。]*[.!?。]/g);
-    var out = (m && m.length ? m.slice(0, n).join(' ') : t).trim();
-    if (out.length > 190) out = out.slice(0, 188).replace(/\s+\S*$/, '') + '…';
+    var out = (m && m.length ? m.slice(0, n).join(' ') : t);
+    out = out.replace(/(^|\s)\.(?=\s|$)/g, ' ').replace(/[\s.]+$/, '').replace(/\s+/g, ' ').trim();
+    if (out.length > 190) out = out.slice(0, 188).replace(/\s+\S*$/, '');
+    if (out && !/[.!?。…]$/.test(out)) out += '…';
     return out;
   }
   function lnDate(s) {
