@@ -5926,6 +5926,89 @@
     location.href = AUTOSTOCK_URL;                  // 새 탭이 막히면 이 탭에서 연다
   }
 
+  /* ── 🤖 종목 리서치 (2026-12-09) ─────────────────
+     TradingAgents 스타일 — 시장·뉴스 분석 → 강세 vs 약세 토론 → 리스크 점검.
+     값은 data.json 의 tradingAgentsReview (autostock 이 하루 한 번 생성) 하나만 쓴다.
+     화면은 읽기 전용이다: 여기서 주문·설정을 바꾸지 않는다. */
+  var RES = { market: '' };
+  function resRaw() { return (data && data.tradingAgentsReview) || null; }
+  function resMarkets() {
+    var r = resRaw();
+    return (r && r.markets) ? Object.keys(r.markets) : [];
+  }
+  function resView() {
+    var r = resRaw();
+    if (!r) return null;
+    var keys = resMarkets();
+    if (keys.length) return r.markets[RES.market] || r.markets[keys[0]] || null;
+    return r;
+  }
+  function resPctClass(txt) {
+    var s = String(txt == null ? '' : txt);
+    return s.charAt(0) === '-' ? 'down' : (s.charAt(0) === '+' ? 'up' : 'flat');
+  }
+  function resCard(c) {
+    var tone = c.score > 20 ? 'bull' : (c.score < -20 ? 'bear' : 'flat');
+    var li = function (list) {
+      return (list || []).slice(0, 3).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
+    };
+    var f = c.facts || {};
+    var h = '<div class="res-card">';
+    h += '<div class="res-top">' +
+      '<div class="res-name"><b>' + esc(c.name || c.symbol) + '</b>' +
+      '<span class="res-sym">' + esc(c.symbol) + '</span></div>' +
+      '<div class="res-px"><b>' + esc(c.price) + '</b><i class="' + resPctClass(c.changePct) + '">' + esc(c.changePct) + '</i></div>' +
+      '</div>';
+    h += '<div class="res-tag ' + tone + '">' + esc(c.verdict) + ' ' + (c.score > 0 ? '+' : '') + esc(c.score) +
+      '<span>신뢰 ' + esc(c.confidence) + '%</span></div>';
+    h += '<div class="res-facts">' +
+      '<span>RSI(2) <b>' + esc(f.rsi2 || '—') + '</b></span>' +
+      '<span>200일선 <b>' + esc(f.sma200GapPct || '—') + '</b></span>' +
+      '<span>고점대비 <b>' + esc(f.drawdown60dPct || '—') + '</b></span>' +
+      '<span>변동성 <b>' + esc((f.vol20dPct || '—') + '%') + '</b></span>' +
+      '</div>';
+    if (c.bull && c.bull.length) h += '<div class="res-line"><span class="res-l b">강세</span><ul>' + li(c.bull) + '</ul></div>';
+    if (c.bear && c.bear.length) h += '<div class="res-line"><span class="res-l s">약세</span><ul>' + li(c.bear) + '</ul></div>';
+    h += '<div class="res-foot"><span class="res-k">계획</span>' + esc(c.plan) + '</div>';
+    h += '<div class="res-foot risk ' + (c.riskLevel === '높음' ? 'hi' : (c.riskLevel === '낮음' ? 'lo' : '')) + '">' +
+      '<span class="res-k">리스크</span>' + esc(c.risk) + '</div>';
+    h += '</div>';
+    return h;
+  }
+  function renderRes() {
+    var box = $('#resBody');
+    if (!box) return;
+    var r = resRaw();
+    var tabs = $('#resTabs');
+    if (!r) {
+      if (tabs) tabs.innerHTML = '';
+      box.innerHTML = '<div class="res-empty"><b>오늘의 리서치 카드를 아직 받지 못했어요</b>' +
+        '<span>autostock 이 하루 한 번 만들어 data.json 에 넣습니다. 잠시 뒤 새로고침해 보세요.</span></div>';
+      return;
+    }
+    var keys = resMarkets();
+    if (tabs) {
+      tabs.innerHTML = keys.length > 1 ? keys.map(function (k) {
+        var v = r.markets[k] || {};
+        var label = k === 'kr' ? '🇰🇷 코스피' : '🇺🇸 미국장';
+        var on = (RES.market || keys[0]) === k ? ' on' : '';
+        return '<button type="button" class="res-tab' + on + '" data-res-mkt="' + esc(k) + '">' + label +
+          ' <b>' + esc((v.cards || []).length) + '</b></button>';
+      }).join('') : '';
+    }
+    var v = resView();
+    if (!v) { box.innerHTML = ''; return; }
+    var h = '<div class="res-head">' +
+      '<p class="res-sum">' + esc(v.headline || '') + '</p>' +
+      '<p class="res-meta">' + esc(v.asOfLabel || '') +
+      (v.breadth ? ' · 200일선 위 ' + esc(v.breadth.aboveSma200) + '/' + esc(v.breadth.total) + '종목' : '') +
+      '</p></div>';
+    h += '<div class="res-list">' + (v.cards || []).map(resCard).join('') + '</div>';
+    h += '<button type="button" class="res-open" id="resOpenBoard">자동매매 성과판 열기 →</button>';
+    h += '<p class="res-note">' + esc(v.method || '') + '<br>' + esc(v.disclaimer || '') + '</p>';
+    box.innerHTML = h;
+  }
+
   /* ── 데이터 로드 ────────────────────────────── */
   function withTimeout(p, ms) {
     return Promise.race([p, new Promise(function (_, rej) { setTimeout(function () { rej(new Error('timeout')); }, ms); })]);
@@ -5952,6 +6035,8 @@
     renderInsights();
     if (currentView === 'paper') renderPaper();               // 📰 경제신문 — data.json 이 도착하면 다시 그린다
     if (currentView === 'gh') renderGitHub();                 // 🔥 깃허브 인기템 — data.json 이 도착하면 다시 그린다
+    var resEl = $('#res');                                   // 🔬 종목 리서치 시트도 열려 있으면 지금 값으로
+    if (resEl && resEl.classList.contains('open')) renderRes();
     $('#drawerUpdated').textContent = data.updatedLabel || '';
     renderSession();
     var ovEl = $('#overview');
@@ -6019,6 +6104,8 @@
     /* 2026-12-09 사용자 요청: "피클비서실 '깃허브 인기템' 코너 추가" — 매주 월요일 갈아 끼우는 오픈소스 1~10선 */
     { k: 'gh', id: 'drGh', tone: 'c-terra', emoji: '🔥', b: '깃허브 인기템', s: '금주의 오픈소스 1~10위 · 내 피클에 바로 적용' },
     { k: 'auto', id: 'drAuto', tone: 'c-indigo', ico: 'bot', b: 'AI 자동매매', s: '자동매매 성과판 · 수익률 확인' },
+    /* 2026-12-09 사용자 요청(깃허브 인기템 TradingAgents) — 강세/약세 쟁점 카드 */
+    { k: 'res', id: 'drRes', tone: 'c-indigo', emoji: '🔬', b: '종목 리서치', s: '강세 vs 약세 쟁점 · 리스크 점검' },
     { k: 'tr', id: 'drTr', tone: 'c-teal', emoji: '🗣️', b: '통역기', s: '한국어 ↔ 내가 남긴 언어 칩 · 밀면 지워져요' },
     { k: 'apts', id: 'drApts', tone: 'c-apricot', emoji: '🏠', b: '관심 아파트', s: '관심 단지 매매 호가 · 실거래가 · 급매 추정' },
     { k: 'tasks', id: 'drTasks', tone: 'c-slate', ico: 'note', b: '할 일 · 내 메모', s: '체크리스트 · 메모 · 음성 받아쓰기' },
@@ -6471,6 +6558,12 @@
       openAutoStock();
       return;
     }
+
+    // 🔬 종목 리서치 (2026-12-09) — 강세 vs 약세 쟁점 카드 시트
+    if (t.closest('#drRes')) { e.preventDefault(); closeSheet('drawer'); openSheet('res'); renderRes(); return; }
+    var resTab = t.closest('[data-res-mkt]');
+    if (resTab) { RES.market = resTab.getAttribute('data-res-mkt'); renderRes(); return; }
+    if (t.closest('#resOpenBoard')) { e.preventDefault(); openAutoStock(); return; }
 
     // 📰 주요뉴스 시트: 네이버/다음 탭 · 새로고침
     var newsTab = t.closest('[data-news]');

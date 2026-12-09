@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=165">
+<link rel="stylesheet" href="css/style.css?v=166">
 <script>
 /* 점검용: 주소에 ?diag=1을 붙여 열면 스크립트 오류를 화면 아래 빨간 띠로 모아 보여 준다.
    평소에는 아무것도 하지 않고, 오류목록만 window.__errs에 남긴다. */
@@ -326,6 +326,21 @@ window.addEventListener('unhandledrejection', function (e) {
     <div class="news-live" id="newsLive"><span class="dot"></span><span>주요뉴스 불러오는 중…</span></div>
     <div class="news-list" id="newsList"></div>
     <p class="tiny muted" style="margin:12px 2px 0;line-height:1.6">다음 뉴스 '이 시각 주요 뉴스'와 네이버 뉴스 '분야별 주요뉴스'를 그대로 받아 옵니다. 기사를 누르면 원문이 새 탭으로 열려요.</p>
+  </div>
+</div>
+
+<!-- 🤖 종목 리서치 sheet (2026-12-09) — autostock TradingAgents 스타일 강세 vs 약세 카드, 읽기 전용 -->
+<div class="ov" id="res">
+  <div class="mask" data-close="res"></div>
+  <div class="sheet-panel">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <h3>🤖 종목 리서치</h3>
+      <span class="sub" id="resSub">강세 vs 약세 쟁점 · 리스크 점검</span>
+      <button class="close-x" data-close="res" aria-label="닫기">✕</button>
+    </div>
+    <div class="res-tabs" id="resTabs"></div>
+    <div id="resBody"></div>
   </div>
 </div>
 
@@ -807,6 +822,6 @@ window.addEventListener('unhandledrejection', function (e) {
   </div>
 </div>
 
-<script src="js/app.js?v=164"></script>
+<script src="js/app.js?v=165"></script>
 </body>
 </html>

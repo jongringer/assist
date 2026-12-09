@@ -3038,3 +3038,49 @@ a.trk.trk-go .dot{margin-top:6px}
 .sheet-panel::-webkit-scrollbar-thumb,.drawer-panel::-webkit-scrollbar-thumb{background:#E4D9C4;border-radius:6px}
 .sheet-panel::-webkit-scrollbar-track,.drawer-panel::-webkit-scrollbar-track{background:transparent}
 /* 주의: .view 에 overflow-x:clip 을 걸면 홈의 방 그림(좌우 -8px)과 신문 탭(-16px)이 잘린다 — 걸지 않는다. */
+
+/* ── 🤖 종목 리서치 카드 (2026-12-09) ──────────────────────────
+   autostock TradingAgents 스타일 — 강세 vs 약세 쟁점과 리스크 점검을
+   비서실 안에서 한 장으로 본다. 노안 배려로 본문 13.5~14.5px. 읽기 전용. */
+.res-tabs{display:flex;gap:6px;padding:2px 2px 10px}
+.res-tab{border:1px solid #E6DCC6;background:#FFFDF8;color:#6E6656;border-radius:999px;padding:7px 12px;font:inherit;font-size:12px;font-weight:800}
+.res-tab b{font-weight:800;color:#9A9078;font-size:11px;margin-left:2px}
+.res-tab.on{background:#22304A;border-color:#22304A;color:#F7F1E3}
+.res-tab.on b{color:#D9C9A3}
+.res-head{margin:2px 2px 12px}
+.res-sum{font-size:14.5px;font-weight:800;color:#2C2A24;line-height:1.5;letter-spacing:-.3px}
+.res-meta{font-size:11.5px;color:#9A9078;margin-top:4px}
+.res-list{display:flex;flex-direction:column;gap:10px}
+.res-card{border:1px solid #EDE3CF;border-radius:16px;background:#fff;padding:13px 14px 12px}
+.res-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.res-name b{font-size:17px;font-weight:800;color:#22304A;letter-spacing:-.4px}
+.res-sym{font-size:11px;color:#A79C86;margin-left:6px;font-weight:700}
+.res-px{text-align:right;white-space:nowrap}
+.res-px b{font-size:16px;color:#2C2A24}
+.res-px i{font-style:normal;font-size:12px;margin-left:5px;font-weight:800}
+.res-px i.up{color:#1F7A47}
+.res-px i.down{color:#B23A2A}
+.res-px i.flat{color:#8D836E}
+.res-tag{display:inline-flex;align-items:center;gap:6px;margin-top:7px;font-size:12.5px;font-weight:800;padding:3px 9px;border-radius:999px}
+.res-tag.bull{background:#EAF4EC;color:#1F7A47}
+.res-tag.bear{background:#FBE9E6;color:#B23A2A}
+.res-tag.flat{background:#F1EEE5;color:#6E6656}
+.res-tag span{font-weight:700;font-size:11px;opacity:.75}
+.res-facts{display:flex;flex-wrap:wrap;gap:5px 10px;margin-top:9px;font-size:11.5px;color:#8D836E}
+.res-facts b{color:#4A4234;font-weight:800}
+.res-line{display:flex;gap:8px;margin-top:9px}
+.res-l{flex:0 0 34px;font-size:11.5px;font-weight:800;padding-top:3px}
+.res-l.b{color:#1F7A47}
+.res-l.s{color:#B23A2A}
+.res-line ul{margin:0;padding-left:14px}
+.res-line li{font-size:13.5px;line-height:1.65;color:#3B3529;letter-spacing:-.2px}
+.res-line li+li{margin-top:3px}
+.res-foot{margin-top:9px;padding-top:8px;border-top:1px dashed #EFE6D2;font-size:12.5px;line-height:1.65;color:#4A4234}
+.res-foot.risk.hi{color:#A2432F}
+.res-foot.risk.lo{color:#1F7A47}
+.res-k{display:inline-block;min-width:38px;font-weight:800;font-size:11px;color:#9A9078;margin-right:5px}
+.res-open{display:block;width:100%;margin:14px 0 4px;padding:13px;border:0;border-radius:14px;background:#22304A;color:#F7F1E3;font:inherit;font-weight:800;font-size:14px}
+.res-note{margin:10px 2px 0;font-size:10.5px;line-height:1.6;color:#9A9078}
+.res-empty{padding:22px 16px;border:1px dashed #E4DAC6;border-radius:16px;background:var(--cream2);text-align:center}
+.res-empty b{display:block;font-size:14px;color:#4A4234}
+.res-empty span{display:block;margin-top:6px;font-size:12px;line-height:1.6;color:#8D836E}
