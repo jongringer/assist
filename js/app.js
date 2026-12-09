@@ -5956,7 +5956,8 @@
     var h = '<div class="res-card">';
     h += '<div class="res-top">' +
       '<div class="res-name"><b>' + esc(c.name || c.symbol) + '</b>' +
-      '<span class="res-sym">· ' + esc(c.symbol) + '</span></div>' +
+      (String(c.name || '').indexOf(String(c.symbol || '')) >= 0
+        ? '' : '<span class="res-sym">· ' + esc(c.symbol) + '</span>') + '</div>' +
       '<div class="res-px"><b>' + esc(c.price) + '</b><i class="' + resPctClass(c.changePct) + '">' + esc(c.changePct) + '</i></div>' +
       '</div>';
     h += '<div class="res-tag ' + tone + '">' + esc(c.verdict) + ' ' + (c.score > 0 ? '+' : '') + esc(c.score) +
