@@ -1,8 +1,7 @@
-
 name: Newspaper Realtime News
 on:
   schedule:
-    - cron: '*/30 20-23,0-12 * * *' # KST 05:00~21:30 (30분마다, 밤 10시~새벽 5시 제외)
+    - cron: '11,41 20-23,0-12 * * *' # KST 05:11~21:41 (매시 11분·41분)
   workflow_dispatch:
 
 permissions:
