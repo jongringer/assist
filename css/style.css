@@ -2491,9 +2491,11 @@ a.trk.trk-go .dot{margin-top:6px}
   background:radial-gradient(ellipse at center,#241F17 0%,#14110C 78%);
 }
 .ppv-frame{
-  position:absolute;left:0;top:0;transform-origin:50% 50%;will-change:transform;
+  position:absolute;left:0;top:0;
   background:#fff;box-shadow:0 18px 46px rgba(0,0,0,.55);
 }
+/* 부동산 뉴스 그림 뷰어는 예전처럼 transform 확대라 합성 레이어 힌트를 따로 둔다 */
+#rnvFrame{transform-origin:50% 50%;will-change:transform}
 .ppv-frame img{display:block;width:100%;height:100%;image-rendering:auto;-webkit-user-drag:none}
 .ppv-stage.zoomed{cursor:grab}
 .ppv-load{
@@ -2793,3 +2795,48 @@ a.trk.trk-go .dot{margin-top:6px}
 }
 .ppv-art span.dim{color:#8E8269;font-family:'Pretendard Variable',Pretendard,system-ui,sans-serif;font-size:11px}
 .ppv-art i{margin-top:5px;display:block;font-style:normal;font-size:10.5px;font-weight:900;color:#E9C877;letter-spacing:-.2px}
+
+/* ── 📰 경제신문 지면 뷰어만 **흰 종이** 바탕 (2026-12-09 사용자 지시)
+   "기사 열었을 때 둘다 왜 검은 바탕이지. 신문은 흰바탕 아닌가?"
+   · #paperViewer 한정 — 부동산 뉴스 그림 뷰어(#rnv)는 사진이라 어두운 바탕 그대로 둔다.
+   · 종이신문을 책상에 펼친 느낌: 바탕 #FAFAF8 · 띠·바 #FFFFFF · 글씨 #111827 · 선 #E5E7EB */
+#paperViewer{background:#FAFAF8}
+#paperViewer .ppv-top{background:#FFFFFF;border-bottom:1px solid #E5E7EB}
+#paperViewer .ppv-tt b{color:#111827}
+#paperViewer .ppv-tt span{color:#6B7280}
+#paperViewer .ppv-zoom{color:#111827;background:#F3F4F6;border-color:#D1D5DB}
+#paperViewer .ppv-zoom:active{background:#E5E7EB}
+#paperViewer .ppv-x{color:#111827;background:#F9FAFB;border-color:#D1D5DB}
+#paperViewer .ppv-x:active{background:#E5E7EB}
+#paperViewer .ppv-stage{background:#F1F0EB}
+#paperViewer .ppv-frame{box-shadow:0 10px 28px rgba(17,24,39,.16),0 1px 3px rgba(17,24,39,.10)}
+#paperViewer .ppv-load{color:#4B5563}
+#paperViewer .ppv-load i{border-color:#E5E7EB;border-top-color:#111827}
+#paperViewer .ppv-load b{color:#111827}
+#paperViewer .ppv-load span{color:#6B7280}
+#paperViewer .ppv-hint{background:rgba(255,255,255,.97);color:#111827;border-color:#E5E7EB;box-shadow:0 6px 18px rgba(17,24,39,.12)}
+#paperViewer .ppv-bar{background:#FFFFFF;border-top:1px solid #E5E7EB}
+#paperViewer .ppv-pg{background:#F3F4F6;border-color:#D1D5DB;color:#111827}
+#paperViewer .ppv-pg:disabled{opacity:.35}
+#paperViewer .ppv-pill{background:#FFFFFF;border-color:#D1D5DB;color:#4B5563}
+#paperViewer .ppv-pill.on{background:#111827;color:#FFFFFF;border-color:#111827}
+#paperViewer .ppv-reset{background:#F3F4F6;border-color:#D1D5DB;color:#111827}
+/* 한국경제 머리줄 / 기사 목록 / 한줄 메모 */
+#paperViewer .ppv-hkbar{background:#FFFFFF;border-bottom:1px solid #E5E7EB}
+#paperViewer .ppv-hk-hd{color:#111827}
+#paperViewer .ppv-hk-src{color:#FFFFFF;background:#1F2937}
+#paperViewer .ppv-hk-q{color:#4B5563;border-color:#D1D5DB;background:#F9FAFB}
+#paperViewer .ppv-memo{background:#FFFFFF;border-top:1px solid #E5E7EB}
+#paperViewer .ppv-memo-h{color:#111827}
+#paperViewer .ppv-memo-h span{color:#6B7280}
+#paperViewer .ppv-memo-tx{background:#FFFFFF;border-color:#D1D5DB;color:#111827}
+#paperViewer .ppv-hk-memo{color:#111827;background:#F3F4F6;border-color:#D1D5DB}
+#paperViewer .ppv-hk-memo.on{background:#111827;color:#FFFFFF;border-color:#111827}
+#paperViewer .ppv-arts{background:#FFFFFF;border-top:1px solid #E5E7EB}
+#paperViewer .ppv-arts-h b{color:#111827}
+#paperViewer .ppv-arts-h span{color:#6B7280}
+#paperViewer .ppv-art{background:#FFFFFF;border-color:#E5E7EB}
+#paperViewer .ppv-art b{color:#111827}
+#paperViewer .ppv-art span{color:#4B5563}
+#paperViewer .ppv-art span.dim{color:#6B7280}
+#paperViewer .ppv-art i{color:#1F2937}

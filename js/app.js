@@ -2966,7 +2966,7 @@
        그 아래에 1면·2면 지면 이미지를 2열 카드로 놓고 탭하면 전체화면 확대 뷰어로 연다.
      · 지면 이미지는 매일경제가 로그인 없이 공개하는 1면·2면 JPG. 뷰어에는 e신문(digital.mk.co.kr)이
        확대할 때 쓰는 원본 `page/01_NN_BIG.jpg` (2,300×3,154, 300dpi)를 물린다(2026-12-09 확인).
-       카드 썸네일만 resize(300×411)로 따로 받고, 예전 `01_NN_ORG.jpg`(1,150×1,577)는 절반 화질이다.
+       카드 썸네일만 resize(600×822)로 따로 받고, 예전 `01_NN_ORG.jpg`(1,150×1,577)는 절반 화질이다.
        PDF 지면보기는 로그인·결제가 필요해 쓰지 않는다(2026-12-08 확인).
      · 기사·URL·이미지 주소는 data.json 의 newspaper 값만 쓴다(화면에서 지어내지 않는다).
      · 체크 상태(기사별)·한줄 메모(날짜별)는 이 기기 localStorage 에만 저장한다. */
@@ -3001,10 +3001,12 @@
     return [];
   }
   function paperDay(i) { var a = paperDays(); return a[i] || a[0] || null; }
-  /* 카드 썸네일 — 매일경제 이미지 서버의 resize(300×411)로 작게 받아 빠르게 띄우고, 누르면 원본 */
+  /* 카드 썸네일 — 매일경제 이미지 서버의 resize(600×822)로 받는다.
+     예전 300×411 은 2열 카드(안드로이드 DPR 2.6~3 이면 실제 440~510px)에 모자라 흐릿했다.
+     600px 이면 카드에서 또렷하고 한 장 150KB 정도로 2장도 부담없다. 누르면 2,300px 원본. */
   function paperThumb(url) {
     var m = String(url || '').match(/^(https?:\/\/wimg\.mk\.co\.kr\/)mkde\//);
-    return m ? (m[1] + 'resize/300/411/mkde/' + String(url).split('/mkde/')[1]) : url;
+    return m ? (m[1] + 'resize/600/822/mkde/' + String(url).split('/mkde/')[1]) : url;
   }
   function paperDate() { var n = paperN(); return (n && n.date) || iso(new Date()); }
   function paperMemoGet() { return String(pjLoad(PAPER_MEMO_KEY)[paperDate()] || ''); }
@@ -3030,7 +3032,7 @@
   }
 
   function renderPaper() {
-    if (PAPER_SRC === 'hk') { renderPaperHK(); return; }
+    if (PAPER_SRC === 'hk' && paperCur() === 'hk') { renderPaperHK(); return; }
     renderPaperMK();
   }
 
@@ -3158,18 +3160,28 @@
        — faces: 나머지 면(증권·마켓·부동산 등) — 보조 접근용 목록
        — PDF 파일은 한경 유료(1개월·1일 결제) 전용이라 쓰지 않는다. PDF인 척하지 않는다.
      · 읽음 체크(1면 기사) · 한줄 메모(날짜)는 이 기기 localStorage 에만 저장 */
-  var PAPER_SRC = 'mk';
+  /* 2026-12-09 사용자 지시 "한경 매경 순서 바꿔줘" — 경제신문에 들어가면 **한국경제가 먼저** 열린다.
+     매일경제는 스위치 오른쪽 두 번째. (data.json 에 한경 지면이 아직 없으면 매일경제로 물러난다) */
+  var PAPER_SRC = 'hk';
   var HK = { all: false };
   var HK_CK_KEY = 'pickleOffice.hkCheck.v1';
   var HK_MEMO_KEY = 'pickleOffice.hkMemo.v1';
 
-  /* 신문 고르기 스위치 — 글자 대신 각 신문 제호 이미지 (2026-12-09 사용자 지시) */
+  /* 지금 보여 줄 신문 — 한경 지면이 아직 없으면 매일경제로 물러난다(빈 화면 방지) */
+  function paperCur() {
+    if (PAPER_SRC !== 'hk') return 'mk';
+    return (hkDays().length || !paperDays().length) ? 'hk' : 'mk';
+  }
+
+  /* 신문 고르기 스위치 — 글자 대신 각 신문 제호 이미지 (2026-12-09 사용자 지시)
+     순서: [한국경제] [매일경제] — 2026-12-09 "한경 매경 순서 바꿔줘" */
   function paperSwitchHTML() {
+    var cur = paperCur();
     return '<div class="psw" role="tablist" aria-label="신문 고르기">' +
-      '<button class="psw-b' + (PAPER_SRC !== 'hk' ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (PAPER_SRC !== 'hk') + '" data-paper-src="mk">' +
-        '<img src="img/mk-masthead.png" alt="매일경제" width="78" height="27"></button>' +
-      '<button class="psw-b' + (PAPER_SRC === 'hk' ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (PAPER_SRC === 'hk') + '" data-paper-src="hk">' +
+      '<button class="psw-b' + (cur === 'hk' ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (cur === 'hk') + '" data-paper-src="hk">' +
         '<img src="img/hk-masthead.png" alt="한국경제" width="110" height="27"></button>' +
+      '<button class="psw-b' + (cur === 'mk' ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (cur === 'mk') + '" data-paper-src="mk">' +
+        '<img src="img/mk-masthead.png" alt="매일경제" width="78" height="27"></button>' +
       '</div>';
   }
 
@@ -3370,7 +3382,9 @@
      · 한 손가락: 확대 상태에서 드래그 이동, 원래 크기에서는 좌우로 밀어 면 전환
      · 두 번 탭: 누른 자리 중심 2.6배 ↔ 원래 크기 */
   var PPV = { on: false, src: 'mk', list: null, day: 0, page: 0, s: 1, x: 0, y: 0, w: 0, h: 0, iw: 2300, ih: 3154, pts: {}, pn: 0, drag: null, pinch: null, tap: null, lastTap: null, hintT: 0 };
-  var PPV_MAX = 5;
+  /* 배율 상한 — 실제 한도는 ppvShow 에서 원본 화소·화면 DPR 로 계산한다(폰에서는 대개 ×3).
+     미리보기(464px) 면은 흐려지므로 항상 ×3에서 끊는다. */
+  var PPV_MAX = 6;
   var PPV_MIN = 1;
 
   function ppv$(id) { return document.getElementById(id); }
@@ -3387,10 +3401,7 @@
     var k = Math.min(st.w / PPV.iw, st.h / PPV.ih);
     PPV.w = Math.round(PPV.iw * k);
     PPV.h = Math.round(PPV.ih * k);
-    pf.style.width = PPV.w + 'px';
-    pf.style.height = PPV.h + 'px';
-    pf.style.left = Math.round((st.w - PPV.w) / 2) + 'px';
-    pf.style.top = Math.round((st.h - PPV.h) / 2) + 'px';
+    ppvApply();
   }
 
   function ppvClamp() {
@@ -3404,14 +3415,25 @@
     if (PPV.y < -my) PPV.y = -my;
   }
 
+  /* 확대는 CSS transform 으로 늘리지 않고 **실제 크기(width/height)** 로 그린다.
+     2026-12-09 사용자 지시 "이미지 기사 해상도 좀더 개선해주고" —
+     안드로이드 크롬은 꽉 맞춘 390px 크기로 한 번 래스터화한 뒤 transform:scale(5) 로 늘리면
+     그 작은 비트맵을 그대로 키워 그려 2,300px 원본이어도 글씨가 뭉개졌다.
+     크기를 직접 바꾸면 브라우저가 확대된 실크기(예: 1,950px)에 맞춰 원본 화소로 다시 그려
+     종이신문처럼 또렷하다. 좌표(PPV.x·y) 계산은 예전 scale 중심 기준과 같게 유지한다. */
   function ppvApply() {
     var pf = ppv$('ppvFrame');
+    var st = ppvStageSize();
     if (!pf) return;
-    pf.style.transform = 'translate3d(' + PPV.x.toFixed(1) + 'px,' + PPV.y.toFixed(1) + 'px,0) scale(' + PPV.s.toFixed(4) + ')';
+    var w = PPV.w * PPV.s, h = PPV.h * PPV.s;
+    pf.style.width = Math.round(w) + 'px';
+    pf.style.height = Math.round(h) + 'px';
+    pf.style.left = Math.round((st.w - w) / 2 + PPV.x) + 'px';
+    pf.style.top = Math.round((st.h - h) / 2 + PPV.y) + 'px';
     var z = ppv$('ppvZoom');
     if (z) z.textContent = '×' + PPV.s.toFixed(1);
-    var st = ppv$('ppvStage');
-    if (st) st.classList.toggle('zoomed', PPV.s > 1.02);
+    var stEl = ppv$('ppvStage');
+    if (stEl) stEl.classList.toggle('zoomed', PPV.s > 1.02);
   }
 
   function ppvZoomAt(ns, px, py) {
@@ -3559,8 +3581,13 @@
     ppvPills();
     PPV.s = 1; PPV.x = 0; PPV.y = 0;
     PPV.iw = im.w || 2300; PPV.ih = im.h || 3154;
-    PPV.max = (PPV.src !== 'mk' && !im.hi) ? 3 : PPV_MAX;   /* 미리보기는 흐려지므로 3배까지만 */
     ppvFit();                      /* 원본 크기를 먼저 알기 때문에 받는 동안에도 지면 자리를 잡아 둔다 */
+    /* 배율 한도 — 원본 화소가 화면 화소와 1:1로 그려지는 배율(natZ)의 1.5배까지만 연다.
+       폰 DPR 3에서는 2,300px 원본의 natZ가 약 2.0배라 ×3이 한계다(그 위는 어차피 늘린 그림).
+       미리보기(464px) 면은 더 흐려지므로 ×3에서 끊는다. */
+    var dpr = Math.max(1, window.devicePixelRatio || 1);
+    var natZ = (PPV.iw / dpr) / Math.max(1, PPV.w);
+    PPV.max = (PPV.src !== 'mk' && !im.hi) ? 3 : Math.min(PPV_MAX, Math.max(3, natZ * 1.5));
     ppvApply();
     if (ld) { ld.classList.remove('err'); ld.classList.add('on'); ld.innerHTML = '<i></i>지면 불러오는 중…'; }
     if (img) {
@@ -5790,7 +5817,7 @@
   };
   /* data.json이 매일 갱신돼도 서랍 항목 이름·설명이 흔들리지 않게 여기서 고정한다 */
   var DR_FIXED = [
-    { k: 'paper', id: 'drPaper', tone: 'c-sand', emoji: '📰', b: '경제신문', s: '매일경제·한국경제 지면 · 확대 뷰어 · 실시간 경제뉴스' },
+    { k: 'paper', id: 'drPaper', tone: 'c-sand', emoji: '📰', b: '경제신문', s: '한국경제·매일경제 지면 · 확대 뷰어 · 실시간 경제뉴스' },
     { k: 'auto', id: 'drAuto', tone: 'c-indigo', ico: 'bot', b: 'AI 자동매매', s: '자동매매 성과판 · 수익률 확인' },
     { k: 'tr', id: 'drTr', tone: 'c-teal', emoji: '🗣️', b: '통역기', s: '한국어 ↔ 내가 남긴 언어 칩 · 밀면 지워져요' },
     { k: 'apts', id: 'drApts', tone: 'c-apricot', emoji: '🏠', b: '관심 아파트', s: '관심 단지 매매 호가 · 실거래가 · 급매 추정' },
