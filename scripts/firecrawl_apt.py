@@ -538,7 +538,7 @@ def collect_news(max_items=10):
             _c, rss, _ct = http_text("https://www.hankyung.com/feed/realestate")
             for it in re.findall(r"<item>(.*?)</item>", rss, flags=re.S)[:12]:
                 t = re.search(r"<title>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?</title>", it, flags=re.S)
-                u = re.search(r"<link>(.*?)</link>", it, flags=re.S)
+                u = re.search(r"<link>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?</link>", it, flags=re.S)
                 d = re.search(r"<pubDate>(.*?)</pubDate>", it, flags=re.S)
                 if not (t and u):
                     continue
@@ -550,7 +550,8 @@ def collect_news(max_items=10):
                     except ValueError:
                         day = None
                 items.append({"title": htmlmod.unescape(t.group(1)).strip(),
-                              "url": u.group(1).strip(), "source": "한국경제",
+                              "url": re.sub(r"^<!\[CDATA\[|\]\]>$", "", u.group(1).strip()),
+                              "source": "한국경제",
                               "date": day, "via": "rss"})
     except Exception as e:                            # noqa: BLE001
         notes.append(f"한경 RSS 실패: {str(e)[:90]}")
