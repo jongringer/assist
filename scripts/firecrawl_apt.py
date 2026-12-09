@@ -808,12 +808,17 @@ def main():
     if args.dry_run or args.no_push:
         log("· 파일만 남기고 끝냅니다(--no-push/--dry-run)")
         return
-    run(["git", "add", "-A"], repo)
-    if not run(["git", "status", "--porcelain"], repo).stdout.strip():
+    run(["git", "add", "--", "scripts/firecrawl_apt.py", "scripts/fetch_hankyung.py",
+         "data/apartments.json", "data/apt_source_map.json", "data/apt_news_daily.json",
+         "data.json"], repo)
+    if not run(["git", "status", "--porcelain", "--", "scripts/firecrawl_apt.py",
+                "data/apartments.json", "data/apt_source_map.json",
+                "data/apt_news_daily.json", "data.json"], repo).stdout.strip():
         log("· 바뀐 내용이 없습니다")
         return
     msg = (f"🏠 관심 아파트 {today_s} — Firecrawl 수집 파이프라인"
-           f"(실거래·경매 {summary.get('trade', {}).get('ok', 0)}단지 · 뉴스 {len(news_items)}건)")
+           f"(실거래·경매 {summary.get('trade', {}).get('ok', 0)}단지"
+           + (f" · 뉴스 {len(news_items)}건" if "news" in srcs else "") + ")")
     c = run(["git", "-c", "user.name=jongringer", "-c", "user.email=jongkbs@gmail.com",
              "commit", "-q", "-m", msg], repo)
     if c.returncode != 0:
