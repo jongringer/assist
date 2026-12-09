@@ -6357,6 +6357,9 @@
   /* data.json이 매일 갱신돼도 서랍 항목 이름·설명이 흔들리지 않게 여기서 고정한다 */
   var DR_FIXED = [
     { k: 'paper', id: 'drPaper', tone: 'c-sand', emoji: '📰', b: '경제신문', s: '한국경제·매일경제 지면 · 확대 뷰어 · 실시간 경제뉴스' },
+    /* 2026-12-10: 상하이 가족여행 3박 4일(2027.1.12–15) — shanghai.html 별도 페이지를 같은 탭에서 연다.
+       same:true → 새 탭이 아니라 지금 화면에서 열리고, 페이지 안 '비서실' 버튼·뒤로가기로 홈에 돌아온다. */
+    { k: 'shanghai', id: 'drSh', tone: 'c-blue', emoji: '✈️', b: '상하이 여행', s: '1.12–15 가족여행 3박 4일 · 일정·주소복사·준비물', href: 'shanghai.html', same: true },
     /* 2026-12-09 사용자 요청: "피클비서실 '깃허브 인기템' 코너 추가" — 매주 월요일 갈아 끼우는 오픈소스 1~10선 */
     { k: 'gh', id: 'drGh', tone: 'c-terra', emoji: '🔥', b: '깃허브 인기템', s: '금주의 오픈소스 1~10위 · 내 피클에 바로 적용' },
     { k: 'auto', id: 'drAuto', tone: 'c-indigo', ico: 'bot', b: 'AI 자동매매', s: '자동매매 성과판 · 수익률 확인' },
@@ -6449,7 +6452,7 @@
       var attrs = 'class="dr-link' + (DR.edit && DR.pick === it.k ? ' pick' : '') + '" data-dr="' + esc(it.k) + '"' +
         (it.id ? ' id="' + it.id + '"' : '');
       /* 편집 중에는 모두 div로 그린다 — 화살표 버튼이 링크 안에 들어가 누르는 순간 열려 버리는 일을 막는다 */
-      if (it.href && !DR.edit) return '<a ' + attrs + ' href="' + esc(it.href) + '" target="_blank" rel="noopener" draggable="false">' + inner + '</a>';
+      if (it.href && !DR.edit) return '<a ' + attrs + ' href="' + esc(it.href) + '"' + (it.same ? '' : ' target="_blank" rel="noopener"') + ' draggable="false">' + inner + '</a>';
       return '<div ' + attrs + ' role="button"' + (it.href ? ' data-dr-href="' + esc(it.href) + '"' : '') + '>' + inner + '</div>';
     }).join('');
     drPaintHead();

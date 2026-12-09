@@ -1,0 +1,904 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>상하이 가족여행 · 2027.1.12–15 | 피클비서</title>
+<meta name="description" content="2027년 1월 12–15일, 성인 3인 상하이 3박 4일 — 와이탄, 임시정부, 차성 투어 일정과 준비물을 한 화면에.">
+<meta name="theme-color" content="#0F2942">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&display=swap');
+
+:root{
+  --cream:#FAF7F0;
+  --paper:#FFFFFF;
+  --navy:#0F2942;
+  --navy-soft:#1C3A57;
+  --gold:#C69B47;
+  --gold-soft:#E2CD9E;
+  --ink:#17293A;
+  --body:#46555F;
+  --muted:#7C6F5D;
+  --line:rgba(15,41,66,.10);
+  --line-gold:rgba(198,155,71,.34);
+  --serif:'Cormorant Garamond',Georgia,'Times New Roman',serif;
+  --sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Samsung One UI',system-ui,sans-serif;
+  --topbar:52px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;max-width:100%;overflow-x:hidden}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{
+  background:var(--cream);color:var(--ink);font-family:var(--sans);
+  font-size:16.5px;line-height:1.62;letter-spacing:-.01em;
+  word-break:keep-all;overflow-wrap:break-word;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:calc(40px + env(safe-area-inset-bottom));
+}
+[hidden]{display:none!important}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit;text-decoration:none}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:'tnum'}
+
+.wrap{width:100%;max-width:520px;margin:0 auto;padding:0 20px}
+.mx{margin-left:auto;margin-right:auto}
+
+/* ── 상단 바 ─────────────────────────── */
+.topbar{
+  position:sticky;top:0;z-index:60;
+  background:rgba(250,247,240,.92);
+  -webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);
+  border-bottom:1px solid var(--line);
+  padding-top:env(safe-area-inset-top);
+}
+.topbar-in{display:flex;align-items:center;gap:10px;height:var(--topbar);max-width:520px;margin:0 auto;padding:0 14px}
+.back{
+  display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 12px 0 9px;
+  border:1px solid var(--line-gold);border-radius:999px;background:#fff;
+  font-size:14.5px;font-weight:700;color:var(--navy);white-space:nowrap;
+}
+.back svg{width:16px;height:16px;flex:none}
+.topbar-t{flex:1;min-width:0;text-align:right;font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ── 히어로 ─────────────────────────── */
+.hero{position:relative;background:var(--navy);overflow:hidden}
+.hero-img{width:100%;height:clamp(296px,68vw,368px);object-fit:cover;object-position:50% 56%;opacity:.97}
+.hero-shade{
+  position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(15,41,66,.42) 0%,rgba(15,41,66,.06) 34%,rgba(15,41,66,.55) 66%,rgba(15,41,66,.94) 100%);
+}
+.hero-in{position:absolute;left:0;right:0;bottom:0;padding:0 20px 36px;max-width:520px;margin:0 auto}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:9px;
+  font-family:var(--serif);font-size:13px;font-weight:600;letter-spacing:.34em;text-transform:uppercase;
+  color:var(--gold-soft);
+}
+.eyebrow::before{content:'';width:26px;height:1px;background:var(--gold);display:inline-block}
+.hero h1{
+  margin:9px 0 0;font-size:33px;line-height:1.24;font-weight:800;letter-spacing:-.035em;
+  color:#FBF7EE;text-shadow:0 2px 22px rgba(0,0,0,.28);
+}
+.hero h1 span{display:block;font-size:19px;font-weight:600;letter-spacing:-.01em;color:#E9DFC9;margin-top:7px}
+.hero-date{
+  display:flex;align-items:center;gap:10px;margin-top:14px;padding-top:13px;
+  border-top:1px solid rgba(226,205,158,.34);
+  font-size:13.5px;font-weight:700;letter-spacing:.04em;color:#EFE4CD;
+}
+.hero-date b{font-weight:800;color:#fff}
+
+/* ── 개요 카드 ───────────────────────── */
+.pull{margin-top:-26px;position:relative;z-index:2}
+.overview{
+  background:var(--paper);border:1px solid var(--line);border-radius:18px;
+  box-shadow:0 14px 34px -18px rgba(15,41,66,.40);
+  display:grid;grid-template-columns:repeat(3,1fr);overflow:hidden;
+}
+.ov-cell{padding:15px 8px 14px;text-align:center;border-right:1px solid var(--line)}
+.ov-cell:last-child{border-right:0}
+.ov-cell .k{display:block;font-size:11.5px;font-weight:800;letter-spacing:.1em;color:var(--gold);text-transform:uppercase}
+.ov-cell .v{display:block;margin-top:5px;font-size:16.5px;font-weight:800;color:var(--navy);letter-spacing:-.02em;line-height:1.3}
+.ov-cell .v small{display:block;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:0;margin-top:2px}
+
+/* ── 섹션 공통 ───────────────────────── */
+.sec{padding:30px 0 0}
+.sec-h{display:flex;align-items:baseline;gap:10px;margin:0 0 13px}
+.sec-h h2{
+  margin:0;font-size:12.5px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--navy);
+}
+.sec-h .rule{flex:1;height:1px;background:var(--line-gold)}
+.sec-h .en{font-family:var(--serif);font-size:12.5px;letter-spacing:.2em;color:var(--gold);text-transform:uppercase}
+
+/* 비행·호텔 */
+.card{
+  background:var(--paper);border:1px solid var(--line);border-radius:16px;
+  box-shadow:0 8px 22px -18px rgba(15,41,66,.5);
+  padding:16px 17px;margin-bottom:12px;
+}
+.card-h{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.card-h .ic{
+  width:30px;height:30px;border-radius:9px;flex:none;display:grid;place-items:center;
+  background:rgba(198,155,71,.13);color:#8B6A24;font-size:15px;
+}
+.card-h h3{margin:0;font-size:15.5px;font-weight:800;letter-spacing:-.02em;color:var(--navy)}
+.card-h .tag{margin-left:auto;font-size:11.5px;font-weight:800;color:var(--muted);letter-spacing:.02em}
+
+.fly{display:grid;gap:2px}
+.fly-row{padding:11px 0;border-bottom:1px solid var(--line)}
+.fly-row:last-child{border-bottom:0;padding-bottom:4px}
+.fly-meta{display:flex;align-items:baseline;gap:8px;margin-bottom:5px}
+.fly-meta b{font-size:12px;font-weight:800;letter-spacing:.06em;color:#8B6A24;background:#FBF4E4;border-radius:5px;padding:2px 6px}
+.fly-meta span{font-size:12px;font-weight:700;color:var(--muted)}
+.fly-b{display:flex;align-items:baseline;gap:7px;white-space:nowrap}
+.fly-b b{font-size:19px;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums;letter-spacing:-.025em}
+.fly-b .ap{font-size:14.5px;font-weight:700;color:var(--ink);white-space:nowrap}
+.fly-b .arw{color:var(--gold);font-weight:800;font-size:13px;font-style:normal;padding:0 2px}
+.fly-f{
+  display:flex;justify-content:space-between;gap:10px;margin-top:12px;padding-top:11px;
+  border-top:1px dashed var(--line);font-size:13px;color:var(--muted);font-weight:700;
+}
+.fly-f b{color:var(--navy);font-weight:800}
+
+.hotel-name{font-size:17px;font-weight:800;color:var(--navy);line-height:1.4;letter-spacing:-.02em}
+.hotel-name small{display:block;font-size:12.5px;font-weight:700;color:var(--muted);letter-spacing:0;margin-top:4px}
+.hotel-price{display:flex;align-items:baseline;gap:8px;margin-top:11px;font-size:14px;color:var(--body)}
+.hotel-price b{font-size:19px;font-weight:800;color:var(--navy)}
+.hotel-price .nl{margin-left:auto;font-size:12.5px;color:var(--muted);font-weight:700}
+
+.cost{background:var(--navy);border-color:var(--navy);color:#F6F1E4;position:relative;overflow:hidden}
+.cost::after{
+  content:'';position:absolute;right:-46px;top:-56px;width:150px;height:150px;border-radius:50%;
+  border:1px solid rgba(226,205,158,.22);
+}
+.cost .card-h h3{color:#FBF7EE}
+.cost .card-h .ic{background:rgba(226,205,158,.16);color:var(--gold-soft)}
+.cost .card-h .tag{color:rgba(246,241,228,.6)}
+.cost-main{display:flex;align-items:flex-end;gap:6px;margin-top:2px}
+.cost-main b{font-size:32px;line-height:1.1;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.cost-main span{font-size:15px;font-weight:700;color:#E9DFC9;padding-bottom:4px}
+.cost-sub{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.cost-sub span{
+  font-size:12.5px;font-weight:700;color:#EFE4CD;background:rgba(226,205,158,.12);
+  border:1px solid rgba(226,205,158,.26);border-radius:999px;padding:4px 10px;
+}
+.cost-note{margin:11px 0 0;font-size:12.5px;line-height:1.6;color:rgba(246,241,228,.66)}
+
+/* 여정 한눈에 */
+.glance{background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.gl-row{display:flex;align-items:center;gap:13px;padding:13px 16px;border-bottom:1px solid var(--line)}
+.gl-row:last-child{border-bottom:0}
+.gl-d{flex:none;width:42px}
+.gl-d b{display:block;font-family:var(--serif);font-size:21px;line-height:1;font-weight:700;color:var(--gold);letter-spacing:.02em}
+.gl-d span{display:block;margin-top:3px;font-size:10.5px;font-weight:800;letter-spacing:.06em;color:var(--muted)}
+.gl-t{flex:1;min-width:0;font-size:14.5px;font-weight:800;color:var(--navy);letter-spacing:-.02em}
+.gl-t small{display:block;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:0;margin-top:1px}
+
+/* ── 탭 ─────────────────────────────── */
+.tabs{
+  position:sticky;top:calc(var(--topbar) + env(safe-area-inset-top));z-index:50;
+  background:rgba(250,247,240,.96);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+  margin-top:26px;
+}
+.tabs-in{display:flex;gap:5px;max-width:520px;margin:0 auto;padding:10px 12px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tabs-in::-webkit-scrollbar{display:none}
+.tab{
+  flex:1 1 0;min-width:0;justify-content:center;height:38px;padding:0 6px;border-radius:999px;border:1px solid var(--line);
+  background:#fff;color:var(--body);font-size:13.5px;font-weight:800;letter-spacing:-.03em;white-space:nowrap;
+  display:inline-flex;align-items:center;gap:6px;transition:background .18s,color .18s,border-color .18s;
+}
+.tab b{font-family:var(--serif);font-size:14px;font-weight:700;color:var(--gold);line-height:1}
+.tab.on{background:var(--navy);border-color:var(--navy);color:#FBF7EE}
+.tab.on b{color:var(--gold-soft)}
+
+/* ── 일차 ───────────────────────────── */
+.day{padding:26px 0 4px;scroll-margin-top:calc(var(--topbar) + 60px)}
+.day-h{display:flex;align-items:flex-start;gap:14px;margin-bottom:16px}
+.day-no{
+  flex:none;width:56px;text-align:center;
+}
+.day-no b{display:block;font-family:var(--serif);font-size:40px;line-height:.86;font-weight:600;color:var(--gold);letter-spacing:-.02em}
+.day-no span{display:block;margin-top:7px;font-size:10px;font-weight:800;letter-spacing:.16em;color:var(--muted);text-transform:uppercase}
+.day-hx{flex:1;min-width:0;padding-top:2px}
+.day-hx .date{font-size:12.5px;font-weight:800;letter-spacing:.14em;color:var(--gold);text-transform:uppercase}
+.day-hx h2{margin:5px 0 0;font-size:23px;line-height:1.32;font-weight:800;letter-spacing:-.035em;color:var(--navy)}
+.day-hx p{margin:7px 0 0;font-size:14.5px;line-height:1.55;color:var(--muted);font-weight:600;letter-spacing:-.01em}
+.day-rule{height:1px;background:linear-gradient(90deg,var(--gold) 0%,rgba(198,155,71,.18) 45%,rgba(198,155,71,0) 100%);margin:0 0 18px}
+
+.day-body{position:relative;padding-left:17px}
+.day-body::before{
+  content:'';position:absolute;left:3px;top:10px;bottom:14px;width:1px;
+  background:linear-gradient(180deg,rgba(198,155,71,.55),rgba(198,155,71,.12));
+}
+.ev{
+  position:relative;background:var(--paper);border:1px solid var(--line);border-radius:16px;
+  padding:15px 16px;margin-bottom:12px;
+  box-shadow:0 8px 20px -18px rgba(15,41,66,.55);
+  overflow:hidden;
+}
+.ev::before{
+  content:'';position:absolute;left:-17px;top:21px;width:7px;height:7px;border-radius:50%;
+  background:var(--gold);box-shadow:0 0 0 3.5px var(--cream);
+}
+.ev-h{display:flex;align-items:center;gap:9px}
+.ev-time{font-size:15.5px;font-weight:800;letter-spacing:.01em;color:var(--gold);font-variant-numeric:tabular-nums}
+.ev-dash{flex:1;height:1px;background:var(--line)}
+.ev-tag{
+  flex:none;font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--muted);
+  border:1px solid var(--line);border-radius:6px;padding:2px 7px;background:#FCFAF5;
+}
+.ev h3{margin:8px 0 0;font-size:19px;line-height:1.4;font-weight:800;letter-spacing:-.03em;color:var(--navy)}
+.ev p{margin:7px 0 0;font-size:16px;line-height:1.64;color:var(--body);letter-spacing:-.015em}
+.ev p b{color:var(--navy);font-weight:800}
+.tip{
+  display:flex;gap:9px;margin-top:11px;padding:10px 12px;border-radius:10px;
+  background:#FBF6EA;border:1px solid rgba(198,155,71,.26);
+  font-size:14.5px;line-height:1.58;color:#6A5729;font-weight:600;
+}
+.tip .t{
+  flex:none;font-size:10.5px;font-weight:900;letter-spacing:.1em;color:#fff;background:var(--gold);
+  border-radius:5px;padding:2px 5px;height:18px;line-height:14px;margin-top:1px;
+}
+.ev figure{margin:13px -16px -15px;border-top:1px solid var(--line)}
+.ev figure img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.ev figcaption{padding:9px 16px 12px;font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--muted);background:#FDFBF6}
+
+/* 주소 복사 */
+.addr{
+  display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;
+  padding:11px 12px;border-radius:11px;text-align:left;
+  background:#FCFAF4;border:1px dashed rgba(15,41,66,.24);
+  transition:border-color .18s,background .18s;
+}
+.addr:active{background:#F7F1E2}
+.addr-cn{
+  flex:1;min-width:0;font-size:13.5px;line-height:1.45;font-weight:700;color:var(--navy);
+  word-break:keep-all;overflow-wrap:anywhere;
+}
+.addr-go{
+  flex:none;display:inline-flex;align-items:center;gap:5px;
+  font-size:12.5px;font-weight:800;color:#8B6A24;border:1px solid var(--line-gold);
+  border-radius:999px;padding:5px 10px;background:#fff;white-space:nowrap;
+}
+.addr-go svg{width:13px;height:13px}
+.addr.done{border-color:rgba(38,120,80,.5);background:#F3FAF5}
+.addr.done .addr-go{color:#1F7A4D;border-color:rgba(38,120,80,.35)}
+
+/* ── 준비물 ─────────────────────────── */
+.ck-card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px 16px 6px;box-shadow:0 8px 22px -18px rgba(15,41,66,.5)}
+.ck-top{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.ck-top b{font-size:14px;font-weight:800;color:var(--navy)}
+.ck-top .cnt{margin-left:auto;font-size:13px;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}
+.ck-bar{height:6px;border-radius:999px;background:#F0EADC;overflow:hidden;margin:2px 0 8px}
+.ck-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),#E0BE77);border-radius:999px;transition:width .35s ease}
+.ck{
+  display:flex;align-items:flex-start;gap:11px;padding:11px 0;border-bottom:1px solid var(--line);
+  cursor:pointer;position:relative;
+}
+.ck:last-of-type{border-bottom:0}
+.ck input{position:absolute;opacity:0;width:0;height:0}
+.ck .box{
+  flex:none;width:23px;height:23px;margin-top:1px;border-radius:7px;border:1.6px solid rgba(15,41,66,.28);
+  background:#fff;display:grid;place-items:center;transition:background .15s,border-color .15s;
+}
+.ck .box svg{width:14px;height:14px;stroke:#fff;stroke-width:3;fill:none;opacity:0;transition:opacity .12s}
+.ck input:checked + .box{background:var(--gold);border-color:var(--gold)}
+.ck input:checked + .box svg{opacity:1}
+.ck input:focus-visible + .box{outline:2px solid var(--gold);outline-offset:2px}
+.ck .tx{flex:1;min-width:0;font-size:15.5px;line-height:1.5;font-weight:600;color:var(--ink);letter-spacing:-.012em}
+.ck .tx small{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-top:2px;letter-spacing:0}
+.ck.on .tx{color:#9A8F7C;text-decoration:line-through;text-decoration-color:rgba(198,155,71,.7)}
+.ck.on .tx small{text-decoration:none;color:#B0A592}
+.ck-foot{display:flex;align-items:center;gap:10px;padding:12px 0 14px}
+.ck-foot span{font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.5}
+.ck-reset{
+  margin-left:auto;flex:none;height:36px;padding:0 13px;border-radius:999px;
+  border:1px solid var(--line);background:#fff;font-size:13px;font-weight:800;color:var(--body);
+}
+
+.note{background:#F5F1E6;border:1px solid rgba(198,155,71,.24);border-radius:14px;padding:15px 16px;margin-top:12px}
+.note h4{margin:0 0 7px;font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--gold);text-transform:uppercase}
+.note p{margin:0;font-size:13.5px;line-height:1.66;color:#5D5648;font-weight:600;letter-spacing:-.01em}
+.note p + p{margin-top:7px}
+
+/* ── 푸터 ───────────────────────────── */
+.foot{margin-top:34px;padding-top:20px;border-top:1px solid var(--line-gold);text-align:center}
+.foot .mark{font-family:var(--serif);font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
+.foot p{margin:8px 0 0;font-size:13px;line-height:1.6;color:var(--muted);font-weight:600}
+.foot a{
+  display:inline-flex;align-items:center;gap:7px;margin-top:16px;height:44px;padding:0 18px;
+  border-radius:999px;background:var(--navy);color:#FBF7EE;font-size:14.5px;font-weight:800;
+}
+.foot a svg{width:15px;height:15px}
+
+/* ── 토스트 ─────────────────────────── */
+.toast{
+  position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,18px);
+  z-index:200;max-width:calc(100% - 32px);
+  background:var(--navy);color:#FBF7EE;border:1px solid rgba(226,205,158,.4);
+  border-radius:12px;padding:11px 16px;font-size:13.5px;font-weight:700;line-height:1.45;
+  box-shadow:0 16px 34px -14px rgba(15,41,66,.7);
+  opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center;
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* 등장 애니메이션 */
+.rv{opacity:1}
+@media (prefers-reduced-motion:no-preference){
+  .rv{opacity:0;transform:translateY(10px);transition:opacity .5s ease,transform .5s ease}
+  .rv.in{opacity:1;transform:none}
+}
+@media (min-width:430px){
+  .hero h1{font-size:37px}
+  body{font-size:17px}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-in">
+    <a class="back" href="index.html" aria-label="피클 비서실로 돌아가기">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>
+      비서실
+    </a>
+    <span class="topbar-t">Shanghai · 2027</span>
+  </div>
+</div>
+
+<!-- ── 히어로 ───────────────────────── -->
+<header class="hero">
+  <img class="hero-img" src="img/shanghai-bund.jpg" alt="해 질 녘 와이탄과 루자쭈이의 야경" width="1200" height="675" fetchpriority="high">
+  <div class="hero-shade" aria-hidden="true"></div>
+  <div class="hero-in">
+    <div class="eyebrow">Family Trip</div>
+    <h1>상하이 가족여행
+      <span>와이탄의 겨울 밤, 임시정부의 오전,<br>그리고 차 향의 하루</span>
+    </h1>
+    <div class="hero-date">
+      <b class="num">2027. 01. 12 (화) — 01. 15 (금)</b>
+      <span>3박 4일 · 성인 3인</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap pull">
+  <div class="overview">
+    <div class="ov-cell"><span class="k">기간</span><span class="v num">3박 4일<small>2027.1.12–15</small></span></div>
+    <div class="ov-cell"><span class="k">인원</span><span class="v">성인 3인<small>집에서 출발</small></span></div>
+    <div class="ov-cell"><span class="k">1인 경비</span><span class="v num">753,002원<small>3인 2,259,005원</small></span></div>
+  </div>
+</div>
+
+<main class="wrap">
+
+  <!-- 항공·호텔·경비 -->
+  <section class="sec">
+    <div class="sec-h"><h2>항공 · 호텔</h2><span class="rule"></span><span class="en">Reservation</span></div>
+
+    <div class="card rv">
+      <div class="card-h">
+        <span class="ic">✈</span>
+        <h3>중국동방항공 <span style="font-weight:700;color:#7C6F5D">김포 – 홍차오</span></h3>
+        <span class="tag num">1인 348,400원</span>
+      </div>
+      <div class="fly">
+        <div class="fly-row">
+          <div class="fly-meta"><b>MU512</b><span>1월 12일 화요일 · 가는편</span></div>
+          <div class="fly-b"><b>12:00</b><span class="ap">김포</span><i class="arw">→</i><b>12:55</b><span class="ap">홍차오</span></div>
+        </div>
+        <div class="fly-row">
+          <div class="fly-meta"><b>MU511</b><span>1월 15일 금요일 · 오는편</span></div>
+          <div class="fly-b"><b>08:00</b><span class="ap">홍차오</span><i class="arw">→</i><b>11:00</b><span class="ap">김포</span></div>
+        </div>
+      </div>
+      <div class="fly-f"><span>성인 3인 항공료 <b class="num">1,045,200원</b></span><span>수하물은 예약 내역 확인</span></div>
+    </div>
+
+    <div class="card rv">
+      <div class="card-h">
+        <span class="ic">🏨</span>
+        <h3>숙소</h3>
+        <span class="tag">3박</span>
+      </div>
+      <div class="hotel-name">홈인 상하이 난징루 인민광장
+        <small>Home Inn · 如家酒店 上海南京路人民广场店</small>
+      </div>
+      <div class="hotel-price">
+        <b class="num">1박 487위안</b>
+        <span class="nl num">3박 1,461위안</span>
+      </div>
+      <button class="addr" type="button" data-copy="上海市黄浦区重庆北路208号 如家酒店(上海南京路人民广场店)" aria-label="호텔 중국어 주소 복사">
+        <span class="addr-cn">上海市黄浦区重庆北路208号<br>如家酒店(上海南京路人民广场店)</span>
+        <span class="addr-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.2"/><path d="M15 5.6H6.2A2.2 2.2 0 0 0 4 7.8V16"/></svg>복사</span>
+      </button>
+    </div>
+
+    <div class="card cost rv">
+      <div class="card-h">
+        <span class="ic">₩</span>
+        <h3>예상 총경비</h3>
+        <span class="tag">성인 3인 기준</span>
+      </div>
+      <div class="cost-main"><b class="num">2,259,005</b><span>원</span></div>
+      <div class="cost-sub"><span>1인당 약 753,002원</span><span>항공 1,045,200원</span><span>숙박 3박 1,461위안</span></div>
+      <p class="cost-note">항공·호텔과 현지 식비·교통·차 구매 예상액을 함께 잡은 금액입니다. 차 시장 구매액은 시음 후 정해집니다.</p>
+    </div>
+  </section>
+
+  <!-- 여정 한눈에 -->
+  <section class="sec">
+    <div class="sec-h"><h2>여정 한눈에</h2><span class="rule"></span><span class="en">At a Glance</span></div>
+    <div class="glance rv">
+      <div class="gl-row"><div class="gl-d"><b>01</b><span>1.12 화</span></div><div class="gl-t">도착 — 와이탄의 첫 밤<small>12:55 홍차오 · 15:00 체크인 · 17:30 해 질 녘</small></div></div>
+      <div class="gl-row"><div class="gl-d"><b>02</b><span>1.13 수</span></div><div class="gl-t">임시정부 · 신천지 · 옛 골목<small>09:30 임시정부(여권) · 우캉루 · 예원 야경</small></div></div>
+      <div class="gl-row"><div class="gl-d"><b>03</b><span>1.14 목</span></div><div class="gl-t">차성 투어 — 천산 → 홍교 → 노서문<small>10:30 시음 · 13:30 홍교 · 16:30 노서문</small></div></div>
+      <div class="gl-row"><div class="gl-d"><b>04</b><span>1.15 금</span></div><div class="gl-t">새벽 출발, 김포로<small>05:30 호텔 출발 · 08:00 MU511 · 11:00 김포</small></div></div>
+    </div>
+  </section>
+</main>
+
+<!-- ── 탭 ───────────────────────────── -->
+<nav class="tabs" aria-label="일정 보기">
+  <div class="tabs-in" id="tabs">
+    <button class="tab on" type="button" data-tab="all">전체</button>
+    <button class="tab" type="button" data-tab="1"><b>1</b>일차</button>
+    <button class="tab" type="button" data-tab="2"><b>2</b>일차</button>
+    <button class="tab" type="button" data-tab="3"><b>3</b>일차</button>
+    <button class="tab" type="button" data-tab="4"><b>4</b>일차</button>
+    <button class="tab" type="button" data-tab="prep">준비물</button>
+  </div>
+</nav>
+
+<main class="wrap" id="itinerary">
+
+  <!-- ═══ 1일차 ═══ -->
+  <section class="day" data-sec="1" id="day1">
+    <div class="day-h">
+      <div class="day-no"><b>01</b><span>Day</span></div>
+      <div class="day-hx">
+        <div class="date">1월 12일 화요일 · 도착</div>
+        <h2>와이탄 거리와 야경</h2>
+        <p>비행 55분, 내려서 두 시간이면 강변입니다. 첫날은 욕심내지 않고 와이탄 한 곳에 집중합니다.</p>
+      </div>
+    </div>
+    <div class="day-rule"></div>
+
+    <div class="day-body">
+      <article class="ev rv">
+        <div class="ev-h"><span class="ev-time">09:45</span><span class="ev-dash"></span><span class="ev-tag">출발</span></div>
+        <h3>집에서 출발</h3>
+        <p>5호선으로 <b>김포공항까지 약 15분</b>. 여권·탑승권을 미리 손에 들고 나서면 아침이 편합니다.</p>
+      </article>
+
+      <article class="ev rv">
+        <div class="ev-h"><span class="ev-time">12:00</span><span class="ev-dash"></span><span class="ev-tag">항공</span></div>
+        <h3>MU512 김포 출발 → 12:55 홍차오 도착</h3>
+        <p>도착 뒤 <b>입국·수하물 약 1시간</b>. 공항에서 지하철 표를 사고, 알리페이 교통카드로 바로 태그해도 됩니다.</p>
+        <div class="tip"><span class="t">TIP</span><span>홍차오는 시내 공항이라 시내까지 지하철로 35–50분이면 닿습니다. 택시보다 지하철이 예측 가능합니다.</span></div>
+      </article>
+
+      <article class="ev rv">
+        <div class="ev-h"><span class="ev-time">15:00</span><span class="ev-dash"></span><span class="ev-tag">체크인</span></div>
+        <h3>호텔 체크인 · 짐 풀기</h3>
+        <p>홍차오에서 지하철로 <b>35–50분</b>. 방에 짐을 두고 가벼운 옷차림으로 다시 나섭니다.</p>
+        <button class="addr" type="button" data-copy="上海市黄浦区重庆北路208号 如家酒店(上海南京路人民广场店)" aria-label="호텔 중국어 주소 복사">
+          <span class="addr-cn">上海市黄浦区重庆北路208号 如家酒店</span>
+          <span class="addr-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.2"/><path d="M15 5.6H6.2A2.2 2.2 0 0 0 4 7.8V16"/></svg>복사</span>
+        </button>
+      </article>
+
+      <article class="ev rv">
+        <div class="ev-h"><span class="ev-time">16:30</span><span class="ev-dash"></span><span class="ev-tag">관광</span></div>
+        <h3>난징동루 → 와이탄 거리</h3>
+        <p>보행자 거리를 따라 강변으로 걸어 나갑니다. <b>평화반점·세관 등 옛 은행 건물</b>이 늘어선 구간이라 사진이 잘 나오는 때는 아직 해가 남아 있을 무렵입니다.</p>
+        <figure>
+          <img src="img/shanghai-bund.jpg" alt="와이탄의 옛 은행 건물과 건너편 루자쭈이 스카이라인" width="1200" height="675" loading="lazy">
+          <figcaption>와이탄 · 루자쭈이가 한 화면에 들어오는 강변</figcaption>
+        </figure>
+      </article>
+
+      <article class="ev rv">
+        <div class="ev-h"><span class="ev-time">17:30</span><span class="ev-dash"></span><span class="ev-tag">야경</span></div>
+        <h3>와이탄에서 해 질 녘</h3>
+        <p>해가 지면 건너편 <b>루자쭈이가 하나둘 점등</b>됩니다. 강바람이 차니 장갑은 이때를 위해 챙기세요.</p>
+        <div class="tip"><span class="t">TIP</span><span>겨울 와이탄은 바람이 강해 체감온도가 뚝 떨어집니다. 장갑·목도리를 하고, 30분마다 실내로 들어가 발을 녹이면 좋아요.</span></div>
+      </article>
+
+      <article class="ev rv">
+        <div class="ev-h"><span class="ev-time">19:00</span><span class="ev-dash"></span><span class="ev-tag">식사</span></div>
+        <h3>저녁 · 자자탕바오</h3>
+        <p>가볍게 먹고 일찍 들어가 쉽니다. <b>내일 임시정부는 오전 관람</b>이라 오늘 무리하지 않는 편이 낫습니다.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ═══ 2일차 ═══ -->
+  <section class="day" data-sec="2" id="day2">
+    <div class="day-h">
+      <div class="day-no"><b>02</b><span>Day</span></div>
+      <div class="day-hx">
+        <div class="date">1월 13일 수요일</div>
+        <h2>임시정부, 신천지, 옛 골목 산책</h2>
+        <p>평일 오전에 임시정부 청사를 먼저 보고, 오후는 조계지의 플라타너스 길을 따라 걷습니다.</p>
+      </div>
+    </div>
+    <div class="day-rule"></div>
+
+    <div class="day-body">
+      <article class="ev rv">
+        <div class="ev-h"><span class="ev-time">08:30</span><span class="ev-dash"></span><span class="ev-tag">식사</span></div>
+        <h3>젠빙 · 더우장으로 아침</h3>
+        <p>길가 아침집에서 <b>젠빙(煎饼)과 더우장</b>. 따뜻한 두유죽 한 잔이면 오전 산책이 든든합니다.</p>
+      </article>
+
+      <article class="ev rv">
+        <div class="ev-h"><span class="ev-time">09:30</span><span class="ev-dash"></span><span class="ev-tag">관광</span></div>
+        <h3>대한민국 임시정부 청사</h3>
+        <p><b>마당루 306롱 4호</b>. 평일 <b>09:00–11:30 · 13:30–17:00</b>, 입장료 <b>20위안</b>이고 <b>여권을 지참</b>해야 합니다. 점심시간에는 닫히니 오전에 먼저 가는 것이 핵심입니다.</p>
+        <div class="tip"><span class="t">TIP</span><span>점심휴관(11:30–13:30)에 걸리면 한 시간 반을 기다려야 합니다. 09:30에 도착하면 관람 뒤 신천지로 넘어가기 좋아요.</span></div>
+        <button class="addr" type="button" data-copy="上海市黄浦区马当路306弄4号 大韩民国临时政府旧址" aria-label="임시정부 청사 중국어 주소 복사">
+          <span class="addr-cn">上海市黄浦区马当路306弄4号<br>大韩民国临时政府旧址</span>
+          <span class="addr-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.2"/><path d="M15 5.6H6.2A2.2 2.2 0 0 0 4 7.8V16"/></svg>복사</span>
+        </button>
+      </article>
+
+      <article class="ev rv">
+        <div class="ev-h"><span class="ev-time">11:00</span><span class="ev-dash"></span><span class="ev-tag">산책</span></div>
+        <h3>신천지 석고문 골목</h3>
+        <p>붉은 벽돌과 석고문이 이어지는 골목. 카페와 상점 사이로 옛 주거의 골격이 남아 있어 천천히 걷는 재미가 있습니다.</p>
+        <figure>
+          <img src="img/shanghai-linshi.jpg" alt="신천지의 붉은 벽돌 석고문 골목" width="1200" height="675" loading="lazy">
+          <figcaption>신천지 · 석고문(石库门) 골목</figcaption>
+        </figure>
+      </article>
+
+      <article class="ev rv">
+        <div class="ev-h"><span class="ev-time">12:30</span><span class="ev-dash"></span><span class="ev-tag">식사</span></div>
+        <h3>점심 · 딘타이펑 또는 장씨륭흥</h3>
+        <p><b>딘타이펑(신천지)</b>에서 샤오룽바오, 아니면 <b>장씨륭흥 게살면(난징동루)</b>. 줄이 길면 다른 쪽으로 바꿔도 좋습니다.</p>
+      </article>
+
+      <article class="ev rv">
+        <div class="ev-h"><span class="ev-time">14:30</span><span class="ev-dash"></span><span class="ev-tag">산책</span></div>
+        <h3>우캉루 · 프랑스 조계지</h3>
+        <p>플라타너스 가로수 길과 <b>우캉빌딩</b>. 겨울이라 잎은 졌지만 가지가 만드는 골목의 선이 오히려 사진에 잘 담깁니다.</p>
+        <figure>
+          <img src="img/shanghai-wukang.jpg" alt="우캉루의 우캉빌딩과 겨울 플라타너스" width="1200" height="675" loading="lazy">
+          <figcaption>우캉루 · 우캉빌딩과 겨울 플라타너스</figcaption>
+        </figure>
+      </article>
+
+      <article class="ev rv">
+        <div class="ev-h"><span class="ev-time">16:30</span><span class="ev-dash"></span><span class="ev-tag">산책</span></div>
+        <h3>톈즈팡 골목 구경</h3>
+        <p>석고문 골목을 개조한 공방·소품 가게들. 해가 기울 무렵이라 상점 불빛이 골목에 먼저 켜집니다.</p>
+      </article>
+
+      <article class="ev rv">
+        <div class="ev-h"><span class="ev-time">18:30</span><span class="ev-dash"></span><span class="ev-tag">식사</span></div>
+        <h3>예원 야경 · 남상만두점</h3>
+        <p>등불이 켜진 예원을 보고 <b>남상만두점 샤오룽바오</b>로 저녁. 야경은 어두워진 뒤가 훨씬 곱습니다.</p>
+        <figure>
+          <img src="img/shanghai-yuyuan.jpg" alt="붉은 등불이 켜진 예원의 누각과 연못" width="1200" height="675" loading="lazy">
+          <figcaption>예원 · 겨울 밤의 등불</figcaption>
+        </figure>
+      </article>
+    </div>
+  </section>
+
+  <!-- ═══ 3일차 ═══ -->
+  <section class="day" data-sec="3" id="day3">
+    <div class="day-h">
+      <div class="day-no"><b>03</b><span>Day</span></div>
+      <div class="day-hx">
+        <div class="date">1월 14일 목요일</div>
+        <h2>차성 투어</h2>
+        <p>천산차성 → 홍교차성 → 노서문차성. 오전엔 서쪽, 점심 뒤 홍교, 해 질 무렵 시내까지 세 시장을 하루에 잇습니다.</p>
+      </div>
+    </div>
+    <div class="day-rule"></div>
+
+    <div class="day-body">
+      <article class="ev rv">
+        <div class="ev-h"><span class="ev-time">09:45</span><span class="ev-dash"></span><span class="ev-tag">이동</span></div>
+        <h3>호텔 출발 → 천산차성</h3>
+        <p><b>디디로 20–30분</b>, 또는 2호선 <b>루산관루역</b>에서 도보 10분. 아침 시간대라 디디가 빠릅니다.</p>
+        <button class="addr" type="button" data-copy="上海市长宁区中山西路520号 天山茶城" aria-label="천산차성 중국어 주소 복사">
+          <span class="addr-cn">上海市长宁区中山西路520号 天山茶城</span>
+          <span class="addr-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.2"/><path d="M15 5.6H6.2A2.2 2.2 0 0 0 4 7.8V16"/></svg>복사</span>
+        </button>
+      </article>
+
+      <article class="ev rv">
+        <div class="ev-h"><span class="ev-time">10:30</span><span class="ev-dash"></span><span class="ev-tag">시장 ①</span></div>
+        <h3>천산차성 · 시음과 구매</h3>
+        <p>먼저 <b>1층에서 시세를 파악</b>한 뒤, 2–3곳에서 <b>룽징·철관음·보이 숙차</b>를 등급별로 비교 시음합니다. 2층은 다기 층. <b>12:30까지</b> 넉넉히 잡았습니다.</p>
+        <div class="tip"><span class="t">TIP</span><span>첫 가게에서 바로 사지 말고 세 곳은 돌아보세요. 같은 이름의 차도 등급에 따라 값 차이가 큽니다.</span></div>
+        <figure>
+          <img src="img/shanghai-tea.jpg" alt="자사호와 시음 잔, 마른 찻잎이 놓인 차 시음 테이블" width="1200" height="675" loading="lazy">
+          <figcaption>차 시음 · 룽징과 보이 숙차를 나란히</figcaption>
+        </figure>
+      </article>
+
+      <article class="ev rv">
+        <div class="ev-h"><span class="ev-time">12:30</span><span class="ev-dash"></span><span class="ev-tag">식사</span></div>
+        <h3>점심 · 홍교차성으로 이동</h3>
+        <p><b>중산공원 쪽</b>에서 점심을 먹고 <b>디디로 20–25분 서쪽</b>으로 이동합니다.</p>
+      </article>
+
+      <article class="ev rv">
+        <div class="ev-h"><span class="ev-time">13:30</span><span class="ev-dash"></span><span class="ev-tag">시장 ②</span></div>
+        <h3>홍교차성 · 고완성·화훼시장</h3>
+        <p>금회로 528호의 <b>복합단지</b>. 찻잎과 고완성(도자·골동), 화훼 시장이 한 블록에 모여 있어 구경할 거리가 많습니다.</p>
+        <button class="addr" type="button" data-copy="上海市闵行区金汇路528号 虹桥茶城" aria-label="홍교차성 중국어 주소 복사">
+          <span class="addr-cn">上海市闵行区金汇路528号 虹桥茶城</span>
+          <span class="addr-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.2"/><path d="M15 5.6H6.2A2.2 2.2 0 0 0 4 7.8V16"/></svg>복사</span>
+        </button>
+      </article>
+
+      <article class="ev rv">
+        <div class="ev-h"><span class="ev-time">15:30</span><span class="ev-dash"></span><span class="ev-tag">이동</span></div>
+        <h3>지하철 10호선 룽바이신촌역 → 노서문역</h3>
+        <p><b>환승 없이 약 35분</b>. 앉아서 갈 수 있는 구간이라 짐이 늘었어도 편합니다.</p>
+      </article>
+
+      <article class="ev rv">
+        <div class="ev-h"><span class="ev-time">16:30</span><span class="ev-dash"></span><span class="ev-tag">시장 ③</span></div>
+        <h3>노서문차성 · 마지막 시장</h3>
+        <p><b>노서문역 바로 앞</b>이라 마지막 코스로 좋습니다. 오늘 산 차와 값을 견줘 보고, 남은 예산을 여기서 정리하세요.</p>
+        <button class="addr" type="button" data-copy="上海市黄浦区复兴东路1121号 老西门茶城" aria-label="노서문차성 중국어 주소 복사">
+          <span class="addr-cn">上海市黄浦区复兴东路1121号 老西门茶城</span>
+          <span class="addr-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.2"/><path d="M15 5.6H6.2A2.2 2.2 0 0 0 4 7.8V16"/></svg>복사</span>
+        </button>
+      </article>
+
+      <article class="ev rv">
+        <div class="ev-h"><span class="ev-time">18:00</span><span class="ev-dash"></span><span class="ev-tag">식사</span></div>
+        <h3>예원 야경 · 저녁</h3>
+        <p>노서문에서 예원까지 걸어서 이어집니다. <b>남상만두점 샤오룽바오</b>로 마지막 저녁.</p>
+      </article>
+
+      <article class="ev rv">
+        <div class="ev-h"><span class="ev-time">19:30</span><span class="ev-dash"></span><span class="ev-tag">야경</span></div>
+        <h3>북와이탄 야경 · 마지막 밤</h3>
+        <p><b>와이바이두교와 루자쭈이</b>가 한 화면에 담기는 자리. 돌아와서 짐을 싸 두면 내일 새벽이 가볍습니다.</p>
+        <figure>
+          <img src="img/shanghai-northbund.jpg" alt="불 밝힌 와이바이두교와 루자쭈이 스카이라인" width="1200" height="675" loading="lazy">
+          <figcaption>북와이탄 · 와이바이두교와 루자쭈이</figcaption>
+        </figure>
+        <div class="tip"><span class="t">TIP</span><span>귀국편이 08:00이라 내일은 04시대에 일어납니다. 오늘 밤 캐리어를 다 싸 두고, 여권·충전기는 베개 옆에 두세요.</span></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ═══ 4일차 ═══ -->
+  <section class="day" data-sec="4" id="day4">
+    <div class="day-h">
+      <div class="day-no"><b>04</b><span>Day</span></div>
+      <div class="day-hx">
+        <div class="date">1월 15일 금요일 · 귀국</div>
+        <h2>새벽 출발, 김포로</h2>
+        <p>전날 밤에 체크아웃 준비를 끝내 두면 새벽 동선이 짧아집니다.</p>
+      </div>
+    </div>
+    <div class="day-rule"></div>
+
+    <div class="day-body">
+      <article class="ev rv">
+        <div class="ev-h"><span class="ev-time">05:30</span><span class="ev-dash"></span><span class="ev-tag">출발</span></div>
+        <h3>호텔 출발</h3>
+        <p>귀국편이 <b>08:00</b>이라 05:30에는 로비에 내려섭니다. <b>전날 밤 체크아웃 준비</b>를 해 두면 이 시간이 훨씬 편합니다.</p>
+      </article>
+
+      <article class="ev rv">
+        <div class="ev-h"><span class="ev-time">06:00</span><span class="ev-dash"></span><span class="ev-tag">이동</span></div>
+        <h3>홍차오 공항 도착</h3>
+        <p>체크인 카운터와 보안검색을 지나면 면세 구역. 아침 겸 간단히 먹고 탑승구로 이동합니다.</p>
+      </article>
+
+      <article class="ev rv">
+        <div class="ev-h"><span class="ev-time">08:00</span><span class="ev-dash"></span><span class="ev-tag">항공</span></div>
+        <h3>MU511 홍차오 출발 → 11:00 김포 도착</h3>
+        <p>3박 4일의 마지막 비행. 55분이면 김포입니다.</p>
+      </article>
+
+      <article class="ev rv">
+        <div class="ev-h"><span class="ev-time">12:00</span><span class="ev-dash"></span><span class="ev-tag">도착</span></div>
+        <h3>집 도착</h3>
+        <p>짐을 풀고 차 상자부터 확인하세요. 찻잎은 습기를 싫어하니 밀폐 용기로 옮겨 두면 오래 갑니다.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ═══ 준비물 ═══ -->
+  <section class="day" data-sec="prep" id="prep">
+    <div class="day-h">
+      <div class="day-no"><b>✈</b><span>Prep</span></div>
+      <div class="day-hx">
+        <div class="date">출국 전</div>
+        <h2>준비 &amp; 체크리스트</h2>
+        <p>알리페이·위챗페이부터 장갑까지. 누른 것은 이 기기에 저장되어 다음에 열어도 그대로 남습니다.</p>
+      </div>
+    </div>
+    <div class="day-rule"></div>
+
+    <div class="ck-card rv">
+      <div class="ck-top"><b>출국 전 챙길 것</b><span class="cnt" id="ckCount"></span></div>
+      <div class="ck-bar"><i id="ckBar"></i></div>
+      <label class="ck"><input type="checkbox" data-ck="alipay"><span class="box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span class="tx">알리페이 실명인증</span></label>
+      <label class="ck"><input type="checkbox" data-ck="wechat"><span class="box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span class="tx">위챗페이 실명인증</span></label>
+      <label class="ck"><input type="checkbox" data-ck="card"><span class="box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span class="tx">해외카드 연결<small>알리페이·위챗페이에 카드 등록 (출국 전)</small></span></label>
+      <label class="ck"><input type="checkbox" data-ck="cash"><span class="box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span class="tx">현금 500–1,000위안<small>시장·노점 대비</small></span></label>
+      <label class="ck"><input type="checkbox" data-ck="esim"><span class="box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span class="tx">eSIM 준비<small>중국 데이터 요금제 · 출국 전 설치</small></span></label>
+      <label class="ck"><input type="checkbox" data-ck="passport"><span class="box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span class="tx">여권<small>임시정부 청사 입장 시 지참 · 유효기간 확인</small></span></label>
+      <label class="ck"><input type="checkbox" data-ck="padding"><span class="box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span class="tx">방수 패딩</span></label>
+      <label class="ck"><input type="checkbox" data-ck="gloves"><span class="box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span class="tx">장갑<small>와이탄 야경의 강바람</small></span></label>
+      <label class="ck"><input type="checkbox" data-ck="umbrella"><span class="box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span class="tx">우산<small>겨울 비·진눈깨비</small></span></label>
+      <label class="ck"><input type="checkbox" data-ck="didi"><span class="box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span class="tx">디디 앱 설치<small>3일차 차성 이동에 사용 · 결제수단 등록</small></span></label>
+      <label class="ck"><input type="checkbox" data-ck="map"><span class="box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span class="tx">중국 지도앱 설치<small>구글 지도는 중국에서 막힙니다</small></span></label>
+      <label class="ck"><input type="checkbox" data-ck="docs"><span class="box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span class="tx">예약 확인서 저장<small>항공·호텔을 오프라인에서도 볼 수 있게</small></span></label>
+      <label class="ck"><input type="checkbox" data-ck="battery"><span class="box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span class="tx">보조배터리·충전기<small>220V · 멀티 어댑터</small></span></label>
+      <label class="ck"><input type="checkbox" data-ck="medicine"><span class="box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span class="tx">상비약<small>소화제·감기약·밴드</small></span></label>
+      <div class="ck-foot">
+        <span id="ckHint">누르면 체크되고, 이 기기에만 저장돼요.</span>
+        <button class="ck-reset" type="button" id="ckReset">전체 지우기</button>
+      </div>
+    </div>
+
+    <div class="note rv">
+      <h4>차 시장 출처</h4>
+      <p>천산·홍교·노서문 세 시장의 동선과 시음 요령은 『차쟁이 진제형의 중국차 공부』(진제형, 이른아침, 2020) 제7장을 참고했습니다.</p>
+      <p>시장 영업시간과 입장 조건은 여행 전에 한 번 더 확인하세요. 임시정부 청사의 점심휴관(11:30–13:30)은 특히 주의해야 합니다.</p>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div class="mark">Pickle · Shanghai 2027</div>
+    <p>2027년 1월 12–15일 · 성인 3인 · 3박 4일<br>피클이 정리한 가족여행 일정</p>
+    <a href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>
+      피클 비서실로
+    </a>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  /* ── 탭 ─────────────────────────── */
+  var TABS = $$('#tabs .tab');
+  var SECS = $$('[data-sec]');
+  var TAB_KEY = 'pickleShanghaiTabV1';
+
+  function setTab(k, scroll) {
+    TABS.forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === k); });
+    SECS.forEach(function (s) { s.hidden = !(k === 'all' || s.getAttribute('data-sec') === k); });
+    try { localStorage.setItem(TAB_KEY, k); } catch (e) {}
+    if (scroll) {
+      var y = $('#itinerary').getBoundingClientRect().top + window.pageYOffset - 104;
+      window.scrollTo({ top: Math.max(y, 0), behavior: 'smooth' });
+    }
+  }
+  TABS.forEach(function (b) {
+    b.addEventListener('click', function () { setTab(b.getAttribute('data-tab'), true); });
+  });
+  var savedTab = 'all';
+  try { savedTab = localStorage.getItem(TAB_KEY) || 'all'; } catch (e) {}
+  if (!$('#tabs .tab[data-tab="' + savedTab + '"]')) savedTab = 'all';
+  setTab(savedTab, false);
+
+  /* ── 토스트 ─────────────────────── */
+  var toastEl = $('#toast'), toastTm = 0;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    clearTimeout(toastTm);
+    toastTm = setTimeout(function () { toastEl.classList.remove('on'); }, 2400);
+  }
+
+  /* ── 주소 복사 ──────────────────── */
+  function copyText(t) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(t).then(function () { return true; }, function () { return legacyCopy(t); });
+    }
+    return Promise.resolve(legacyCopy(t));
+  }
+  function legacyCopy(t) {
+    var ta = document.createElement('textarea');
+    ta.value = t;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, ta.value.length);
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  $$('.addr').forEach(function (btn) {
+    var go = btn.querySelector('.addr-go');
+    var raw = go.innerHTML;
+    btn.addEventListener('click', function () {
+      copyText(btn.getAttribute('data-copy')).then(function (ok) {
+        toast(ok ? '복사했어요 — 지도앱이나 디디에 붙여넣으세요' : '복사가 안 됐어요. 주소를 길게 눌러 직접 복사해 주세요');
+        if (!ok) return;
+        btn.classList.add('done');
+        go.textContent = '복사됨';
+        clearTimeout(btn._tm);
+        btn._tm = setTimeout(function () {
+          btn.classList.remove('done');
+          go.innerHTML = raw;
+        }, 2000);
+      });
+    });
+  });
+
+  /* ── 준비물 체크리스트 ──────────── */
+  var CK_KEY = 'pickleShanghaiPrepV1';
+  var boxes = $$('.ck input');
+  boxes.forEach(function (b) { b.id = 'ck_' + b.getAttribute('data-ck'); });
+
+  function paintCk() {
+    var n = boxes.filter(function (b) { return b.checked; }).length;
+    $('#ckCount').textContent = n + ' / ' + boxes.length;
+    $('#ckBar').style.width = (boxes.length ? (n / boxes.length * 100) : 0) + '%';
+    $('#ckHint').textContent = n === boxes.length && n > 0
+      ? '다 챙겼어요. 좋은 여행 되세요 ✓'
+      : '누르면 체크되고, 이 기기에만 저장돼요.';
+  }
+  function saveCk() {
+    var on = boxes.filter(function (b) { return b.checked; }).map(function (b) { return b.getAttribute('data-ck'); });
+    try { localStorage.setItem(CK_KEY, JSON.stringify(on)); } catch (e) {}
+    paintCk();
+  }
+  try {
+    var saved = JSON.parse(localStorage.getItem(CK_KEY) || '[]');
+    if (Object.prototype.toString.call(saved) === '[object Array]') {
+      boxes.forEach(function (b) {
+        b.checked = saved.indexOf(b.getAttribute('data-ck')) >= 0;
+        b.closest('.ck').classList.toggle('on', b.checked);
+      });
+    }
+  } catch (e) {}
+  boxes.forEach(function (b) {
+    b.addEventListener('change', function () {
+      b.closest('.ck').classList.toggle('on', b.checked);
+      saveCk();
+    });
+  });
+  paintCk();
+  $('#ckReset').addEventListener('click', function () {
+    boxes.forEach(function (b) { b.checked = false; b.closest('.ck').classList.remove('on'); });
+    saveCk();
+    toast('체크리스트를 비웠어요');
+  });
+
+  /* ── 등장 애니메이션 ────────────── */
+  var rvs = $$('.rv');
+  if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.06 });
+    rvs.forEach(function (el) { io.observe(el); });
+  } else {
+    rvs.forEach(function (el) { el.classList.add('in'); });
+  }
+})();
+</script>
+</body>
+</html>
