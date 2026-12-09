@@ -402,9 +402,9 @@ def collect_trade(entries, mapping, limit=0, only=None, built=None):
                 raise RuntimeError("표를 찾지 못함")
             want = built.get(e["name"])
             got_year = parsed.get("built")
-            if want and got_year:      # `built` 는 연식(년) — 연도로 환산해 ±1년까지 허용
+            if want and got_year:      # `built` 는 연식(년, 대략값) — 연도로 환산해 ±2년까지 허용
                 exp = now_kst().year - int(want)
-                if abs(exp - int(got_year)) > 1:
+                if abs(exp - int(got_year)) > 2:
                     raise RuntimeError(f"준공년 불일치(우리 연식→{exp} / 손품 {got_year}) — 다른 단지로 판단")
             parsed["via"] = via
             parsed["url"] = url
@@ -481,6 +481,10 @@ SOURCE_NAME = {
     "news1.kr": "뉴스1", "www.news1.kr": "뉴스1",
     "seoul.co.kr": "서울신문", "www.seoul.co.kr": "서울신문",
     "housingeconomy.co.kr": "한국주택경제신문",
+    "sisajournal-e.com": "시사저널e", "www.sisajournal-e.com": "시사저널e",
+    "dailyhousing.co.kr": "데일리한국", "www.dailyhousing.co.kr": "데일리한국",
+    "dpnews.kr": "동포신문", "www.dpnews.kr": "동포신문",
+    "fnnews.com": "파이낸셜뉴스", "www.fnnews.com": "파이낸셜뉴스",
 }
 
 
@@ -581,28 +585,37 @@ HOME_KEYS = ("목동", "신시가지", "6단지")
 
 
 def home_news(items, prev):
-    """목동6단지(거주 단지) 관련만 — 앱 브리핑용. 없으면 이전 값 유지."""
-    out = []
+    """목동6단지(거주 단지) 관련만 — 앱 브리핑용. 새 수집 + 이전 값을 합쳐 최신 4건."""
+    pool = []
     for it in items:
-        t = it["title"]
+        t = it.get("title") or ""
         if "목동" not in t and "신시가지" not in t:
             continue
         if "6단지" not in t and "재건축" not in t and "신시가지" not in t:
             continue
-        out.append({"title": t, "url": it["url"], "source": it["source"],
-                    "date": it.get("date")})
-        if len(out) >= 4:
-            break
-    if not out:
-        return prev or []
-    # 이전 값 중 새 목록에 없는 것은 뒤에 붙여 4건 유지
+        pool.append({"title": t, "url": it["url"], "source": it["source"],
+                     "date": it.get("date") or ""})
     for p in (prev or []):
+        pool.append({"title": p.get("title"), "url": p.get("url"),
+                     "source": p.get("source"), "date": p.get("date") or ""})
+    today = now_kst().strftime("%Y-%m-%d")
+    # 날짜가 없는 항목(직전 브리핑에 넣은 값)은 '오늘'로 본다 — 묵은 뉴스가 새 뉴스를 밀어내지 않게
+    for p in pool:
+        if not p.get("date"):
+            p["date"] = today
+    out, seen_u, seen_t = [], set(), set()
+    for p in sorted(pool, key=lambda x: x.get("date") or "", reverse=True):
+        if not p.get("title") or not p.get("url"):
+            continue
+        tk = re.sub(r"[^가-힣a-zA-Z0-9]", "", p["title"])[:40]
+        if p["url"] in seen_u or tk in seen_t:
+            continue
+        seen_u.add(p["url"])
+        seen_t.add(tk)
+        out.append(p)
         if len(out) >= 4:
             break
-        if any(p.get("url") == x["url"] for x in out):
-            continue
-        out.append(p)
-    return out[:4]
+    return out or (prev or [])
 
 
 # ─────────────────────────── data.json homeApt ───────────────────────────
@@ -778,11 +791,13 @@ def main():
         news = home_news(news_items, prev_home.get("news")) if "news" in srcs else None
         hb = home_block(apt_doc.get("apts") or [], prev_home, news)
         if hb:
+            prev_collect = d.get("aptCollect") or {}
             d["homeApt"] = hb
-            d["aptCollect"] = {"at": today.isoformat(timespec="seconds"),
-                               "trade": summary.get("trade", {}).get("ok"),
-                               "news": len(news_items),
-                               "note": "Firecrawl 파이프라인 — 실거래·경매는 손품(국토부), 호가는 리치고 12/08 값"}
+            d["aptCollect"] = {
+                "at": today.isoformat(timespec="seconds"),
+                "trade": summary.get("trade", {}).get("ok", prev_collect.get("trade")),
+                "news": len(news_items) if "news" in srcs else prev_collect.get("news"),
+                "note": "Firecrawl 파이프라인 — 실거래·경매는 손품(국토부), 호가는 리치고 12/08 값"}
             json.dump(d, open(dj, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
             log(f"· data.json homeApt 갱신 — {hb['line']}")
         summary["home"] = (hb or {}).get("line")
