@@ -349,7 +349,7 @@
       },
       {
         "title": "가상자산 12/10 06:00 KST · 24시간 변동(OKX)",
-        "note": "업비트 BTC 67.8만원(+6.29%) · ETH 203.3만원",
+        "note": "업비트 BTC 6,780.5만원(+6.29%) · ETH 203.3만원",
         "rows": [
           {
             "name": "비트코인 (BTC)",
@@ -3284,1021 +3284,1021 @@
     "note": "Firecrawl 파이프라인 — 실거래·경매는 손품(국토부), 호가는 리치고 12/08 값"
   },
   "tradingAgentsReview": {
-  "asOf": "2026-12-10T06:14:31.335960+09:00",
-  "asOfLabel": "12월 10일 06:14 기준",
-  "label": "미국장 자동매매 리서치",
-  "market": "us",
-  "headline": "엔비디아 약세 우위(-100) · QQQ(나스닥100) 약세 우위(-100) — 200일선 위 2/10종목",
-  "breadth": {
-   "aboveSma200": 2,
-   "total": 10
-  },
-  "cards": [
-   {
-    "symbol": "NVDA",
-    "name": "엔비디아",
-    "price": "132.82",
-    "changePct": "+2.28%",
-    "verdict": "약세 우위",
-    "score": -100,
-    "confidence": 95,
-    "bull": [],
-    "bear": [
-     "200일선 아래 -33.88% — 장기 추세 훼손 — 전략 하한도 이미 이탈",
-     "60일 고점 대비 -45.42% — 고점에서 8% 넘게 밀린 하락 구간",
-     "연율 변동성 137% — 손절 폭이 흔들리기 쉬운 구간"
-    ],
-    "summary": "약세 근거 합 1.75 vs 강세 0.00 — 약세 쪽 논거가 더 두껍다",
-    "plan": "진입 조건 미충족(below-sma-floor) + 리서치 약세 — 양쪽 모두 보류.",
-    "sizeHint": "진입 없음",
-    "risk": "높음 — 권고 크기 ×0.00 (리서치 약세 우위, 60일 고점 대비 -45.42%, 연율 변동성 137%, 200일선 아래 -33.88%). 손절은 전략 기준 max(-5%, -1.5×ATR=11.70%) 그대로.",
-    "riskLevel": "높음",
-    "signal": "below-sma-floor",
-    "signalAllowed": false,
-    "facts": {
-     "rsi2": "42.1",
-     "atrPct": "7.80",
-     "sma200GapPct": "-33.88%",
-     "drawdown60dPct": "-45.42%",
-     "ret20dPct": "-21.36%",
-     "volumeRatio": "0.62",
-     "vol20dPct": "137"
-    }
-   },
-   {
-    "symbol": "QQQ",
-    "name": "QQQ(나스닥100)",
-    "price": "653.69",
-    "changePct": "+0.61%",
-    "verdict": "약세 우위",
-    "score": -100,
-    "confidence": 95,
-    "bull": [],
-    "bear": [
-     "200일선 아래 -4.69% — 장기 추세 훼손, 전략 하한(200일선×0.93)까지 +2.31% 남음",
-     "60일 고점 대비 -14.31% — 고점에서 8% 넘게 밀린 하락 구간",
-     "20일 수익률 -3.12% — 중기 모멘텀 음수"
-    ],
-    "summary": "약세 근거 합 1.27 vs 강세 0.00 — 약세 쪽 논거가 더 두껍다",
-    "plan": "진입 조건 미충족(no-dip) + 리서치 약세 — 양쪽 모두 보류.",
-    "sizeHint": "진입 없음",
-    "risk": "높음 — 권고 크기 ×0.00 (리서치 약세 우위, 60일 고점 대비 -14.31%, 200일선 아래 -4.69%). 손절은 전략 기준 max(-5%, -1.5×ATR=5.00%) 그대로.",
-    "riskLevel": "높음",
-    "signal": "no-dip",
-    "signalAllowed": false,
-    "facts": {
-     "rsi2": "60.2",
-     "atrPct": "2.60",
-     "sma200GapPct": "-4.69%",
-     "drawdown60dPct": "-14.31%",
-     "ret20dPct": "-3.12%",
-     "volumeRatio": "0.73",
-     "vol20dPct": "41"
-    }
-   },
-   {
-    "symbol": "TSM",
-    "name": "TSMC",
-    "price": "341.20",
-    "changePct": "+1.05%",
-    "verdict": "약세 우위",
-    "score": -98,
-    "confidence": 95,
-    "bull": [
-     "우호적 헤드라인 1건 — \"NVIDIA Could Be the Deal of the Decade. Here’s Why\""
-    ],
-    "bear": [
-     "200일선 아래 -15.34% — 장기 추세 훼손 — 전략 하한도 이미 이탈",
-     "60일 고점 대비 -30.01% — 고점에서 8% 넘게 밀린 하락 구간",
-     "연율 변동성 79% — 손절 폭이 흔들리기 쉬운 구간"
-    ],
-    "summary": "약세 근거 합 1.96 vs 강세 0.18 — 약세 쪽 논거가 더 두껍다",
-    "plan": "진입 조건 미충족(below-sma-floor) + 리서치 약세 — 양쪽 모두 보류.",
-    "sizeHint": "진입 없음",
-    "risk": "높음 — 권고 크기 ×0.00 (리서치 약세 우위, 60일 고점 대비 -30.01%, 연율 변동성 79%, 200일선 아래 -15.34%). 손절은 전략 기준 max(-5%, -1.5×ATR=8.05%) 그대로.",
-    "riskLevel": "높음",
-    "signal": "below-sma-floor",
-    "signalAllowed": false,
-    "facts": {
-     "rsi2": "33.5",
-     "atrPct": "5.36",
-     "sma200GapPct": "-15.34%",
-     "drawdown60dPct": "-30.01%",
-     "ret20dPct": "-13.94%",
-     "volumeRatio": "0.78",
-     "vol20dPct": "79"
-    }
-   },
-   {
-    "symbol": "CAT",
-    "name": "캐터필러",
-    "price": "574.97",
-    "changePct": "+2.05%",
-    "verdict": "약세 우위",
-    "score": -98,
-    "confidence": 95,
-    "bull": [
-     "우호적 헤드라인 1건 — \"JPMorgan Warns of More Inflation Shocks in 2027. Illinois Tool Works, ADP and Caterpillar Raised Their Dividends 7% to 12%\""
-    ],
-    "bear": [
-     "200일선 아래 -27.48% — 장기 추세 훼손 — 전략 하한도 이미 이탈",
-     "60일 고점 대비 -34.44% — 고점에서 8% 넘게 밀린 하락 구간",
-     "부정적 헤드라인 7건 — \"Warning for GE Vernova: Power Orders Could “Start to Decline in 2027,” per Julian Mitchell\""
-    ],
-    "summary": "약세 근거 합 1.83 vs 강세 0.18 — 약세 쪽 논거가 더 두껍다",
-    "plan": "진입 조건 미충족(below-sma-floor) + 리서치 약세 — 양쪽 모두 보류.",
-    "sizeHint": "진입 없음",
-    "risk": "높음 — 권고 크기 ×0.00 (리서치 약세 우위, 60일 고점 대비 -34.44%, 200일선 아래 -27.48%). 손절은 전략 기준 max(-5%, -1.5×ATR=6.67%) 그대로.",
-    "riskLevel": "높음",
-    "signal": "below-sma-floor",
-    "signalAllowed": false,
-    "facts": {
-     "rsi2": "63.8",
-     "atrPct": "4.45",
-     "sma200GapPct": "-27.48%",
-     "drawdown60dPct": "-34.44%",
-     "ret20dPct": "-1.64%",
-     "volumeRatio": "0.50",
-     "vol20dPct": "49"
-    }
-   },
-   {
-    "symbol": "JPM",
-    "name": "JP모건",
-    "price": "312.68",
-    "changePct": "+0.37%",
-    "verdict": "약세 우위",
-    "score": -94,
-    "confidence": 95,
-    "bull": [
-     "우호적 헤드라인 3건 — \"JPMorgan Chase & Co. Raises 2027 Expense Outlook to $117 Billion as Investment Plans Grow\""
-    ],
-    "bear": [
-     "60일 고점 대비 -13.10% — 고점에서 8% 넘게 밀린 하락 구간",
-     "200일선 아래 -4.02% — 장기 추세 훼손, 전략 하한(200일선×0.93)까지 +2.98% 남음",
-     "20일 수익률 -8.59% — 중기 모멘텀 음수"
-    ],
-    "summary": "약세 근거 합 1.64 vs 강세 0.25 — 약세 쪽 논거가 더 두껍다",
-    "plan": "진입 조건 미충족(no-dip) + 리서치 약세 — 양쪽 모두 보류.",
-    "sizeHint": "진입 없음",
-    "risk": "높음 — 권고 크기 ×0.00 (리서치 약세 우위, 60일 고점 대비 -13.10%, 200일선 아래 -4.02%). 손절은 전략 기준 max(-5%, -1.5×ATR=5.00%) 그대로.",
-    "riskLevel": "높음",
-    "signal": "no-dip",
-    "signalAllowed": false,
-    "facts": {
-     "rsi2": "28.9",
-     "atrPct": "2.33",
-     "sma200GapPct": "-4.02%",
-     "drawdown60dPct": "-13.10%",
-     "ret20dPct": "-8.59%",
-     "volumeRatio": "0.90",
-     "vol20dPct": "22"
-    }
-   },
-   {
-    "symbol": "AVGO",
-    "name": "브로드콤",
-    "price": "316.37",
-    "changePct": "+1.39%",
-    "verdict": "약세 우위",
-    "score": -85,
-    "confidence": 93,
-    "bull": [
-     "우호적 헤드라인 4건 — \"Broadcom earnings, Micron's stock buyback, the Fed, & Nvidia: Key stories to watch\""
-    ],
-    "bear": [
-     "200일선 아래 -13.79% — 장기 추세 훼손 — 전략 하한도 이미 이탈",
-     "60일 고점 대비 -16.93% — 고점에서 8% 넘게 밀린 하락 구간",
-     "연율 변동성 74% — 손절 폭이 흔들리기 쉬운 구간"
-    ],
-    "summary": "약세 근거 합 1.69 vs 강세 0.25 — 약세 쪽 논거가 더 두껍다",
-    "plan": "진입 조건 미충족(below-sma-floor) + 리서치 약세 — 양쪽 모두 보류.",
-    "sizeHint": "진입 없음",
-    "risk": "높음 — 권고 크기 ×0.00 (리서치 약세 우위, 연율 변동성 74%, 60일 고점 대비 -16.93%, 200일선 아래 -13.79%). 손절은 전략 기준 max(-5%, -1.5×ATR=8.17%) 그대로.",
-    "riskLevel": "높음",
-    "signal": "below-sma-floor",
-    "signalAllowed": false,
-    "facts": {
-     "rsi2": "53.2",
-     "atrPct": "5.45",
-     "sma200GapPct": "-13.79%",
-     "drawdown60dPct": "-16.93%",
-     "ret20dPct": "-4.70%",
-     "volumeRatio": "0.76",
-     "vol20dPct": "74"
-    }
-   },
-   {
-    "symbol": "AAPL",
-    "name": "애플",
-    "price": "352.27",
-    "changePct": "-0.50%",
-    "verdict": "강세 우위",
-    "score": 73,
-    "confidence": 87,
-    "bull": [
-     "200일선 위 +14.26% — 장기 상승 추세 유지",
-     "우호적 헤드라인 1건 — \"Broadcom earnings, Micron's stock buyback, the Fed, & Nvidia: Key stories to watch\"",
-     "20일 수익률 +1.08% — 중기 모멘텀 양수"
-    ],
-    "bear": [],
-    "summary": "강세 근거 합 0.73 vs 약세 0.00 — 강세 쪽 논거가 더 두껍다",
-    "plan": "리서치는 강세지만 진입 조건 미충족(no-dip) — 지금은 사는 자리가 아님. 조건이 차면 엔진이 알아서 신호를 냅니다.",
-    "sizeHint": "진입 없음",
-    "risk": "보통 — 권고 크기 ×0.50 (손익비 0.47:1 열위). 손절은 전략 기준 max(-5%, -1.5×ATR=5.00%) 그대로.",
-    "riskLevel": "보통",
-    "signal": "no-dip",
-    "signalAllowed": false,
-    "facts": {
-     "rsi2": "58.9",
-     "atrPct": "2.11",
-     "sma200GapPct": "+14.26%",
-     "drawdown60dPct": "-2.37%",
-     "ret20dPct": "+1.08%",
-     "volumeRatio": "0.62",
-     "vol20dPct": "18"
-    }
-   },
-   {
-    "symbol": "GOOGL",
-    "name": "알파벳",
-    "price": "282.54",
-    "changePct": "-0.71%",
-    "verdict": "약세 우위",
-    "score": -58,
-    "confidence": 79,
-    "bull": [
-     "RSI(2) 15.3 — 전략 눌림 기준(≤25) 안쪽의 단기 과매도 자리",
-     "우호적 헤드라인 3건 — \"Bitcoin Pares Surge On Fed Decision, ETFs Rebound. GameStop Sells BTC Holdings.\""
-    ],
-    "bear": [
-     "200일선 아래 -15.77% — 장기 추세 훼손 — 전략 하한도 이미 이탈",
-     "60일 고점 대비 -22.42% — 고점에서 8% 넘게 밀린 하락 구간",
-     "연율 변동성 47% — 손절 폭이 흔들리기 쉬운 구간"
-    ],
-    "summary": "약세 근거 합 1.53 vs 강세 0.80 — 약세 쪽 논거가 더 두껍다",
-    "plan": "진입 조건 미충족(below-sma-floor) + 리서치 약세 — 양쪽 모두 보류.",
-    "sizeHint": "진입 없음",
-    "risk": "높음 — 권고 크기 ×0.00 (리서치 약세 우위, 60일 고점 대비 -22.42%, 200일선 아래 -15.77%). 손절은 전략 기준 max(-5%, -1.5×ATR=5.48%) 그대로.",
-    "riskLevel": "높음",
-    "signal": "below-sma-floor",
-    "signalAllowed": false,
-    "facts": {
-     "rsi2": "15.3",
-     "atrPct": "3.65",
-     "sma200GapPct": "-15.77%",
-     "drawdown60dPct": "-22.42%",
-     "ret20dPct": "-1.68%",
-     "volumeRatio": "0.77",
-     "vol20dPct": "47"
-    }
-   },
-   {
-    "symbol": "TSLA",
-    "name": "테슬라",
-    "price": "349.02",
-    "changePct": "-4.30%",
-    "verdict": "약세 우위",
-    "score": -32,
-    "confidence": 66,
-    "bull": [
-     "RSI(2) 1.3 — 전략 눌림 기준(≤25) 안쪽의 단기 과매도 자리",
-     "당일 고점 대비 -3.37% — 전략이 노리는 눌림 깊이(요구 -2.44%)에 들어옴",
-     "우호적 헤드라인 2건 — \"A 60-Year-Old Who Bought 1,000 Tesla Shares at $335 Just Watched It Fall 3% Despite Germany Signaling EU Approval for Musk’s Self-Driving Tech. Here’s What’s Left of His $30,000 Gain\""
-    ],
-    "bear": [
-     "200일선 아래 -8.26% — 장기 추세 훼손 — 전략 하한도 이미 이탈",
-     "60일 고점 대비 -18.93% — 고점에서 8% 넘게 밀린 하락 구간",
-     "연율 변동성 73% — 손절 폭이 흔들리기 쉬운 구간"
-    ],
-    "summary": "약세 근거 합 1.96 vs 강세 1.34 — 약세 쪽 논거가 더 두껍다",
-    "plan": "진입 조건 미충족(below-sma-floor) + 리서치 약세 — 양쪽 모두 보류.",
-    "sizeHint": "진입 없음",
-    "risk": "높음 — 권고 크기 ×0.00 (리서치 약세 우위, 연율 변동성 73%, 60일 고점 대비 -18.93%, 200일선 아래 -8.26%). 손절은 전략 기준 max(-5%, -1.5×ATR=8.13%) 그대로.",
-    "riskLevel": "높음",
-    "signal": "below-sma-floor",
-    "signalAllowed": false,
-    "facts": {
-     "rsi2": "1.3",
-     "atrPct": "5.42",
-     "sma200GapPct": "-8.26%",
-     "drawdown60dPct": "-18.93%",
-     "ret20dPct": "-8.10%",
-     "volumeRatio": "1.02",
-     "vol20dPct": "73"
-    }
-   },
-   {
-    "symbol": "AMZN",
-    "name": "아마존",
-    "price": "257.55",
-    "changePct": "-0.72%",
-    "verdict": "강세 우위",
-    "score": 32,
-    "confidence": 66,
-    "bull": [
-     "200일선 위 +3.76% — 장기 상승 추세 유지",
-     "우호적 헤드라인 1건 — \"Founder who sold Fig to Amazon raises $41M to bring vibe coding to businesses\""
-    ],
-    "bear": [
-     "20일 수익률 -4.92% — 중기 모멘텀 음수"
-    ],
-    "summary": "강세 근거 합 0.57 vs 약세 0.25 — 강세 쪽 논거가 더 두껍다",
-    "plan": "리서치는 강세지만 진입 조건 미충족(no-dip) — 지금은 사는 자리가 아님. 조건이 차면 엔진이 알아서 신호를 냅니다.",
-    "sizeHint": "진입 없음",
-    "risk": "보통 — 권고 크기 ×1.00 (손익비 1.26:1 — 조심스러운 구간). 손절은 전략 기준 max(-5%, -1.5×ATR=5.14%) 그대로.",
-    "riskLevel": "보통",
-    "signal": "no-dip",
-    "signalAllowed": false,
-    "facts": {
-     "rsi2": "47.5",
-     "atrPct": "3.43",
-     "sma200GapPct": "+3.76%",
-     "drawdown60dPct": "-6.46%",
-     "ret20dPct": "-4.92%",
-     "volumeRatio": "0.60",
-     "vol20dPct": "39"
-    }
-   }
-  ],
-  "method": "TradingAgents 스타일 — 시장·뉴스 분석 → 강세 vs 약세 토론 → 리스크 점검",
-  "disclaimer": "읽기 전용 리서치 — 주문·설정·잠금을 바꾸지 않습니다. 집행은 기존 엔진과 사용자가 정합니다.",
-  "markets": {
-   "us": {
     "asOf": "2026-12-10T06:14:31.335960+09:00",
     "asOfLabel": "12월 10일 06:14 기준",
     "label": "미국장 자동매매 리서치",
     "market": "us",
     "headline": "엔비디아 약세 우위(-100) · QQQ(나스닥100) 약세 우위(-100) — 200일선 위 2/10종목",
     "breadth": {
-     "aboveSma200": 2,
-     "total": 10
+      "aboveSma200": 2,
+      "total": 10
     },
     "cards": [
-     {
-      "symbol": "NVDA",
-      "name": "엔비디아",
-      "price": "132.82",
-      "changePct": "+2.28%",
-      "verdict": "약세 우위",
-      "score": -100,
-      "confidence": 95,
-      "bull": [],
-      "bear": [
-       "200일선 아래 -33.88% — 장기 추세 훼손 — 전략 하한도 이미 이탈",
-       "60일 고점 대비 -45.42% — 고점에서 8% 넘게 밀린 하락 구간",
-       "연율 변동성 137% — 손절 폭이 흔들리기 쉬운 구간"
-      ],
-      "summary": "약세 근거 합 1.75 vs 강세 0.00 — 약세 쪽 논거가 더 두껍다",
-      "plan": "진입 조건 미충족(below-sma-floor) + 리서치 약세 — 양쪽 모두 보류.",
-      "sizeHint": "진입 없음",
-      "risk": "높음 — 권고 크기 ×0.00 (리서치 약세 우위, 60일 고점 대비 -45.42%, 연율 변동성 137%, 200일선 아래 -33.88%). 손절은 전략 기준 max(-5%, -1.5×ATR=11.70%) 그대로.",
-      "riskLevel": "높음",
-      "signal": "below-sma-floor",
-      "signalAllowed": false,
-      "facts": {
-       "rsi2": "42.1",
-       "atrPct": "7.80",
-       "sma200GapPct": "-33.88%",
-       "drawdown60dPct": "-45.42%",
-       "ret20dPct": "-21.36%",
-       "volumeRatio": "0.62",
-       "vol20dPct": "137"
+      {
+        "symbol": "NVDA",
+        "name": "엔비디아",
+        "price": "132.82",
+        "changePct": "+2.28%",
+        "verdict": "약세 우위",
+        "score": -100,
+        "confidence": 95,
+        "bull": [],
+        "bear": [
+          "200일선 아래 -33.88% — 장기 추세 훼손 — 전략 하한도 이미 이탈",
+          "60일 고점 대비 -45.42% — 고점에서 8% 넘게 밀린 하락 구간",
+          "연율 변동성 137% — 손절 폭이 흔들리기 쉬운 구간"
+        ],
+        "summary": "약세 근거 합 1.75 vs 강세 0.00 — 약세 쪽 논거가 더 두껍다",
+        "plan": "진입 조건 미충족(below-sma-floor) + 리서치 약세 — 양쪽 모두 보류.",
+        "sizeHint": "진입 없음",
+        "risk": "높음 — 권고 크기 ×0.00 (리서치 약세 우위, 60일 고점 대비 -45.42%, 연율 변동성 137%, 200일선 아래 -33.88%). 손절은 전략 기준 max(-5%, -1.5×ATR=11.70%) 그대로.",
+        "riskLevel": "높음",
+        "signal": "below-sma-floor",
+        "signalAllowed": false,
+        "facts": {
+          "rsi2": "42.1",
+          "atrPct": "7.80",
+          "sma200GapPct": "-33.88%",
+          "drawdown60dPct": "-45.42%",
+          "ret20dPct": "-21.36%",
+          "volumeRatio": "0.62",
+          "vol20dPct": "137"
+        }
+      },
+      {
+        "symbol": "QQQ",
+        "name": "QQQ(나스닥100)",
+        "price": "653.69",
+        "changePct": "+0.61%",
+        "verdict": "약세 우위",
+        "score": -100,
+        "confidence": 95,
+        "bull": [],
+        "bear": [
+          "200일선 아래 -4.69% — 장기 추세 훼손, 전략 하한(200일선×0.93)까지 +2.31% 남음",
+          "60일 고점 대비 -14.31% — 고점에서 8% 넘게 밀린 하락 구간",
+          "20일 수익률 -3.12% — 중기 모멘텀 음수"
+        ],
+        "summary": "약세 근거 합 1.27 vs 강세 0.00 — 약세 쪽 논거가 더 두껍다",
+        "plan": "진입 조건 미충족(no-dip) + 리서치 약세 — 양쪽 모두 보류.",
+        "sizeHint": "진입 없음",
+        "risk": "높음 — 권고 크기 ×0.00 (리서치 약세 우위, 60일 고점 대비 -14.31%, 200일선 아래 -4.69%). 손절은 전략 기준 max(-5%, -1.5×ATR=5.00%) 그대로.",
+        "riskLevel": "높음",
+        "signal": "no-dip",
+        "signalAllowed": false,
+        "facts": {
+          "rsi2": "60.2",
+          "atrPct": "2.60",
+          "sma200GapPct": "-4.69%",
+          "drawdown60dPct": "-14.31%",
+          "ret20dPct": "-3.12%",
+          "volumeRatio": "0.73",
+          "vol20dPct": "41"
+        }
+      },
+      {
+        "symbol": "TSM",
+        "name": "TSMC",
+        "price": "341.20",
+        "changePct": "+1.05%",
+        "verdict": "약세 우위",
+        "score": -98,
+        "confidence": 95,
+        "bull": [
+          "우호적 헤드라인 1건 — \"NVIDIA Could Be the Deal of the Decade. Here’s Why\""
+        ],
+        "bear": [
+          "200일선 아래 -15.34% — 장기 추세 훼손 — 전략 하한도 이미 이탈",
+          "60일 고점 대비 -30.01% — 고점에서 8% 넘게 밀린 하락 구간",
+          "연율 변동성 79% — 손절 폭이 흔들리기 쉬운 구간"
+        ],
+        "summary": "약세 근거 합 1.96 vs 강세 0.18 — 약세 쪽 논거가 더 두껍다",
+        "plan": "진입 조건 미충족(below-sma-floor) + 리서치 약세 — 양쪽 모두 보류.",
+        "sizeHint": "진입 없음",
+        "risk": "높음 — 권고 크기 ×0.00 (리서치 약세 우위, 60일 고점 대비 -30.01%, 연율 변동성 79%, 200일선 아래 -15.34%). 손절은 전략 기준 max(-5%, -1.5×ATR=8.05%) 그대로.",
+        "riskLevel": "높음",
+        "signal": "below-sma-floor",
+        "signalAllowed": false,
+        "facts": {
+          "rsi2": "33.5",
+          "atrPct": "5.36",
+          "sma200GapPct": "-15.34%",
+          "drawdown60dPct": "-30.01%",
+          "ret20dPct": "-13.94%",
+          "volumeRatio": "0.78",
+          "vol20dPct": "79"
+        }
+      },
+      {
+        "symbol": "CAT",
+        "name": "캐터필러",
+        "price": "574.97",
+        "changePct": "+2.05%",
+        "verdict": "약세 우위",
+        "score": -98,
+        "confidence": 95,
+        "bull": [
+          "우호적 헤드라인 1건 — \"JPMorgan Warns of More Inflation Shocks in 2027. Illinois Tool Works, ADP and Caterpillar Raised Their Dividends 7% to 12%\""
+        ],
+        "bear": [
+          "200일선 아래 -27.48% — 장기 추세 훼손 — 전략 하한도 이미 이탈",
+          "60일 고점 대비 -34.44% — 고점에서 8% 넘게 밀린 하락 구간",
+          "부정적 헤드라인 7건 — \"Warning for GE Vernova: Power Orders Could “Start to Decline in 2027,” per Julian Mitchell\""
+        ],
+        "summary": "약세 근거 합 1.83 vs 강세 0.18 — 약세 쪽 논거가 더 두껍다",
+        "plan": "진입 조건 미충족(below-sma-floor) + 리서치 약세 — 양쪽 모두 보류.",
+        "sizeHint": "진입 없음",
+        "risk": "높음 — 권고 크기 ×0.00 (리서치 약세 우위, 60일 고점 대비 -34.44%, 200일선 아래 -27.48%). 손절은 전략 기준 max(-5%, -1.5×ATR=6.67%) 그대로.",
+        "riskLevel": "높음",
+        "signal": "below-sma-floor",
+        "signalAllowed": false,
+        "facts": {
+          "rsi2": "63.8",
+          "atrPct": "4.45",
+          "sma200GapPct": "-27.48%",
+          "drawdown60dPct": "-34.44%",
+          "ret20dPct": "-1.64%",
+          "volumeRatio": "0.50",
+          "vol20dPct": "49"
+        }
+      },
+      {
+        "symbol": "JPM",
+        "name": "JP모건",
+        "price": "312.68",
+        "changePct": "+0.37%",
+        "verdict": "약세 우위",
+        "score": -94,
+        "confidence": 95,
+        "bull": [
+          "우호적 헤드라인 3건 — \"JPMorgan Chase & Co. Raises 2027 Expense Outlook to $117 Billion as Investment Plans Grow\""
+        ],
+        "bear": [
+          "60일 고점 대비 -13.10% — 고점에서 8% 넘게 밀린 하락 구간",
+          "200일선 아래 -4.02% — 장기 추세 훼손, 전략 하한(200일선×0.93)까지 +2.98% 남음",
+          "20일 수익률 -8.59% — 중기 모멘텀 음수"
+        ],
+        "summary": "약세 근거 합 1.64 vs 강세 0.25 — 약세 쪽 논거가 더 두껍다",
+        "plan": "진입 조건 미충족(no-dip) + 리서치 약세 — 양쪽 모두 보류.",
+        "sizeHint": "진입 없음",
+        "risk": "높음 — 권고 크기 ×0.00 (리서치 약세 우위, 60일 고점 대비 -13.10%, 200일선 아래 -4.02%). 손절은 전략 기준 max(-5%, -1.5×ATR=5.00%) 그대로.",
+        "riskLevel": "높음",
+        "signal": "no-dip",
+        "signalAllowed": false,
+        "facts": {
+          "rsi2": "28.9",
+          "atrPct": "2.33",
+          "sma200GapPct": "-4.02%",
+          "drawdown60dPct": "-13.10%",
+          "ret20dPct": "-8.59%",
+          "volumeRatio": "0.90",
+          "vol20dPct": "22"
+        }
+      },
+      {
+        "symbol": "AVGO",
+        "name": "브로드콤",
+        "price": "316.37",
+        "changePct": "+1.39%",
+        "verdict": "약세 우위",
+        "score": -85,
+        "confidence": 93,
+        "bull": [
+          "우호적 헤드라인 4건 — \"Broadcom earnings, Micron's stock buyback, the Fed, & Nvidia: Key stories to watch\""
+        ],
+        "bear": [
+          "200일선 아래 -13.79% — 장기 추세 훼손 — 전략 하한도 이미 이탈",
+          "60일 고점 대비 -16.93% — 고점에서 8% 넘게 밀린 하락 구간",
+          "연율 변동성 74% — 손절 폭이 흔들리기 쉬운 구간"
+        ],
+        "summary": "약세 근거 합 1.69 vs 강세 0.25 — 약세 쪽 논거가 더 두껍다",
+        "plan": "진입 조건 미충족(below-sma-floor) + 리서치 약세 — 양쪽 모두 보류.",
+        "sizeHint": "진입 없음",
+        "risk": "높음 — 권고 크기 ×0.00 (리서치 약세 우위, 연율 변동성 74%, 60일 고점 대비 -16.93%, 200일선 아래 -13.79%). 손절은 전략 기준 max(-5%, -1.5×ATR=8.17%) 그대로.",
+        "riskLevel": "높음",
+        "signal": "below-sma-floor",
+        "signalAllowed": false,
+        "facts": {
+          "rsi2": "53.2",
+          "atrPct": "5.45",
+          "sma200GapPct": "-13.79%",
+          "drawdown60dPct": "-16.93%",
+          "ret20dPct": "-4.70%",
+          "volumeRatio": "0.76",
+          "vol20dPct": "74"
+        }
+      },
+      {
+        "symbol": "AAPL",
+        "name": "애플",
+        "price": "352.27",
+        "changePct": "-0.50%",
+        "verdict": "강세 우위",
+        "score": 73,
+        "confidence": 87,
+        "bull": [
+          "200일선 위 +14.26% — 장기 상승 추세 유지",
+          "우호적 헤드라인 1건 — \"Broadcom earnings, Micron's stock buyback, the Fed, & Nvidia: Key stories to watch\"",
+          "20일 수익률 +1.08% — 중기 모멘텀 양수"
+        ],
+        "bear": [],
+        "summary": "강세 근거 합 0.73 vs 약세 0.00 — 강세 쪽 논거가 더 두껍다",
+        "plan": "리서치는 강세지만 진입 조건 미충족(no-dip) — 지금은 사는 자리가 아님. 조건이 차면 엔진이 알아서 신호를 냅니다.",
+        "sizeHint": "진입 없음",
+        "risk": "보통 — 권고 크기 ×0.50 (손익비 0.47:1 열위). 손절은 전략 기준 max(-5%, -1.5×ATR=5.00%) 그대로.",
+        "riskLevel": "보통",
+        "signal": "no-dip",
+        "signalAllowed": false,
+        "facts": {
+          "rsi2": "58.9",
+          "atrPct": "2.11",
+          "sma200GapPct": "+14.26%",
+          "drawdown60dPct": "-2.37%",
+          "ret20dPct": "+1.08%",
+          "volumeRatio": "0.62",
+          "vol20dPct": "18"
+        }
+      },
+      {
+        "symbol": "GOOGL",
+        "name": "알파벳",
+        "price": "282.54",
+        "changePct": "-0.71%",
+        "verdict": "약세 우위",
+        "score": -58,
+        "confidence": 79,
+        "bull": [
+          "RSI(2) 15.3 — 전략 눌림 기준(≤25) 안쪽의 단기 과매도 자리",
+          "우호적 헤드라인 3건 — \"Bitcoin Pares Surge On Fed Decision, ETFs Rebound. GameStop Sells BTC Holdings.\""
+        ],
+        "bear": [
+          "200일선 아래 -15.77% — 장기 추세 훼손 — 전략 하한도 이미 이탈",
+          "60일 고점 대비 -22.42% — 고점에서 8% 넘게 밀린 하락 구간",
+          "연율 변동성 47% — 손절 폭이 흔들리기 쉬운 구간"
+        ],
+        "summary": "약세 근거 합 1.53 vs 강세 0.80 — 약세 쪽 논거가 더 두껍다",
+        "plan": "진입 조건 미충족(below-sma-floor) + 리서치 약세 — 양쪽 모두 보류.",
+        "sizeHint": "진입 없음",
+        "risk": "높음 — 권고 크기 ×0.00 (리서치 약세 우위, 60일 고점 대비 -22.42%, 200일선 아래 -15.77%). 손절은 전략 기준 max(-5%, -1.5×ATR=5.48%) 그대로.",
+        "riskLevel": "높음",
+        "signal": "below-sma-floor",
+        "signalAllowed": false,
+        "facts": {
+          "rsi2": "15.3",
+          "atrPct": "3.65",
+          "sma200GapPct": "-15.77%",
+          "drawdown60dPct": "-22.42%",
+          "ret20dPct": "-1.68%",
+          "volumeRatio": "0.77",
+          "vol20dPct": "47"
+        }
+      },
+      {
+        "symbol": "TSLA",
+        "name": "테슬라",
+        "price": "349.02",
+        "changePct": "-4.30%",
+        "verdict": "약세 우위",
+        "score": -32,
+        "confidence": 66,
+        "bull": [
+          "RSI(2) 1.3 — 전략 눌림 기준(≤25) 안쪽의 단기 과매도 자리",
+          "당일 고점 대비 -3.37% — 전략이 노리는 눌림 깊이(요구 -2.44%)에 들어옴",
+          "우호적 헤드라인 2건 — \"A 60-Year-Old Who Bought 1,000 Tesla Shares at $335 Just Watched It Fall 3% Despite Germany Signaling EU Approval for Musk’s Self-Driving Tech. Here’s What’s Left of His $30,000 Gain\""
+        ],
+        "bear": [
+          "200일선 아래 -8.26% — 장기 추세 훼손 — 전략 하한도 이미 이탈",
+          "60일 고점 대비 -18.93% — 고점에서 8% 넘게 밀린 하락 구간",
+          "연율 변동성 73% — 손절 폭이 흔들리기 쉬운 구간"
+        ],
+        "summary": "약세 근거 합 1.96 vs 강세 1.34 — 약세 쪽 논거가 더 두껍다",
+        "plan": "진입 조건 미충족(below-sma-floor) + 리서치 약세 — 양쪽 모두 보류.",
+        "sizeHint": "진입 없음",
+        "risk": "높음 — 권고 크기 ×0.00 (리서치 약세 우위, 연율 변동성 73%, 60일 고점 대비 -18.93%, 200일선 아래 -8.26%). 손절은 전략 기준 max(-5%, -1.5×ATR=8.13%) 그대로.",
+        "riskLevel": "높음",
+        "signal": "below-sma-floor",
+        "signalAllowed": false,
+        "facts": {
+          "rsi2": "1.3",
+          "atrPct": "5.42",
+          "sma200GapPct": "-8.26%",
+          "drawdown60dPct": "-18.93%",
+          "ret20dPct": "-8.10%",
+          "volumeRatio": "1.02",
+          "vol20dPct": "73"
+        }
+      },
+      {
+        "symbol": "AMZN",
+        "name": "아마존",
+        "price": "257.55",
+        "changePct": "-0.72%",
+        "verdict": "강세 우위",
+        "score": 32,
+        "confidence": 66,
+        "bull": [
+          "200일선 위 +3.76% — 장기 상승 추세 유지",
+          "우호적 헤드라인 1건 — \"Founder who sold Fig to Amazon raises $41M to bring vibe coding to businesses\""
+        ],
+        "bear": [
+          "20일 수익률 -4.92% — 중기 모멘텀 음수"
+        ],
+        "summary": "강세 근거 합 0.57 vs 약세 0.25 — 강세 쪽 논거가 더 두껍다",
+        "plan": "리서치는 강세지만 진입 조건 미충족(no-dip) — 지금은 사는 자리가 아님. 조건이 차면 엔진이 알아서 신호를 냅니다.",
+        "sizeHint": "진입 없음",
+        "risk": "보통 — 권고 크기 ×1.00 (손익비 1.26:1 — 조심스러운 구간). 손절은 전략 기준 max(-5%, -1.5×ATR=5.14%) 그대로.",
+        "riskLevel": "보통",
+        "signal": "no-dip",
+        "signalAllowed": false,
+        "facts": {
+          "rsi2": "47.5",
+          "atrPct": "3.43",
+          "sma200GapPct": "+3.76%",
+          "drawdown60dPct": "-6.46%",
+          "ret20dPct": "-4.92%",
+          "volumeRatio": "0.60",
+          "vol20dPct": "39"
+        }
       }
-     },
-     {
-      "symbol": "QQQ",
-      "name": "QQQ(나스닥100)",
-      "price": "653.69",
-      "changePct": "+0.61%",
-      "verdict": "약세 우위",
-      "score": -100,
-      "confidence": 95,
-      "bull": [],
-      "bear": [
-       "200일선 아래 -4.69% — 장기 추세 훼손, 전략 하한(200일선×0.93)까지 +2.31% 남음",
-       "60일 고점 대비 -14.31% — 고점에서 8% 넘게 밀린 하락 구간",
-       "20일 수익률 -3.12% — 중기 모멘텀 음수"
-      ],
-      "summary": "약세 근거 합 1.27 vs 강세 0.00 — 약세 쪽 논거가 더 두껍다",
-      "plan": "진입 조건 미충족(no-dip) + 리서치 약세 — 양쪽 모두 보류.",
-      "sizeHint": "진입 없음",
-      "risk": "높음 — 권고 크기 ×0.00 (리서치 약세 우위, 60일 고점 대비 -14.31%, 200일선 아래 -4.69%). 손절은 전략 기준 max(-5%, -1.5×ATR=5.00%) 그대로.",
-      "riskLevel": "높음",
-      "signal": "no-dip",
-      "signalAllowed": false,
-      "facts": {
-       "rsi2": "60.2",
-       "atrPct": "2.60",
-       "sma200GapPct": "-4.69%",
-       "drawdown60dPct": "-14.31%",
-       "ret20dPct": "-3.12%",
-       "volumeRatio": "0.73",
-       "vol20dPct": "41"
-      }
-     },
-     {
-      "symbol": "TSM",
-      "name": "TSMC",
-      "price": "341.20",
-      "changePct": "+1.05%",
-      "verdict": "약세 우위",
-      "score": -98,
-      "confidence": 95,
-      "bull": [
-       "우호적 헤드라인 1건 — \"NVIDIA Could Be the Deal of the Decade. Here’s Why\""
-      ],
-      "bear": [
-       "200일선 아래 -15.34% — 장기 추세 훼손 — 전략 하한도 이미 이탈",
-       "60일 고점 대비 -30.01% — 고점에서 8% 넘게 밀린 하락 구간",
-       "연율 변동성 79% — 손절 폭이 흔들리기 쉬운 구간"
-      ],
-      "summary": "약세 근거 합 1.96 vs 강세 0.18 — 약세 쪽 논거가 더 두껍다",
-      "plan": "진입 조건 미충족(below-sma-floor) + 리서치 약세 — 양쪽 모두 보류.",
-      "sizeHint": "진입 없음",
-      "risk": "높음 — 권고 크기 ×0.00 (리서치 약세 우위, 60일 고점 대비 -30.01%, 연율 변동성 79%, 200일선 아래 -15.34%). 손절은 전략 기준 max(-5%, -1.5×ATR=8.05%) 그대로.",
-      "riskLevel": "높음",
-      "signal": "below-sma-floor",
-      "signalAllowed": false,
-      "facts": {
-       "rsi2": "33.5",
-       "atrPct": "5.36",
-       "sma200GapPct": "-15.34%",
-       "drawdown60dPct": "-30.01%",
-       "ret20dPct": "-13.94%",
-       "volumeRatio": "0.78",
-       "vol20dPct": "79"
-      }
-     },
-     {
-      "symbol": "CAT",
-      "name": "캐터필러",
-      "price": "574.97",
-      "changePct": "+2.05%",
-      "verdict": "약세 우위",
-      "score": -98,
-      "confidence": 95,
-      "bull": [
-       "우호적 헤드라인 1건 — \"JPMorgan Warns of More Inflation Shocks in 2027. Illinois Tool Works, ADP and Caterpillar Raised Their Dividends 7% to 12%\""
-      ],
-      "bear": [
-       "200일선 아래 -27.48% — 장기 추세 훼손 — 전략 하한도 이미 이탈",
-       "60일 고점 대비 -34.44% — 고점에서 8% 넘게 밀린 하락 구간",
-       "부정적 헤드라인 7건 — \"Warning for GE Vernova: Power Orders Could “Start to Decline in 2027,” per Julian Mitchell\""
-      ],
-      "summary": "약세 근거 합 1.83 vs 강세 0.18 — 약세 쪽 논거가 더 두껍다",
-      "plan": "진입 조건 미충족(below-sma-floor) + 리서치 약세 — 양쪽 모두 보류.",
-      "sizeHint": "진입 없음",
-      "risk": "높음 — 권고 크기 ×0.00 (리서치 약세 우위, 60일 고점 대비 -34.44%, 200일선 아래 -27.48%). 손절은 전략 기준 max(-5%, -1.5×ATR=6.67%) 그대로.",
-      "riskLevel": "높음",
-      "signal": "below-sma-floor",
-      "signalAllowed": false,
-      "facts": {
-       "rsi2": "63.8",
-       "atrPct": "4.45",
-       "sma200GapPct": "-27.48%",
-       "drawdown60dPct": "-34.44%",
-       "ret20dPct": "-1.64%",
-       "volumeRatio": "0.50",
-       "vol20dPct": "49"
-      }
-     },
-     {
-      "symbol": "JPM",
-      "name": "JP모건",
-      "price": "312.68",
-      "changePct": "+0.37%",
-      "verdict": "약세 우위",
-      "score": -94,
-      "confidence": 95,
-      "bull": [
-       "우호적 헤드라인 3건 — \"JPMorgan Chase & Co. Raises 2027 Expense Outlook to $117 Billion as Investment Plans Grow\""
-      ],
-      "bear": [
-       "60일 고점 대비 -13.10% — 고점에서 8% 넘게 밀린 하락 구간",
-       "200일선 아래 -4.02% — 장기 추세 훼손, 전략 하한(200일선×0.93)까지 +2.98% 남음",
-       "20일 수익률 -8.59% — 중기 모멘텀 음수"
-      ],
-      "summary": "약세 근거 합 1.64 vs 강세 0.25 — 약세 쪽 논거가 더 두껍다",
-      "plan": "진입 조건 미충족(no-dip) + 리서치 약세 — 양쪽 모두 보류.",
-      "sizeHint": "진입 없음",
-      "risk": "높음 — 권고 크기 ×0.00 (리서치 약세 우위, 60일 고점 대비 -13.10%, 200일선 아래 -4.02%). 손절은 전략 기준 max(-5%, -1.5×ATR=5.00%) 그대로.",
-      "riskLevel": "높음",
-      "signal": "no-dip",
-      "signalAllowed": false,
-      "facts": {
-       "rsi2": "28.9",
-       "atrPct": "2.33",
-       "sma200GapPct": "-4.02%",
-       "drawdown60dPct": "-13.10%",
-       "ret20dPct": "-8.59%",
-       "volumeRatio": "0.90",
-       "vol20dPct": "22"
-      }
-     },
-     {
-      "symbol": "AVGO",
-      "name": "브로드콤",
-      "price": "316.37",
-      "changePct": "+1.39%",
-      "verdict": "약세 우위",
-      "score": -85,
-      "confidence": 93,
-      "bull": [
-       "우호적 헤드라인 4건 — \"Broadcom earnings, Micron's stock buyback, the Fed, & Nvidia: Key stories to watch\""
-      ],
-      "bear": [
-       "200일선 아래 -13.79% — 장기 추세 훼손 — 전략 하한도 이미 이탈",
-       "60일 고점 대비 -16.93% — 고점에서 8% 넘게 밀린 하락 구간",
-       "연율 변동성 74% — 손절 폭이 흔들리기 쉬운 구간"
-      ],
-      "summary": "약세 근거 합 1.69 vs 강세 0.25 — 약세 쪽 논거가 더 두껍다",
-      "plan": "진입 조건 미충족(below-sma-floor) + 리서치 약세 — 양쪽 모두 보류.",
-      "sizeHint": "진입 없음",
-      "risk": "높음 — 권고 크기 ×0.00 (리서치 약세 우위, 연율 변동성 74%, 60일 고점 대비 -16.93%, 200일선 아래 -13.79%). 손절은 전략 기준 max(-5%, -1.5×ATR=8.17%) 그대로.",
-      "riskLevel": "높음",
-      "signal": "below-sma-floor",
-      "signalAllowed": false,
-      "facts": {
-       "rsi2": "53.2",
-       "atrPct": "5.45",
-       "sma200GapPct": "-13.79%",
-       "drawdown60dPct": "-16.93%",
-       "ret20dPct": "-4.70%",
-       "volumeRatio": "0.76",
-       "vol20dPct": "74"
-      }
-     },
-     {
-      "symbol": "AAPL",
-      "name": "애플",
-      "price": "352.27",
-      "changePct": "-0.50%",
-      "verdict": "강세 우위",
-      "score": 73,
-      "confidence": 87,
-      "bull": [
-       "200일선 위 +14.26% — 장기 상승 추세 유지",
-       "우호적 헤드라인 1건 — \"Broadcom earnings, Micron's stock buyback, the Fed, & Nvidia: Key stories to watch\"",
-       "20일 수익률 +1.08% — 중기 모멘텀 양수"
-      ],
-      "bear": [],
-      "summary": "강세 근거 합 0.73 vs 약세 0.00 — 강세 쪽 논거가 더 두껍다",
-      "plan": "리서치는 강세지만 진입 조건 미충족(no-dip) — 지금은 사는 자리가 아님. 조건이 차면 엔진이 알아서 신호를 냅니다.",
-      "sizeHint": "진입 없음",
-      "risk": "보통 — 권고 크기 ×0.50 (손익비 0.47:1 열위). 손절은 전략 기준 max(-5%, -1.5×ATR=5.00%) 그대로.",
-      "riskLevel": "보통",
-      "signal": "no-dip",
-      "signalAllowed": false,
-      "facts": {
-       "rsi2": "58.9",
-       "atrPct": "2.11",
-       "sma200GapPct": "+14.26%",
-       "drawdown60dPct": "-2.37%",
-       "ret20dPct": "+1.08%",
-       "volumeRatio": "0.62",
-       "vol20dPct": "18"
-      }
-     },
-     {
-      "symbol": "GOOGL",
-      "name": "알파벳",
-      "price": "282.54",
-      "changePct": "-0.71%",
-      "verdict": "약세 우위",
-      "score": -58,
-      "confidence": 79,
-      "bull": [
-       "RSI(2) 15.3 — 전략 눌림 기준(≤25) 안쪽의 단기 과매도 자리",
-       "우호적 헤드라인 3건 — \"Bitcoin Pares Surge On Fed Decision, ETFs Rebound. GameStop Sells BTC Holdings.\""
-      ],
-      "bear": [
-       "200일선 아래 -15.77% — 장기 추세 훼손 — 전략 하한도 이미 이탈",
-       "60일 고점 대비 -22.42% — 고점에서 8% 넘게 밀린 하락 구간",
-       "연율 변동성 47% — 손절 폭이 흔들리기 쉬운 구간"
-      ],
-      "summary": "약세 근거 합 1.53 vs 강세 0.80 — 약세 쪽 논거가 더 두껍다",
-      "plan": "진입 조건 미충족(below-sma-floor) + 리서치 약세 — 양쪽 모두 보류.",
-      "sizeHint": "진입 없음",
-      "risk": "높음 — 권고 크기 ×0.00 (리서치 약세 우위, 60일 고점 대비 -22.42%, 200일선 아래 -15.77%). 손절은 전략 기준 max(-5%, -1.5×ATR=5.48%) 그대로.",
-      "riskLevel": "높음",
-      "signal": "below-sma-floor",
-      "signalAllowed": false,
-      "facts": {
-       "rsi2": "15.3",
-       "atrPct": "3.65",
-       "sma200GapPct": "-15.77%",
-       "drawdown60dPct": "-22.42%",
-       "ret20dPct": "-1.68%",
-       "volumeRatio": "0.77",
-       "vol20dPct": "47"
-      }
-     },
-     {
-      "symbol": "TSLA",
-      "name": "테슬라",
-      "price": "349.02",
-      "changePct": "-4.30%",
-      "verdict": "약세 우위",
-      "score": -32,
-      "confidence": 66,
-      "bull": [
-       "RSI(2) 1.3 — 전략 눌림 기준(≤25) 안쪽의 단기 과매도 자리",
-       "당일 고점 대비 -3.37% — 전략이 노리는 눌림 깊이(요구 -2.44%)에 들어옴",
-       "우호적 헤드라인 2건 — \"A 60-Year-Old Who Bought 1,000 Tesla Shares at $335 Just Watched It Fall 3% Despite Germany Signaling EU Approval for Musk’s Self-Driving Tech. Here’s What’s Left of His $30,000 Gain\""
-      ],
-      "bear": [
-       "200일선 아래 -8.26% — 장기 추세 훼손 — 전략 하한도 이미 이탈",
-       "60일 고점 대비 -18.93% — 고점에서 8% 넘게 밀린 하락 구간",
-       "연율 변동성 73% — 손절 폭이 흔들리기 쉬운 구간"
-      ],
-      "summary": "약세 근거 합 1.96 vs 강세 1.34 — 약세 쪽 논거가 더 두껍다",
-      "plan": "진입 조건 미충족(below-sma-floor) + 리서치 약세 — 양쪽 모두 보류.",
-      "sizeHint": "진입 없음",
-      "risk": "높음 — 권고 크기 ×0.00 (리서치 약세 우위, 연율 변동성 73%, 60일 고점 대비 -18.93%, 200일선 아래 -8.26%). 손절은 전략 기준 max(-5%, -1.5×ATR=8.13%) 그대로.",
-      "riskLevel": "높음",
-      "signal": "below-sma-floor",
-      "signalAllowed": false,
-      "facts": {
-       "rsi2": "1.3",
-       "atrPct": "5.42",
-       "sma200GapPct": "-8.26%",
-       "drawdown60dPct": "-18.93%",
-       "ret20dPct": "-8.10%",
-       "volumeRatio": "1.02",
-       "vol20dPct": "73"
-      }
-     },
-     {
-      "symbol": "AMZN",
-      "name": "아마존",
-      "price": "257.55",
-      "changePct": "-0.72%",
-      "verdict": "강세 우위",
-      "score": 32,
-      "confidence": 66,
-      "bull": [
-       "200일선 위 +3.76% — 장기 상승 추세 유지",
-       "우호적 헤드라인 1건 — \"Founder who sold Fig to Amazon raises $41M to bring vibe coding to businesses\""
-      ],
-      "bear": [
-       "20일 수익률 -4.92% — 중기 모멘텀 음수"
-      ],
-      "summary": "강세 근거 합 0.57 vs 약세 0.25 — 강세 쪽 논거가 더 두껍다",
-      "plan": "리서치는 강세지만 진입 조건 미충족(no-dip) — 지금은 사는 자리가 아님. 조건이 차면 엔진이 알아서 신호를 냅니다.",
-      "sizeHint": "진입 없음",
-      "risk": "보통 — 권고 크기 ×1.00 (손익비 1.26:1 — 조심스러운 구간). 손절은 전략 기준 max(-5%, -1.5×ATR=5.14%) 그대로.",
-      "riskLevel": "보통",
-      "signal": "no-dip",
-      "signalAllowed": false,
-      "facts": {
-       "rsi2": "47.5",
-       "atrPct": "3.43",
-       "sma200GapPct": "+3.76%",
-       "drawdown60dPct": "-6.46%",
-       "ret20dPct": "-4.92%",
-       "volumeRatio": "0.60",
-       "vol20dPct": "39"
-      }
-     }
     ],
     "method": "TradingAgents 스타일 — 시장·뉴스 분석 → 강세 vs 약세 토론 → 리스크 점검",
-    "disclaimer": "읽기 전용 리서치 — 주문·설정·잠금을 바꾸지 않습니다. 집행은 기존 엔진과 사용자가 정합니다."
-   },
-   "kr": {
-    "asOf": "2026-12-10T06:14:40.564299+09:00",
-    "asOfLabel": "12월 10일 06:14 기준",
-    "label": "코스피 자동매매 리서치",
-    "market": "kr",
-    "headline": "삼성전자 약세 우위(-100) · 현대차 약세 우위(-100) — 200일선 위 1/10종목",
-    "breadth": {
-     "aboveSma200": 1,
-     "total": 10
-    },
-    "cards": [
-     {
-      "symbol": "005930",
-      "name": "삼성전자",
-      "price": "187,000",
-      "changePct": "+0.81%",
-      "verdict": "약세 우위",
-      "score": -100,
-      "confidence": 95,
-      "bull": [],
-      "bear": [
-       "200일선 아래 -23.06% — 장기 추세 훼손 — 전략 하한도 이미 이탈",
-       "60일 고점 대비 -34.50% — 고점에서 8% 넘게 밀린 하락 구간",
-       "연율 변동성 70% — 손절 폭이 흔들리기 쉬운 구간"
-      ],
-      "summary": "약세 근거 합 1.75 vs 강세 0.00 — 약세 쪽 논거가 더 두껍다",
-      "plan": "진입 조건 미충족(below-sma-floor) + 리서치 약세 — 양쪽 모두 보류.",
-      "sizeHint": "진입 없음",
-      "risk": "높음 — 권고 크기 ×0.00 (리서치 약세 우위, 60일 고점 대비 -34.50%, 연율 변동성 70%, 200일선 아래 -23.06%). 손절은 전략 기준 max(-5%, -1.5×ATR=9.96%) 그대로.",
-      "riskLevel": "높음",
-      "signal": "below-sma-floor",
-      "signalAllowed": false,
-      "facts": {
-       "rsi2": "35.8",
-       "atrPct": "6.64",
-       "sma200GapPct": "-23.06%",
-       "drawdown60dPct": "-34.50%",
-       "ret20dPct": "-5.98%",
-       "volumeRatio": "0.71",
-       "vol20dPct": "70"
+    "disclaimer": "읽기 전용 리서치 — 주문·설정·잠금을 바꾸지 않습니다. 집행은 기존 엔진과 사용자가 정합니다.",
+    "markets": {
+      "us": {
+        "asOf": "2026-12-10T06:14:31.335960+09:00",
+        "asOfLabel": "12월 10일 06:14 기준",
+        "label": "미국장 자동매매 리서치",
+        "market": "us",
+        "headline": "엔비디아 약세 우위(-100) · QQQ(나스닥100) 약세 우위(-100) — 200일선 위 2/10종목",
+        "breadth": {
+          "aboveSma200": 2,
+          "total": 10
+        },
+        "cards": [
+          {
+            "symbol": "NVDA",
+            "name": "엔비디아",
+            "price": "132.82",
+            "changePct": "+2.28%",
+            "verdict": "약세 우위",
+            "score": -100,
+            "confidence": 95,
+            "bull": [],
+            "bear": [
+              "200일선 아래 -33.88% — 장기 추세 훼손 — 전략 하한도 이미 이탈",
+              "60일 고점 대비 -45.42% — 고점에서 8% 넘게 밀린 하락 구간",
+              "연율 변동성 137% — 손절 폭이 흔들리기 쉬운 구간"
+            ],
+            "summary": "약세 근거 합 1.75 vs 강세 0.00 — 약세 쪽 논거가 더 두껍다",
+            "plan": "진입 조건 미충족(below-sma-floor) + 리서치 약세 — 양쪽 모두 보류.",
+            "sizeHint": "진입 없음",
+            "risk": "높음 — 권고 크기 ×0.00 (리서치 약세 우위, 60일 고점 대비 -45.42%, 연율 변동성 137%, 200일선 아래 -33.88%). 손절은 전략 기준 max(-5%, -1.5×ATR=11.70%) 그대로.",
+            "riskLevel": "높음",
+            "signal": "below-sma-floor",
+            "signalAllowed": false,
+            "facts": {
+              "rsi2": "42.1",
+              "atrPct": "7.80",
+              "sma200GapPct": "-33.88%",
+              "drawdown60dPct": "-45.42%",
+              "ret20dPct": "-21.36%",
+              "volumeRatio": "0.62",
+              "vol20dPct": "137"
+            }
+          },
+          {
+            "symbol": "QQQ",
+            "name": "QQQ(나스닥100)",
+            "price": "653.69",
+            "changePct": "+0.61%",
+            "verdict": "약세 우위",
+            "score": -100,
+            "confidence": 95,
+            "bull": [],
+            "bear": [
+              "200일선 아래 -4.69% — 장기 추세 훼손, 전략 하한(200일선×0.93)까지 +2.31% 남음",
+              "60일 고점 대비 -14.31% — 고점에서 8% 넘게 밀린 하락 구간",
+              "20일 수익률 -3.12% — 중기 모멘텀 음수"
+            ],
+            "summary": "약세 근거 합 1.27 vs 강세 0.00 — 약세 쪽 논거가 더 두껍다",
+            "plan": "진입 조건 미충족(no-dip) + 리서치 약세 — 양쪽 모두 보류.",
+            "sizeHint": "진입 없음",
+            "risk": "높음 — 권고 크기 ×0.00 (리서치 약세 우위, 60일 고점 대비 -14.31%, 200일선 아래 -4.69%). 손절은 전략 기준 max(-5%, -1.5×ATR=5.00%) 그대로.",
+            "riskLevel": "높음",
+            "signal": "no-dip",
+            "signalAllowed": false,
+            "facts": {
+              "rsi2": "60.2",
+              "atrPct": "2.60",
+              "sma200GapPct": "-4.69%",
+              "drawdown60dPct": "-14.31%",
+              "ret20dPct": "-3.12%",
+              "volumeRatio": "0.73",
+              "vol20dPct": "41"
+            }
+          },
+          {
+            "symbol": "TSM",
+            "name": "TSMC",
+            "price": "341.20",
+            "changePct": "+1.05%",
+            "verdict": "약세 우위",
+            "score": -98,
+            "confidence": 95,
+            "bull": [
+              "우호적 헤드라인 1건 — \"NVIDIA Could Be the Deal of the Decade. Here’s Why\""
+            ],
+            "bear": [
+              "200일선 아래 -15.34% — 장기 추세 훼손 — 전략 하한도 이미 이탈",
+              "60일 고점 대비 -30.01% — 고점에서 8% 넘게 밀린 하락 구간",
+              "연율 변동성 79% — 손절 폭이 흔들리기 쉬운 구간"
+            ],
+            "summary": "약세 근거 합 1.96 vs 강세 0.18 — 약세 쪽 논거가 더 두껍다",
+            "plan": "진입 조건 미충족(below-sma-floor) + 리서치 약세 — 양쪽 모두 보류.",
+            "sizeHint": "진입 없음",
+            "risk": "높음 — 권고 크기 ×0.00 (리서치 약세 우위, 60일 고점 대비 -30.01%, 연율 변동성 79%, 200일선 아래 -15.34%). 손절은 전략 기준 max(-5%, -1.5×ATR=8.05%) 그대로.",
+            "riskLevel": "높음",
+            "signal": "below-sma-floor",
+            "signalAllowed": false,
+            "facts": {
+              "rsi2": "33.5",
+              "atrPct": "5.36",
+              "sma200GapPct": "-15.34%",
+              "drawdown60dPct": "-30.01%",
+              "ret20dPct": "-13.94%",
+              "volumeRatio": "0.78",
+              "vol20dPct": "79"
+            }
+          },
+          {
+            "symbol": "CAT",
+            "name": "캐터필러",
+            "price": "574.97",
+            "changePct": "+2.05%",
+            "verdict": "약세 우위",
+            "score": -98,
+            "confidence": 95,
+            "bull": [
+              "우호적 헤드라인 1건 — \"JPMorgan Warns of More Inflation Shocks in 2027. Illinois Tool Works, ADP and Caterpillar Raised Their Dividends 7% to 12%\""
+            ],
+            "bear": [
+              "200일선 아래 -27.48% — 장기 추세 훼손 — 전략 하한도 이미 이탈",
+              "60일 고점 대비 -34.44% — 고점에서 8% 넘게 밀린 하락 구간",
+              "부정적 헤드라인 7건 — \"Warning for GE Vernova: Power Orders Could “Start to Decline in 2027,” per Julian Mitchell\""
+            ],
+            "summary": "약세 근거 합 1.83 vs 강세 0.18 — 약세 쪽 논거가 더 두껍다",
+            "plan": "진입 조건 미충족(below-sma-floor) + 리서치 약세 — 양쪽 모두 보류.",
+            "sizeHint": "진입 없음",
+            "risk": "높음 — 권고 크기 ×0.00 (리서치 약세 우위, 60일 고점 대비 -34.44%, 200일선 아래 -27.48%). 손절은 전략 기준 max(-5%, -1.5×ATR=6.67%) 그대로.",
+            "riskLevel": "높음",
+            "signal": "below-sma-floor",
+            "signalAllowed": false,
+            "facts": {
+              "rsi2": "63.8",
+              "atrPct": "4.45",
+              "sma200GapPct": "-27.48%",
+              "drawdown60dPct": "-34.44%",
+              "ret20dPct": "-1.64%",
+              "volumeRatio": "0.50",
+              "vol20dPct": "49"
+            }
+          },
+          {
+            "symbol": "JPM",
+            "name": "JP모건",
+            "price": "312.68",
+            "changePct": "+0.37%",
+            "verdict": "약세 우위",
+            "score": -94,
+            "confidence": 95,
+            "bull": [
+              "우호적 헤드라인 3건 — \"JPMorgan Chase & Co. Raises 2027 Expense Outlook to $117 Billion as Investment Plans Grow\""
+            ],
+            "bear": [
+              "60일 고점 대비 -13.10% — 고점에서 8% 넘게 밀린 하락 구간",
+              "200일선 아래 -4.02% — 장기 추세 훼손, 전략 하한(200일선×0.93)까지 +2.98% 남음",
+              "20일 수익률 -8.59% — 중기 모멘텀 음수"
+            ],
+            "summary": "약세 근거 합 1.64 vs 강세 0.25 — 약세 쪽 논거가 더 두껍다",
+            "plan": "진입 조건 미충족(no-dip) + 리서치 약세 — 양쪽 모두 보류.",
+            "sizeHint": "진입 없음",
+            "risk": "높음 — 권고 크기 ×0.00 (리서치 약세 우위, 60일 고점 대비 -13.10%, 200일선 아래 -4.02%). 손절은 전략 기준 max(-5%, -1.5×ATR=5.00%) 그대로.",
+            "riskLevel": "높음",
+            "signal": "no-dip",
+            "signalAllowed": false,
+            "facts": {
+              "rsi2": "28.9",
+              "atrPct": "2.33",
+              "sma200GapPct": "-4.02%",
+              "drawdown60dPct": "-13.10%",
+              "ret20dPct": "-8.59%",
+              "volumeRatio": "0.90",
+              "vol20dPct": "22"
+            }
+          },
+          {
+            "symbol": "AVGO",
+            "name": "브로드콤",
+            "price": "316.37",
+            "changePct": "+1.39%",
+            "verdict": "약세 우위",
+            "score": -85,
+            "confidence": 93,
+            "bull": [
+              "우호적 헤드라인 4건 — \"Broadcom earnings, Micron's stock buyback, the Fed, & Nvidia: Key stories to watch\""
+            ],
+            "bear": [
+              "200일선 아래 -13.79% — 장기 추세 훼손 — 전략 하한도 이미 이탈",
+              "60일 고점 대비 -16.93% — 고점에서 8% 넘게 밀린 하락 구간",
+              "연율 변동성 74% — 손절 폭이 흔들리기 쉬운 구간"
+            ],
+            "summary": "약세 근거 합 1.69 vs 강세 0.25 — 약세 쪽 논거가 더 두껍다",
+            "plan": "진입 조건 미충족(below-sma-floor) + 리서치 약세 — 양쪽 모두 보류.",
+            "sizeHint": "진입 없음",
+            "risk": "높음 — 권고 크기 ×0.00 (리서치 약세 우위, 연율 변동성 74%, 60일 고점 대비 -16.93%, 200일선 아래 -13.79%). 손절은 전략 기준 max(-5%, -1.5×ATR=8.17%) 그대로.",
+            "riskLevel": "높음",
+            "signal": "below-sma-floor",
+            "signalAllowed": false,
+            "facts": {
+              "rsi2": "53.2",
+              "atrPct": "5.45",
+              "sma200GapPct": "-13.79%",
+              "drawdown60dPct": "-16.93%",
+              "ret20dPct": "-4.70%",
+              "volumeRatio": "0.76",
+              "vol20dPct": "74"
+            }
+          },
+          {
+            "symbol": "AAPL",
+            "name": "애플",
+            "price": "352.27",
+            "changePct": "-0.50%",
+            "verdict": "강세 우위",
+            "score": 73,
+            "confidence": 87,
+            "bull": [
+              "200일선 위 +14.26% — 장기 상승 추세 유지",
+              "우호적 헤드라인 1건 — \"Broadcom earnings, Micron's stock buyback, the Fed, & Nvidia: Key stories to watch\"",
+              "20일 수익률 +1.08% — 중기 모멘텀 양수"
+            ],
+            "bear": [],
+            "summary": "강세 근거 합 0.73 vs 약세 0.00 — 강세 쪽 논거가 더 두껍다",
+            "plan": "리서치는 강세지만 진입 조건 미충족(no-dip) — 지금은 사는 자리가 아님. 조건이 차면 엔진이 알아서 신호를 냅니다.",
+            "sizeHint": "진입 없음",
+            "risk": "보통 — 권고 크기 ×0.50 (손익비 0.47:1 열위). 손절은 전략 기준 max(-5%, -1.5×ATR=5.00%) 그대로.",
+            "riskLevel": "보통",
+            "signal": "no-dip",
+            "signalAllowed": false,
+            "facts": {
+              "rsi2": "58.9",
+              "atrPct": "2.11",
+              "sma200GapPct": "+14.26%",
+              "drawdown60dPct": "-2.37%",
+              "ret20dPct": "+1.08%",
+              "volumeRatio": "0.62",
+              "vol20dPct": "18"
+            }
+          },
+          {
+            "symbol": "GOOGL",
+            "name": "알파벳",
+            "price": "282.54",
+            "changePct": "-0.71%",
+            "verdict": "약세 우위",
+            "score": -58,
+            "confidence": 79,
+            "bull": [
+              "RSI(2) 15.3 — 전략 눌림 기준(≤25) 안쪽의 단기 과매도 자리",
+              "우호적 헤드라인 3건 — \"Bitcoin Pares Surge On Fed Decision, ETFs Rebound. GameStop Sells BTC Holdings.\""
+            ],
+            "bear": [
+              "200일선 아래 -15.77% — 장기 추세 훼손 — 전략 하한도 이미 이탈",
+              "60일 고점 대비 -22.42% — 고점에서 8% 넘게 밀린 하락 구간",
+              "연율 변동성 47% — 손절 폭이 흔들리기 쉬운 구간"
+            ],
+            "summary": "약세 근거 합 1.53 vs 강세 0.80 — 약세 쪽 논거가 더 두껍다",
+            "plan": "진입 조건 미충족(below-sma-floor) + 리서치 약세 — 양쪽 모두 보류.",
+            "sizeHint": "진입 없음",
+            "risk": "높음 — 권고 크기 ×0.00 (리서치 약세 우위, 60일 고점 대비 -22.42%, 200일선 아래 -15.77%). 손절은 전략 기준 max(-5%, -1.5×ATR=5.48%) 그대로.",
+            "riskLevel": "높음",
+            "signal": "below-sma-floor",
+            "signalAllowed": false,
+            "facts": {
+              "rsi2": "15.3",
+              "atrPct": "3.65",
+              "sma200GapPct": "-15.77%",
+              "drawdown60dPct": "-22.42%",
+              "ret20dPct": "-1.68%",
+              "volumeRatio": "0.77",
+              "vol20dPct": "47"
+            }
+          },
+          {
+            "symbol": "TSLA",
+            "name": "테슬라",
+            "price": "349.02",
+            "changePct": "-4.30%",
+            "verdict": "약세 우위",
+            "score": -32,
+            "confidence": 66,
+            "bull": [
+              "RSI(2) 1.3 — 전략 눌림 기준(≤25) 안쪽의 단기 과매도 자리",
+              "당일 고점 대비 -3.37% — 전략이 노리는 눌림 깊이(요구 -2.44%)에 들어옴",
+              "우호적 헤드라인 2건 — \"A 60-Year-Old Who Bought 1,000 Tesla Shares at $335 Just Watched It Fall 3% Despite Germany Signaling EU Approval for Musk’s Self-Driving Tech. Here’s What’s Left of His $30,000 Gain\""
+            ],
+            "bear": [
+              "200일선 아래 -8.26% — 장기 추세 훼손 — 전략 하한도 이미 이탈",
+              "60일 고점 대비 -18.93% — 고점에서 8% 넘게 밀린 하락 구간",
+              "연율 변동성 73% — 손절 폭이 흔들리기 쉬운 구간"
+            ],
+            "summary": "약세 근거 합 1.96 vs 강세 1.34 — 약세 쪽 논거가 더 두껍다",
+            "plan": "진입 조건 미충족(below-sma-floor) + 리서치 약세 — 양쪽 모두 보류.",
+            "sizeHint": "진입 없음",
+            "risk": "높음 — 권고 크기 ×0.00 (리서치 약세 우위, 연율 변동성 73%, 60일 고점 대비 -18.93%, 200일선 아래 -8.26%). 손절은 전략 기준 max(-5%, -1.5×ATR=8.13%) 그대로.",
+            "riskLevel": "높음",
+            "signal": "below-sma-floor",
+            "signalAllowed": false,
+            "facts": {
+              "rsi2": "1.3",
+              "atrPct": "5.42",
+              "sma200GapPct": "-8.26%",
+              "drawdown60dPct": "-18.93%",
+              "ret20dPct": "-8.10%",
+              "volumeRatio": "1.02",
+              "vol20dPct": "73"
+            }
+          },
+          {
+            "symbol": "AMZN",
+            "name": "아마존",
+            "price": "257.55",
+            "changePct": "-0.72%",
+            "verdict": "강세 우위",
+            "score": 32,
+            "confidence": 66,
+            "bull": [
+              "200일선 위 +3.76% — 장기 상승 추세 유지",
+              "우호적 헤드라인 1건 — \"Founder who sold Fig to Amazon raises $41M to bring vibe coding to businesses\""
+            ],
+            "bear": [
+              "20일 수익률 -4.92% — 중기 모멘텀 음수"
+            ],
+            "summary": "강세 근거 합 0.57 vs 약세 0.25 — 강세 쪽 논거가 더 두껍다",
+            "plan": "리서치는 강세지만 진입 조건 미충족(no-dip) — 지금은 사는 자리가 아님. 조건이 차면 엔진이 알아서 신호를 냅니다.",
+            "sizeHint": "진입 없음",
+            "risk": "보통 — 권고 크기 ×1.00 (손익비 1.26:1 — 조심스러운 구간). 손절은 전략 기준 max(-5%, -1.5×ATR=5.14%) 그대로.",
+            "riskLevel": "보통",
+            "signal": "no-dip",
+            "signalAllowed": false,
+            "facts": {
+              "rsi2": "47.5",
+              "atrPct": "3.43",
+              "sma200GapPct": "+3.76%",
+              "drawdown60dPct": "-6.46%",
+              "ret20dPct": "-4.92%",
+              "volumeRatio": "0.60",
+              "vol20dPct": "39"
+            }
+          }
+        ],
+        "method": "TradingAgents 스타일 — 시장·뉴스 분석 → 강세 vs 약세 토론 → 리스크 점검",
+        "disclaimer": "읽기 전용 리서치 — 주문·설정·잠금을 바꾸지 않습니다. 집행은 기존 엔진과 사용자가 정합니다."
+      },
+      "kr": {
+        "asOf": "2026-12-10T06:14:40.564299+09:00",
+        "asOfLabel": "12월 10일 06:14 기준",
+        "label": "코스피 자동매매 리서치",
+        "market": "kr",
+        "headline": "삼성전자 약세 우위(-100) · 현대차 약세 우위(-100) — 200일선 위 1/10종목",
+        "breadth": {
+          "aboveSma200": 1,
+          "total": 10
+        },
+        "cards": [
+          {
+            "symbol": "005930",
+            "name": "삼성전자",
+            "price": "187,000",
+            "changePct": "+0.81%",
+            "verdict": "약세 우위",
+            "score": -100,
+            "confidence": 95,
+            "bull": [],
+            "bear": [
+              "200일선 아래 -23.06% — 장기 추세 훼손 — 전략 하한도 이미 이탈",
+              "60일 고점 대비 -34.50% — 고점에서 8% 넘게 밀린 하락 구간",
+              "연율 변동성 70% — 손절 폭이 흔들리기 쉬운 구간"
+            ],
+            "summary": "약세 근거 합 1.75 vs 강세 0.00 — 약세 쪽 논거가 더 두껍다",
+            "plan": "진입 조건 미충족(below-sma-floor) + 리서치 약세 — 양쪽 모두 보류.",
+            "sizeHint": "진입 없음",
+            "risk": "높음 — 권고 크기 ×0.00 (리서치 약세 우위, 60일 고점 대비 -34.50%, 연율 변동성 70%, 200일선 아래 -23.06%). 손절은 전략 기준 max(-5%, -1.5×ATR=9.96%) 그대로.",
+            "riskLevel": "높음",
+            "signal": "below-sma-floor",
+            "signalAllowed": false,
+            "facts": {
+              "rsi2": "35.8",
+              "atrPct": "6.64",
+              "sma200GapPct": "-23.06%",
+              "drawdown60dPct": "-34.50%",
+              "ret20dPct": "-5.98%",
+              "volumeRatio": "0.71",
+              "vol20dPct": "70"
+            }
+          },
+          {
+            "symbol": "005380",
+            "name": "현대차",
+            "price": "270,500",
+            "changePct": "+0.93%",
+            "verdict": "약세 우위",
+            "score": -100,
+            "confidence": 95,
+            "bull": [],
+            "bear": [
+              "200일선 아래 -39.83% — 장기 추세 훼손 — 전략 하한도 이미 이탈",
+              "60일 고점 대비 -30.99% — 고점에서 8% 넘게 밀린 하락 구간",
+              "연율 변동성 59% — 손절 폭이 흔들리기 쉬운 구간"
+            ],
+            "summary": "약세 근거 합 1.53 vs 강세 0.00 — 약세 쪽 논거가 더 두껍다",
+            "plan": "진입 조건 미충족(below-sma-floor) + 리서치 약세 — 양쪽 모두 보류.",
+            "sizeHint": "진입 없음",
+            "risk": "높음 — 권고 크기 ×0.00 (리서치 약세 우위, 60일 고점 대비 -30.99%, 200일선 아래 -39.83%). 손절은 전략 기준 max(-5%, -1.5×ATR=8.12%) 그대로.",
+            "riskLevel": "높음",
+            "signal": "below-sma-floor",
+            "signalAllowed": false,
+            "facts": {
+              "rsi2": "48.1",
+              "atrPct": "5.41",
+              "sma200GapPct": "-39.83%",
+              "drawdown60dPct": "-30.99%",
+              "ret20dPct": "-1.64%",
+              "volumeRatio": "0.66",
+              "vol20dPct": "59"
+            }
+          },
+          {
+            "symbol": "035420",
+            "name": "NAVER",
+            "price": "162,900",
+            "changePct": "+0.99%",
+            "verdict": "약세 우위",
+            "score": -100,
+            "confidence": 95,
+            "bull": [],
+            "bear": [
+              "200일선 아래 -20.75% — 장기 추세 훼손 — 전략 하한도 이미 이탈",
+              "60일 고점 대비 -22.43% — 고점에서 8% 넘게 밀린 하락 구간",
+              "연율 변동성 48% — 손절 폭이 흔들리기 쉬운 구간"
+            ],
+            "summary": "약세 근거 합 1.75 vs 강세 0.00 — 약세 쪽 논거가 더 두껍다",
+            "plan": "진입 조건 미충족(below-sma-floor) + 리서치 약세 — 양쪽 모두 보류.",
+            "sizeHint": "진입 없음",
+            "risk": "높음 — 권고 크기 ×0.00 (리서치 약세 우위, 60일 고점 대비 -22.43%, 200일선 아래 -20.75%). 손절은 전략 기준 max(-5%, -1.5×ATR=6.63%) 그대로.",
+            "riskLevel": "높음",
+            "signal": "below-sma-floor",
+            "signalAllowed": false,
+            "facts": {
+              "rsi2": "48.7",
+              "atrPct": "4.42",
+              "sma200GapPct": "-20.75%",
+              "drawdown60dPct": "-22.43%",
+              "ret20dPct": "-15.60%",
+              "volumeRatio": "0.49",
+              "vol20dPct": "48"
+            }
+          },
+          {
+            "symbol": "035720",
+            "name": "카카오",
+            "price": "31,250",
+            "changePct": "+1.30%",
+            "verdict": "약세 우위",
+            "score": -100,
+            "confidence": 95,
+            "bull": [],
+            "bear": [
+              "200일선 아래 -21.02% — 장기 추세 훼손 — 전략 하한도 이미 이탈",
+              "60일 고점 대비 -10.97% — 고점에서 8% 넘게 밀린 하락 구간",
+              "20일 수익률 -2.50% — 중기 모멘텀 음수"
+            ],
+            "summary": "약세 근거 합 1.27 vs 강세 0.00 — 약세 쪽 논거가 더 두껍다",
+            "plan": "진입 조건 미충족(below-sma-floor) + 리서치 약세 — 양쪽 모두 보류.",
+            "sizeHint": "진입 없음",
+            "risk": "높음 — 권고 크기 ×0.00 (리서치 약세 우위, 60일 고점 대비 -10.97%, 200일선 아래 -21.02%). 손절은 전략 기준 max(-5%, -1.5×ATR=5.81%) 그대로.",
+            "riskLevel": "높음",
+            "signal": "below-sma-floor",
+            "signalAllowed": false,
+            "facts": {
+              "rsi2": "66.6",
+              "atrPct": "3.87",
+              "sma200GapPct": "-21.02%",
+              "drawdown60dPct": "-10.97%",
+              "ret20dPct": "-2.50%",
+              "volumeRatio": "0.45",
+              "vol20dPct": "42"
+            }
+          },
+          {
+            "symbol": "373220",
+            "name": "LG에너지솔루션",
+            "price": "326,000",
+            "changePct": "+7.95%",
+            "verdict": "약세 우위",
+            "score": -100,
+            "confidence": 95,
+            "bull": [],
+            "bear": [
+              "200일선 아래 -13.40% — 장기 추세 훼손 — 전략 하한도 이미 이탈",
+              "60일 고점 대비 -24.71% — 고점에서 8% 넘게 밀린 하락 구간",
+              "RSI(2) 74.8 — 추격 차단 기준(≥70) 위의 단기 과열"
+            ],
+            "summary": "약세 근거 합 1.97 vs 강세 0.00 — 약세 쪽 논거가 더 두껍다",
+            "plan": "진입 조건 미충족(below-sma-floor) + 리서치 약세 — 양쪽 모두 보류.",
+            "sizeHint": "진입 없음",
+            "risk": "높음 — 권고 크기 ×0.00 (리서치 약세 우위, 60일 고점 대비 -24.71%, 200일선 아래 -13.40%). 손절은 전략 기준 max(-5%, -1.5×ATR=8.02%) 그대로.",
+            "riskLevel": "높음",
+            "signal": "below-sma-floor",
+            "signalAllowed": false,
+            "facts": {
+              "rsi2": "74.8",
+              "atrPct": "5.35",
+              "sma200GapPct": "-13.40%",
+              "drawdown60dPct": "-24.71%",
+              "ret20dPct": "-1.36%",
+              "volumeRatio": "0.61",
+              "vol20dPct": "56"
+            }
+          },
+          {
+            "symbol": "000270",
+            "name": "기아",
+            "price": "100,500",
+            "changePct": "+0.50%",
+            "verdict": "약세 우위",
+            "score": -96,
+            "confidence": 95,
+            "bull": [
+              "20일 수익률 +4.58% — 중기 모멘텀 양수"
+            ],
+            "bear": [
+              "200일선 아래 -27.27% — 장기 추세 훼손 — 전략 하한도 이미 이탈",
+              "60일 고점 대비 -21.18% — 고점에서 8% 넘게 밀린 하락 구간",
+              "RSI(2) 84.2 — 추격 차단 기준(≥70) 위의 단기 과열"
+            ],
+            "summary": "약세 근거 합 1.90 vs 강세 0.23 — 약세 쪽 논거가 더 두껍다",
+            "plan": "진입 조건 미충족(below-sma-floor) + 리서치 약세 — 양쪽 모두 보류.",
+            "sizeHint": "진입 없음",
+            "risk": "높음 — 권고 크기 ×0.00 (리서치 약세 우위, 60일 고점 대비 -21.18%, 200일선 아래 -27.27%). 손절은 전략 기준 max(-5%, -1.5×ATR=6.56%) 그대로.",
+            "riskLevel": "높음",
+            "signal": "below-sma-floor",
+            "signalAllowed": false,
+            "facts": {
+              "rsi2": "84.2",
+              "atrPct": "4.37",
+              "sma200GapPct": "-27.27%",
+              "drawdown60dPct": "-21.18%",
+              "ret20dPct": "+4.58%",
+              "volumeRatio": "0.96",
+              "vol20dPct": "49"
+            }
+          },
+          {
+            "symbol": "000660",
+            "name": "SK하이닉스",
+            "price": "1,270,000",
+            "changePct": "+2.92%",
+            "verdict": "약세 우위",
+            "score": -94,
+            "confidence": 95,
+            "bull": [
+              "20일 수익률 +4.79% — 중기 모멘텀 양수"
+            ],
+            "bear": [
+              "200일선 아래 -18.00% — 장기 추세 훼손 — 전략 하한도 이미 이탈",
+              "60일 고점 대비 -34.37% — 고점에서 8% 넘게 밀린 하락 구간",
+              "연율 변동성 88% — 손절 폭이 흔들리기 쉬운 구간"
+            ],
+            "summary": "약세 근거 합 1.45 vs 강세 0.24 — 약세 쪽 논거가 더 두껍다",
+            "plan": "진입 조건 미충족(below-sma-floor) + 리서치 약세 — 양쪽 모두 보류.",
+            "sizeHint": "진입 없음",
+            "risk": "높음 — 권고 크기 ×0.00 (리서치 약세 우위, 60일 고점 대비 -34.37%, 연율 변동성 88%, 200일선 아래 -18.00%). 손절은 전략 기준 max(-5%, -1.5×ATR=11.98%) 그대로.",
+            "riskLevel": "높음",
+            "signal": "below-sma-floor",
+            "signalAllowed": false,
+            "facts": {
+              "rsi2": "60.4",
+              "atrPct": "7.98",
+              "sma200GapPct": "-18.00%",
+              "drawdown60dPct": "-34.37%",
+              "ret20dPct": "+4.79%",
+              "volumeRatio": "0.82",
+              "vol20dPct": "88"
+            }
+          },
+          {
+            "symbol": "068270",
+            "name": "셀트리온",
+            "price": "219,500",
+            "changePct": "+0.92%",
+            "verdict": "강세 우위",
+            "score": 85,
+            "confidence": 92,
+            "bull": [
+              "200일선 위 +14.95% — 장기 상승 추세 유지",
+              "20일 수익률 +8.13% — 중기 모멘텀 양수"
+            ],
+            "bear": [],
+            "summary": "강세 근거 합 0.85 vs 약세 0.00 — 강세 쪽 논거가 더 두껍다",
+            "plan": "리서치는 강세지만 진입 조건 미충족(no-dip) — 지금은 사는 자리가 아님. 조건이 차면 엔진이 알아서 신호를 냅니다.",
+            "sizeHint": "진입 없음",
+            "risk": "보통 — 권고 크기 ×1.00 (손익비 0.69:1 — 조심스러운 구간). 손절은 전략 기준 max(-5%, -1.5×ATR=5.09%) 그대로.",
+            "riskLevel": "보통",
+            "signal": "no-dip",
+            "signalAllowed": false,
+            "facts": {
+              "rsi2": "68.9",
+              "atrPct": "3.40",
+              "sma200GapPct": "+14.95%",
+              "drawdown60dPct": "-3.52%",
+              "ret20dPct": "+8.13%",
+              "volumeRatio": "0.67",
+              "vol20dPct": "35"
+            }
+          },
+          {
+            "symbol": "105560",
+            "name": "KB금융",
+            "price": "154,700",
+            "changePct": "+3.62%",
+            "verdict": "약세 우위",
+            "score": -79,
+            "confidence": 89,
+            "bull": [
+              "당일 고점 대비 -1.78% — 전략이 노리는 눌림 깊이(요구 -1.72%)에 들어옴",
+              "20일 수익률 +1.31% — 중기 모멘텀 양수"
+            ],
+            "bear": [
+              "60일 고점 대비 -14.86% — 고점에서 8% 넘게 밀린 하락 구간",
+              "200일선 아래 -3.65% — 장기 추세 훼손, 전략 하한(200일선×0.93)까지 +3.35% 남음",
+              "RSI(2) 93.0 — 추격 차단 기준(≥70) 위의 단기 과열"
+            ],
+            "summary": "약세 근거 합 1.49 vs 강세 0.47 — 약세 쪽 논거가 더 두껍다",
+            "plan": "진입 조건 미충족(chase-block) + 리서치 약세 — 양쪽 모두 보류.",
+            "sizeHint": "진입 없음",
+            "risk": "높음 — 권고 크기 ×0.00 (리서치 약세 우위, 60일 고점 대비 -14.86%, 200일선 아래 -3.65%). 손절은 전략 기준 max(-5%, -1.5×ATR=5.75%) 그대로.",
+            "riskLevel": "높음",
+            "signal": "chase-block",
+            "signalAllowed": false,
+            "facts": {
+              "rsi2": "93.0",
+              "atrPct": "3.83",
+              "sma200GapPct": "-3.65%",
+              "drawdown60dPct": "-14.86%",
+              "ret20dPct": "+1.31%",
+              "volumeRatio": "0.92",
+              "vol20dPct": "43"
+            }
+          },
+          {
+            "symbol": "005490",
+            "name": "POSCO홀딩스",
+            "price": "289,500",
+            "changePct": "+8.43%",
+            "verdict": "약세 우위",
+            "score": -74,
+            "confidence": 87,
+            "bull": [
+              "20일 수익률 +6.83% — 중기 모멘텀 양수",
+              "거래량 2.56배 + 양봉 +8.43% — 매수세가 실린 상승"
+            ],
+            "bear": [
+              "200일선 아래 -15.07% — 장기 추세 훼손 — 전략 하한도 이미 이탈",
+              "60일 고점 대비 -15.35% — 고점에서 8% 넘게 밀린 하락 구간",
+              "RSI(2) 92.3 — 추격 차단 기준(≥70) 위의 단기 과열"
+            ],
+            "summary": "약세 근거 합 1.90 vs 강세 0.64 — 약세 쪽 논거가 더 두껍다",
+            "plan": "진입 조건 미충족(below-sma-floor) + 리서치 약세 — 양쪽 모두 보류.",
+            "sizeHint": "진입 없음",
+            "risk": "높음 — 권고 크기 ×0.00 (리서치 약세 우위, 60일 고점 대비 -15.35%, 200일선 아래 -15.07%). 손절은 전략 기준 max(-5%, -1.5×ATR=6.23%) 그대로.",
+            "riskLevel": "높음",
+            "signal": "below-sma-floor",
+            "signalAllowed": false,
+            "facts": {
+              "rsi2": "92.3",
+              "atrPct": "4.15",
+              "sma200GapPct": "-15.07%",
+              "drawdown60dPct": "-15.35%",
+              "ret20dPct": "+6.83%",
+              "volumeRatio": "2.56",
+              "vol20dPct": "50"
+            }
+          }
+        ],
+        "method": "TradingAgents 스타일 — 시장·뉴스 분석 → 강세 vs 약세 토론 → 리스크 점검",
+        "disclaimer": "읽기 전용 리서치 — 주문·설정·잠금을 바꾸지 않습니다. 집행은 기존 엔진과 사용자가 정합니다."
       }
-     },
-     {
-      "symbol": "005380",
-      "name": "현대차",
-      "price": "270,500",
-      "changePct": "+0.93%",
-      "verdict": "약세 우위",
-      "score": -100,
-      "confidence": 95,
-      "bull": [],
-      "bear": [
-       "200일선 아래 -39.83% — 장기 추세 훼손 — 전략 하한도 이미 이탈",
-       "60일 고점 대비 -30.99% — 고점에서 8% 넘게 밀린 하락 구간",
-       "연율 변동성 59% — 손절 폭이 흔들리기 쉬운 구간"
-      ],
-      "summary": "약세 근거 합 1.53 vs 강세 0.00 — 약세 쪽 논거가 더 두껍다",
-      "plan": "진입 조건 미충족(below-sma-floor) + 리서치 약세 — 양쪽 모두 보류.",
-      "sizeHint": "진입 없음",
-      "risk": "높음 — 권고 크기 ×0.00 (리서치 약세 우위, 60일 고점 대비 -30.99%, 200일선 아래 -39.83%). 손절은 전략 기준 max(-5%, -1.5×ATR=8.12%) 그대로.",
-      "riskLevel": "높음",
-      "signal": "below-sma-floor",
-      "signalAllowed": false,
-      "facts": {
-       "rsi2": "48.1",
-       "atrPct": "5.41",
-       "sma200GapPct": "-39.83%",
-       "drawdown60dPct": "-30.99%",
-       "ret20dPct": "-1.64%",
-       "volumeRatio": "0.66",
-       "vol20dPct": "59"
-      }
-     },
-     {
-      "symbol": "035420",
-      "name": "NAVER",
-      "price": "162,900",
-      "changePct": "+0.99%",
-      "verdict": "약세 우위",
-      "score": -100,
-      "confidence": 95,
-      "bull": [],
-      "bear": [
-       "200일선 아래 -20.75% — 장기 추세 훼손 — 전략 하한도 이미 이탈",
-       "60일 고점 대비 -22.43% — 고점에서 8% 넘게 밀린 하락 구간",
-       "연율 변동성 48% — 손절 폭이 흔들리기 쉬운 구간"
-      ],
-      "summary": "약세 근거 합 1.75 vs 강세 0.00 — 약세 쪽 논거가 더 두껍다",
-      "plan": "진입 조건 미충족(below-sma-floor) + 리서치 약세 — 양쪽 모두 보류.",
-      "sizeHint": "진입 없음",
-      "risk": "높음 — 권고 크기 ×0.00 (리서치 약세 우위, 60일 고점 대비 -22.43%, 200일선 아래 -20.75%). 손절은 전략 기준 max(-5%, -1.5×ATR=6.63%) 그대로.",
-      "riskLevel": "높음",
-      "signal": "below-sma-floor",
-      "signalAllowed": false,
-      "facts": {
-       "rsi2": "48.7",
-       "atrPct": "4.42",
-       "sma200GapPct": "-20.75%",
-       "drawdown60dPct": "-22.43%",
-       "ret20dPct": "-15.60%",
-       "volumeRatio": "0.49",
-       "vol20dPct": "48"
-      }
-     },
-     {
-      "symbol": "035720",
-      "name": "카카오",
-      "price": "31,250",
-      "changePct": "+1.30%",
-      "verdict": "약세 우위",
-      "score": -100,
-      "confidence": 95,
-      "bull": [],
-      "bear": [
-       "200일선 아래 -21.02% — 장기 추세 훼손 — 전략 하한도 이미 이탈",
-       "60일 고점 대비 -10.97% — 고점에서 8% 넘게 밀린 하락 구간",
-       "20일 수익률 -2.50% — 중기 모멘텀 음수"
-      ],
-      "summary": "약세 근거 합 1.27 vs 강세 0.00 — 약세 쪽 논거가 더 두껍다",
-      "plan": "진입 조건 미충족(below-sma-floor) + 리서치 약세 — 양쪽 모두 보류.",
-      "sizeHint": "진입 없음",
-      "risk": "높음 — 권고 크기 ×0.00 (리서치 약세 우위, 60일 고점 대비 -10.97%, 200일선 아래 -21.02%). 손절은 전략 기준 max(-5%, -1.5×ATR=5.81%) 그대로.",
-      "riskLevel": "높음",
-      "signal": "below-sma-floor",
-      "signalAllowed": false,
-      "facts": {
-       "rsi2": "66.6",
-       "atrPct": "3.87",
-       "sma200GapPct": "-21.02%",
-       "drawdown60dPct": "-10.97%",
-       "ret20dPct": "-2.50%",
-       "volumeRatio": "0.45",
-       "vol20dPct": "42"
-      }
-     },
-     {
-      "symbol": "373220",
-      "name": "LG에너지솔루션",
-      "price": "326,000",
-      "changePct": "+7.95%",
-      "verdict": "약세 우위",
-      "score": -100,
-      "confidence": 95,
-      "bull": [],
-      "bear": [
-       "200일선 아래 -13.40% — 장기 추세 훼손 — 전략 하한도 이미 이탈",
-       "60일 고점 대비 -24.71% — 고점에서 8% 넘게 밀린 하락 구간",
-       "RSI(2) 74.8 — 추격 차단 기준(≥70) 위의 단기 과열"
-      ],
-      "summary": "약세 근거 합 1.97 vs 강세 0.00 — 약세 쪽 논거가 더 두껍다",
-      "plan": "진입 조건 미충족(below-sma-floor) + 리서치 약세 — 양쪽 모두 보류.",
-      "sizeHint": "진입 없음",
-      "risk": "높음 — 권고 크기 ×0.00 (리서치 약세 우위, 60일 고점 대비 -24.71%, 200일선 아래 -13.40%). 손절은 전략 기준 max(-5%, -1.5×ATR=8.02%) 그대로.",
-      "riskLevel": "높음",
-      "signal": "below-sma-floor",
-      "signalAllowed": false,
-      "facts": {
-       "rsi2": "74.8",
-       "atrPct": "5.35",
-       "sma200GapPct": "-13.40%",
-       "drawdown60dPct": "-24.71%",
-       "ret20dPct": "-1.36%",
-       "volumeRatio": "0.61",
-       "vol20dPct": "56"
-      }
-     },
-     {
-      "symbol": "000270",
-      "name": "기아",
-      "price": "100,500",
-      "changePct": "+0.50%",
-      "verdict": "약세 우위",
-      "score": -96,
-      "confidence": 95,
-      "bull": [
-       "20일 수익률 +4.58% — 중기 모멘텀 양수"
-      ],
-      "bear": [
-       "200일선 아래 -27.27% — 장기 추세 훼손 — 전략 하한도 이미 이탈",
-       "60일 고점 대비 -21.18% — 고점에서 8% 넘게 밀린 하락 구간",
-       "RSI(2) 84.2 — 추격 차단 기준(≥70) 위의 단기 과열"
-      ],
-      "summary": "약세 근거 합 1.90 vs 강세 0.23 — 약세 쪽 논거가 더 두껍다",
-      "plan": "진입 조건 미충족(below-sma-floor) + 리서치 약세 — 양쪽 모두 보류.",
-      "sizeHint": "진입 없음",
-      "risk": "높음 — 권고 크기 ×0.00 (리서치 약세 우위, 60일 고점 대비 -21.18%, 200일선 아래 -27.27%). 손절은 전략 기준 max(-5%, -1.5×ATR=6.56%) 그대로.",
-      "riskLevel": "높음",
-      "signal": "below-sma-floor",
-      "signalAllowed": false,
-      "facts": {
-       "rsi2": "84.2",
-       "atrPct": "4.37",
-       "sma200GapPct": "-27.27%",
-       "drawdown60dPct": "-21.18%",
-       "ret20dPct": "+4.58%",
-       "volumeRatio": "0.96",
-       "vol20dPct": "49"
-      }
-     },
-     {
-      "symbol": "000660",
-      "name": "SK하이닉스",
-      "price": "1,270,000",
-      "changePct": "+2.92%",
-      "verdict": "약세 우위",
-      "score": -94,
-      "confidence": 95,
-      "bull": [
-       "20일 수익률 +4.79% — 중기 모멘텀 양수"
-      ],
-      "bear": [
-       "200일선 아래 -18.00% — 장기 추세 훼손 — 전략 하한도 이미 이탈",
-       "60일 고점 대비 -34.37% — 고점에서 8% 넘게 밀린 하락 구간",
-       "연율 변동성 88% — 손절 폭이 흔들리기 쉬운 구간"
-      ],
-      "summary": "약세 근거 합 1.45 vs 강세 0.24 — 약세 쪽 논거가 더 두껍다",
-      "plan": "진입 조건 미충족(below-sma-floor) + 리서치 약세 — 양쪽 모두 보류.",
-      "sizeHint": "진입 없음",
-      "risk": "높음 — 권고 크기 ×0.00 (리서치 약세 우위, 60일 고점 대비 -34.37%, 연율 변동성 88%, 200일선 아래 -18.00%). 손절은 전략 기준 max(-5%, -1.5×ATR=11.98%) 그대로.",
-      "riskLevel": "높음",
-      "signal": "below-sma-floor",
-      "signalAllowed": false,
-      "facts": {
-       "rsi2": "60.4",
-       "atrPct": "7.98",
-       "sma200GapPct": "-18.00%",
-       "drawdown60dPct": "-34.37%",
-       "ret20dPct": "+4.79%",
-       "volumeRatio": "0.82",
-       "vol20dPct": "88"
-      }
-     },
-     {
-      "symbol": "068270",
-      "name": "셀트리온",
-      "price": "219,500",
-      "changePct": "+0.92%",
-      "verdict": "강세 우위",
-      "score": 85,
-      "confidence": 92,
-      "bull": [
-       "200일선 위 +14.95% — 장기 상승 추세 유지",
-       "20일 수익률 +8.13% — 중기 모멘텀 양수"
-      ],
-      "bear": [],
-      "summary": "강세 근거 합 0.85 vs 약세 0.00 — 강세 쪽 논거가 더 두껍다",
-      "plan": "리서치는 강세지만 진입 조건 미충족(no-dip) — 지금은 사는 자리가 아님. 조건이 차면 엔진이 알아서 신호를 냅니다.",
-      "sizeHint": "진입 없음",
-      "risk": "보통 — 권고 크기 ×1.00 (손익비 0.69:1 — 조심스러운 구간). 손절은 전략 기준 max(-5%, -1.5×ATR=5.09%) 그대로.",
-      "riskLevel": "보통",
-      "signal": "no-dip",
-      "signalAllowed": false,
-      "facts": {
-       "rsi2": "68.9",
-       "atrPct": "3.40",
-       "sma200GapPct": "+14.95%",
-       "drawdown60dPct": "-3.52%",
-       "ret20dPct": "+8.13%",
-       "volumeRatio": "0.67",
-       "vol20dPct": "35"
-      }
-     },
-     {
-      "symbol": "105560",
-      "name": "KB금융",
-      "price": "154,700",
-      "changePct": "+3.62%",
-      "verdict": "약세 우위",
-      "score": -79,
-      "confidence": 89,
-      "bull": [
-       "당일 고점 대비 -1.78% — 전략이 노리는 눌림 깊이(요구 -1.72%)에 들어옴",
-       "20일 수익률 +1.31% — 중기 모멘텀 양수"
-      ],
-      "bear": [
-       "60일 고점 대비 -14.86% — 고점에서 8% 넘게 밀린 하락 구간",
-       "200일선 아래 -3.65% — 장기 추세 훼손, 전략 하한(200일선×0.93)까지 +3.35% 남음",
-       "RSI(2) 93.0 — 추격 차단 기준(≥70) 위의 단기 과열"
-      ],
-      "summary": "약세 근거 합 1.49 vs 강세 0.47 — 약세 쪽 논거가 더 두껍다",
-      "plan": "진입 조건 미충족(chase-block) + 리서치 약세 — 양쪽 모두 보류.",
-      "sizeHint": "진입 없음",
-      "risk": "높음 — 권고 크기 ×0.00 (리서치 약세 우위, 60일 고점 대비 -14.86%, 200일선 아래 -3.65%). 손절은 전략 기준 max(-5%, -1.5×ATR=5.75%) 그대로.",
-      "riskLevel": "높음",
-      "signal": "chase-block",
-      "signalAllowed": false,
-      "facts": {
-       "rsi2": "93.0",
-       "atrPct": "3.83",
-       "sma200GapPct": "-3.65%",
-       "drawdown60dPct": "-14.86%",
-       "ret20dPct": "+1.31%",
-       "volumeRatio": "0.92",
-       "vol20dPct": "43"
-      }
-     },
-     {
-      "symbol": "005490",
-      "name": "POSCO홀딩스",
-      "price": "289,500",
-      "changePct": "+8.43%",
-      "verdict": "약세 우위",
-      "score": -74,
-      "confidence": 87,
-      "bull": [
-       "20일 수익률 +6.83% — 중기 모멘텀 양수",
-       "거래량 2.56배 + 양봉 +8.43% — 매수세가 실린 상승"
-      ],
-      "bear": [
-       "200일선 아래 -15.07% — 장기 추세 훼손 — 전략 하한도 이미 이탈",
-       "60일 고점 대비 -15.35% — 고점에서 8% 넘게 밀린 하락 구간",
-       "RSI(2) 92.3 — 추격 차단 기준(≥70) 위의 단기 과열"
-      ],
-      "summary": "약세 근거 합 1.90 vs 강세 0.64 — 약세 쪽 논거가 더 두껍다",
-      "plan": "진입 조건 미충족(below-sma-floor) + 리서치 약세 — 양쪽 모두 보류.",
-      "sizeHint": "진입 없음",
-      "risk": "높음 — 권고 크기 ×0.00 (리서치 약세 우위, 60일 고점 대비 -15.35%, 200일선 아래 -15.07%). 손절은 전략 기준 max(-5%, -1.5×ATR=6.23%) 그대로.",
-      "riskLevel": "높음",
-      "signal": "below-sma-floor",
-      "signalAllowed": false,
-      "facts": {
-       "rsi2": "92.3",
-       "atrPct": "4.15",
-       "sma200GapPct": "-15.07%",
-       "drawdown60dPct": "-15.35%",
-       "ret20dPct": "+6.83%",
-       "volumeRatio": "2.56",
-       "vol20dPct": "50"
-      }
-     }
-    ],
-    "method": "TradingAgents 스타일 — 시장·뉴스 분석 → 강세 vs 약세 토론 → 리스크 점검",
-    "disclaimer": "읽기 전용 리서치 — 주문·설정·잠금을 바꾸지 않습니다. 집행은 기존 엔진과 사용자가 정합니다."
-   }
+    }
   }
- }
 }
