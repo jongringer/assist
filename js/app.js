@@ -3276,7 +3276,7 @@
     if (!t) return '';
     var m = t.match(/[^.!?。]*[.!?。]/g);
     var out = (m && m.length ? m.slice(0, n).join(' ') : t);
-    out = out.replace(/(^|\s)\.(?=\s|$)/g, ' ').replace(/[\s.]+$/, '').replace(/\s+/g, ' ').trim();
+    out = out.replace(/(^|\s)\.(?=\s|$)/g, ' ').replace(/\.{2,}$/, '').replace(/\s+/g, ' ').trim();
     if (out.length > 190) out = out.slice(0, 188).replace(/\s+\S*$/, '');
     if (out && !/[.!?。…]$/.test(out)) out += '…';
     return out;
