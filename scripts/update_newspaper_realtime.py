@@ -43,6 +43,7 @@ KST = dt.timezone(dt.timedelta(hours=9))
 UA = fh.UA
 
 HK_RSS = 'https://www.hankyung.com/feed/all-news'
+HK_GNEWS_RSS = 'https://news.google.com/rss/search?q=site:hankyung.com+when:1d&hl=ko&gl=KR&ceid=KR:ko'
 # 매일경제 RSS — 경제 · 기업/경영 · 증권 · 부동산
 MK_FEEDS = [
     ('30100041', '경제'),
@@ -101,8 +102,49 @@ def hk_summary(url, title):
     return fh.clean_summary(bm.group(1) if bm else '', title)
 
 
+def hk_gnews_fallback(limit=LIMIT):
+    """GitHub Actions 등 클라우드 IP 에서 hankyung.com RSS 가 403 막힐 때 Google News RSS 로 대체."""
+    import email.utils
+    xml = http_get(HK_GNEWS_RSS)
+    if not xml:
+        return []
+    parsed = []
+    for m in re.finditer(r'<item>(.*?)</item>', xml, re.S):
+        blk = m.group(1)
+        tm = re.search(r'<title><!\[CDATA\[(.*?)\]\]></title>', blk, re.S) or re.search(r'<title>(.*?)</title>', blk, re.S)
+        lm = re.search(r'<link><!\[CDATA\[(.*?)\]\]></link>', blk, re.S) or re.search(r'<link>(.*?)</link>', blk, re.S)
+        pm = re.search(r'<pubDate>(.*?)</pubDate>', blk, re.S)
+        if not (tm and lm and pm):
+            continue
+        title = re.sub(r'\s*-\s*한국경제\s*$', '', fh.norm(tm.group(1))).strip()
+        link = fh.norm(lm.group(1))
+        if not title or not link.startswith('http'):
+            continue
+        try:
+            d = email.utils.parsedate_to_datetime(pm.group(1).strip()).astimezone(KST)
+        except Exception:
+            continue
+        parsed.append((d, d.strftime('%H:%M'), title, link))
+    parsed.sort(key=lambda x: x[0], reverse=True)
+    seen = set()
+    out = []
+    for _, w, t, u in parsed:
+        if t in seen:
+            continue
+        seen.add(t)
+        out.append(item(w, '한국경제', t, '', u))
+        if len(out) >= limit:
+            break
+    log(f'  한국경제 Google News fallback {len(out)}건')
+    return out
+
+
 def hk_realtime(limit=LIMIT):
-    xml = fh.get_feed(HK_RSS)
+    try:
+        xml = fh.get_feed(HK_RSS)
+    except Exception as e:
+        log(f'  ! 한국경제 직접 RSS 실패({e}) → Google News fallback 시도')
+        return hk_gnews_fallback(limit)
     rows = []
     for m in re.finditer(r'<item>(.*?)</item>', xml, re.S):
         blk = m.group(1)
@@ -124,6 +166,8 @@ def hk_realtime(limit=LIMIT):
         rows.append((when, title, link))
         if len(rows) >= limit:
             break
+    if not rows:
+        return hk_gnews_fallback(limit)
     rows = list(dict.fromkeys(rows))[:limit]
     with ThreadPoolExecutor(max_workers=4) as ex:
         summaries = list(ex.map(lambda r: hk_summary(r[2], r[1]), rows))
