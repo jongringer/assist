@@ -3376,16 +3376,18 @@
     box.innerHTML = h;
   }
 
-  /* ── 🖼 지면 확대 뷰어 — 전체화면 · 핀치 줌(최대 5배) · 드래그 · 면 전환 ─────
+  /* ── 🖼 지면 확대 뷰어 — 전체화면 · 핀치 줌(최대 6배) · 드래그 · 면 전환 ─────
      touch-action:none + CSS transform 만으로 움직인다(스크롤·확대 흔들림 없음).
      · 두 손가락: 손가락 사이 중간점을 붙잡은 채 확대/축소
      · 한 손가락: 확대 상태에서 드래그 이동, 원래 크기에서는 좌우로 밀어 면 전환
      · 두 번 탭: 누른 자리 중심 2.6배 ↔ 원래 크기 */
   var PPV = { on: false, src: 'mk', list: null, day: 0, page: 0, s: 1, x: 0, y: 0, w: 0, h: 0, iw: 2300, ih: 3154, pts: {}, pn: 0, drag: null, pinch: null, tap: null, lastTap: null, hintT: 0 };
-  /* 배율 상한 — 실제 한도는 ppvShow 에서 원본 화소·화면 DPR 로 계산한다(폰에서는 대개 ×3).
-     미리보기(464px) 면은 흐려지므로 항상 ×3에서 끊는다. */
+  /* 배율 상한 — 2026-12-09 사용자 요청 "3.2배까지에서 6배까지로 올려줘".
+     원본 화소 1:1 배율(natZ)이 폰에서 ×2쯤이라 예전에는 ×3에서 끊었지만, 지면 글씨를 읽으려면
+     더 키울 일이 많아 상한을 ×6 으로 열었다. 배율 칩은 1 → 2 → 3 → 4.5 → 6 → 1 로 돈다. */
   var PPV_MAX = 6;
   var PPV_MIN = 1;
+  var PPV_STEPS = [2, 3, 4.5, 6];
 
   function ppv$(id) { return document.getElementById(id); }
 
@@ -3452,6 +3454,17 @@
     PPV.s = 1; PPV.x = 0; PPV.y = 0;
     ppvClamp();
     ppvApply();
+  }
+
+  /* 위쪽 ×배율 칩을 탭하면 1 → 2 → 3 → 4.5 → 6 → 1 로 한 단씩 (최대 ×6까지 닿는다) */
+  function ppvCycle(px, py) {
+    var mx = PPV.max || PPV_MAX;
+    var next = 0;
+    for (var i = 0; i < PPV_STEPS.length; i++) {
+      if (PPV_STEPS[i] <= mx + 0.001 && PPV_STEPS[i] > PPV.s + 0.12) { next = PPV_STEPS[i]; break; }
+    }
+    if (!next) { ppvReset(); return; }
+    ppvZoomAt(next, px, py);
   }
 
   /* 뷰어가 넘기는 단위 — 매일경제·한국경제 지면은 날짜(그날 1~3면), 한국경제 전체 지면은 면 하나하나 */
@@ -3582,12 +3595,9 @@
     PPV.s = 1; PPV.x = 0; PPV.y = 0;
     PPV.iw = im.w || 2300; PPV.ih = im.h || 3154;
     ppvFit();                      /* 원본 크기를 먼저 알기 때문에 받는 동안에도 지면 자리를 잡아 둔다 */
-    /* 배율 한도 — 원본 화소가 화면 화소와 1:1로 그려지는 배율(natZ)의 1.5배까지만 연다.
-       폰 DPR 3에서는 2,300px 원본의 natZ가 약 2.0배라 ×3이 한계다(그 위는 어차피 늘린 그림).
-       미리보기(464px) 면은 더 흐려지므로 ×3에서 끊는다. */
-    var dpr = Math.max(1, window.devicePixelRatio || 1);
-    var natZ = (PPV.iw / dpr) / Math.max(1, PPV.w);
-    PPV.max = (PPV.src !== 'mk' && !im.hi) ? 3 : Math.min(PPV_MAX, Math.max(3, natZ * 1.5));
+    /* 배율 한도 — 2026-12-09 사용자 요청으로 ×6 까지 연다(예전엔 원본 화소·DPR 로 계산해 ×3).
+       미리보기(464px) 면은 ×6 이면 흐리지만, 조금 더 키워 읽고 싶을 때를 막지 않는다. */
+    PPV.max = PPV_MAX;
     ppvApply();
     if (ld) { ld.classList.remove('err'); ld.classList.add('on'); ld.innerHTML = '<i></i>지면 불러오는 중…'; }
     if (img) {
@@ -3641,6 +3651,7 @@
     if (ab0) ab0.hidden = true;
     if (abt0) abt0.classList.remove('on');
     ppvShow(dayIdx, pageIdx);
+    scheduleBackGuard();           // 지면 뷰어 한 단을 쌓아 둔다 → 뒤로가기는 뷰어만 닫는다(2026-12-09)
     var hint = ppv$('ppvHint');
     if (hint) {
       hint.classList.add('on');
@@ -3655,6 +3666,7 @@
     PPV.pts = {}; PPV.pn = 0; PPV.drag = null; PPV.pinch = null; PPV.tap = null;
     if (v) { v.classList.remove('open'); v.setAttribute('aria-hidden', 'true'); }
     if (!$('.ov.open')) document.body.style.overflow = '';
+    scheduleBackGuard();           // ✕·뒤로가기로 닫혔으면 쌓아 둔 그 한 장을 되돌린다(히스토리 동기화)
   }
 
   function ppvPage(step) {
@@ -3793,9 +3805,9 @@
     if (t.closest('#ppvPrev')) { ppvPage(-1); return; }
     if (t.closest('#ppvNext')) { ppvPage(1); return; }
     if (t.closest('#ppvReset')) { ppvReset(); return; }
-    if (t.closest('#ppvZoom')) {                       /* 위쪽 ×배율을 탭하면 확대 ↔ 원래 크기 */
-      if (PPV.s > 1.3) { ppvReset(); }
-      else { var ssz = ppvStageSize(); ppvZoomAt(2.5, ssz.w / 2, ssz.h / 2); }
+    if (t.closest('#ppvZoom')) {                       /* 위쪽 ×배율을 탭하면 1 → 2 → 3 → 4.5 → 6 → 1 */
+      var ssz = ppvStageSize();
+      ppvCycle(ssz.w / 2, ssz.h / 2);
       return;
     }
     var vp = t.closest('[data-ppv-page]');
@@ -4530,15 +4542,26 @@
      2026-11-30 사용자 요청: "피클 비서실 뒤로가기 버튼 누르면 홈으로 가게해줘. 어플을 빠져나와버리네"
      2026-12-01 사용자 요청: "팝업창 x안누르고 뒤로가기 눌러도 홈으로 가게. 모든 카테고리 적용"
      · 규칙 ①: '홈 탭 + 아무것도 열리지 않은 상태'가 아니면(모든 시트·서랍·비홈 탭)
-       히스토리 엔트리를 **정확히 한 장만** 쌓는다. 여러 개를 열어도 중복으로 쌓지 않는다.
-     · 규칙 ②: 뒤로가기(popstate)가 오면 열려 있는 시트·서랍을 **전부** 닫고 홈 탭으로 복귀한다.
-     · 규칙 ③: ✕버튼·배경 탭·ESC로 직접 닫아 홈 상태가 되면, 쌓아 둔 그 한 장을 history.back()으로
+       히스토리 엔트리를 쌓는다. 여러 개를 열어도 UI 단 수만큼만 쌓는다.
+     · 규칙 ②: 뒤로가기(popstate)가 오면 **한 단만** 닫는다 — 열려 있던 시트·서랍을 전부 닫고
+       홈 탭으로 복귀한다. 단, 지면 확대 뷰어가 열려 있으면 뷰어만 닫고 경제신문에 머문다
+       (2026-12-09 사용자 요청 "뒤로가기 하면 홈이 아닌 경제뉴스로 가게하고").
+     · 규칙 ③: ✕버튼·배경 탭·ESC로 직접 닫아 단 수가 줄면, 쌓아 둔 엔트리를 history.back()으로
        되돌려 히스토리를 UI와 맞춘다(안 맞추면 다음 뒤로가기가 두 번 필요하거나 앱이 튕긴다). */
-  var guardOn = false;              // 지금 가드 엔트리 위에 서 있는가
+  var guardDepth = 0;               // 우리가 쌓아 둔 히스토리 엔트리 수(홈 위로 몇 단)
   var guardRewinding = false;       // 우리가 직접 부른 back()의 popstate를 사용자 뒤로가기와 구분
   var guardTimer = null;
+  var guardRewindT = null;
 
   function uiOpen() { return currentView !== 'home' || !!document.querySelector('.ov.open'); }
+
+  /* UI 단 수 — 비홈 탭·시트 하나가 1단, 그 위에 지면 확대 뷰어가 한 단 더(2026-12-09).
+     뒤로가기는 한 단씩만 닫으므로 지면 뷰어에서 뒤로가기를 누르면 홈이 아니라 경제신문에 남는다. */
+  function uiLevels() {
+    var n = uiOpen() ? 1 : 0;
+    if (PPV && PPV.on) n++;
+    return n;
+  }
 
   function forceHome() {
     closeAll();                     // 열린 시트·서랍 전부 닫기(메모·받아쓰기 저장 포함)
@@ -4547,16 +4570,32 @@
   }
 
   function syncBackGuard() {
-    if (guardRewinding) return;
-    if (uiOpen()) {
-      if (guardOn) return;          // 이미 한 장 쌓여 있으면 더 쌓지 않는다
-      try { history.pushState({ pickleUi: 1 }, '', location.href); guardOn = true; } catch (e) {}
+    if (guardRewinding) return;     // 우리가 부른 back()의 popstate를 기다린다
+    var want = uiLevels();
+    if (want > guardDepth) {
+      for (var i = guardDepth; i < want; i++) {
+        try { history.pushState({ pickleUi: 1 }, '', location.href); guardDepth++; } catch (e) { break; }
+      }
       return;
     }
-    if (!guardOn) return;           // 홈 + 닫힘 → 되돌릴 것 없음
-    guardRewinding = true;
-    try { history.back(); } catch (e) { guardRewinding = false; guardOn = false; }
+    if (want < guardDepth) rewindGuard();
   }
+
+  function rewindGuard() {
+    if (guardDepth <= 0) { guardRewinding = false; return; }
+    guardRewinding = true;
+    guardDepth--;
+    clearTimeout(guardRewindT);
+    /* 뒤로 갈 엔트리가 없어 popstate가 오지 않는 경우에도 가드가 멈추지 않게 */
+    guardRewindT = setTimeout(function () {
+      if (!guardRewinding) return;
+      guardRewinding = false;
+      guardDepth = uiLevels();
+      syncBackGuard();
+    }, 900);
+    try { history.back(); } catch (e) { clearTimeout(guardRewindT); guardRewinding = false; guardDepth = 0; }
+  }
+
   /* 한 번의 클릭 안에서 '닫기 → 열기'(서랍→시트 등)가 이어져도 마지막 상태로 한 번만 맞춘다 */
   function scheduleBackGuard() {
     clearTimeout(guardTimer);
@@ -4564,13 +4603,20 @@
   }
 
   function onBackPop() {
-    if (guardRewinding) {           // 우리가 되돌린 엔트리 — UI는 이미 홈 상태
+    if (guardRewinding) {           // 우리가 되돌린 엔트리 — UI는 이미 바뀐 상태
       guardRewinding = false;
-      guardOn = false;
+      clearTimeout(guardRewindT);
+      if (guardDepth > uiLevels()) { rewindGuard(); return; }   // 아직 되돌릴 단이 남았다
       syncBackGuard();              // 그사이 새로 열린 화면이 있으면 다시 한 장 세운다
       return;
     }
-    guardOn = false;                // 사용자 뒤로가기 → 열린 것 모두 닫고 홈 탭으로
+    /* 사용자 뒤로가기 → 한 단만 닫는다 */
+    guardDepth = Math.max(0, guardDepth - 1);
+    if (PPV && PPV.on) {            // 지면 확대 뷰어만 닫고 경제신문 화면에 머문다
+      ppvClose();
+      syncBackGuard();
+      return;
+    }
     if (uiOpen()) forceHome();
   }
   window.addEventListener('popstate', onBackPop);
