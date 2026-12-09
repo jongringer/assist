@@ -820,7 +820,9 @@ def main():
            f"(실거래·경매 {summary.get('trade', {}).get('ok', 0)}단지"
            + (f" · 뉴스 {len(news_items)}건" if "news" in srcs else "") + ")")
     c = run(["git", "-c", "user.name=jongringer", "-c", "user.email=jongkbs@gmail.com",
-             "commit", "-q", "-m", msg], repo)
+             "commit", "-q", "-m", msg, "--", "scripts/firecrawl_apt.py",
+             "data/apartments.json", "data/apt_source_map.json",
+             "data/apt_news_daily.json", "data.json"], repo)
     if c.returncode != 0:
         log(c.stdout, c.stderr)
         sys.exit(3)
