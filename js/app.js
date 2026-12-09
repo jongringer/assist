@@ -3032,6 +3032,7 @@
   }
 
   function renderPaper() {
+    lnAutoSoon();                       // 🗞️ 실시간 뉴스 탭이면 5분 지났을 때 조용히 새로 받는다 (2026-12-09)
     if (PAPER_SRC === 'hk' && paperCur() === 'hk') { renderPaperHK(); return; }
     renderPaperMK();
   }
@@ -3068,14 +3069,19 @@
       /* ── 실시간 경제뉴스 (매일경제만) ── */
       var list = (n.realtime || []).filter(function (x) { return !x.paper || /매일경제|매경/.test(x.paper); });
       h += '<div class="pp-live-hd"><b>실시간 경제뉴스</b><span>매일경제 최신 ' + list.length + '건</span></div>';
-      h += '<div class="pp-live">' + list.map(function (x) {
-        return '<a class="pp-li" href="' + esc(x.url) + '" target="_blank" rel="noopener">' +
-          '<div class="pp-li-hd"><span class="pp-time">' + esc(x.when || '') + '</span>' +
-          '<span class="pp-paper">매일경제</span></div>' +
-          '<div class="pp-li-t">' + esc(x.title) + '</div>' +
-          (x.summary ? '<p class="pp-li-d">' + esc(x.summary) + '</p>' : '') +
-          '<div class="pp-li-go">원문 보기 ↗</div></a>';
-      }).join('') + '</div>';
+      h += lnBarHTML('mk');
+      if (!list.length) {
+        h += '<div class="pp-empty"><b>실시간 뉴스를 아직 받지 못했어요</b><span>🔄 새로고침을 누르면 지금 매일경제 기사를 바로 받아 옵니다.</span></div>';
+      } else {
+        h += '<div class="pp-live">' + list.map(function (x) {
+          return '<a class="pp-li" href="' + esc(x.url) + '" target="_blank" rel="noopener">' +
+            '<div class="pp-li-hd"><span class="pp-time">' + esc(x.when || '') + '</span>' +
+            '<span class="pp-paper">매일경제</span></div>' +
+            '<div class="pp-li-t">' + esc(x.title) + '</div>' +
+            (x.summary ? '<p class="pp-li-d">' + esc(x.summary) + '</p>' : '') +
+            '<div class="pp-li-go">원문 보기 ↗</div></a>';
+        }).join('') + '</div>';
+      }
       h += '<p class="pp-foot">매일경제 홈페이지의 최신 기사 중 경제·증시·부동산 소식만 골라 담았습니다.</p>';
       h += paperMemoHTML();
     } else {
@@ -3221,6 +3227,245 @@
       '</div>';
   }
 
+  /* ══ 🗞️ 실시간 뉴스 — 브라우저가 직접 받는 자동·수동 갱신 (2026-12-09 사용자 지시) ═══════════
+     "자동으로 못하나? 안되면 새로고침 버튼 만들어줘"
+     GitHub Actions schedule 이 멈춰 17:33 목록이 굳어 있어서, 이제 브라우저가 RSS 를 직접 받아 파싱한다.
+     · 자동: 🗞️ 실시간 뉴스 탭을 열 때(경제신문 진입 포함) 마지막으로 받은 지 5분이 지났으면 백그라운드로 fetch
+     · 수동: 목록 위 🔄 새로고침 — 캐시를 무시하고 즉시 다시 받는다(누르는 동안 ⏳ 갱신 중…, 중복 클릭 막음)
+     · 통로: r.jina.ai 에 X-Return-Format: text 를 주면 원본 XML 이 그대로 오고 CORS 가 열린다(2026-12-09 실측 성공).
+             안 되면 rss2json(JSON) 으로 물러난다. allorigins(522)·codetabs(521) 는 그날 죽어 있었고
+             corsproxy.io·cors.lol 은 API 키를 요구해 쓸 수 없다.
+     · 한국경제 all-news → 실패하면 경제·금융·부동산 피드 / 매일경제는 경제·기업·증권·부동산 4피드 병합
+     · 실패해도 data.json 목록을 그대로 둔다(받은 것만 교체 — 화면이 비지 않는다)
+     · 기기에 마지막 성공본을 남겨, 다음에 열 때 data.json(06:00·17:33)보다 새것이면 그것부터 보여 준다 */
+  var LN_TTL = 5 * 60 * 1000;
+  var LN_KEY = 'pickleOffice.liveNews.v1';
+  var LN = { hk: { at: 0, busy: false, err: '' }, mk: { at: 0, busy: false, err: '' } };
+  var LN_FEEDS = {
+    hk: ['https://www.hankyung.com/feed/all-news',
+      'https://www.hankyung.com/feed/economy',
+      'https://www.hankyung.com/feed/finance',
+      'https://www.hankyung.com/feed/realestate'],
+    mk: ['https://www.mk.co.kr/rss/30100041/',
+      'https://www.mk.co.kr/rss/50100032/',
+      'https://www.mk.co.kr/rss/50200011/',
+      'https://www.mk.co.kr/rss/50300009/']
+  };
+
+  function lnPaperName(src) { return src === 'hk' ? '한국경제' : '매일경제'; }
+  function lnPad(n) { return (n < 10 ? '0' : '') + n; }
+  function lnHM(d) {
+    var t = new Date(d.getTime() + 9 * 3600 * 1000);       // 기기 시간대와 상관없이 KST 로 적는다
+    return lnPad(t.getUTCHours()) + ':' + lnPad(t.getUTCMinutes());
+  }
+  function lnIso(d) { var t = new Date(d.getTime() + 9 * 3600 * 1000); return t.toISOString().slice(0, 19) + '+09:00'; }
+  function lnUnesc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&#x27;|&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&nbsp;/g, ' ')
+      .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  }
+  function lnText(s) {
+    var t = String(s == null ? '' : s).replace(/<!\[CDATA\[|\]\]>/g, ' ');
+    t = lnUnesc(t.replace(/<[^>]*>/g, ' '));
+    return t.replace(/\s+/g, ' ').trim();
+  }
+  /* RSS description 이 있으면 앞 두 문장만 — 없으면 빈 문자열(제목·시각·링크는 그대로 보인다) */
+  function lnSentences(s, n) {
+    var t = lnText(s);
+    if (!t) return '';
+    var m = t.match(/[^.!?。]*[.!?。]/g);
+    var out = (m && m.length ? m.slice(0, n).join(' ') : t).trim();
+    if (out.length > 190) out = out.slice(0, 188).replace(/\s+\S*$/, '') + '…';
+    return out;
+  }
+  function lnDate(s) {
+    var v = String(s == null ? '' : s).trim();
+    if (!v) return null;
+    var m = v.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?$/);   // rss2json 은 '2026-12-09 09:44:14' (KST, 시간대 없음)
+    if (m) return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4] - 9, +m[5], +(m[6] || 0)));
+    var d = new Date(v);
+    return isFinite(d.getTime()) ? d : null;
+  }
+  function lnRow(o) {
+    var title = lnText(o && o.title).replace(/\s*[-–|]\s*(한국경제|매일경제|매경)\s*$/, '').trim();
+    var url = String((o && o.link) || '').trim();
+    var d = lnDate(o && o.date);
+    if (!title || !/^https?:/i.test(url) || !d) return null;
+    return { d: d, title: title, url: url, summary: lnSentences(o.desc, 2) };
+  }
+  function lnTag(blk, name) {
+    var m = blk.match(new RegExp('<' + name + '(?:\\s[^>]*)?>([\\s\\S]*?)<\\/' + name + '>', 'i'));
+    return m ? m[1] : '';
+  }
+  function lnXml(xml) {
+    if (!xml || xml.indexOf('<item') < 0) throw new Error('not rss');
+    var out = [], re = /<item[\s>][\s\S]*?<\/item>/gi, m;
+    while ((m = re.exec(xml))) {
+      var b = m[0];
+      out.push(lnRow({ title: lnTag(b, 'title'), link: lnTag(b, 'link'),
+        desc: lnTag(b, 'description'), date: lnTag(b, 'pubDate') || lnTag(b, 'dc:date') }));
+    }
+    return out.filter(Boolean);
+  }
+  function lnFetch(url, headers, ms) {
+    var ctl = new AbortController();
+    var tm = setTimeout(function () { ctl.abort(); }, ms || 13000);
+    var opt = { signal: ctl.signal, cache: 'no-store', mode: 'cors', credentials: 'omit' };
+    if (headers) opt.headers = headers;
+    return fetch(url, opt).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.text();
+    }).then(function (t) { clearTimeout(tm); return t; }, function (e) { clearTimeout(tm); throw e; });
+  }
+  function lnFeedRows(feed) {
+    return lnFetch('https://r.jina.ai/' + feed, { 'x-return-format': 'text' }, 13000)
+      .then(lnXml)
+      .catch(function () {
+        return lnFetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(feed) + '&count=20', null, 13000)
+          .then(function (t) {
+            var j = JSON.parse(t);
+            if (!j || j.status !== 'ok' || !j.items || !j.items.length) throw new Error('rss2json');
+            return j.items.map(function (it) {
+              return lnRow({ title: it.title, link: it.link, desc: it.description, date: it.pubDate });
+            }).filter(Boolean);
+          });
+      });
+  }
+  /* pubDate 최신순 · 제목/링크 중복 제거 · 상위 10건 */
+  function lnTop(rows) {
+    var seenT = {}, seenU = {}, out = [];
+    rows.filter(Boolean).sort(function (a, b) { return b.d - a.d; }).forEach(function (r) {
+      var kt = r.title.replace(/\s+/g, '').slice(0, 60);
+      if (seenT[kt] || seenU[r.url]) return;
+      seenT[kt] = 1; seenU[r.url] = 1;
+      out.push(r);
+    });
+    return out.slice(0, 10);
+  }
+  function lnFetchPaper(src) {
+    var feeds = LN_FEEDS[src];
+    if (src === 'hk') {
+      /* 1순위 all-news, 실패하면 다음 섹션 피드로 물러난다 */
+      var i = 0;
+      var next = function () {
+        if (i >= feeds.length) return Promise.reject(new Error('no feed'));
+        return lnFeedRows(feeds[i++]).then(function (rows) { return rows.length ? rows : next(); }, next);
+      };
+      return next().then(function (rows) {
+        return lnTop(rows).map(function (r) { return lnItem(r, '한국경제'); });
+      });
+    }
+    return Promise.all(feeds.map(function (f) { return lnFeedRows(f).catch(function () { return []; }); }))
+      .then(function (groups) {
+        var rows = [];
+        groups.forEach(function (g) { rows = rows.concat(g || []); });
+        return lnTop(rows).map(function (r) { return lnItem(r, '매일경제'); });
+      });
+  }
+  function lnItem(r, paper) {
+    return { when: lnHM(r.d), paper: paper, title: r.title, summary: r.summary || '', url: r.url };
+  }
+  function lnNode(src) { return src === 'hk' ? hkN() : paperN(); }
+  function lnLabel(n, src, count, d) {
+    var day = (n && n.dateLabel) ? n.dateLabel + (n.pages ? ' 지면 ' + n.pages + '면 · ' : ' · ') : '';
+    return lnPaperName(src) + ' ' + day + '실시간 뉴스 ' + count + '건 · ' + lnHM(d) + ' 기준';
+  }
+  function lnApply(src, items) {
+    var n = lnNode(src);
+    if (!n || !items.length) return false;
+    var now = new Date();
+    n.realtime = items;
+    n.collectedAt = lnIso(now);
+    n.collectedLabel = lnLabel(n, src, items.length, now);
+    LN[src].at = now.getTime();
+    var c = pjLoad(LN_KEY);
+    c[src] = { at: LN[src].at, label: n.collectedLabel, items: items };
+    pjSave(LN_KEY, c);
+    return true;
+  }
+  /* 이 기기의 마지막 성공본 — data.json 목록보다 새것일 때만 덮어 보여 준다 */
+  function lnRestore() {
+    var c = pjLoad(LN_KEY);
+    ['hk', 'mk'].forEach(function (src) {
+      var n = lnNode(src), row = c[src];
+      var dataAt = (n && n.collectedAt) ? (Date.parse(n.collectedAt) || 0) : 0;
+      if (row && row.items && row.items.length && row.at && row.at >= dataAt) {
+        n.realtime = row.items;
+        if (row.label) n.collectedLabel = row.label;
+        LN[src].at = row.at;
+      } else if (dataAt) {
+        LN[src].at = dataAt;           // data.json 목록을 '마지막으로 받은 것'으로 친다
+      }
+    });
+  }
+  function lnAtText(src) {
+    var st = LN[src];
+    if (st.busy) return '갱신 중…';
+    if (st.err) return st.err;
+    if (!st.at) return '아직 받지 못했어요';
+    var hm = lnHM(new Date(st.at));
+    var min = Math.max(0, Math.round((Date.now() - st.at) / 60000));
+    if (min <= 1) return '방금 갱신 (' + hm + ' 기준)';
+    if (min < 60) return min + '분 전 갱신 (' + hm + ' 기준)';
+    return hm + ' 갱신';
+  }
+  function lnBarHTML(src) {
+    var busy = !!LN[src].busy;
+    return '<div class="pp-livebar" data-ln-bar="' + src + '">' +
+      '<span class="pp-liveat' + (LN[src].err ? ' err' : '') + '" data-ln-at>' + esc(lnAtText(src)) + '</span>' +
+      '<button class="pp-rf' + (busy ? ' on' : '') + '" type="button" data-ln-refresh="' + src + '"' +
+        (busy ? ' disabled aria-busy="true"' : '') + '>' +(busy ? '⏳ 갱신 중…' : '🔄 새로고침') + '</button></div>';
+  }
+  /* 화면 전체를 다시 그리지 않고 버튼·시각만 바꾼다(메모 상자·스크롤이 흔들리지 않게) */
+  function lnPaintBusy(src) {
+    var bar = document.querySelector('[data-ln-bar="' + src + '"]');
+    if (!bar) return;
+    var at = bar.querySelector('[data-ln-at]'), btn = bar.querySelector('[data-ln-refresh]');
+    if (at) { at.textContent = lnAtText(src); at.classList.toggle('err', !!LN[src].err); }
+    if (btn) {
+      btn.disabled = !!LN[src].busy;
+      btn.classList.toggle('on', !!LN[src].busy);
+      btn.textContent = LN[src].busy ? '⏳ 갱신 중…' : '🔄 새로고침';
+    }
+  }
+  function lnRefresh(src, manual) {
+    var st = LN[src];
+    if (st.busy) return st.busy;                    // 이미 받는 중이면 그 요청을 그대로 돌려준다
+    st.busy = true; st.err = '';
+    if (currentView === 'paper') lnPaintBusy(src);
+    st.busy = lnFetchPaper(src).then(function (items) {
+      st.busy = false;
+      if (items && items.length) {
+        st.err = '';
+        lnApply(src, items);
+      } else {
+        st.err = '새 소식이 없어 기존 목록을 보여 드려요';
+        st.at = Date.now();
+      }
+      if (currentView === 'paper') renderPaper();
+      return items;
+    }, function () {
+      st.busy = false;
+      st.err = manual ? '지금은 받지 못했어요 · 기존 목록 유지' : '기존 목록 유지 · 잠시 뒤 다시 시도';
+      st.at = Date.now();                          // 실패해도 5분은 쉰다(탭 열 때마다 두드리지 않게)
+      if (currentView === 'paper') renderPaper();
+      return null;
+    });
+    return st.busy;
+  }
+  var LN_TIMER = 0;
+  function lnAutoSoon() {
+    if (LN_TIMER || PAPER.tab !== 'live') return;
+    LN_TIMER = setTimeout(function () { LN_TIMER = 0; lnAuto(); }, 400);   // 그리는 도중이 아닐 때 한 번만
+  }
+  function lnAuto() {
+    if (currentView !== 'paper' || PAPER.tab !== 'live') return;
+    var src = paperCur() === 'hk' ? 'hk' : 'mk';
+    if (LN[src].busy) return;
+    if (Date.now() - LN[src].at < LN_TTL) return;
+    lnRefresh(src, false);
+  }
+
   /* 1면 톱 — 매일경제 pp-hero 와 같은 카드(네이비 머리 · 굵은 고딕 제목 · 타자체 요약) */
   function hkHeroHTML(f, a, p) {
     if (!a) return '';
@@ -3313,8 +3558,9 @@
       /* ── 실시간 경제뉴스 (한국경제) ── */
       var list = (n.realtime || []);
       h += '<div class="pp-live-hd"><b>실시간 경제뉴스</b><span>한국경제 최신 ' + list.length + '건</span></div>';
+      h += lnBarHTML('hk');
       if (!list.length) {
-        h += '<div class="pp-empty"><b>실시간 뉴스를 아직 받지 못했어요</b><span>아침 6시 갱신 때 한국경제 최신 기사를 받아 옵니다.</span></div>';
+        h += '<div class="pp-empty"><b>실시간 뉴스를 아직 받지 못했어요</b><span>🔄 새로고침을 누르면 지금 한국경제 기사를 바로 받아 옵니다.</span></div>';
       } else {
         h += '<div class="pp-live">' + list.map(function (x) {
           return '<a class="pp-li" href="' + esc(x.url) + '" target="_blank" rel="noopener">' +
@@ -3817,8 +4063,11 @@
     if (tab) {
       PAPER.tab = tab.getAttribute('data-paper-tab') === 'live' ? 'live' : 'page';
       renderPaper();
+      if (PAPER.tab === 'live') lnAuto();          // 탭을 열면 마지막 fetch 가 5분 넘었을 때 자동 갱신
       return;
     }
+    var lnb = t.closest('[data-ln-refresh]');
+    if (lnb) { lnRefresh(lnb.getAttribute('data-ln-refresh'), true); return; }   // 🔄 새로고침
     var dy = t.closest('[data-paper-day]');
     if (dy) {
       PAPER.day = Number(dy.getAttribute('data-paper-day')) || 0;
@@ -3849,6 +4098,7 @@
     if (sb) {
       PAPER_SRC = sb.getAttribute('data-paper-src') === 'hk' ? 'hk' : 'mk';
       renderPaper();
+      if (PAPER.tab === 'live') lnAuto();          // 신문을 바꿔도 실시간 탭이면 자동 갱신
       return;
     }
     if (t.closest('#ppvArtsBtn')) {
@@ -6349,6 +6599,7 @@
     if (newsLoadCache()) newsPaint();
     loadData().then(function (j) {
       data = j;
+      lnRestore();                       // 🗞️ 실시간 뉴스 — 이 기기의 마지막 성공본이 data.json 보다 새로우면 그것부터
       shiftApplyDataMaster(j);           // data.json에 실린 근무표 사본이 더 새로우면 그 값을 쓴다
       syncPresetTasks(j);                // data.json presetTasks(설치·실행 안내)를 '내 할 일'에 한 번 넣는다
       if (newsLoadSnapshot()) newsPaint();
@@ -6360,6 +6611,7 @@
       // 네트워크 없이 처음 열린 경우 캐시된 사본 시도
       fetch(DATA_URL).then(function (r) { return r.json(); }).then(function (j) {
         data = j; renderAll();
+        lnRestore();
         refreshMarketLive(true);          // 2026-12-08: 사본으로 열렸을 때도 실시간 시세는 별도로 받는다
         toast('저장된 최신 사본으로 열었어요');
       }).catch(function () {
