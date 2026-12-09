@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=162">
+<link rel="stylesheet" href="css/style.css?v=163">
 <script>
 /* 점검용: 주소에 ?diag=1을 붙여 열면 스크립트 오류를 화면 아래 빨간 띠로 모아 보여 준다.
    평소에는 아무것도 하지 않고, 오류목록만 window.__errs에 남긴다. */
@@ -228,6 +228,13 @@ window.addEventListener('unhandledrejection', function (e) {
          첨부해 준 참고 화면의 결을 그대로 살리고, 기사·URL은 data.json 의 newspaper 값만 쓴다. -->
     <section class="view paper" data-view="paper">
       <div id="paperBody"></div>
+    </section>
+
+    <!-- 🔥 깃허브 인기템 (2026-12-09 사용자 요청) — 서랍 3선 메뉴 '깃허브 인기템'에서 연다.
+         딥네이비 배너 + 1~5위 랭킹 카드. 카드·스타 수·복붙 프롬프트는 모두 data.json 의
+         githubTrending 값만 쓴다 — 매달 1일 my-day-preparation 이 갈아 끼운다. -->
+    <section class="view ghview" data-view="gh">
+      <div id="ghBody"></div>
     </section>
   </main>
 </div>
@@ -800,6 +807,6 @@ window.addEventListener('unhandledrejection', function (e) {
   </div>
 </div>
 
-<script src="js/app.js?v=162"></script>
+<script src="js/app.js?v=163"></script>
 </body>
 </html>

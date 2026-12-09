@@ -3015,5 +3015,92 @@
     "url": "https://www.hankyung.com/article/202612074627i"
    }
   ]
+ },
+ "githubTrending": {
+  "month": "2026-12",
+  "monthLabel": "12월",
+  "title": "이달의 깃허브 1~5위",
+  "sub": "스타 급상승 AI·자동화 5선 · 복붙 프롬프트",
+  "collectedAt": "2026-12-09",
+  "collectedLabel": "2026-12-09 GitHub API 실측",
+  "criteria": "선정 기준 · 종철님 일(블로그·시황·자동매매·문서)에 바로 붙는 순서 · ★는 GitHub API 실측 총 스타",
+  "note": "★ 스타 수는 GitHub API에서 직접 확인한 값이에요. 매달 1일 새 5선으로 갈아 끼웁니다.",
+  "items": [
+   {
+    "rank": 1,
+    "repo": "mvanhorn/last30days-skill",
+    "name": "last30days-skill",
+    "url": "https://github.com/mvanhorn/last30days-skill",
+    "stars": 82470,
+    "desc": "레딧·X·유튜브·폴리마켓의 최근 30일 반응을 모아 한 장 브리핑으로 만드는 여론 조사 스킬",
+    "why": "블로그·스레드 소재를 내 생각만이 아니라 실제 반응으로 고르는 용도",
+    "preview": "최근 30일 코스피 반도체 여론만 3줄로 요약해 줘",
+    "lang": "Python",
+    "license": "MIT",
+    "use": "최근 30일 동안 레딧·X·유튜브에서 '코스피·반도체·비트코인' 관련 여론만 모아 핵심 3줄과 근거 링크로 요약해 주고, 그걸 그대로 rosette21 블로그·스레드 소재로 쓸 수 있게 정리하는 거야.",
+    "badge": "✓ 내 피클 적용 가능",
+    "prompt": "깃허브 인기템 mvanhorn/last30days-skill(https://github.com/mvanhorn/last30days-skill) 참고해서 내 피클/비서실에 맞게 적용하고 커스터마이징해 줘. 내가 원하는 용도는 최근 30일 동안 레딧·X·유튜브에서 '코스피·반도체·비트코인' 관련 여론만 모아 핵심 3줄과 근거 링크로 요약해 주고, 그걸 그대로 rosette21 블로그·스레드 소재로 쓸 수 있게 정리하는 거야."
+   },
+   {
+    "rank": 2,
+    "repo": "anthropics/skills",
+    "name": "anthropics/skills",
+    "url": "https://github.com/anthropics/skills",
+    "stars": 205999,
+    "desc": "공식 Agent Skills 규격과 예제 모음 — 브리핑·블로그 서식처럼 매번 반복하는 일을 스킬로 굳혀 두는 틀",
+    "why": "아침 브리핑·블로그 서식·시황 요약을 부를 때마다 같은 순서로 처리하는 용도",
+    "preview": "내 아침 브리핑 서식을 스킬로 굳혀 줘",
+    "lang": "Python",
+    "license": "폴더별 Apache-2.0",
+    "use": "아침 6시 브리핑과 블로그 글쓰기(마루부리 15px·소제목 딥네이비·표 13px), 시황 요약처럼 매번 같은 순서로 하는 일을 스킬 폴더로 만들어 두고, 내가 '브리핑 스킬로'라고 부르면 그 순서 그대로 처리하게 하는 거야.",
+    "badge": "✓ 내 피클 적용 가능",
+    "prompt": "깃허브 인기템 anthropics/skills(https://github.com/anthropics/skills) 참고해서 내 피클/비서실에 맞게 적용하고 커스터마이징해 줘. 내가 원하는 용도는 아침 6시 브리핑과 블로그 글쓰기(마루부리 15px·소제목 딥네이비·표 13px), 시황 요약처럼 매번 같은 순서로 하는 일을 스킬 폴더로 만들어 두고, 내가 '브리핑 스킬로'라고 부르면 그 순서 그대로 처리하게 하는 거야."
+   },
+   {
+    "rank": 3,
+    "repo": "firecrawl/firecrawl",
+    "name": "firecrawl",
+    "url": "https://github.com/firecrawl/firecrawl",
+    "stars": 218441,
+    "desc": "웹페이지와 PDF를 통째로 마크다운으로 긁어 오는 수집 엔진 — 리치고·호갱노노·공시·뉴스를 한 번에",
+    "why": "관심 아파트 호가와 부동산 뉴스를 매일 아침 손대지 않고 모으는 용도",
+    "preview": "리치고 목동6단지 호가만 매일 긁어 와",
+    "lang": "TypeScript",
+    "license": "AGPL-3.0",
+    "use": "리치고·호갱노노·네이버부동산에서 목동6단지 호가와 실거래가를 매일 아침 자동으로 긁어 와서 data.json의 관심 아파트 값으로 넣고, 전일 대비 변동만 따로 알려 주는 거야.",
+    "badge": "✓ 내 피클 적용 가능",
+    "prompt": "깃허브 인기템 firecrawl/firecrawl(https://github.com/firecrawl/firecrawl) 참고해서 내 피클/비서실에 맞게 적용하고 커스터마이징해 줘. 내가 원하는 용도는 리치고·호갱노노·네이버부동산에서 목동6단지 호가와 실거래가를 매일 아침 자동으로 긁어 와서 data.json의 관심 아파트 값으로 넣고, 전일 대비 변동만 따로 알려 주는 거야."
+   },
+   {
+    "rank": 4,
+    "repo": "microsoft/markitdown",
+    "name": "markitdown",
+    "url": "https://github.com/microsoft/markitdown",
+    "stars": 200489,
+    "desc": "PDF·워드·엑셀·PPT를 마크다운으로 바꿔 주는 변환기 — 반기보고서·보험약관·지면 PDF를 읽히는 재료로",
+    "why": "증권·약관·보고서 PDF의 조건과 숫자를 정확히 읽히는 용도",
+    "preview": "이 반기보고서 PDF 요약해서 줘",
+    "lang": "Python",
+    "license": "MIT",
+    "use": "현대해상 개인연금 약관, 교보생명 유니버셜 종신보험 증권, 회사 반기보고서 같은 PDF를 마크다운으로 바꿔서 내 피클이 목차·조건·숫자를 정확히 읽고 표로 정리하게 하는 거야.",
+    "badge": "✓ 내 피클 적용 가능",
+    "prompt": "깃허브 인기템 microsoft/markitdown(https://github.com/microsoft/markitdown) 참고해서 내 피클/비서실에 맞게 적용하고 커스터마이징해 줘. 내가 원하는 용도는 현대해상 개인연금 약관, 교보생명 유니버셜 종신보험 증권, 회사 반기보고서 같은 PDF를 마크다운으로 바꿔서 내 피클이 목차·조건·숫자를 정확히 읽고 표로 정리하게 하는 거야."
+   },
+   {
+    "rank": 5,
+    "repo": "TauricResearch/TradingAgents",
+    "name": "TradingAgents",
+    "url": "https://github.com/TauricResearch/TradingAgents",
+    "stars": 125852,
+    "desc": "강세·약세 애널리스트가 서로 따져 보는 멀티에이전트 투자 리서치 — 자동매매 전략 점검용",
+    "why": "autostock 오늘 매수·손절선을 정하기 전에 반대 논리를 먼저 듣는 용도",
+    "preview": "이 종목 강세·약세 논쟁만 정리해 줘",
+    "lang": "TypeScript",
+    "license": "Apache-2.0",
+    "use": "autostock(ALPHA SHIELD) 전략으로 사기 전에 강세론·약세론·리스크 담당 에이전트가 서로 따져 보게 해서 오늘 살 종목과 손절선을 정할 근거를 한 장으로 받는 거야. 실주문은 절대 하지 말고 리서치만 해 줘.",
+    "badge": "✓ 내 피클 적용 가능",
+    "prompt": "깃허브 인기템 TauricResearch/TradingAgents(https://github.com/TauricResearch/TradingAgents) 참고해서 내 피클/비서실에 맞게 적용하고 커스터마이징해 줘. 내가 원하는 용도는 autostock(ALPHA SHIELD) 전략으로 사기 전에 강세론·약세론·리스크 담당 에이전트가 서로 따져 보게 해서 오늘 살 종목과 손절선을 정할 근거를 한 장으로 받는 거야. 실주문은 절대 하지 말고 리서치만 해 줘."
+   }
+  ]
  }
 }
