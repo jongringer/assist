@@ -3288,7 +3288,7 @@
   }
   function lnRow(o) {
     var title = lnText(o && o.title).replace(/\s*[-–|]\s*(한국경제|매일경제|매경)\s*$/, '').trim();
-    var url = String((o && o.link) || '').trim();
+    var url = lnText((o && o.link) || '');          // RSS 링크는 <![CDATA[…]]> 로 감싸여 온다 — 벗겨야 http 로 시작한다
     var d = lnDate(o && o.date);
     if (!title || !/^https?:/i.test(url) || !d) return null;
     return { d: d, title: title, url: url, summary: lnSentences(o.desc, 2) };
