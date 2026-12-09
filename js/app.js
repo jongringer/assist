@@ -2964,7 +2964,9 @@
      "매일경제만. 한국경제 없애고." · "PDF 이미지로 보이게도 해줘. 마음껏 확대해서 종이신문 보는 느낌으로."
      · 제호(제호·날짜 칩·1면 톱·체크리스트·한줄 메모)는 종이 신문 감성 그대로 두고,
        그 아래에 1면·2면 지면 이미지를 2열 카드로 놓고 탭하면 전체화면 확대 뷰어로 연다.
-     · 지면 이미지는 매일경제가 로그인 없이 공개하는 1면·2면 JPG(1,150×1,577, 300dpi).
+     · 지면 이미지는 매일경제가 로그인 없이 공개하는 1면·2면 JPG. 뷰어에는 e신문(digital.mk.co.kr)이
+       확대할 때 쓰는 원본 `page/01_NN_BIG.jpg` (2,300×3,154, 300dpi)를 물린다(2026-12-09 확인).
+       카드 썸네일만 resize(300×411)로 따로 받고, 예전 `01_NN_ORG.jpg`(1,150×1,577)는 절반 화질이다.
        PDF 지면보기는 로그인·결제가 필요해 쓰지 않는다(2026-12-08 확인).
      · 기사·URL·이미지 주소는 data.json 의 newspaper 값만 쓴다(화면에서 지어내지 않는다).
      · 체크 상태(기사별)·한줄 메모(날짜별)는 이 기기 localStorage 에만 저장한다. */
@@ -2993,7 +2995,8 @@
       /* 옛 데이터로도 카드가 비지 않게 — 그날 1·2면 공개 이미지 주소를 만든다 */
       var u = 'https://wimg.mk.co.kr/mkde/' + n.date.replace(/-/g, '/') + '/page/01_';
       return [{ date: n.date, label: n.dateLabel || '', chip: n.chip || '', weekday: '', pages: 36, today: true,
-        images: [{ face: '1면', page: 1, url: u + '01_ORG.jpg' }, { face: '2면', page: 2, url: u + '02_ORG.jpg' }] }];
+        images: [{ face: '1면', page: 1, w: 2300, h: 3154, url: u + '01_BIG.jpg' },
+                 { face: '2면', page: 2, w: 2300, h: 3154, url: u + '02_BIG.jpg' }] }];
     }
     return [];
   }
@@ -3137,7 +3140,7 @@
           '<span class="pp-zoom-badge">확대</span>' +
           '</button>';
       }).join('') + '</div>';
-      h += '<p class="pp-foot">지면 이미지는 매일경제가 공개하는 1면·2면 원본(1,150×1,577px, 300dpi)입니다.</p>';
+      h += '<p class="pp-foot">지면 이미지는 매일경제가 공개하는 1면·2면 원본(2,300×3,154px, 300dpi)입니다.</p>';
     }
 
     h += '</div>';
@@ -3366,7 +3369,7 @@
      · 두 손가락: 손가락 사이 중간점을 붙잡은 채 확대/축소
      · 한 손가락: 확대 상태에서 드래그 이동, 원래 크기에서는 좌우로 밀어 면 전환
      · 두 번 탭: 누른 자리 중심 2.6배 ↔ 원래 크기 */
-  var PPV = { on: false, src: 'mk', list: null, day: 0, page: 0, s: 1, x: 0, y: 0, w: 0, h: 0, iw: 1150, ih: 1577, pts: {}, pn: 0, drag: null, pinch: null, tap: null, lastTap: null, hintT: 0 };
+  var PPV = { on: false, src: 'mk', list: null, day: 0, page: 0, s: 1, x: 0, y: 0, w: 0, h: 0, iw: 2300, ih: 3154, pts: {}, pn: 0, drag: null, pinch: null, tap: null, lastTap: null, hintT: 0 };
   var PPV_MAX = 5;
   var PPV_MIN = 1;
 
@@ -3555,7 +3558,7 @@
     if (vEl0) vEl0.setAttribute('aria-label', (PPV.src === 'mk' ? '매일경제' : '한국경제') + ' 지면 확대');
     ppvPills();
     PPV.s = 1; PPV.x = 0; PPV.y = 0;
-    PPV.iw = im.w || 1150; PPV.ih = im.h || 1577;
+    PPV.iw = im.w || 2300; PPV.ih = im.h || 3154;
     PPV.max = (PPV.src !== 'mk' && !im.hi) ? 3 : PPV_MAX;   /* 미리보기는 흐려지므로 3배까지만 */
     ppvFit();                      /* 원본 크기를 먼저 알기 때문에 받는 동안에도 지면 자리를 잡아 둔다 */
     ppvApply();

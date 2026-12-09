@@ -1077,7 +1077,7 @@
   "pages": 36,
   "faceNote": "오늘 지면 36면 · 1·2면 수록",
   "collectedAt": "2026-12-09T05:55:00+09:00",
-  "collectedLabel": "매일경제 12.9 지면 36면 · 1·2면 지면 이미지(1,150×1,577) 확인 · 실시간 뉴스 10건",
+  "collectedLabel": "매일경제 12.9 지면 36면 · 1·2면 지면 이미지(2,300×3,154) 확인 · 실시간 뉴스 10건",
   "paper": {
    "id": "mk",
    "name": "매일경제",
@@ -1154,16 +1154,16 @@
      {
       "face": "1면",
       "page": 1,
-      "w": 1150,
-      "h": 1577,
-      "url": "https://wimg.mk.co.kr/mkde/2026/12/09/page/01_01_ORG.jpg"
+      "w": 2300,
+      "h": 3154,
+      "url": "https://wimg.mk.co.kr/mkde/2026/12/09/page/01_01_BIG.jpg"
      },
      {
       "face": "2면",
       "page": 2,
-      "w": 1150,
-      "h": 1577,
-      "url": "https://wimg.mk.co.kr/mkde/2026/12/09/page/01_02_ORG.jpg"
+      "w": 2300,
+      "h": 3154,
+      "url": "https://wimg.mk.co.kr/mkde/2026/12/09/page/01_02_BIG.jpg"
      }
     ]
    },
@@ -1178,16 +1178,16 @@
      {
       "face": "1면",
       "page": 1,
-      "w": 1150,
-      "h": 1577,
-      "url": "https://wimg.mk.co.kr/mkde/2026/12/08/page/01_01_ORG.jpg"
+      "w": 2300,
+      "h": 3154,
+      "url": "https://wimg.mk.co.kr/mkde/2026/12/08/page/01_01_BIG.jpg"
      },
      {
       "face": "2면",
       "page": 2,
-      "w": 1150,
-      "h": 1577,
-      "url": "https://wimg.mk.co.kr/mkde/2026/12/08/page/01_02_ORG.jpg"
+      "w": 2300,
+      "h": 3154,
+      "url": "https://wimg.mk.co.kr/mkde/2026/12/08/page/01_02_BIG.jpg"
      }
     ]
    },
@@ -1202,16 +1202,16 @@
      {
       "face": "1면",
       "page": 1,
-      "w": 1150,
-      "h": 1577,
-      "url": "https://wimg.mk.co.kr/mkde/2026/12/07/page/01_01_ORG.jpg"
+      "w": 2300,
+      "h": 3154,
+      "url": "https://wimg.mk.co.kr/mkde/2026/12/07/page/01_01_BIG.jpg"
      },
      {
       "face": "2면",
       "page": 2,
-      "w": 1150,
-      "h": 1577,
-      "url": "https://wimg.mk.co.kr/mkde/2026/12/07/page/01_02_ORG.jpg"
+      "w": 2300,
+      "h": 3154,
+      "url": "https://wimg.mk.co.kr/mkde/2026/12/07/page/01_02_BIG.jpg"
      }
     ]
    }
