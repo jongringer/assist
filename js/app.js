@@ -5700,7 +5700,7 @@
         '<div class="gh-top">' +
           '<span class="gh-rk">' + r + '<small>위</small></span>' +
           '<div class="gh-tt">' +
-            '<b class="gh-repo">' + esc(it.repo) + '</b>' +
+            '<b class="gh-repo">' + esc(String(it.repo).split('/')[0]) + '/<wbr>' + esc(String(it.repo).split('/')[1] || '') + '</b>' +
             '<span class="gh-desc">' + esc(it.desc) + '</span>' +
           '</div>' +
           '<span class="gh-star"><i>★</i>' + ghStars(it.stars) + '</span>' +
@@ -5710,7 +5710,7 @@
           (it.lang ? '<span class="gh-tag">' + esc(it.lang) + '</span>' : '') +
           (it.license ? '<span class="gh-tag">' + esc(it.license) + '</span>' : '') +
         '</div>' +
-        (it.why ? '<p class="gh-why">💡 ' + esc(it.why) + '</p>' : '') +
+        (it.why ? '<p class="gh-why"><i>종철님 용도</i>' + esc(it.why) + '</p>' : '') +
         '<button class="gh-prompt" type="button" data-gh-copy="' + id + '" aria-label="' + esc(it.repo) + ' 적용 프롬프트 복사">' +
           '<span class="gh-pk">복붙</span><span class="gh-pt">' + esc(it.preview || '') + '</span>' +
         '</button>' +
