@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8"><title>diag</title>
+<pre id="o">running…</pre>
+<script>
+var out = [];
+function log(x) { out.push(x); document.getElementById('o').textContent = out.join('\n'); }
+function tryFetch(label, url, headers, ms) {
+  var t0 = Date.now();
+  var ctl = new AbortController();
+  var tm = setTimeout(function () { ctl.abort(); }, ms || 20000);
+  return fetch(url, { headers: headers || {}, cache: 'no-store', mode: 'cors', credentials: 'omit', signal: ctl.signal })
+    .then(function (r) { return r.text().then(function (t) { clearTimeout(tm); log(label + ': ok ' + r.status + ' ' + (Date.now() - t0) + 'ms len=' + t.length + ' head=' + JSON.stringify(t.slice(0, 90))); return t; }); })
+    .catch(function (e) { clearTimeout(tm); log(label + ': ERR ' + (Date.now() - t0) + 'ms ' + String((e && e.message) || e)); });
+}
+(async function () {
+  await tryFetch('jina-hdr', 'https://r.jina.ai/https://www.hankyung.com/feed/all-news', { 'x-return-format': 'text' }, 20000);
+  await tryFetch('jina-nohdr', 'https://r.jina.ai/https://www.hankyung.com/feed/all-news', {}, 20000);
+  await tryFetch('rss2json', 'https://api.rss2json.com/v1/api.json?rss_url=https%3A%2F%2Fwww.hankyung.com%2Ffeed%2Fall-news', {}, 20000);
+  await tryFetch('allorigins', 'https://api.allorigins.win/raw?url=https%3A%2F%2Fwww.hankyung.com%2Ffeed%2Fall-news', {}, 20000);
+  await tryFetch('mkjina', 'https://r.jina.ai/https://www.mk.co.kr/rss/30100041/', { 'x-return-format': 'text' }, 20000);
+  log('done');
+})();
+</script>
