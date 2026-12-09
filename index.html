@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=168">
+<link rel="stylesheet" href="css/style.css?v=170">
 <script>
 /* 점검용: 주소에 ?diag=1을 붙여 열면 스크립트 오류를 화면 아래 빨간 띠로 모아 보여 준다.
    평소에는 아무것도 하지 않고, 오류목록만 window.__errs에 남긴다. */
@@ -235,6 +235,91 @@ window.addEventListener('unhandledrejection', function (e) {
          githubTrending 값만 쓴다 — 매주 월요일 my-day-preparation 이 갈아 끼운다. -->
     <section class="view ghview" data-view="gh">
       <div id="ghBody"></div>
+    </section>
+
+    <!-- ⚖️ 다이어트 (2026-12-10 사용자 요청) — 서랍 3선 메뉴 '다이어트'에서 연다.
+         몸무게·배둘레는 개인 신체 수치라 공개 저장소 data.json 에 싣지 않고
+         이 기기 브라우저 localStorage(pickle_diet_v1)에만 저장한다. -->
+    <section class="view diet" data-view="diet">
+      <div class="dt-head">
+        <h2>⚖️ 다이어트 기록</h2>
+        <p>매일 몸무게와 배둘레를 남겨 두면 추이가 한눈에 보여요. 기록은 이 기기에만 저장됩니다.</p>
+      </div>
+
+      <div id="dtSummary"></div>
+
+      <div class="dt-card" id="dtGoalBox" hidden>
+        <div class="dt-card-h"><h3>목표 설정</h3><span>비워 두면 목표 없이 기록해요</span></div>
+        <div class="dt-row2">
+          <label class="dt-field"><span class="dt-lb">목표 몸무게 <em>kg</em></span>
+            <input type="number" inputmode="decimal" step="0.1" id="dtGoalW" placeholder="예: 72.0" autocomplete="off"></label>
+          <label class="dt-field"><span class="dt-lb">목표 배둘레 <em>cm</em></span>
+            <input type="number" inputmode="decimal" step="0.1" id="dtGoalWa" placeholder="예: 85.0" autocomplete="off"></label>
+        </div>
+        <div class="dt-btns">
+          <button class="dt-btn ghost" type="button" id="dtGoalClear">목표 지우기</button>
+          <button class="dt-btn" type="button" id="dtGoalSave">목표 저장</button>
+        </div>
+      </div>
+
+      <div class="dt-card">
+        <div class="dt-card-h"><h3>측정 입력</h3><span id="dtFormMode">새 기록</span></div>
+        <label class="dt-field"><span class="dt-lb">날짜</span>
+          <input type="date" id="dtDate"></label>
+        <div class="dt-row2">
+          <label class="dt-field"><span class="dt-lb">몸무게 <em>kg</em></span>
+            <input type="number" inputmode="decimal" step="0.1" min="20" max="300" id="dtWeight" placeholder="예: 78.4" autocomplete="off"></label>
+          <label class="dt-field"><span class="dt-lb">배둘레 <em id="dtWaistUnit">cm</em></span>
+            <input type="number" inputmode="decimal" step="0.1" id="dtWaist" placeholder="예: 92.5" autocomplete="off"></label>
+        </div>
+        <div class="dt-unit">
+          <span class="dt-unit-lb">배둘레 단위</span>
+          <div class="dt-seg small" id="dtUnitSeg" role="group" aria-label="배둘레 입력 단위">
+            <button type="button" data-dt-unit="cm" class="on">cm</button>
+            <button type="button" data-dt-unit="inch">inch</button>
+          </div>
+        </div>
+        <label class="dt-field"><span class="dt-lb">메모 <em>선택</em></span>
+          <input type="text" id="dtMemo" maxlength="60" placeholder="예: 아침 공복 · 운동 후" autocomplete="off"></label>
+        <button class="dt-save" type="button" id="dtSave">저장하기</button>
+        <button class="dt-cancel" type="button" id="dtCancel" hidden>수정 취소</button>
+      </div>
+
+      <div class="dt-card">
+        <div class="dt-card-h"><h3>추이 그래프</h3><span id="dtChartSub"></span></div>
+        <div class="dt-seg" id="dtRange" role="group" aria-label="그래프 기간">
+          <button type="button" data-dt-range="7">7일</button>
+          <button type="button" data-dt-range="30" class="on">30일</button>
+          <button type="button" data-dt-range="90">90일</button>
+          <button type="button" data-dt-range="0">전체</button>
+        </div>
+        <div class="dt-seg" id="dtMetric" role="group" aria-label="그래프 지표">
+          <button type="button" data-dt-metric="both" class="on">함께 보기</button>
+          <button type="button" data-dt-metric="w">몸무게</button>
+          <button type="button" data-dt-metric="wa">배둘레</button>
+        </div>
+        <div class="dt-chartwrap" id="dtChartWrap">
+          <div class="dt-chart" id="dtChart"></div>
+          <div class="dt-tip" id="dtTip" hidden></div>
+        </div>
+        <div class="dt-legend" id="dtLegend"></div>
+      </div>
+
+      <div class="dt-card">
+        <div class="dt-card-h"><h3>기록 내역</h3><span id="dtListSub"></span></div>
+        <div id="dtList"></div>
+      </div>
+
+      <div class="dt-card">
+        <div class="dt-card-h"><h3>백업</h3><span>기기 변경·브라우저 초기화 대비</span></div>
+        <div class="dt-btns">
+          <button class="dt-btn" type="button" id="dtExport">JSON 내보내기</button>
+          <button class="dt-btn ghost" type="button" id="dtImport">JSON 가져오기</button>
+        </div>
+        <input type="file" id="dtFile" accept="application/json,.json" hidden>
+        <p class="dt-note">내보낸 파일은 다운로드 폴더에 저장됩니다. 가져오면 같은 날짜의 기록은 파일 값으로 덮어써요.</p>
+        <button class="dt-danger" type="button" id="dtClearAll">모든 기록 지우기</button>
+      </div>
     </section>
   </main>
 </div>
@@ -822,6 +907,6 @@ window.addEventListener('unhandledrejection', function (e) {
   </div>
 </div>
 
-<script src="js/app.js?v=167"></script>
+<script src="js/app.js?v=170"></script>
 </body>
 </html>

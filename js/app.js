@@ -66,7 +66,7 @@
   var memoDirty = false;        // 메모 칸에 적은 뒤 저장(디바운스) 전인지 — 시트를 닫거나 나갈 때 flush
   var memoStateT = null;        // 메모 칸 옆 상태 글씨('자동 저장')를 되돌리는 타이머
 
-  var VIEW_TITLE = { home: '피클 비서실', market: '시황', calendar: '캘린더', insights: '인사이트', apts: '관심 아파트', paper: '경제신문', gh: '깃허브 인기템' };
+  var VIEW_TITLE = { home: '피클 비서실', market: '시황', calendar: '캘린더', insights: '인사이트', apts: '관심 아파트', paper: '경제신문', gh: '깃허브 인기템', diet: '다이어트' };
 
   /* ── 작은 도우미 ───────────────────────────── */
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -4942,6 +4942,8 @@
     if (view !== 'paper' && PPV.on) ppvClose();                               // 📰 지면 뷰어는 경제신문을 벗어나면 닫는다
     if (view === 'paper') renderPaper();                                      // 📰 경제신문
     if (view === 'gh') renderGitHub();                                        // 🔥 깃허브 인기템
+    if (view === 'diet') renderDiet();                                        // ⚖️ 다이어트 (2026-12-10)
+    if (view !== 'diet') dtTipHide();                                         // 다른 화면으로 가면 그래프 툴팁을 닫는다
     window.scrollTo({ top: 0, behavior: 'auto' });
     if (view === 'calendar' && opts.focus === 'alarm') {
       setTimeout(function () {
@@ -6361,6 +6363,8 @@
     /* 2026-12-09 사용자 요청(깃허브 인기템 TradingAgents) — 강세/약세 쟁점 카드 */
     { k: 'res', id: 'drRes', tone: 'c-indigo', emoji: '🔬', b: '종목 리서치', s: '강세 vs 약세 쟁점 · 리스크 점검' },
     { k: 'tr', id: 'drTr', tone: 'c-teal', emoji: '🗣️', b: '통역기', s: '한국어 ↔ 내가 남긴 언어 칩 · 밀면 지워져요' },
+    /* 2026-12-10 사용자 요청: "피클비서실 다이어트 코너 추가" — 몸무게·배둘레 기록과 추이 그래프(이 기기에만 저장) */
+    { k: 'diet', id: 'drDiet', tone: 'c-sage', emoji: '⚖️', b: '다이어트', s: '몸무게·배둘레 기록 · 추이 그래프 · 이 기기 저장' },
     { k: 'apts', id: 'drApts', tone: 'c-apricot', emoji: '🏠', b: '관심 아파트', s: '관심 단지 매매 호가 · 실거래가 · 급매 추정' },
     { k: 'tasks', id: 'drTasks', tone: 'c-slate', ico: 'note', b: '할 일 · 내 메모', s: '체크리스트 · 메모 · 음성 받아쓰기' },
     { k: 'refresh', id: 'drRefresh', tone: 'c-olive', ico: 'bars', b: '시황 새로고침', s: '실시간 시세·data.json을 다시 불러옵니다' },
@@ -6596,6 +6600,778 @@
     box.addEventListener('dragstart', function (e) { e.preventDefault(); });
   })();
 
+  /* ── ⚖️ 다이어트 기록 (2026-12-10 사용자 요청 — 좌석 3선 메뉴 '다이어트' 코너) ───────────
+     · 몸무게·배둘레는 개인 신체 수치라 공개 저장소 data.json 에 싣지 않는다.
+       이 기기 브라우저 localStorage(pickle_diet_v1)에만 저장하고, 기기 변경에 대비해
+       하단에 JSON 내보내기/가져오기를 둔다.
+     · 저장 형식 { v:1, unit:'cm'|'inch', goal:{ w:kg|null, wa:cm|null },
+                   recs:[{ d:'YYYY-MM-DD', w:kg|null, wa:cm|null, m:'' }] }  ← recs 는 날짜 오름차순
+     · 같은 날짜를 다시 저장하면 그 날 기록을 덮어쓴다(행을 늘리지 않는다).
+     · 배둘레는 화면에서 cm/inch 로 적을 수 있지만 저장은 늘 cm 로 통일한다. */
+  var DIET_KEY = 'pickle_diet_v1';
+  var DT_INCH = 2.54;
+  var COL_W = '#0F2942';      // 몸무게 — 딥네이비
+  var COL_A = '#C68B2C';      // 배둘레 — 램골드
+  var DIET = { range: 30, metric: 'both', sel: null, editDate: null, unit: 'cm',
+               confirmDel: '', confirmT: null, confirmAll: false, confirmAllT: null, pos: {}, resizeT: null };
+
+  function dtNum(v) {
+    if (v == null) return null;
+    var s = String(v).replace(/[\s,]/g, '');
+    if (!s) return null;
+    var n = Number(s);
+    return isFinite(n) ? n : null;
+  }
+  function dtRound(n, p) { var m = Math.pow(10, p == null ? 1 : p); return Math.round(n * m) / m; }
+  function dtF1(n) { return (Math.round(n * 10) / 10).toFixed(1); }
+  function dtDate(s) {
+    var p = String(s || '').split('-');
+    return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  }
+  function dtToday() { return iso(new Date()); }
+  function dtMD(s) { var p = String(s || '').split('-'); return Number(p[1]) + '/' + Number(p[2]); }
+  function dtWD(s) { return ['일', '월', '화', '수', '목', '금', '토'][dtDate(s).getDay()] || ''; }
+  function dtSort(a) { a.sort(function (x, y) { return x.d < y.d ? -1 : (x.d > y.d ? 1 : 0); }); return a; }
+
+  /* 저장본 읽기 — 형식이 깨졌거나 범위를 벗은 값은 버리고, 날짜 차례로 정리해 돌려준다 */
+  function dtLoad() {
+    var raw = null;
+    try { raw = JSON.parse(localStorage.getItem(DIET_KEY) || 'null'); } catch (e) { raw = null; }
+    var st = { v: 1, unit: 'cm', goal: { w: null, wa: null }, recs: [] };
+    if (!raw || typeof raw !== 'object') return st;
+    if (raw.unit === 'inch') st.unit = 'inch';
+    if (raw.goal && typeof raw.goal === 'object') {
+      var gw = dtNum(raw.goal.w), ga = dtNum(raw.goal.wa);
+      st.goal.w = (gw != null && gw >= 20 && gw <= 300) ? dtRound(gw, 1) : null;
+      st.goal.wa = (ga != null && ga >= 30 && ga <= 200) ? dtRound(ga, 1) : null;
+    }
+    var arr = Object.prototype.toString.call(raw.recs) === '[object Array]' ? raw.recs : [];
+    var seen = {};
+    arr.forEach(function (r) {
+      var c = dtCleanRec(r);
+      if (!c || seen[c.d]) return;
+      seen[c.d] = 1;
+      st.recs.push(c);
+    });
+    dtSort(st.recs);
+    return st;
+  }
+  function dtCleanRec(r) {
+    if (!r || typeof r !== 'object') return null;
+    var d = String(r.d || r.date || '').slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || isNaN(dtDate(d).getTime())) return null;
+    var w = dtNum(r.w != null ? r.w : r.weight);
+    var wa = dtNum(r.wa != null ? r.wa : r.waist);
+    if (w != null && (w < 10 || w > 400)) w = null;
+    if (wa != null && (wa < 10 || wa > 300)) wa = null;
+    if (w == null && wa == null) return null;
+    return { d: d, w: w == null ? null : dtRound(w, 1), wa: wa == null ? null : dtRound(wa, 1),
+             m: String(r.m || r.memo || '').slice(0, 60) };
+  }
+  function dtStore(st) {
+    try { localStorage.setItem(DIET_KEY, JSON.stringify(st)); return true; } catch (e) { return false; }
+  }
+  /* 같은 날짜는 한 줄 — replace 가 참이면 그 날 기록을 지금 입력한 값 그대로 바꾸고,
+     아니면 엄지 않은 몸무게·배둘레는 이전 값을 그대로 살린다(몸무게만 바꿔 저장해도 배둘레가 사라지지 않게) */
+  function dtUpsert(st, rec, replace) {
+    for (var i = 0; i < st.recs.length; i++) {
+      if (st.recs[i].d !== rec.d) continue;
+      var old = st.recs[i];
+      st.recs[i] = replace ? rec : {
+        d: rec.d,
+        w: rec.w != null ? rec.w : old.w,
+        wa: rec.wa != null ? rec.wa : old.wa,
+        m: rec.m || old.m || ''
+      };
+      return 'update';
+    }
+    st.recs.push(rec);
+    dtSort(st.recs);
+    return 'new';
+  }
+  function dtRemove(st, d) {
+    st.recs = st.recs.filter(function (r) { return r.d !== d; });
+  }
+  function dtHasGoal(st) { return st.goal.w != null || st.goal.wa != null; }
+  function dtGoalText(v, unit) { return dtF1(v) + unit; }
+
+  /* 그래프에 보일 구간 — 기간 필터는 오늘(마지막 기록이 미래면 그 날)에서 거슬러 센다 */
+  function dtWin(st) {
+    var recs = st.recs;
+    if (!recs.length) return { recs: [], t0: null, t1: null };
+    var today = dtToday();
+    var last = recs[recs.length - 1].d;
+    var end = last > today ? last : today;
+    var t0 = recs[0].d, t1;
+    if (DIET.range > 0) {
+      var f = dtDate(end);
+      f.setDate(f.getDate() - (DIET.range - 1));
+      var fs = iso(f);
+      if (fs > t0) t0 = fs;      // 기간 안에 기록이 다 들어오면 빈 왼쪽을 만들지 않는다
+      t1 = end;
+    } else {
+      t1 = last;                 // 전체 — 기록이 있는 구간만
+    }
+    var vis = recs.filter(function (r) { return r.d >= t0 && r.d <= t1; });
+    return { recs: vis, t0: t0, t1: t1 };
+  }
+
+  function renderDiet() {
+    dtPaintForm();
+    dtPaintAll();
+  }
+  function dtPaintAll() {
+    dtPaintSummary();
+    dtPaintChart();
+    dtPaintList();
+    dtPaintForm();
+  }
+
+  function dtSegPaint() {
+    $$('#dtRange [data-dt-range]').forEach(function (b) {
+      b.classList.toggle('on', Number(b.getAttribute('data-dt-range')) === DIET.range);
+    });
+    $$('#dtMetric [data-dt-metric]').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-dt-metric') === DIET.metric);
+    });
+    $$('#dtUnitSeg [data-dt-unit]').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-dt-unit') === (DIET.unit === 'inch' ? 'inch' : 'cm'));
+    });
+  }
+
+  function dtPaintForm() {
+    var dEl = $('#dtDate');
+    if (dEl) {
+      if (!dEl.value) dEl.value = dtToday();
+      dEl.max = dtToday();
+    }
+    var mode = $('#dtFormMode');
+    if (mode) mode.textContent = DIET.editDate ? ('수정 중 · ' + dtMD(DIET.editDate)) : '새 기록';
+    var save = $('#dtSave');
+    if (save) save.textContent = DIET.editDate ? '수정 저장' : '저장하기';
+    var cancel = $('#dtCancel');
+    if (cancel) cancel.hidden = !DIET.editDate;
+    var uLb = $('#dtWaistUnit');
+    if (uLb) uLb.textContent = DIET.unit === 'inch' ? 'inch' : 'cm';
+    var wa = $('#dtWaist');
+    if (wa) {
+      wa.placeholder = DIET.unit === 'inch' ? '예: 36.4' : '예: 92.5';
+      wa.min = DIET.unit === 'inch' ? '10' : '30';
+      wa.max = DIET.unit === 'inch' ? '80' : '200';
+    }
+    dtSegPaint();
+  }
+
+  function dtChgHTML(diff, unit, ref) {
+    if (diff == null) return '';
+    var cls = diff < 0 ? 'good' : (diff > 0 ? 'bad' : 'flat');
+    var arw = diff < 0 ? '▼' : (diff > 0 ? '▲' : '·');
+    return '<span class="dt-chg ' + cls + '">' + arw + ' ' + dtF1(Math.abs(diff)) + unit +
+      (ref ? ' <i>' + esc(ref) + '</i>' : '') + '</span>';
+  }
+  function dtRemain(latest, goal, unit) {
+    if (latest == null || goal == null) return '기록을 기다리는 중';
+    var d = dtRound(latest - goal, 1);
+    if (Math.abs(d) < 0.05) return '목표 달성 ✓';
+    if (d > 0) return dtF1(d) + unit + ' 남음';
+    return '목표보다 ' + dtF1(-d) + unit + ' 아래 ✓';
+  }
+
+  /* 상단 요약 — 최근 몸무게·배둘레, 직전/시작 대비 증감, 총 기록 일수, 목표 */
+  function dtPaintSummary() {
+    var box = $('#dtSummary');
+    if (!box) return;
+    var st = dtLoad();
+    var recs = st.recs;
+    var hasGoal = dtHasGoal(st);
+    var goalBtn = '<button class="dt-goal-btn" type="button" id="dtGoalBtn">' +
+      (hasGoal ? '목표 고치기' : '목표 설정') + '</button>';
+
+    if (!recs.length) {
+      box.innerHTML = '<div class="dt-card dt-sum empty">' +
+        '<div class="dt-sum-h"><span class="dt-sum-date">아직 기록이 없어요</span>' + goalBtn + '</div>' +
+        '<p class="dt-empty-t">아래 <b>측정 입력</b>에서 오늘 몸무게와 배둘레를 남기면<br>최근 값과 증감이 여기에 나타납니다.</p>' +
+        (hasGoal ? '<div class="dt-sum-foot">' + dtGoalFootHTML(st, null, null) + '</div>' : '') +
+        '</div>';
+      return;
+    }
+
+    var wRecs = recs.filter(function (r) { return r.w != null; });
+    var aRecs = recs.filter(function (r) { return r.wa != null; });
+    var lw = wRecs.length ? wRecs[wRecs.length - 1] : null;
+    var pw = wRecs.length > 1 ? wRecs[wRecs.length - 2] : null;
+    var fw = wRecs.length ? wRecs[0] : null;
+    var la = aRecs.length ? aRecs[aRecs.length - 1] : null;
+    var pa = aRecs.length > 1 ? aRecs[aRecs.length - 2] : null;
+    var latestD = la && (!lw || la.d > lw.d) ? la.d : (lw ? lw.d : recs[recs.length - 1].d);
+
+    var h = '<div class="dt-card dt-sum">' +
+      '<div class="dt-sum-h"><span class="dt-sum-date">최근 기록 · <b>' + dtMD(latestD) + '</b> (' + dtWD(latestD) + ')</span>' + goalBtn + '</div>' +
+      '<div class="dt-nums">';
+
+    /* 몸무게 */
+    h += '<div class="dt-num w"><span class="dt-num-lb">몸무게</span>';
+    if (lw) {
+      var dw = pw ? dtRound(lw.w - pw.w, 1) : null;
+      var sw = fw && fw.d !== lw.d ? dtRound(lw.w - fw.w, 1) : null;
+      h += '<b>' + dtF1(lw.w) + '<em>kg</em></b>' +
+        (dw != null ? dtChgHTML(dw, 'kg', '직전 ' + dtMD(pw.d)) : '<span class="dt-chg flat">첫 기록</span>') +
+        (sw != null
+          ? '<span class="dt-since">시작 ' + dtF1(fw.w) + ' → <b class="' + (sw < 0 ? 'good' : (sw > 0 ? 'bad' : '')) + '">' +
+            (sw > 0 ? '+' : (sw < 0 ? '−' : '')) + dtF1(Math.abs(sw)) + 'kg</b></span>'
+          : '');
+    } else {
+      h += '<b class="none">—</b><span class="dt-since">몸무게를 남기면 표시돼요</span>';
+    }
+    h += '</div>';
+
+    /* 배둘레 */
+    h += '<div class="dt-num a"><span class="dt-num-lb">배둘레</span>';
+    if (la) {
+      var da = pa ? dtRound(la.wa - pa.wa, 1) : null;
+      h += '<b>' + dtF1(la.wa) + '<em>cm</em></b>' +
+        (da != null ? dtChgHTML(da, 'cm', '직전 ' + dtMD(pa.d)) : '<span class="dt-chg flat">첫 기록</span>') +
+        '<span class="dt-since">' + dtF1(la.wa / DT_INCH) + ' inch</span>';
+    } else {
+      h += '<b class="none">—</b><span class="dt-since">배둘레를 남기면 표시돼요</span>';
+    }
+    h += '</div></div>';
+
+    h += '<div class="dt-sum-foot"><span>기록 <b>' + recs.length + '</b>일</span>' +
+      dtGoalFootHTML(st, lw ? lw.w : null, la ? la.wa : null) + '</div>';
+    h += '</div>';
+    box.innerHTML = h;
+  }
+  function dtGoalFootHTML(st, w, wa) {
+    var out = '';
+    if (st.goal.w != null) {
+      out += '<span>목표 몸무게 <b>' + dtGoalText(st.goal.w, 'kg') + '</b><i>' + dtRemain(w, st.goal.w, 'kg') + '</i></span>';
+    }
+    if (st.goal.wa != null) {
+      out += '<span>목표 배둘레 <b>' + dtGoalText(st.goal.wa, 'cm') + '</b><i>' + dtRemain(wa, st.goal.wa, 'cm') + '</i></span>';
+    }
+    return out;
+  }
+
+  /* 추이 그래프 — SVG 로 직접 그린다(선명하게). 몸무게=딥네이비 · 배둘레=램골드 · 목표는 점선 */
+  function dtPaintChart() {
+    var box = $('#dtChart');
+    if (!box) return;
+    dtTipHide();
+    DIET.pos = {};
+    dtSegPaint();
+    var st = dtLoad();
+    var sub = $('#dtChartSub');
+    var legend = $('#dtLegend');
+
+    if (!st.recs.length) {
+      box.innerHTML = '<div class="dt-empty"><b>아직 기록이 없어요</b>' +
+        '<span>위 <b>측정 입력</b>에서 오늘 몸무게를 남기면<br>여기에 추이 그래프가 그려집니다.</span></div>';
+      if (sub) sub.textContent = '기록 0건';
+      if (legend) legend.innerHTML = '';
+      return;
+    }
+
+    var win = dtWin(st);
+    var recs = win.recs;
+    if (!recs.length) {
+      box.innerHTML = '<div class="dt-empty"><b>이 기간에는 기록이 없어요</b>' +
+        '<span>가장 최근 기록은 ' + dtMD(st.recs[st.recs.length - 1].d) + ' 이에요.</span>' +
+        '<button class="dt-btn slim" type="button" data-dt-range="0">전체 보기</button></div>';
+      if (sub) sub.textContent = '기간 안 기록 0건';
+      if (legend) legend.innerHTML = '';
+      return;
+    }
+
+    var wantW = DIET.metric !== 'wa', wantA = DIET.metric !== 'w';
+    var wPts = wantW ? recs.filter(function (r) { return r.w != null; }) : [];
+    var aPts = wantA ? recs.filter(function (r) { return r.wa != null; }) : [];
+    var showW = wPts.length > 0, showA = aPts.length > 0;
+
+    if (!showW && !showA) {
+      box.innerHTML = '<div class="dt-empty"><b>' +
+        (DIET.metric === 'w' ? '이 기간에 몸무게 기록이 없어요' : '이 기간에 배둘레 기록이 없어요') + '</b>' +
+        '<span>다른 지표나 기간으로 바꾸면 볼 수 있어요.</span></div>';
+      if (sub) sub.textContent = '기록 0건';
+      if (legend) legend.innerHTML = '';
+      return;
+    }
+
+    function scaleOf(pts, key, step) {
+      var vals = pts.map(function (r) { return r[key]; });
+      var g = key === 'w' ? st.goal.w : st.goal.wa;
+      if (g != null) vals.push(g);
+      var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+      if (!isFinite(lo) || !isFinite(hi)) return null;
+      if (hi - lo < 0.001) { lo -= step; hi += step; }
+      var p = Math.max((hi - lo) * 0.16, step * 0.5);
+      return [lo - p, hi + p];
+    }
+    var scW = showW ? scaleOf(wPts, 'w', 0.4) : null;
+    var scA = showA ? scaleOf(aPts, 'wa', 0.8) : null;
+    var leftKey = showW ? 'w' : 'wa';
+    var scL = leftKey === 'w' ? scW : scA;
+    var scR = (showW && showA) ? scA : null;
+
+    var W = Math.max(260, Math.round(box.clientWidth || 330));
+    var H = 220;
+    var PL = 38, PR = (showW && showA) ? 42 : 16, PT = 20, PB = 30;
+    var plotW = W - PL - PR, plotH = H - PT - PB;
+    var spanMs = dtDate(win.t1) - dtDate(win.t0);
+
+    function X(ds) {
+      if (!spanMs || spanMs < 86400000) return PL + plotW / 2;
+      var k = (dtDate(ds) - dtDate(win.t0)) / spanMs;
+      return PL + Math.max(0, Math.min(1, k)) * plotW;
+    }
+    function Y(v, sc) { return PT + (1 - (v - sc[0]) / (sc[1] - sc[0])) * plotH; }
+    function axisFmt(v, key, span) {
+      if (key === 'w') return v.toFixed(span < 6 ? 1 : 0);
+      return v.toFixed(span < 10 ? 1 : 0);
+    }
+
+    var svg = '<svg class="dt-svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="몸무게와 배둘레 추이 그래프">';
+    var N = 4, i, yy;
+    for (i = 0; i <= N; i++) {
+      yy = PT + plotH * i / N;
+      svg += '<line class="dt-grid" x1="' + PL + '" y1="' + yy.toFixed(1) + '" x2="' + (PL + plotW) + '" y2="' + yy.toFixed(1) + '"/>';
+      var lv = scL[1] - (scL[1] - scL[0]) * i / N;
+      svg += '<text class="dt-ax" x="' + (PL - 6) + '" y="' + (yy + 3.4).toFixed(1) + '" text-anchor="end" fill="' +
+        (leftKey === 'w' ? COL_W : COL_A) + '">' + axisFmt(lv, leftKey, scL[1] - scL[0]) + '</text>';
+      if (scR) {
+        var rv = scR[1] - (scR[1] - scR[0]) * i / N;
+        svg += '<text class="dt-ax" x="' + (PL + plotW + 6) + '" y="' + (yy + 3.4).toFixed(1) + '" text-anchor="start" fill="' + COL_A + '">' +
+          axisFmt(rv, 'wa', scR[1] - scR[0]) + '</text>';
+      }
+    }
+
+    /* 목표 점선 */
+    if (showW && st.goal.w != null) {
+      var gw1 = Y(st.goal.w, scW);
+      if (gw1 > PT - 2 && gw1 < PT + plotH + 2) {
+        svg += '<line class="dt-goal w" x1="' + PL + '" y1="' + gw1.toFixed(1) + '" x2="' + (PL + plotW) + '" y2="' + gw1.toFixed(1) + '"/>' +
+          '<text class="dt-goaltx" x="' + (PL + 4) + '" y="' + (gw1 - 5).toFixed(1) + '" text-anchor="start" fill="' + COL_W + '">목표 ' + dtF1(st.goal.w) + 'kg</text>';
+      }
+    }
+    if (showA && st.goal.wa != null) {
+      var ga1 = Y(st.goal.wa, scA);
+      if (ga1 > PT - 2 && ga1 < PT + plotH + 2) {
+        svg += '<line class="dt-goal a" x1="' + PL + '" y1="' + ga1.toFixed(1) + '" x2="' + (PL + plotW) + '" y2="' + ga1.toFixed(1) + '"/>' +
+          '<text class="dt-goaltx" x="' + (PL + plotW - 4) + '" y="' + (ga1 - 5).toFixed(1) + '" text-anchor="end" fill="' + COL_A + '">목표 ' + dtF1(st.goal.wa) + 'cm</text>';
+      }
+    }
+
+    function pathFor(pts, key, sc) {
+      if (pts.length < 2) return '';
+      return pts.map(function (r, k) {
+        return (k ? 'L' : 'M') + X(r.d).toFixed(1) + ' ' + Y(r[key], sc).toFixed(1);
+      }).join(' ');
+    }
+    var dW = showW ? pathFor(wPts, 'w', scW) : '';
+    var dA = showA ? pathFor(aPts, 'wa', scA) : '';
+    if (dW) svg += '<path class="dt-line w" d="' + dW + '"/>';
+    if (dA) svg += '<path class="dt-line a" d="' + dA + '"/>';
+
+    var rad = recs.length > 40 ? 3.2 : (recs.length > 20 ? 3.8 : 4.6);
+    recs.forEach(function (r) {
+      var x = X(r.d);
+      var yw = (showW && r.w != null) ? Y(r.w, scW) : null;
+      var ya = (showA && r.wa != null) ? Y(r.wa, scA) : null;
+      DIET.pos[r.d] = { x: x, yw: yw, ya: ya };
+      var on = DIET.sel === r.d ? ' on' : '';
+      if (yw != null) {
+        svg += '<circle class="dt-pt w' + on + '" cx="' + x.toFixed(1) + '" cy="' + yw.toFixed(1) + '" r="' + rad +
+          '" data-dt-pt="' + r.d + '" data-dt-kind="w"/>';
+      }
+      if (ya != null) {
+        svg += '<circle class="dt-pt a' + on + '" cx="' + x.toFixed(1) + '" cy="' + ya.toFixed(1) + '" r="' + rad +
+          '" data-dt-pt="' + r.d + '" data-dt-kind="a"/>';
+      }
+    });
+
+    /* 가로 축 날짜 */
+    var first = recs[0].d, lastD = recs[recs.length - 1].d;
+    svg += '<text class="dt-xlb" x="' + PL + '" y="' + (H - 8) + '" text-anchor="start">' + dtMD(first) + '</text>';
+    if (lastD !== first) {
+      svg += '<text class="dt-xlb" x="' + (PL + plotW) + '" y="' + (H - 8) + '" text-anchor="end">' + dtMD(lastD) + '</text>';
+      if (spanMs / 86400000 >= 14) {
+        var mid = new Date((dtDate(first).getTime() + dtDate(lastD).getTime()) / 2);
+        svg += '<text class="dt-xlb" x="' + (PL + plotW / 2) + '" y="' + (H - 8) + '" text-anchor="middle">' + dtMD(iso(mid)) + '</text>';
+      }
+    }
+    svg += '</svg>';
+    box.innerHTML = svg;
+
+    if (sub) sub.textContent = (DIET.range > 0 ? DIET.range + '일' : '전체') + ' · ' + recs.length + '건';
+    if (legend) {
+      var lg = '';
+      if (showW) lg += '<span class="dt-lg w"><i></i>몸무게 <em>kg</em></span>';
+      if (showA) lg += '<span class="dt-lg a"><i></i>배둘레 <em>cm</em></span>';
+      if ((showW && st.goal.w != null) || (showA && st.goal.wa != null)) lg += '<span class="dt-lg g"><i></i>목표</span>';
+      lg += '<span class="dt-lg tip">점을 누르면 그날 기록</span>';
+      if (recs.length === 1) lg += '<span class="dt-lg note">점이 하나예요 · 다음 기록부터 선으로 이어져요</span>';
+      legend.innerHTML = lg;
+    }
+  }
+
+  function dtTipHide() {
+    var tip = $('#dtTip');
+    if (tip) tip.hidden = true;
+    DIET.sel = null;
+    $$('#dtChart [data-dt-pt]').forEach(function (c) { c.classList.remove('on'); });
+  }
+  function dtTipShow(d, kind) {
+    var st = dtLoad(), r = null;
+    st.recs.forEach(function (x) { if (x.d === d) r = x; });
+    var tip = $('#dtTip'), wrap = $('#dtChartWrap');
+    if (!r || !tip || !wrap) { dtTipHide(); return; }
+    var h = '<b>' + dtMD(d) + '<em>' + dtWD(d) + '</em></b>';
+    if (r.w != null) h += '<span class="w"><i></i>몸무게 <b>' + dtF1(r.w) + '</b> kg</span>';
+    if (r.wa != null) h += '<span class="a"><i></i>배둘레 <b>' + dtF1(r.wa) + '</b> cm <em>' + dtF1(r.wa / DT_INCH) + ' in</em></span>';
+    if (r.m) h += '<p>' + esc(r.m) + '</p>';
+    tip.innerHTML = h;
+    tip.hidden = false;
+    DIET.sel = d;
+    var p = DIET.pos[d] || { x: 0, yw: null, ya: null };
+    var y = kind === 'a' ? (p.ya != null ? p.ya : p.yw) : (p.yw != null ? p.yw : p.ya);
+    if (y == null) y = 70;
+    var ww = wrap.clientWidth || 330;
+    var tw = tip.offsetWidth, th = tip.offsetHeight;
+    var left = Math.max(4, Math.min(ww - tw - 4, p.x - tw / 2));
+    var top = y - th - 14;
+    if (top < 2) top = Math.min(y + 16, 216 - th);
+    tip.style.left = Math.round(left) + 'px';
+    tip.style.top = Math.round(Math.max(2, top)) + 'px';
+    $$('#dtChart [data-dt-pt]').forEach(function (c) {
+      c.classList.toggle('on', c.getAttribute('data-dt-pt') === d);
+    });
+  }
+  /* 점을 정확히 맞히기 어려운 손가락을 위해, 그래프 빈 곳을 눌러도 가장 가까운 기록을 보여 준다 */
+  function dtTipNearest(e) {
+    var box = $('#dtChart');
+    if (!box) return;
+    var rect = box.getBoundingClientRect();
+    var x = (e.clientX || 0) - rect.left;
+    var best = null, bd = 1e9;
+    Object.keys(DIET.pos).forEach(function (d) {
+      var p = DIET.pos[d];
+      var dd = Math.abs(p.x - x);
+      if (dd < bd) { bd = dd; best = d; }
+    });
+    if (best && bd < 46) dtTipShow(best, ''); else dtTipHide();
+  }
+
+  /* 기록 내역 — 최신순, 행마다 직전 기록 대비 증감·메모·수정·삭제 */
+  function dtPaintList() {
+    var box = $('#dtList');
+    if (!box) return;
+    var st = dtLoad();
+    var recs = st.recs;
+    var sub = $('#dtListSub');
+    if (sub) sub.textContent = recs.length ? recs.length + '일 기록' : '';
+    if (!recs.length) {
+      box.innerHTML = '<div class="dt-empty slim"><b>아직 기록이 없어요</b><span>측정 입력에서 첫 기록을 남겨 보세요.</span></div>';
+      return;
+    }
+    var idx = {};
+    recs.forEach(function (r, i) { idx[r.d] = i; });
+    var out = recs.slice().reverse().map(function (r) {
+      var i = idx[r.d], prev = i > 0 ? recs[i - 1] : null;
+      var dw = (r.w != null && prev && prev.w != null) ? dtRound(r.w - prev.w, 1) : null;
+      var da = (r.wa != null && prev && prev.wa != null) ? dtRound(r.wa - prev.wa, 1) : null;
+      var confirming = DIET.confirmDel === r.d;
+      return '<div class="dt-row">' +
+        '<div class="dt-row-d"><b>' + dtMD(r.d) + '</b><em>' + dtWD(r.d) + '</em></div>' +
+        '<div class="dt-row-v">' +
+          (r.w != null
+            ? '<span><i>몸무게</i><b>' + dtF1(r.w) + '</b><u>kg</u>' + dtChgHTML(dw, '') + '</span>'
+            : '') +
+          (r.wa != null
+            ? '<span><i>배둘레</i><b>' + dtF1(r.wa) + '</b><u>cm</u>' + dtChgHTML(da, '') + '</span>'
+            : '') +
+          (r.m ? '<p class="dt-row-memo">' + esc(r.m) + '</p>' : '') +
+        '</div>' +
+        '<div class="dt-row-btns">' +
+          '<button type="button" data-dt-edit="' + r.d + '" aria-label="' + dtMD(r.d) + ' 기록 수정">수정</button>' +
+          '<button type="button" data-dt-del="' + r.d + '" class="del' + (confirming ? ' on' : '') + '" aria-label="' + dtMD(r.d) + ' 기록 삭제">' +
+            (confirming ? '정말 삭제' : '삭제') + '</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+    box.innerHTML = out;
+  }
+
+  function dtResetForm() {
+    DIET.editDate = null;
+    DIET.confirmDel = '';
+    var dEl = $('#dtDate'); if (dEl) dEl.value = dtToday();
+    var wEl = $('#dtWeight'); if (wEl) wEl.value = '';
+    var aEl = $('#dtWaist'); if (aEl) aEl.value = '';
+    var mEl = $('#dtMemo'); if (mEl) mEl.value = '';
+    dtPaintForm();
+  }
+  function dtSaveRecord() {
+    var dEl = $('#dtDate');
+    var d = String((dEl && dEl.value) || dtToday()).slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) { toast('날짜를 골라 주세요', 1800); return; }
+    if (d > dtToday()) { toast('오늘 이후 날짜는 기록할 수 없어요', 2200); return; }
+    var wEl = $('#dtWeight'), aEl = $('#dtWaist'), mEl = $('#dtMemo');
+    var w = dtNum(wEl ? wEl.value : '');
+    var raw = dtNum(aEl ? aEl.value : '');
+    if (w == null && raw == null) { toast('몸무게나 배둘레 중 하나는 적어 주세요', 2200); return; }
+    if (w != null && (w < 20 || w > 300)) { toast('몸무게는 20~300kg 사이로 적어 주세요', 2600); return; }
+    var wa = raw == null ? null : (DIET.unit === 'inch' ? raw * DT_INCH : raw);
+    if (wa != null && (wa < 30 || wa > 200)) {
+      toast(DIET.unit === 'inch' ? '배둘레를 확인해 주세요 (inch 12~79)' : '배둘레를 확인해 주세요 (cm 30~200)', 2800);
+      return;
+    }
+    var rec = { d: d, w: w == null ? null : dtRound(w, 1), wa: wa == null ? null : dtRound(wa, 1),
+                m: String(mEl ? mEl.value : '').trim().slice(0, 60) };
+    var editing = DIET.editDate;
+    var st = dtLoad();
+    if (editing && editing !== d) dtRemove(st, editing);      // 수정 중 날짜를 바꿨으면 예전 날짜 행을 지우고 옮긴다
+    var how = dtUpsert(st, rec, !!editing);
+    if (!dtStore(st)) { toast('저장하지 못했어요 · 브라우저 저장 공간을 확인해 주세요', 3000); return; }
+    dtResetForm();
+    dtPaintAll();
+    var bits = [];
+    if (rec.w != null) bits.push(dtF1(rec.w) + 'kg');
+    if (rec.wa != null) bits.push(dtF1(rec.wa) + 'cm');
+    toast(((how === 'update' || editing) ? dtMD(d) + ' 기록을 바꿨어요' : dtMD(d) + ' 저장했어요') +
+      (bits.length ? ' · ' + bits.join(' · ') : ''), 2400);
+  }
+  function dtEdit(d) {
+    var st = dtLoad(), r = null;
+    st.recs.forEach(function (x) { if (x.d === d) r = x; });
+    if (!r) return;
+    var dEl = $('#dtDate'); if (dEl) dEl.value = r.d;
+    var wEl = $('#dtWeight'); if (wEl) wEl.value = r.w != null ? dtF1(r.w) : '';
+    var aEl = $('#dtWaist');
+    if (aEl) aEl.value = r.wa != null ? dtF1(DIET.unit === 'inch' ? r.wa / DT_INCH : r.wa) : '';
+    var mEl = $('#dtMemo'); if (mEl) mEl.value = r.m || '';
+    DIET.editDate = r.d;
+    dtPaintForm();
+    if (dEl) { try { dEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} }
+    toast(dtMD(d) + ' 기록을 불러왔어요 · 고친 뒤 저장하세요', 2400);
+  }
+  /* 삭제는 두 번 눌러 확인한다(앱에 다른 확인창이 없어 같은 방식으로) */
+  function dtDelete(d) {
+    if (DIET.confirmDel !== d) {
+      DIET.confirmDel = d;
+      dtPaintList();
+      clearTimeout(DIET.confirmT);
+      DIET.confirmT = setTimeout(function () { DIET.confirmDel = ''; dtPaintList(); }, 3200);
+      toast('한 번 더 누르면 ' + dtMD(d) + ' 기록이 지워져요', 2600);
+      return;
+    }
+    clearTimeout(DIET.confirmT);
+    DIET.confirmDel = '';
+    var st = dtLoad();
+    dtRemove(st, d);
+    dtStore(st);
+    if (DIET.editDate === d) dtResetForm();
+    dtPaintAll();
+    toast(dtMD(d) + ' 기록을 지웠어요', 2000);
+  }
+  function dtClearAllReset() {
+    DIET.confirmAll = false;
+    clearTimeout(DIET.confirmAllT);
+    var b = $('#dtClearAll');
+    if (b) { b.textContent = '모든 기록 지우기'; b.classList.remove('on'); }
+  }
+  function dtClearAll() {
+    var st = dtLoad();
+    if (!st.recs.length && !dtHasGoal(st)) { toast('지울 기록이 없어요', 1600); return; }
+    if (!DIET.confirmAll) {
+      DIET.confirmAll = true;
+      var b = $('#dtClearAll');
+      if (b) { b.textContent = '한 번 더 누르면 모두 지워요'; b.classList.add('on'); }
+      clearTimeout(DIET.confirmAllT);
+      DIET.confirmAllT = setTimeout(dtClearAllReset, 4200);
+      return;
+    }
+    dtClearAllReset();
+    try { localStorage.removeItem(DIET_KEY); } catch (e) {}
+    DIET.sel = null;
+    dtResetForm();
+    dtPaintAll();
+    toast('다이어트 기록과 목표를 모두 지웠어요', 2400);
+  }
+
+  function dtSetUnit(u) {
+    u = u === 'inch' ? 'inch' : 'cm';
+    if (u === DIET.unit) return;
+    var aEl = $('#dtWaist');
+    var v = aEl ? dtNum(aEl.value) : null;
+    if (v != null && aEl) aEl.value = dtF1(u === 'inch' ? v / DT_INCH : v * DT_INCH);
+    DIET.unit = u;
+    var st = dtLoad();
+    st.unit = u;
+    dtStore(st);
+    dtPaintForm();
+    toast(u === 'inch' ? '배둘레를 inch 로 적어요 · 저장은 cm 로 통일됩니다' : '배둘레를 cm 로 적어요', 2200);
+  }
+
+  function dtToggleGoal() {
+    var box = $('#dtGoalBox');
+    if (!box) return;
+    var open = box.hidden;
+    box.hidden = !open;
+    if (open) {
+      var st = dtLoad();
+      var w = $('#dtGoalW'), a = $('#dtGoalWa');
+      if (w) w.value = st.goal.w != null ? dtF1(st.goal.w) : '';
+      if (a) a.value = st.goal.wa != null ? dtF1(st.goal.wa) : '';
+      try { box.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+    }
+  }
+  function dtGoalSave() {
+    var w = dtNum(($('#dtGoalW') || {}).value);
+    var a = dtNum(($('#dtGoalWa') || {}).value);
+    if (w != null && (w < 20 || w > 300)) { toast('목표 몸무게는 20~300kg 사이로 적어 주세요', 2600); return; }
+    if (a != null && (a < 30 || a > 200)) { toast('목표 배둘레는 30~200cm 사이로 적어 주세요', 2600); return; }
+    var st = dtLoad();
+    st.goal = { w: w == null ? null : dtRound(w, 1), wa: a == null ? null : dtRound(a, 1) };
+    dtStore(st);
+    var box = $('#dtGoalBox'); if (box) box.hidden = true;
+    dtPaintAll();
+    toast(dtHasGoal(st) ? '목표를 저장했어요 · 그래프에 점선으로 보여요' : '목표를 비웠어요', 2400);
+  }
+  function dtGoalClear() {
+    var st = dtLoad();
+    st.goal = { w: null, wa: null };
+    dtStore(st);
+    var w = $('#dtGoalW'), a = $('#dtGoalWa');
+    if (w) w.value = '';
+    if (a) a.value = '';
+    var box = $('#dtGoalBox'); if (box) box.hidden = true;
+    dtPaintAll();
+    toast('목표를 지웠어요', 2000);
+  }
+
+  function dtExport() {
+    var st = dtLoad();
+    if (!st.recs.length) { toast('내보낼 기록이 없어요', 1800); return; }
+    var out = { app: '피클 비서실 다이어트', v: 1, exportedAt: new Date().toISOString(), unit: st.unit, goal: st.goal, recs: st.recs };
+    try {
+      var blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'diet-records-' + dtToday().replace(/-/g, '') + '.json';
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+      toast('JSON 파일로 내보냈어요 · 다운로드 폴더를 확인해 주세요', 2800);
+    } catch (e) {
+      toast('내보내지 못했어요 · 잠시 뒤 다시 해 주세요', 2600);
+    }
+  }
+  function dtImportFile() {
+    var inp = $('#dtFile');
+    var f = inp && inp.files && inp.files[0];
+    if (!f) return;
+    var fr = new FileReader();
+    fr.onload = function () {
+      var n = 0;
+      try {
+        var j = JSON.parse(String(fr.result || ''));
+        var arr = Object.prototype.toString.call(j) === '[object Array]' ? j : (j && j.recs);
+        if (Object.prototype.toString.call(arr) !== '[object Array]') throw new Error('recs 없음');
+        var st = dtLoad();
+        arr.forEach(function (x) {
+          var r = dtCleanRec(x);
+          if (!r) return;
+          dtUpsert(st, r, false);
+          n++;
+        });
+        if (j && j.goal) {
+          var gw = dtNum(j.goal.w), ga = dtNum(j.goal.wa);
+          if (gw != null && gw >= 20 && gw <= 300) st.goal.w = dtRound(gw, 1);
+          if (ga != null && ga >= 30 && ga <= 200) st.goal.wa = dtRound(ga, 1);
+        }
+        dtStore(st);
+        dtPaintAll();
+        toast(n ? (n + '건 가져왔어요 · 같은 날짜는 파일 값으로 덮어썼어요') : '가져올 기록을 찾지 못했어요', 3000);
+      } catch (e) {
+        toast('JSON 파일을 읽지 못했어요 · 내보낸 파일인지 확인해 주세요', 3000);
+      }
+      if (inp) inp.value = '';
+    };
+    fr.readAsText(f);
+  }
+
+  /* 다이어트 화면의 누름·입력 처리 */
+  (function dtSetup() {
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      if (!t.closest('#dtChartWrap')) dtTipHide();
+
+      if (t.closest('#dtGoalBtn')) { e.preventDefault(); dtToggleGoal(); return; }
+      if (t.closest('#dtGoalSave')) { e.preventDefault(); dtGoalSave(); return; }
+      if (t.closest('#dtGoalClear')) { e.preventDefault(); dtGoalClear(); return; }
+      if (t.closest('#dtSave')) { e.preventDefault(); dtSaveRecord(); return; }
+      if (t.closest('#dtCancel')) { e.preventDefault(); dtResetForm(); toast('수정을 그만뒀어요', 1600); return; }
+      if (t.closest('#dtExport')) { e.preventDefault(); dtExport(); return; }
+      if (t.closest('#dtImport')) { e.preventDefault(); var f = $('#dtFile'); if (f) f.click(); return; }
+      if (t.closest('#dtClearAll')) { e.preventDefault(); dtClearAll(); return; }
+
+      var u = t.closest('[data-dt-unit]');
+      if (u) { e.preventDefault(); dtSetUnit(u.getAttribute('data-dt-unit')); return; }
+      var rg = t.closest('[data-dt-range]');
+      if (rg) {
+        e.preventDefault();
+        DIET.range = Number(rg.getAttribute('data-dt-range')) || 0;
+        dtPaintChart();
+        return;
+      }
+      var mt = t.closest('[data-dt-metric]');
+      if (mt) {
+        e.preventDefault();
+        DIET.metric = mt.getAttribute('data-dt-metric') || 'both';
+        dtPaintChart();
+        return;
+      }
+      var pt = t.closest('[data-dt-pt]');
+      if (pt) { e.preventDefault(); dtTipShow(pt.getAttribute('data-dt-pt'), pt.getAttribute('data-dt-kind')); return; }
+      if (t.closest('#dtChart')) { e.preventDefault(); dtTipNearest(e); return; }
+
+      var ed = t.closest('[data-dt-edit]');
+      if (ed) { e.preventDefault(); dtEdit(ed.getAttribute('data-dt-edit')); return; }
+      var dl = t.closest('[data-dt-del]');
+      if (dl) { e.preventDefault(); dtDelete(dl.getAttribute('data-dt-del')); return; }
+    });
+
+    var fileEl = $('#dtFile');
+    if (fileEl) fileEl.addEventListener('change', dtImportFile);
+
+    /* 입력칸에서 Enter → 저장 (휴대폰 엔터키로 바로 끝내기) */
+    ['dtWeight', 'dtWaist', 'dtMemo'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter') { ev.preventDefault(); dtSaveRecord(); }
+      });
+    });
+    ['dtGoalW', 'dtGoalWa'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter') { ev.preventDefault(); dtGoalSave(); }
+      });
+    });
+
+    /* 화면 폭이 바뀌면(회전·글자 크기) 그래프 폭을 다시 맞춘다 */
+    window.addEventListener('resize', function () {
+      if (currentView !== 'diet') return;
+      clearTimeout(DIET.resizeT);
+      DIET.resizeT = setTimeout(dtPaintChart, 180);
+    });
+  })();
+
   function boot() {
     /* 2026-12-03: 주요뉴스는 이 기기의 마지막 성공본 → data.json 저장본 순으로 먼저 그려 두고,
        네트워크에서 실시간 목록을 받아 오면 덮어 쓴다(화면이 비지 않게). */
@@ -6747,6 +7523,8 @@
 
     // 🔥 깃허브 인기템 (2026-12-09) — 서랍에서 화면을 열고, 카드 버튼은 프롬프트 복사 → 피클 채팅창
     if (t.closest('#drGh')) { e.preventDefault(); closeSheet('drawer'); go('gh'); return; }
+    // ⚖️ 다이어트 (2026-12-10) — 서랍에서 전용 화면을 연다
+    if (t.closest('#drDiet')) { e.preventDefault(); closeSheet('drawer'); go('diet'); return; }
     var ghApplyBtn = t.closest('[data-gh-apply]');
     if (ghApplyBtn) { e.preventDefault(); ghApply(ghApplyBtn.getAttribute('data-gh-apply')); return; }
     var ghCopyBtn = t.closest('[data-gh-copy]');
