@@ -25,6 +25,13 @@
   python3 scripts/fetch_hankyung.py                # 오늘(KST) 지면 → data.json 의 newspaperHK
   python3 scripts/fetch_hankyung.py --date 20261209
   python3 scripts/fetch_hankyung.py --dry-run      # data.json 은 건드리지 않고 결과만 출력
+  python3 scripts/fetch_hankyung.py --portal       # 수집 뒤 기사 링크를 네이버 뉴스 → 다음 뉴스 → 원문 순으로 정리
+                                                   # (scripts/resolve_portal_news.py · --portal-sec 로 시간 제한)
+
+기사 링크 (2026-12-09 사용자 요청)
+  "기사 이동을 네이버나 다음 광고없이 나오는 뉴스로 우선순위 해주고, 거기 없으면 해당 신문사 기사로"
+  → url 은 ① 네이버 뉴스 ② 다음 뉴스 ③ 한경 원문 순.  원래 원문은 originUrl 에 남기고
+    portal('naver'/'daum')을 적는다. 확인된 것만 바꾸고, 못 찾으면 한경 원문 그대로 둔다.
 """
 
 import argparse
@@ -494,6 +501,10 @@ def main():
     ap.add_argument('--dry-run', action='store_true', help='data.json 을 쓰지 않고 요약만 출력')
     ap.add_argument('--only', help='본문(요약)을 받을 면 코드 목록 — 예: A001,A002,A023 (기본: 전부)')
     ap.add_argument('--out', default=DATA)
+    ap.add_argument('--portal', action='store_true',
+                    help='수집 뒤 기사 링크를 네이버 뉴스 → 다음 뉴스 → 원문 순으로 정리(scripts/resolve_portal_news.py)')
+    ap.add_argument('--portal-sec', type=int, default=240,
+                    help='링크 정리에 쓸 시간(초). 넘으면 남은 기사는 다음 실행으로(기본 240)')
     a = ap.parse_args()
 
     date = a.date or latest()
@@ -535,6 +546,19 @@ def main():
         f.write('\n')
     log(f'저장: {a.out} · newspaperHK {hk["pages"]}면 / 기사 '
         f'{sum(len(x["articles"]) for x in hk["faces"])}건')
+
+    # ── 기사 링크 정리 — 네이버 뉴스(우선) → 다음 뉴스 → 없으면 한경 원문 ──
+    #   (2026-12-09 사용자 요청: "네이버나 다음 광고없이 나오는 뉴스로 우선순위, 거기 없으면 신문사 기사로")
+    if a.portal and os.path.abspath(a.out) == os.path.abspath(DATA):
+        try:
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            import resolve_portal_news as portal
+            y, m, d = int(date[:4]), int(date[4:6]), int(date[6:8])
+            prev = (dt.date(y, m, d) - dt.timedelta(days=1)).strftime('%Y%m%d')
+            log('링크 정리 — 네이버 뉴스 → 다음 뉴스 → 한경 원문')
+            portal.run(only='hk', max_sec=a.portal_sec, dates=[date, prev])
+        except Exception as e:                       # noqa: BLE001 — 링크 정리가 실패해도 지면 수집은 살린다
+            log(f'  ! 네이버·다음 뉴스 링크 정리를 건너뜁니다: {e}')
     return 0
 
 

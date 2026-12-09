@@ -57,7 +57,7 @@ PRESS = {
            'origins': ('hankyung.com',), 'idpat': r'hankyung\.com/article/(\d{6,})'},
 }
 PORTAL_RE = re.compile(r'^https?://(n\.news\.naver\.com|news\.naver\.com|v\.daum\.net)/')
-GAP = float(os.environ.get('PORTAL_GAP', '1.05'))      # 요청 간 최소 간격(초)
+GAP = float(os.environ.get('PORTAL_GAP', '1.8'))      # 요청 간 최소 간격(초)
 _last = [0.0]
 _log_lines = []
 
@@ -69,7 +69,7 @@ def log(*a):
 
 
 # ── 요청 ────────────────────────────────────────────────────────────────
-def fetch(url, timeout=20, tries=3, ua=UA, gap=GAP):
+def fetch(url, timeout=20, tries=3, ua=UA, gap=GAP, enc='utf-8'):
     wait = 2.0
     for attempt in range(tries):
         g = _last[0] + gap - time.time()
@@ -80,8 +80,12 @@ def fetch(url, timeout=20, tries=3, ua=UA, gap=GAP):
             req = urllib.request.Request(url, headers={
                 'User-Agent': ua, 'Accept-Language': 'ko-KR,ko;q=0.9'})
             with urllib.request.urlopen(req, timeout=timeout) as r:
-                return r.read().decode('utf-8', 'ignore')
+                return r.read().decode(enc, 'ignore')
         except urllib.error.HTTPError as e:
+            if e.code == 403 and attempt < tries - 1:      # 네이버가 잠깐 막을 때 — 조금 쉬었다 다시
+                log(f'    · 403 — 20초 쉬었다 다시 {url[:60]}')
+                time.sleep(20)
+                continue
             if e.code in (429, 500, 502, 503, 504) and attempt < tries - 1:
                 log(f'    · {e.code} — {wait:.0f}초 뒤 다시')
                 time.sleep(wait)
@@ -156,6 +160,13 @@ def naver_search(title):
     url = 'https://search.naver.com/search.naver?where=news&query=' + urllib.parse.quote(q)
     try:
         page = fetch(url)
+    except urllib.error.HTTPError as e:
+        if e.code == 403:
+            BLOCK[0] = time.time()
+            log('    ! 네이버 검색 403 — 20분 동안 검색은 건너뜁니다(기사 목록·다음으로 계속)')
+        else:
+            log(f'    ! 네이버 검색 실패: {e}')
+        return []
     except Exception as e:                      # noqa: BLE001 — 검색 실패는 '없음'으로 두고 넘어간다
         log(f'    ! 네이버 검색 실패: {e}')
         return []
@@ -165,7 +176,7 @@ def naver_search(title):
 def naver_verify(naver_url, paper, oid_want, orig_id='', title=''):
     """네이버 기사 페이지를 열어 (원문 주소, 제목)을 확인한다."""
     try:
-        page = fetch(naver_url)
+        page = fetch(naver_url, timeout=10, tries=1)
     except Exception as e:                      # noqa: BLE001
         log(f'    ! 네이버 기사 확인 실패: {e}')
         return None
@@ -213,7 +224,7 @@ def daum_results(title):
 
 def daum_verify(url, paper, orig_id='', title=''):
     try:
-        page = fetch(url)
+        page = fetch(url, timeout=10, tries=1)
     except Exception as e:                      # noqa: BLE001
         log(f'    ! 다음 기사 확인 실패: {e}')
         return None
@@ -228,30 +239,102 @@ def daum_verify(url, paper, orig_id='', title=''):
     return {'ok': bool(norm(t) == norm(title)), 'title': t}
 
 
+# ── 네이버 뉴스 — 언론사별 기사 목록(list.naver) ────────────────────────
+#   검색(search.naver.com)은 요청이 몰리면 403 으로 잠깐 막는다. 언론사별 기사 목록은
+#   막히지 않으므로, 그날 기사 '제목 → 네이버 기사 주소'를 먼저 만들어 두고 그것부터 쓴다.
+SID1 = ('100', '101', '102', '103', '104', '105')
+LIST_CACHE = os.path.join(ROOT, 'scripts', '.portal-listing.json')
+BLOCK = [0.0]          # 검색이 403 으로 막힌 시각 — 20분 동안은 검색을 건너뛴다
+BLOCK_SEC = 20 * 60
+
+
+def listing_map(paper, dates, use_cache=True):
+    """{제목(정규화): [네이버 기사 주소, ...]} — 언론사별 기사 목록에서 만든다."""
+    oid = PRESS[paper]['oid']
+    cache = {}
+    if use_cache:
+        try:
+            with open(LIST_CACHE, encoding='utf-8') as f:
+                cache = json.load(f)
+        except (OSError, ValueError):
+            cache = {}
+    out = {}
+    for d in dates:
+        ck = '%s|%s' % (paper, d)
+        if ck in cache:
+            pairs = cache[ck]
+        else:
+            pairs = []
+            for sid in SID1:
+                seen = set()
+                for page in (1, 2, 3):
+                    url = ('https://news.naver.com/main/list.naver?mode=LSD&mid=sec'
+                           '&sid1=%s&oid=%s&date=%s&page=%s' % (sid, oid, d, page))
+                    try:
+                        page_html = fetch(url, enc='euc-kr')
+                    except Exception as e:          # noqa: BLE001
+                        log(f'    ! 기사 목록 실패({sid} {page}p): {e}')
+                        break
+                    got = 0
+                    for m in re.finditer(
+                            r'<a href="(https://n\.news\.naver\.com/mnews/article/%s/\d+[^"]*)"[^>]*>(.*?)</a>'
+                            % oid, page_html, re.S):
+                        u = html.unescape(m.group(1))
+                        t = html.unescape(re.sub(r'<[^>]+>', '', m.group(2))).strip()
+                        if not t or u in seen:
+                            continue
+                        seen.add(u)
+                        pairs.append([u, t])
+                        got += 1
+                    if got == 0:
+                        break
+            cache[ck] = pairs
+            try:
+                with open(LIST_CACHE, 'w', encoding='utf-8') as f:
+                    json.dump(cache, f, ensure_ascii=False)
+            except OSError:
+                pass
+        log(f'  · {PRESS[paper]["name"]} {d} 네이버 기사 목록 {len(pairs)}건')
+        for u, t in pairs:
+            out.setdefault(norm(t), []).append(u)
+    return out
+
+
 # ── 한 기사 풀기 ────────────────────────────────────────────────────────
-def resolve_one(paper, title, origin_url):
-    """{'portal','url','origin','how'} 또는 None"""
+def resolve_one(paper, title, origin_url, lmap=None, use_search=True):
+    """{'portal','url','origin','how'} 또는 None
+       순서: 네이버(기사 목록 → 검색) → 다음 → (없으면 원문 유지)"""
     p = PRESS[paper]
     oid = p['oid']
     oid_want = oid
     o_id = origin_id(origin_url, paper)
 
-    # 1) 네이버 뉴스
+    # 1) 네이버 뉴스 — 언론사별 기사 목록에서 같은 제목 찾기
+    if lmap:
+        for u in (lmap.get(norm(title)) or [])[:2]:
+            v = naver_verify(u, paper, oid_want, o_id, title)
+            if v and v['ok']:
+                return {'portal': 'naver', 'url': u, 'origin': v['origin'],
+                        'how': 'list/origin-id' if o_id else 'list/title'}
+
+    # 2) 네이버 뉴스 검색 (403 으로 막혔으면 건너뛴다)
     cands = []
-    for c in naver_search(title):
-        if c['oid'] != oid_want or not c['naver'] or not c['pairs']:
-            continue
-        # 결과 덩어리의 **첫 제목**(그 기사 자신)이 우리 기사와 같은가 — 관련기사(하위 제목)는 보지 않는다
-        href0, txt0 = c['pairs'][0]
-        hit = (origin_id(href0, paper) == o_id) if o_id else (norm(txt0) == norm(title))
-        if hit and c['naver'] not in cands:
-            cands.append(c['naver'])
+    blocked = (time.time() - BLOCK[0]) < BLOCK_SEC
+    if use_search and not blocked:
+        for c in naver_search(title):
+            if c['oid'] != oid_want or not c['naver'] or not c['pairs']:
+                continue
+            # 결과 덩어리의 **첫 제목**(그 기사 자신)이 우리 기사와 같은가 — 관련기사(하위 제목)는 보지 않는다
+            href0, txt0 = c['pairs'][0]
+            hit = (origin_id(href0, paper) == o_id) if o_id else (norm(txt0) == norm(title))
+            if hit and c['naver'] not in cands:
+                cands.append(c['naver'])
     for u in cands[:2]:
         v = naver_verify(u, paper, oid_want, o_id, title)
         if v and v['ok']:
-            return {'portal': 'naver', 'url': u, 'origin': v['origin'], 'how': 'origin-id' if o_id else 'title'}
+            return {'portal': 'naver', 'url': u, 'origin': v['origin'], 'how': 'search/' + ('origin-id' if o_id else 'title')}
 
-    # 2) 다음 뉴스
+    # 3) 다음 뉴스
     for d in daum_results(title)[:8]:
         if d['press'] != p['name'] or norm(d['title']) != norm(title):
             continue
@@ -330,12 +413,20 @@ def apply_item(it, res):
         o['originUrl'] = res['origin']
 
 
-def run(only=None, dry_run=False, max_sec=0, limit=0, verbose=True):
+def run(only=None, dry_run=False, max_sec=0, limit=0, verbose=True, dates=None, recheck=False):
     t0 = time.time()
     with open(DATA, encoding='utf-8') as f:
         data = json.load(f)
     items = items_of(data, only)
     cache = load_cache()
+    lmaps = {}
+    if dates:
+        for p in ('mk', 'hk'):
+            if only in (None, p):
+                try:
+                    lmaps[p] = listing_map(p, dates)
+                except Exception as e:          # noqa: BLE001
+                    log(f'  ! {PRESS[p]["name"]} 기사 목록을 만들지 못했습니다: {e}')
     stat = {p: {'total': 0, 'naver': 0, 'daum': 0, 'origin': 0, 'nocache': 0} for p in ('mk', 'hk')}
     done = 0
     stop = False
@@ -348,6 +439,8 @@ def run(only=None, dry_run=False, max_sec=0, limit=0, verbose=True):
         if PORTAL_RE.match(url):
             url = (o.get('originUrl') or '').strip()
         k = key_of(paper, title, url)
+        if recheck and o.get('portal') == 'daum':      # 다음으로 된 기사도 네이버에 있으면 네이버로 올린다
+            cache.pop(k, None)
         if k in cache:
             res = cache[k]
         else:
@@ -356,11 +449,12 @@ def run(only=None, dry_run=False, max_sec=0, limit=0, verbose=True):
                 stop = True
                 continue
             try:
-                res = resolve_one(paper, title, url)
+                res = resolve_one(paper, title, url, lmap=lmaps.get(paper))
             except Exception as e:              # noqa: BLE001 — 한 건 실패가 전체를 멈추지 않게
                 log(f'  ! {title[:32]} — {e}')
                 res = None
-            cache[k] = res
+            if res:                              # 못 찾은 기사는 캐시하지 않는다 — 다음 실행에서 다시 찾는다
+                cache[k] = res
             done += 1
             if done % 10 == 0:
                 save_cache(cache)
@@ -382,9 +476,11 @@ def run(only=None, dry_run=False, max_sec=0, limit=0, verbose=True):
         sync_lead(p)
 
     if not dry_run:
-        with open(DATA, 'w', encoding='utf-8') as f:
+        tmp = DATA + '.tmp'                     # 반쯤 쓰인 data.json 이 커밋되지 않게 한 번에 바꿔치기
+        with open(tmp, 'w', encoding='utf-8') as f:
             json.dump(data, f, ensure_ascii=False, indent=1)
             f.write('\n')
+        os.replace(tmp, DATA)
 
     left = stat['mk']['nocache'] + stat['hk']['nocache']
     log('')
@@ -418,8 +514,19 @@ def main():
     ap.add_argument('--max-sec', type=int, default=0, help='이 시간이 지나면 남은 기사는 다음 실행으로')
     ap.add_argument('--limit', type=int, default=0, help='이번 실행에서 새로 검색할 기사 수')
     ap.add_argument('--quiet', action='store_true')
+    ap.add_argument('--no-search', action='store_true', help='네이버 검색은 쓰지 않고 기사 목록·다음만')
+    ap.add_argument('--recheck', action='store_true', help='다음 뉴스로 된 기사를 네이버 뉴스에서 한 번 더 찾는다')
     a = ap.parse_args()
-    run(only=a.only, dry_run=a.dry_run, max_sec=a.max_sec, limit=a.limit, verbose=not a.quiet)
+    if a.no_search:
+        BLOCK[0] = time.time()
+    d = (json.load(open(DATA, encoding='utf-8')).get('newspaper') or {}).get('date') or ''
+    dates = []
+    if re.match(r'^\d{4}-\d{2}-\d{2}$', d):
+        import datetime as _dt
+        day = _dt.date(*map(int, d.split('-')))
+        dates = [(day - _dt.timedelta(days=k)).strftime('%Y%m%d') for k in (0, 1)]
+    run(only=a.only, dry_run=a.dry_run, max_sec=a.max_sec, limit=a.limit,
+        verbose=not a.quiet, dates=dates or None, recheck=a.recheck)
     return 0
 
 

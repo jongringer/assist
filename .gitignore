@@ -2,3 +2,7 @@
 node_modules/
 tools/build/
 __pycache__/
+
+# 네이버·다음 뉴스 링크 정리 캐시(로컬에서만 씀)
+scripts/.portal-cache.json
+scripts/.portal-listing.json
