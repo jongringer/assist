@@ -32,15 +32,6 @@
 - `shifts` — 기준일·패턴·알람 시각·대근/휴가 변경(`overrides`)
 - `weather`, `today`, `services`, `links`
 
-## 기사 링크 — 네이버 뉴스 → 다음 뉴스 → 신문사 원문
-
-`📰 경제신문`(매일경제·한국경제) 기사 링크는 **① 네이버 뉴스 ② 다음 뉴스 ③ 없으면 신문사 원문** 순으로 엽니다(2026-12-09 요청: "광고없이 나오는 뉴스로 우선순위, 거기 없으면 해당 신문사 기사로").
-
-- `scripts/resolve_portal_news.py` 가 `data.json`의 `url`을 포털 주소로 바꾸고, 원래 원문은 `originUrl`, 어디로 바꿨는지는 `portal`(`naver`/`daum`)에 남깁니다.
-- `python3 scripts/resolve_portal_news.py --only hk --max-sec 240` · `--only mk` · `--dry-run` · `--recheck`(다음으로 된 기사를 네이버에서 한 번 더)
-- `python3 scripts/fetch_hankyung.py --portal` — 한국경제 지면을 받은 뒤 링크 정리까지 한 번에.
-- 지어내지 않습니다: 신문사 기사번호가 같은 기사만, 그것도 네이버 기사 페이지의 `media_end_head_origin_link`가 같은 원문을 가리키는지 확인한 뒤에만 바꿉니다. 확인하지 못한 기사는 원문 그대로입니다.
-
 ## 근무표 계산
 
 4조 3교대 규칙을 그대로 씁니다.
