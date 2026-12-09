@@ -2692,7 +2692,7 @@
           (r.value && r.value !== '—' ? '<span class="vl">' + esc(r.value) + '</span>' : '') + chip);
       }).join('');
       var gnote = (marketLiveFresh() && /^국내\s*주요\s*종목/.test(String(g.title))) ? '코스피 현재가 · 실시간' : (g.note || '');
-      return '<div class="sec"><div class="sec-head"><h3 style="font-size:14.5px">' + esc(marketGroupTitle(g.title)) + '</h3><span>' + esc(gnote) + '</span></div><div class="panel">' + rows + '</div></div>';
+      return '<div class="sec"><div class="sec-head sub-below"><h3 style="font-size:14.5px">' + esc(marketGroupTitle(g.title)) + '</h3><span>' + esc(gnote) + '</span></div><div class="panel">' + rows + '</div></div>';
     }).join('');
     $('#marketGroups').innerHTML = groupsHtml +
       '<p class="inv-hint">↗ 지수·종목·원자재·환율을 누르면 인베스팅닷컴에서 바로 열립니다</p>';
@@ -5666,6 +5666,41 @@
     if (!isFinite(v) || v <= 0) return '—';
     return v.toLocaleString('en-US');
   }
+  /* 히어로 통계 — 10곳 실측 스타 합계를 '147.9만'처럼 짧게 */
+  function ghTotalStars(g) {
+    var t = 0, n = 0;
+    (g.items || []).forEach(function (it) {
+      var v = Number(it.stars);
+      if (isFinite(v) && v > 0) { t += v; n++; }
+    });
+    if (!n) return '—';
+    if (t >= 10000) return (Math.round(t / 1000) / 10).toFixed(1).replace(/\.0$/, '') + '만';
+    return t.toLocaleString('en-US');
+  }
+  function ghWeekText(g) {
+    var m = /W(\d{1,2})/.exec(String(g.week || ''));
+    return m ? 'WEEK ' + m[1] : 'WEEKLY';
+  }
+  function ghShortDate(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || ''));
+    return m ? (m[2] + '.' + m[3]) : '';
+  }
+  /* 탭하면 '복사됨 ✓'로 잠깐 바뀌고 금빛 테두리가 켜진다 (2026-12-09 사용자 요청: 복사 피드백) */
+  function ghCopyFeedback(i, ok) {
+    if (!ok) return;
+    var b = document.querySelector('.gh-prompt[data-gh-copy="' + i + '"]');
+    if (!b || b.getAttribute('data-copied') === '1') return;
+    b.setAttribute('data-copied', '1');
+    b.classList.add('copied');
+    var pk = b.querySelector('.gh-pk');
+    if (pk) { pk.setAttribute('data-t', pk.textContent); pk.textContent = '복사됨 ✓'; }
+    setTimeout(function () {
+      b.classList.remove('copied');
+      b.removeAttribute('data-copied');
+      var p2 = b.querySelector('.gh-pk');
+      if (p2 && p2.getAttribute('data-t')) p2.textContent = p2.getAttribute('data-t');
+    }, 1800);
+  }
   function ghItem(i) {
     var g = ghData();
     if (!g) return null;
@@ -5678,17 +5713,26 @@
     if (!box) return;
     var g = ghData();
     if (!g) {
-      box.innerHTML = '<div class="gh-empty"><b>이달의 깃허브 5선을 아직 받지 못했어요</b>' +
+      box.innerHTML = '<div class="gh-empty"><b>금주의 깃허브 10선을 아직 받지 못했어요</b>' +
         '<span>data.json 의 githubTrending 값이 비어 있어요. 잠시 뒤 새로고침하면 들어옵니다.</span></div>';
       return;
     }
     var h = '<div class="gh">';
-    /* 상단 딥네이비 배너 — 첨부해 준 참고 화면의 '매달 깃허브 1~5위 · 내 피클에 바로' */
+    /* 상단 히어로 — 크림 화면 위에서 딥네이비 + 골드로 고급스럽게 (2026-12-09 사용자 지시) */
+    var stamp = ghShortDate(g.collectedAt);
     h += '<div class="gh-hero">' +
-      '<span class="gh-chip">🔥 이달의 깃허브 1~5위</span>' +
+      '<span class="gh-glow" aria-hidden="true"></span>' +
+      '<span class="gh-spark" aria-hidden="true">✦</span>' +
+      '<div class="gh-eyebrow"><span class="gh-chip">🔥 금주의 깃허브</span>' +
+        '<span class="gh-week">' + esc(ghWeekText(g)) + '</span></div>' +
       '<h1 class="gh-title">내 피클에<br><b>바로 적용</b></h1>' +
-      '<p class="gh-sub">' + esc(g.sub || '스타 급상승 AI·자동화 5선 · 복붙 프롬프트') + '</p>' +
-      '<div class="gh-foot"><span>GITHUB TRENDING · ' + esc(g.monthLabel || g.month || '') + '</span>' +
+      '<p class="gh-sub">' + esc(g.sub || '스타 급상승 AI·자동화 10선 · 복붙 프롬프트') + '</p>' +
+      '<div class="gh-stats">' +
+        '<div><b>1~' + g.items.length + '위</b><span>이번 주 10선</span></div>' +
+        '<div><b>★ ' + ghTotalStars(g) + '</b><span>실측 스타 합계</span></div>' +
+        '<div><b>매주 월요일</b><span>아침 자동 갱신</span></div>' +
+      '</div>' +
+      '<div class="gh-foot"><span>GITHUB TRENDING · ' + esc(g.weekLabel || '') + (stamp ? ' · ' + stamp + ' 실측' : '') + '</span>' +
         '<span>남들 아직 모를 때 내 비서 업그레이드</span></div>' +
     '</div>';
     h += '<p class="gh-crit">' + esc(g.criteria || '선정 기준 · 종철님 일에 바로 붙는 순서') + '</p>';
@@ -5697,26 +5741,25 @@
       var r = Number(it.rank) || (i + 1);
       var id = String(i);
       h += '<article class="gh-card r' + r + '">' +
-        '<div class="gh-top">' +
-          '<span class="gh-rk">' + r + '<small>위</small></span>' +
-          '<div class="gh-tt">' +
+        '<span class="gh-rk">' + r + '<small>위</small></span>' +
+        '<div class="gh-main">' +
+          '<div class="gh-name">' +
             '<b class="gh-repo">' + esc(String(it.repo).split('/')[0]) + '/<wbr>' + esc(String(it.repo).split('/')[1] || '') + '</b>' +
-            '<span class="gh-desc">' + esc(it.desc) + '</span>' +
           '</div>' +
-          '<span class="gh-star"><i>★</i>' + ghStars(it.stars) + '</span>' +
-        '</div>' +
-        '<div class="gh-tags">' +
-          '<span class="gh-ok">' + esc(it.badge || '✓ 내 피클 적용 가능') + '</span>' +
-          (it.lang ? '<span class="gh-tag">' + esc(it.lang) + '</span>' : '') +
-          (it.license ? '<span class="gh-tag">' + esc(it.license) + '</span>' : '') +
-        '</div>' +
-        (it.why ? '<p class="gh-why"><i>종철님 용도</i>' + esc(it.why) + '</p>' : '') +
-        '<button class="gh-prompt" type="button" data-gh-copy="' + id + '" aria-label="' + esc(it.repo) + ' 적용 프롬프트 복사">' +
-          '<span class="gh-pk">복붙</span><span class="gh-pt">' + esc(it.preview || '') + '</span>' +
-        '</button>' +
-        '<div class="gh-act">' +
-          '<a class="gh-src" href="' + esc(it.url) + '" target="_blank" rel="noopener">GitHub 원문 보기 ↗</a>' +
-          '<button class="gh-apply" type="button" data-gh-apply="' + id + '" aria-label="' + esc(it.repo) + ' 내 피클에 적용하기">✨ 내 피클에 적용하기</button>' +
+          '<p class="gh-desc">' + esc(it.desc) + '</p>' +
+          '<div class="gh-tags">' +
+            '<span class="gh-star"><i>★</i>' + ghStars(it.stars) + '<em>실측</em></span>' +
+            '<span class="gh-ok">' + esc(it.badge || '✓ 내 피클 적용 가능') + '</span>' +
+            ((it.lang || it.license) ? '<span class="gh-tag">' + esc([it.lang, it.license].filter(Boolean).join(' · ')) + '</span>' : '') +
+          '</div>' +
+          (it.why ? '<p class="gh-why"><i>종철님 용도</i>' + esc(it.why) + '</p>' : '') +
+          '<button class="gh-prompt" type="button" data-gh-copy="' + id + '" aria-label="' + esc(it.repo) + ' 적용 프롬프트 복사">' +
+            '<span class="gh-pk">📋 복붙</span><span class="gh-pt">' + esc(it.preview || '') + '</span>' +
+          '</button>' +
+          '<div class="gh-act">' +
+            '<button class="gh-apply" type="button" data-gh-apply="' + id + '" aria-label="' + esc(it.repo) + ' 내 피클에 적용하기">✨ 내 피클에 적용하기</button>' +
+            '<a class="gh-src" href="' + esc(it.url) + '" target="_blank" rel="noopener">GitHub 원문 보기 ↗</a>' +
+          '</div>' +
         '</div>' +
       '</article>';
     });
@@ -5729,6 +5772,7 @@
     var it = ghItem(i);
     if (!it || !it.prompt) { toast('복사할 프롬프트가 없어요', 1800); return; }
     memoCopy(it.prompt, function (ok) {
+      ghCopyFeedback(i, ok);
       toast(ok
         ? '적용 프롬프트가 복사됐어요! 피클 채팅창에 붙여넣고 원하는 입맛대로 수정해 보세요'
         : '복사가 막혔어요 · 프롬프트 상자를 길게 눌러 직접 복사해 주세요', 3200);
@@ -5739,6 +5783,7 @@
     if (!it) return;
     if (!it.prompt) { openPickleApp(); return; }
     memoCopy(it.prompt, function (ok) {
+      ghCopyFeedback(i, ok);
       toast(ok
         ? '적용 프롬프트가 복사됐어요! 피클 채팅창에 붙여넣고 원하는 입맛대로 수정해 보세요'
         : '프롬프트 복사는 막혔어요 · 피클 채팅창을 열게요', 3000);
@@ -5746,8 +5791,19 @@
     });
   }
 
-  // 'pickle://' 스킴으로 피클 앱을 바로 연다. 열리지 않으면 가벼운 안내만 남긴다.
-  var PICKLE_SCHEME = 'pickle://';
+  /* 환경설정 맨 아래 버전 표기 — sw.js 의 VERSION(pickle-office-v165)을 그대로 읽어 화면에 쓴다.
+     (2026-12-09 사용자 요청: "오래된 '피클 비서실 v55' 표기를 현재 버전에 맞게") 이제 배포할 때
+     sw.js 버전만 올리면 이 줄도 저절로 따라간다. 못 읽으면 index.html 에 적힌 값을 그대로 둔다. */
+  function syncAppVersion() {
+    var el = $('#appVer');
+    if (!el) return;
+    fetch('sw.js', { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+      var m = /pickle-office-v(\d+)/.exec(t || '');
+      if (m) el.textContent = '피클 비서실 v' + m[1] + ' · 할 일과 메모는 이 기기에만 저장됩니다.';
+    }).catch(function () {});
+  }
+
+  // 'pickle://' 스킴으로 피클 앱을 바로 연다. 열리지 않으면 가벼운 안내만 남긴다.  var PICKLE_SCHEME = 'pickle://';
   var pickleTimer = null;
 
   function openPickleApp() {
@@ -5961,7 +6017,7 @@
   var DR_FIXED = [
     { k: 'paper', id: 'drPaper', tone: 'c-sand', emoji: '📰', b: '경제신문', s: '한국경제·매일경제 지면 · 확대 뷰어 · 실시간 경제뉴스' },
     /* 2026-12-09 사용자 요청: "피클비서실 '깃허브 인기템' 5선 코너 추가" — 매달 갈아 끼우는 오픈소스 5선 */
-    { k: 'gh', id: 'drGh', tone: 'c-terra', emoji: '🔥', b: '깃허브 인기템', s: '이달의 오픈소스 1~5위 · 내 피클에 바로 적용' },
+    { k: 'gh', id: 'drGh', tone: 'c-terra', emoji: '🔥', b: '깃허브 인기템', s: '금주의 오픈소스 1~10위 · 내 피클에 바로 적용' },
     { k: 'auto', id: 'drAuto', tone: 'c-indigo', ico: 'bot', b: 'AI 자동매매', s: '자동매매 성과판 · 수익률 확인' },
     { k: 'tr', id: 'drTr', tone: 'c-teal', emoji: '🗣️', b: '통역기', s: '한국어 ↔ 내가 남긴 언어 칩 · 밀면 지워져요' },
     { k: 'apts', id: 'drApts', tone: 'c-apricot', emoji: '🏠', b: '관심 아파트', s: '관심 단지 매매 호가 · 실거래가 · 급매 추정' },
@@ -9768,6 +9824,7 @@
     }
   };
   setInterval(renderSession, 60000);
+  syncAppVersion();
 
   // 근무 알람 앱 실행이 막혀 돌아온 경우(?shift=1) 캘린더 탭으로 안내
   if (/[?&]shift=1/.test(location.search)) {

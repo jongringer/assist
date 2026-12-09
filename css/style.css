@@ -268,6 +268,10 @@ a.st{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .sec-head{display:flex;align-items:baseline;justify-content:space-between;margin:0 2px 8px}
 .sec-head h3{margin:0;font-size:16px;font-weight:800;letter-spacing:-0.5px}
 .sec-head span{font-size:11px;color:var(--muted)}
+/* 긴 제목 + 긴 설명(시황 그룹 등)은 제목 아래로 내려 줄바꿈이 겹치지 않게 한다 (2026-12-09) */
+.sec-head.sub-below{flex-direction:column;align-items:flex-start;gap:1px;margin-bottom:8px}
+.sec-head.sub-below h3{line-height:1.35}
+.sec-head.sub-below span{font-size:10.5px;line-height:1.45;letter-spacing:-0.2px;color:#A79F8D;word-break:keep-all}
 .panel{
   background:#FFFDF9;border:1px solid #F3ECDD;border-radius:20px;
   padding:14px;box-shadow:0 6px 18px rgba(183,167,135,.10);
@@ -603,7 +607,7 @@ a.st{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .sheet-panel{
   position:absolute;left:50%;transform:translateX(-50%);bottom:0;
   width:100%;max-width:430px;max-height:90vh;overflow-y:auto;
-  -webkit-overflow-scrolling:touch;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;
   background:#FBF7EF;border-radius:26px 26px 0 0;
   padding:10px 18px calc(26px + env(safe-area-inset-bottom));
   box-shadow:0 -10px 40px rgba(80,65,40,.2);
@@ -2721,7 +2725,7 @@ a.trk.trk-go .dot{margin-top:6px}
 .psw-b img{display:block;height:22px;width:auto;max-width:100%;mix-blend-mode:multiply}
 .psw-b.on{
   opacity:1;
-  box-shadow:0 2px 10px rgba(90,76,52,.22),inset 0 0 0 2px #2A241B;
+  box-shadow:0 2px 10px rgba(160,130,70,.18),inset 0 0 0 2px #C9A24F;
 }
 .psw-b:active{transform:translateY(1px)}
 
@@ -2841,115 +2845,196 @@ a.trk.trk-go .dot{margin-top:6px}
 #paperViewer .ppv-art span.dim{color:#6B7280}
 #paperViewer .ppv-art i{color:#1F2937}
 
-/* ── 🔥 깃허브 인기템 (2026-12-09 사용자 요청) ─────────────────────────
-   "매달 깃허브 1~5위 · 내 피클에 바로 적용" 참고 화면(딥네이비 배너 + 순위 카드)의 결을
-   비서실 톤(크림 바탕 · 딥네이비 · 골드)으로 옮겼다. 390px 폭에서 가로 넘침 없이 한 줄씩. */
-.ghview{padding-bottom:4px}
+/* ── 🔥 깃허브 인기템 (2026-12-09, v165) ─────────────────────────────
+   비서실의 크림 바탕·크림 카드는 그대로 두고, 히어로와 복붙 상자만 딥네이비 + 금빛으로
+   고급스럽게 올렸다. 1~10위 카드는 금·은·동 메달 배지에 넉넉한 여백, 390px에서 가로 넘침 없음. */
+.ghview{padding-bottom:6px}
+.gh{
+  --gh-gold:#E0B75F;
+  --gh-gold-l:#F7DFA6;
+  --gh-cream:#FFFDF9;
+}
+/* ── 히어로 ── */
 .gh-hero{
-  position:relative;overflow:hidden;
-  margin:2px 0 0;padding:18px 16px 14px;border-radius:20px;
-  background:radial-gradient(120% 110% at 12% 0%,#2A3658 0%,#161E33 48%,#0E1424 100%);
-  box-shadow:0 10px 24px rgba(20,28,48,.22);
+  position:relative;overflow:hidden;isolation:isolate;
+  margin:2px 0 0;padding:18px 16px 14px;border-radius:22px;
+  background:
+    radial-gradient(130% 92% at 88% -18%,rgba(224,183,95,.34) 0%,rgba(224,183,95,0) 58%),
+    radial-gradient(95% 80% at -12% 112%,rgba(126,152,126,.22) 0%,rgba(126,152,126,0) 62%),
+    linear-gradient(158deg,#26314F 0%,#161F35 44%,#0A0F1B 100%);
+  border:1px solid rgba(224,183,95,.34);
+  box-shadow:0 16px 34px rgba(18,26,46,.30),0 2px 6px rgba(18,26,46,.16),inset 0 1px 0 rgba(255,255,255,.10);
 }
-.gh-hero::after{
-  content:'';position:absolute;right:-42px;top:-48px;width:172px;height:172px;border-radius:50%;
-  background:radial-gradient(circle,rgba(255,150,60,.30),rgba(255,150,60,0) 68%);pointer-events:none;
+.gh-hero::before{
+  content:'';position:absolute;left:16px;right:16px;top:0;height:1px;
+  background:linear-gradient(90deg,rgba(247,223,166,0),rgba(247,223,166,.8),rgba(247,223,166,0));
 }
+.gh-glow{
+  position:absolute;right:-58px;bottom:-72px;width:210px;height:210px;border-radius:50%;
+  background:radial-gradient(circle,rgba(224,183,95,.22),rgba(224,183,95,0) 70%);
+  pointer-events:none;z-index:-1;
+}
+.gh-spark{
+  position:absolute;right:14px;top:46px;font-size:56px;line-height:1;
+  color:rgba(247,223,166,.22);transform:rotate(12deg);pointer-events:none;z-index:-1;
+}
+.gh-eyebrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .gh-chip{
-  display:inline-block;padding:5px 11px;border-radius:999px;
-  background:linear-gradient(90deg,#FF7A3D,#FFAE3C);
-  font-size:11px;font-weight:900;letter-spacing:-.2px;color:#FFF;
-  box-shadow:0 4px 12px rgba(255,120,50,.32);
+  display:inline-flex;align-items:center;gap:4px;padding:5px 11px;border-radius:999px;
+  background:linear-gradient(100deg,#F7DFA6,#E0B75F 58%,#C79A3E);
+  font-size:11px;font-weight:900;letter-spacing:-.2px;color:#3A2A06;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 4px 12px rgba(224,183,95,.26);
 }
-.gh-title{margin:11px 0 0;font-size:26px;line-height:1.2;font-weight:900;letter-spacing:-1.1px;color:#FFF}
-.gh-title b{color:#F7C862;font-weight:900}
-.gh-sub{margin:7px 0 0;font-size:12px;font-weight:700;letter-spacing:-.3px;line-height:1.45;color:rgba(255,255,255,.72)}
+.gh-week{font-size:9.5px;font-weight:800;letter-spacing:.14em;color:rgba(247,223,166,.6)}
+.gh-title{
+  margin:12px 0 0;font-size:27px;line-height:1.22;font-weight:900;
+  letter-spacing:-1.2px;color:#FBF7EC;
+}
+.gh-title b{
+  color:#E8C173;
+  background:linear-gradient(100deg,#FBE7B4 0%,#E8C173 46%,#D3A348 100%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+.gh-sub{margin:7px 0 0;font-size:12.5px;font-weight:700;letter-spacing:-.3px;line-height:1.5;color:rgba(246,240,226,.66);word-break:keep-all}
+.gh-stats{
+  display:grid;grid-template-columns:repeat(3,1fr);margin-top:14px;
+  border-radius:13px;overflow:hidden;
+  border:1px solid rgba(255,255,255,.09);
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+}
+.gh-stats>div{padding:8px 4px 9px;text-align:center;border-left:1px solid rgba(255,255,255,.07)}
+.gh-stats>div:first-child{border-left:0}
+.gh-stats b{display:block;font-size:12.5px;font-weight:900;letter-spacing:-.4px;color:#F3D79B;white-space:nowrap}
+.gh-stats span{display:block;margin-top:2px;font-size:9.5px;font-weight:700;letter-spacing:-.2px;color:rgba(240,232,214,.48);white-space:nowrap}
 .gh-foot{
-  display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:14px;padding-top:10px;
-  border-top:1px solid rgba(255,255,255,.10);
-  font-size:9.5px;font-weight:800;letter-spacing:.04em;color:rgba(255,255,255,.42);
+  display:flex;flex-wrap:wrap;gap:3px 10px;margin-top:12px;padding-top:10px;
+  border-top:1px solid rgba(255,255,255,.08);
+  font-size:9.5px;font-weight:800;letter-spacing:.03em;color:rgba(240,232,214,.40);
 }
-.gh-foot span:last-child{color:rgba(247,200,98,.70)}
-.gh-crit{margin:12px 2px 0;font-size:10.5px;line-height:1.55;font-weight:700;letter-spacing:-.2px;color:#9A9078;word-break:keep-all}
+.gh-foot span:last-child{color:rgba(243,215,155,.72)}
+/* ── 선정 기준 · 10장 카드 ── */
+.gh-crit{margin:13px 2px 0;font-size:10.5px;line-height:1.6;font-weight:700;letter-spacing:-.2px;color:#9A9078;word-break:keep-all}
 .gh-list{display:flex;flex-direction:column;gap:11px;margin-top:10px}
 .gh-card{
-  position:relative;overflow:hidden;
-  padding:13px 13px 12px;border:1px solid #EFE5D3;border-radius:16px;
-  background:var(--cream2);box-shadow:0 3px 12px rgba(183,167,135,.10);
+  position:relative;display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;
+  padding:13px;border:1px solid #EFE4D0;border-radius:18px;
+  background:linear-gradient(180deg,#FFFDF9,#FDF9F0);
+  box-shadow:0 3px 12px rgba(183,167,135,.12),inset 0 1px 0 #FFF;
 }
-.gh-card.r1{border-color:#F0DCA8;box-shadow:0 6px 18px rgba(214,168,60,.16)}
-.gh-card.r1::before{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#F7CE6A,#E5A62B)}
-.gh-top{display:flex;align-items:flex-start;gap:9px}
+.gh-card.r1{
+  border-color:#EDD6A0;
+  background:linear-gradient(180deg,#FFFCF1,#FFFDF9);
+  box-shadow:0 8px 20px rgba(200,158,64,.18),inset 0 1px 0 #FFF;
+}
+.gh-card.r1::before{
+  content:'';position:absolute;left:0;right:0;top:0;height:3px;border-radius:18px 18px 0 0;
+  background:linear-gradient(90deg,#F7DFA6,#E0B75F 46%,#C79A3E);
+}
 .gh-rk{
-  flex:0 0 auto;width:40px;height:40px;border-radius:12px;
+  width:38px;height:38px;border-radius:12px;
   display:flex;flex-direction:column;align-items:center;justify-content:center;
-  font-size:17px;font-weight:900;line-height:1;letter-spacing:-.5px;
+  font-size:16px;font-weight:900;line-height:1;letter-spacing:-.5px;
+  color:#4A4234;background:#F6EFE1;border:1px solid #EADFC8;
+  box-shadow:inset 0 1px 0 #FFF;
 }
-.gh-rk small{display:block;margin-top:2px;font-size:9px;font-weight:900;letter-spacing:0;opacity:.75}
-.gh-card.r1 .gh-rk{background:linear-gradient(160deg,#FFE0A0,#E9A62B);color:#4A3106;box-shadow:0 3px 8px rgba(210,160,50,.28)}
-.gh-card.r2 .gh-rk{background:linear-gradient(160deg,#EDF1F8,#CBD6E8);color:#3A4658}
-.gh-card.r3 .gh-rk{background:linear-gradient(160deg,#F6E3D0,#DDB18B);color:#55341C}
-.gh-card.r4 .gh-rk{background:linear-gradient(160deg,#EAF2E2,#D2E0C6);color:#4C6B2E}
-.gh-card.r5 .gh-rk{background:linear-gradient(160deg,#F2ECFA,#DCCFEE);color:#5B3E86}
-.gh-tt{flex:1 1 auto;min-width:0}
+.gh-rk small{display:block;margin-top:2px;font-size:8.5px;font-weight:900;letter-spacing:0;opacity:.72}
+.gh-card.r1 .gh-rk{
+  background:linear-gradient(160deg,#FBE6B4,#E2B24C);border-color:#D9A73F;color:#3A2A06;
+  box-shadow:0 3px 9px rgba(206,158,52,.30),inset 0 1px 0 rgba(255,255,255,.6);
+}
+.gh-card.r2 .gh-rk{background:linear-gradient(160deg,#F6F8FC,#CFD9E8);border-color:#C4D0E2;color:#31405A}
+.gh-card.r3 .gh-rk{background:linear-gradient(160deg,#F8E7D2,#DEB188);border-color:#D9A87C;color:#4E3018}
+.gh-main{min-width:0}
+.gh-name{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .gh-repo{
-  display:block;font-family:'IBM Plex Mono','Nanum Gothic Coding',monospace;
-  font-size:12.5px;font-weight:700;line-height:1.35;letter-spacing:-.3px;
-  color:#221E18;word-break:normal;overflow-wrap:anywhere;
+  min-width:0;
+  font-family:'IBM Plex Mono','Nanum Gothic Coding',monospace;
+  font-size:12.5px;font-weight:700;line-height:1.4;letter-spacing:-.3px;
+  color:#221E18;overflow-wrap:anywhere;word-break:normal;
 }
-.gh-desc{display:block;margin-top:3px;font-size:12px;line-height:1.5;letter-spacing:-.3px;color:#6E6656;word-break:keep-all}
 .gh-star{
   flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;
-  padding:4px 8px;border-radius:999px;background:#FBF1DC;
+  padding:3px 8px;border-radius:999px;background:#FBF0D6;border:1px solid #F2E2BC;
   font-size:11px;font-weight:900;letter-spacing:-.2px;color:#A87B12;white-space:nowrap;
 }
 .gh-star i{font-style:normal;font-size:10px;color:#D2A02C}
+.gh-star em{font-style:normal;margin-left:2px;font-size:8.5px;font-weight:800;letter-spacing:-.2px;color:#B79A57}
+.gh-desc{margin:4px 0 0;font-size:12.5px;line-height:1.58;letter-spacing:-.3px;color:#6E6656;word-break:keep-all}
 .gh-tags{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:9px}
 .gh-ok{
   display:inline-flex;align-items:center;padding:3px 8px;border-radius:999px;
-  background:#E4F1D6;border:1px solid #CFE1BD;
+  background:#E6F1D9;border:1px solid #CFE1BD;
   font-size:10px;font-weight:900;letter-spacing:-.3px;color:#46622C;
 }
 .gh-tag{
-  padding:3px 7px;border-radius:7px;background:#F6F1E6;border:1px solid #EDE4D2;
+  padding:3px 7px;border-radius:7px;background:#F7F2E6;border:1px solid #EDE4D2;
   font-size:9.5px;font-weight:800;letter-spacing:-.2px;color:#8A8158;
 }
 .gh-why{
-  margin:8px 0 0;padding:6px 8px;border-radius:9px;background:#FBF6EA;
-  font-size:11.5px;line-height:1.5;letter-spacing:-.3px;color:#7E7048;word-break:keep-all;
+  margin:9px 0 0;padding:6px 9px;border-radius:10px;
+  background:#FAF4E6;border-left:2px solid #E3C480;
+  font-size:11.5px;line-height:1.55;letter-spacing:-.3px;color:#7E7048;word-break:keep-all;
 }
 .gh-why i{font-style:normal;margin-right:5px;font-size:9.5px;font-weight:900;letter-spacing:-.2px;color:#B0861A}
+/* 복붙 프롬프트 — 딥네이비 실크 상자 + 금빛 복붙 칩, 탭하면 '복사됨 ✓' */
 .gh-prompt{
-  display:flex;align-items:flex-start;gap:7px;width:100%;
-  margin-top:9px;padding:8px 9px;border:0;border-radius:11px;
-  background:#19202F;text-align:left;cursor:pointer;
+  display:flex;align-items:flex-start;gap:8px;width:100%;
+  margin-top:10px;padding:9px 10px;border:1px solid #2B3653;border-radius:12px;
+  text-align:left;cursor:pointer;
+  background:linear-gradient(155deg,#1F2941 0%,#141C2E 60%,#0E1523 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 4px 12px rgba(20,28,48,.16);
+  transition:transform .1s ease,border-color .2s ease,box-shadow .2s ease;
 }
-.gh-prompt:active{background:#242E42}
+.gh-prompt:active{transform:scale(.99)}
+.gh-prompt.copied{
+  border-color:#E3BE74;
+  box-shadow:0 0 0 2px rgba(227,190,116,.26),inset 0 1px 0 rgba(255,255,255,.10);
+}
 .gh-pk{
-  flex:0 0 auto;padding:2px 5px;border-radius:5px;background:#F5C453;
-  font-size:9px;font-weight:900;letter-spacing:-.2px;color:#2A1E05;
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:2px;
+  padding:3px 7px;border-radius:6px;
+  background:linear-gradient(100deg,#F7DFA6,#E0B75F);
+  font-size:9px;font-weight:900;letter-spacing:-.2px;color:#3A2A06;white-space:nowrap;
 }
 .gh-pt{
   flex:1 1 auto;min-width:0;
   font-family:'IBM Plex Mono','Nanum Gothic Coding',monospace;
-  font-size:11px;line-height:1.55;letter-spacing:-.2px;color:#E4DAC2;
+  font-size:11px;line-height:1.55;letter-spacing:-.2px;color:#E9DFC7;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;
 }
-.gh-act{display:flex;align-items:center;gap:8px;margin-top:10px}
+/* ── 하단 액션 ── */
+.gh-act{display:flex;flex-direction:column;align-items:stretch;gap:7px;margin-top:10px}
+.gh-apply{
+  width:100%;height:40px;border:1px solid #C9A053;border-radius:12px;
+  background:linear-gradient(135deg,#F7DFA6 0%,#E3B75F 52%,#CB9A3C 100%);
+  color:#33240A;font-size:12.5px;font-weight:900;letter-spacing:-.4px;white-space:nowrap;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 5px 14px rgba(203,154,60,.26);
+  transition:transform .1s ease,box-shadow .15s ease;
+}
+.gh-apply:active{
+  transform:scale(.975);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 2px 6px rgba(203,154,60,.22);
+}
 .gh-src{
-  flex:0 0 auto;font-size:10.5px;font-weight:800;letter-spacing:-.3px;color:#9A9078;
-  text-decoration:underline;text-underline-offset:2px;white-space:nowrap;
+  align-self:center;padding:2px 6px;
+  font-size:10.5px;font-weight:800;letter-spacing:-.3px;color:#9A9078;
+  text-decoration:underline;text-underline-offset:2px;
 }
 .gh-src:active{color:#6E6656}
-.gh-apply{
-  flex:1 1 auto;min-width:0;height:38px;border:1px solid #0F1729;border-radius:11px;
-  background:linear-gradient(135deg,#2C3A5C,#18213A);color:#FFF;
-  font-size:12px;font-weight:900;letter-spacing:-.4px;white-space:nowrap;
-  box-shadow:0 4px 12px rgba(24,33,58,.24);cursor:pointer;
-  transition:transform .1s ease;
-}
-.gh-apply:active{transform:scale(.985)}
 .gh-note{margin:12px 2px 0;font-size:10.5px;line-height:1.6;letter-spacing:-.2px;color:#9A9078}
 .gh-empty{padding:22px 16px;border:1px dashed #E4DAC6;border-radius:16px;background:var(--cream2);text-align:center}
 .gh-empty b{display:block;font-size:14px;color:#4A4234}
 .gh-empty span{display:block;margin-top:6px;font-size:12px;line-height:1.6;color:#8D836E}
+@media (prefers-reduced-motion:reduce){
+  .gh-prompt,.gh-apply{transition:none}
+}
+
+/* ── 스크롤·넘침 디테일 (2026-12-09) ──────────────────────────
+   시트/서랍이 끝까지 올라갔을 때 뒤 화면이 같이 밀리지 않게 하고,
+   긴 목록의 스크롤바를 크림 톤 얇은 바로 바꾼다. */
+.sheet-panel,.drawer-panel{overscroll-behavior:contain}
+.sheet-panel::-webkit-scrollbar,.drawer-panel::-webkit-scrollbar{width:6px}
+.sheet-panel::-webkit-scrollbar-thumb,.drawer-panel::-webkit-scrollbar-thumb{background:#E4D9C4;border-radius:6px}
+.sheet-panel::-webkit-scrollbar-track,.drawer-panel::-webkit-scrollbar-track{background:transparent}
+/* 주의: .view 에 overflow-x:clip 을 걸면 홈의 방 그림(좌우 -8px)과 신문 탭(-16px)이 잘린다 — 걸지 않는다. */
