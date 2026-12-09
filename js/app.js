@@ -3376,18 +3376,19 @@
     box.innerHTML = h;
   }
 
-  /* ── 🖼 지면 확대 뷰어 — 전체화면 · 핀치 줌(최대 6배) · 드래그 · 면 전환 ─────
+  /* ── 🖼 지면 확대 뷰어 — 전체화면 · 핀치 줌(최대 10배) · 드래그 · 면 전환 ─────
      touch-action:none + CSS transform 만으로 움직인다(스크롤·확대 흔들림 없음).
      · 두 손가락: 손가락 사이 중간점을 붙잡은 채 확대/축소
      · 한 손가락: 확대 상태에서 드래그 이동, 원래 크기에서는 좌우로 밀어 면 전환
      · 두 번 탭: 누른 자리 중심 2.6배 ↔ 원래 크기 */
   var PPV = { on: false, src: 'mk', list: null, day: 0, page: 0, s: 1, x: 0, y: 0, w: 0, h: 0, iw: 2300, ih: 3154, pts: {}, pn: 0, drag: null, pinch: null, tap: null, lastTap: null, hintT: 0 };
-  /* 배율 상한 — 2026-12-09 사용자 요청 "3.2배까지에서 6배까지로 올려줘".
-     원본 화소 1:1 배율(natZ)이 폰에서 ×2쯤이라 예전에는 ×3에서 끊었지만, 지면 글씨를 읽으려면
-     더 키울 일이 많아 상한을 ×6 으로 열었다. 배율 칩은 1 → 2 → 3 → 4.5 → 6 → 1 로 돈다. */
-  var PPV_MAX = 6;
+  /* 배율 상한 — 2026-12-09 오전 "3.2배까지에서 6배까지로 올려줘"에 이어
+     같은 날 "배율 10배까지도 가능할까?" 요청으로 상한을 ×10 까지 열었다.
+     원본 화소 1:1 배율(natZ)이 폰에서 ×2쯤이라 예전에는 ×3에서 끊었지만,
+     지면 글씨를 읽으려면 더 키울 일이 많다. 배율 칩은 1 → 2 → 3 → 4.5 → 6 → 8 → 10 → 1 로 돈다. */
+  var PPV_MAX = 10;
   var PPV_MIN = 1;
-  var PPV_STEPS = [2, 3, 4.5, 6];
+  var PPV_STEPS = [2, 3, 4.5, 6, 8, 10];
 
   function ppv$(id) { return document.getElementById(id); }
 
@@ -3456,7 +3457,7 @@
     ppvApply();
   }
 
-  /* 위쪽 ×배율 칩을 탭하면 1 → 2 → 3 → 4.5 → 6 → 1 로 한 단씩 (최대 ×6까지 닿는다) */
+  /* 위쪽 ×배율 칩을 탭하면 1 → 2 → 3 → 4.5 → 6 → 8 → 10 → 1 로 한 단씩 (최대 ×10까지 닿는다) */
   function ppvCycle(px, py) {
     var mx = PPV.max || PPV_MAX;
     var next = 0;
@@ -3595,8 +3596,8 @@
     PPV.s = 1; PPV.x = 0; PPV.y = 0;
     PPV.iw = im.w || 2300; PPV.ih = im.h || 3154;
     ppvFit();                      /* 원본 크기를 먼저 알기 때문에 받는 동안에도 지면 자리를 잡아 둔다 */
-    /* 배율 한도 — 2026-12-09 사용자 요청으로 ×6 까지 연다(예전엔 원본 화소·DPR 로 계산해 ×3).
-       미리보기(464px) 면은 ×6 이면 흐리지만, 조금 더 키워 읽고 싶을 때를 막지 않는다. */
+    /* 배율 한도 — 2026-12-09 사용자 요청으로 ×10 까지 연다(예전엔 원본 화소·DPR 로 계산해 ×3).
+       미리보기(464px) 면은 ×6 위로는 흐리지만, 조금 더 키워 읽고 싶을 때를 막지 않는다. */
     PPV.max = PPV_MAX;
     ppvApply();
     if (ld) { ld.classList.remove('err'); ld.classList.add('on'); ld.innerHTML = '<i></i>지면 불러오는 중…'; }
@@ -3805,7 +3806,7 @@
     if (t.closest('#ppvPrev')) { ppvPage(-1); return; }
     if (t.closest('#ppvNext')) { ppvPage(1); return; }
     if (t.closest('#ppvReset')) { ppvReset(); return; }
-    if (t.closest('#ppvZoom')) {                       /* 위쪽 ×배율을 탭하면 1 → 2 → 3 → 4.5 → 6 → 1 */
+    if (t.closest('#ppvZoom')) {                       /* 위쪽 ×배율을 탭하면 1 → 2 → 3 → 4.5 → 6 → 8 → 10 → 1 */
       var ssz = ppvStageSize();
       ppvCycle(ssz.w / 2, ssz.h / 2);
       return;
