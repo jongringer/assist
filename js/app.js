@@ -6916,8 +6916,6 @@
       }
       return [d0, d1];
     }
-    var goalWIn = showW && st.goal.w != null && scW && Y(st.goal.w, scW) > PT - 2 && Y(st.goal.w, scW) < PT + plotH + 2;
-    var goalAIn = showA && st.goal.wa != null && scA && Y(st.goal.wa, scA) > PT - 2 && Y(st.goal.wa, scA) < PT + plotH + 2;
     var scW = showW ? scaleOf(wPts, 'w', 0.4) : null;
     var scA = showA ? scaleOf(aPts, 'wa', 0.8) : null;
     var leftKey = showW ? 'w' : 'wa';
@@ -6956,7 +6954,9 @@
       }
     }
 
-    /* 목표 점선 */
+    /* 목표가 눈금 안에 들어왔는지 — 범위를 벗어나면 선을 그리지 않고 범례에 알린다 */
+    var goalWIn = showW && st.goal.w != null && Y(st.goal.w, scW) > PT - 2 && Y(st.goal.w, scW) < PT + plotH + 2;
+    var goalAIn = showA && st.goal.wa != null && Y(st.goal.wa, scA) > PT - 2 && Y(st.goal.wa, scA) < PT + plotH + 2;
     if (showW && st.goal.w != null) {
       var gw1 = Y(st.goal.w, scW);
       if (gw1 > PT - 2 && gw1 < PT + plotH + 2) {
