@@ -7177,7 +7177,7 @@
       DIET.confirmDel = d;
       dtPaintList();
       clearTimeout(DIET.confirmT);
-      DIET.confirmT = setTimeout(function () { DIET.confirmDel = ''; dtPaintList(); }, 3200);
+      DIET.confirmT = setTimeout(function () { DIET.confirmDel = ''; dtPaintList(); }, 5000);
       toast('한 번 더 누르면 ' + dtMD(d) + ' 기록이 지워져요', 2600);
       return;
     }
@@ -7204,7 +7204,7 @@
       var b = $('#dtClearAll');
       if (b) { b.textContent = '한 번 더 누르면 모두 지워요'; b.classList.add('on'); }
       clearTimeout(DIET.confirmAllT);
-      DIET.confirmAllT = setTimeout(dtClearAllReset, 4200);
+      DIET.confirmAllT = setTimeout(dtClearAllReset, 6000);
       return;
     }
     dtClearAllReset();
