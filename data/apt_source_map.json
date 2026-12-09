@@ -1,0 +1,622 @@
+{
+ "source": "https://son-poom.co.kr",
+ "builtAt": "2026-12-09T13:43:39+09:00",
+ "map": {
+  "인덕원센트럴자이": {
+   "url": "https://son-poom.co.kr/apt/%EA%B2%BD%EA%B8%B0-%EC%9D%98%EC%99%95%EC%8B%9C/%EB%82%B4%EC%86%90%EB%8F%99-844/%EC%9D%B8%EB%8D%95%EC%9B%90-%EC%84%BC%ED%8A%B8%EB%9F%B4-%EC%9E%90%EC%9D%B4-2%EB%8B%A8%EC%A7%80",
+   "sonpoom": "인덕원-센트럴-자이-2단지",
+   "dong": "내손동",
+   "gu": "의왕시",
+   "match": 0.94,
+   "at": "2026-12-09"
+  },
+  "방화동부센트레빌2차": {
+   "url": "https://son-poom.co.kr/apt/%EC%84%9C%EC%9A%B8-%EA%B0%95%EC%84%9C%EA%B5%AC/%EB%B0%A9%ED%99%94%EB%8F%99-870/%EB%8F%99%EB%B6%80%EC%84%BC%ED%8A%B8%EB%A0%88%EB%B9%8C",
+   "sonpoom": "동부센트레빌",
+   "dong": "방화동",
+   "gu": "강서구",
+   "match": 0.75,
+   "at": "2026-12-09"
+  },
+  "강변힐스테이트": {
+   "url": "https://son-poom.co.kr/apt/%EC%84%9C%EC%9A%B8-%EA%B0%95%EC%84%9C%EA%B5%AC/%EC%97%BC%EC%B0%BD%EB%8F%99-299/%EA%B0%95%EB%B3%80%ED%9E%90%EC%8A%A4%ED%85%8C%EC%9D%B4%ED%8A%B8",
+   "sonpoom": "강변힐스테이트",
+   "dong": "염창동",
+   "gu": "강서구",
+   "match": 1.0,
+   "at": "2026-12-09"
+  },
+  "강서한강자이": {
+   "url": "https://son-poom.co.kr/apt/%EC%84%9C%EC%9A%B8-%EA%B0%95%EC%84%9C%EA%B5%AC/%EA%B0%80%EC%96%91%EB%8F%99-1500/%EA%B0%95%EC%84%9C%ED%95%9C%EA%B0%95%EC%9E%90%EC%9D%B4",
+   "sonpoom": "강서한강자이",
+   "dong": "가양동",
+   "gu": "강서구",
+   "match": 1.0,
+   "at": "2026-12-09"
+  },
+  "목동신시가지12단지": {
+   "url": "https://son-poom.co.kr/apt/%EC%84%9C%EC%9A%B8-%EC%96%91%EC%B2%9C%EA%B5%AC/%EC%8B%A0%EC%A0%95%EB%8F%99-326/%EB%AA%A9%EB%8F%99%EC%8B%A0%EC%8B%9C%EA%B0%80%EC%A7%8012",
+   "sonpoom": "목동신시가지12",
+   "dong": "신정동",
+   "gu": "양천구",
+   "match": 1.0,
+   "at": "2026-12-09"
+  },
+  "은마": {
+   "url": "https://son-poom.co.kr/apt/%EC%84%9C%EC%9A%B8-%EA%B0%95%EB%82%A8%EA%B5%AC/%EB%8C%80%EC%B9%98%EB%8F%99-316/%EC%9D%80%EB%A7%88",
+   "sonpoom": "은마",
+   "dong": "대치동",
+   "gu": "강남구",
+   "match": 1.0,
+   "at": "2026-12-09"
+  },
+  "e편한세상염창": {
+   "url": "https://son-poom.co.kr/apt/%EC%84%9C%EC%9A%B8-%EA%B0%95%EC%84%9C%EA%B5%AC/%EC%97%BC%EC%B0%BD%EB%8F%99-309/e%ED%8E%B8%ED%95%9C%EC%84%B8%EC%83%81%EC%97%BC%EC%B0%BD",
+   "sonpoom": "e편한세상염창",
+   "dong": "염창동",
+   "gu": "강서구",
+   "match": 1.0,
+   "at": "2026-12-09"
+  },
+  "거성파스텔": {
+   "url": "https://son-poom.co.kr/apt/%EC%84%9C%EC%9A%B8-%EC%98%81%EB%93%B1%ED%8F%AC%EA%B5%AC/%EC%96%91%ED%8F%89%EB%8F%993%EA%B0%80-90-1/%EA%B1%B0%EC%84%B1%ED%8C%8C%EC%8A%A4%ED%85%94",
+   "sonpoom": "거성파스텔",
+   "dong": "양평동3가",
+   "gu": "영등포구",
+   "match": 1.0,
+   "at": "2026-12-09"
+  },
+  "매교역푸르지오SK뷰": {
+   "url": "https://son-poom.co.kr/apt/%EA%B2%BD%EA%B8%B0-%EC%88%98%EC%9B%90%EC%8B%9C/%EB%A7%A4%EA%B5%90%EB%8F%99-300/%EB%A7%A4%EA%B5%90%EC%97%AD%ED%91%B8%EB%A5%B4%EC%A7%80%EC%98%A4SKVIEW",
+   "sonpoom": "매교역푸르지오SKVIEW",
+   "dong": "매교동",
+   "gu": "수원시",
+   "match": 1.0,
+   "at": "2026-12-09"
+  },
+  "목동신시가지13단지": {
+   "url": "https://son-poom.co.kr/apt/%EC%84%9C%EC%9A%B8-%EC%96%91%EC%B2%9C%EA%B5%AC/%EC%8B%A0%EC%A0%95%EB%8F%99-327/%EB%AA%A9%EB%8F%99%EC%8B%A0%EC%8B%9C%EA%B0%80%EC%A7%8013",
+   "sonpoom": "목동신시가지13",
+   "dong": "신정동",
+   "gu": "양천구",
+   "match": 1.0,
+   "at": "2026-12-09"
+  },
+  "힐스테이트송도더스카이(주)": {
+   "url": "https://son-poom.co.kr/apt/%EC%9D%B8%EC%B2%9C-%EC%97%B0%EC%88%98%EA%B5%AC/%EC%86%A1%EB%8F%84%EB%8F%99-30-2/%ED%9E%90%EC%8A%A4%ED%85%8C%EC%9D%B4%ED%8A%B8%EC%86%A1%EB%8F%84%EB%8D%94%EC%8A%A4%EC%B9%B4%EC%9D%B4",
+   "sonpoom": "힐스테이트송도더스카이",
+   "dong": "송도동",
+   "gu": "연수구",
+   "match": 1.0,
+   "at": "2026-12-09"
+  },
+  "래미안하이어스": {
+   "url": "https://son-poom.co.kr/apt/%EA%B2%BD%EA%B8%B0-%EA%B5%B0%ED%8F%AC%EC%8B%9C/%EC%82%B0%EB%B3%B8%EB%8F%99-1240/%EB%9E%98%EB%AF%B8%EC%95%88%ED%95%98%EC%9D%B4%EC%96%B4%EC%8A%A4",
+   "sonpoom": "래미안하이어스",
+   "dong": "산본동",
+   "gu": "군포시",
+   "match": 1.0,
+   "at": "2026-12-09"
+  },
+  "중앙하이츠빌1단지": {
+   "url": "https://son-poom.co.kr/apt/%EA%B0%95%EC%9B%90-%EC%B6%98%EC%B2%9C%EC%8B%9C/%ED%87%B4%EA%B3%84%EB%8F%99-1043/%EC%A4%91%EC%95%99%ED%95%98%EC%9D%B4%EC%B8%A0%EB%B9%8C1%EB%8B%A8%EC%A7%80",
+   "sonpoom": "중앙하이츠빌1단지",
+   "dong": "퇴계동",
+   "gu": "춘천시",
+   "match": 1.0,
+   "at": "2026-12-09"
+  },
+  "광교상떼빌파크뷰": {
+   "url": "https://son-poom.co.kr/apt/%EA%B2%BD%EA%B8%B0-%EC%9A%A9%EC%9D%B8%EC%8B%9C/%EC%83%81%ED%98%84%EB%8F%99-866/%EA%B4%91%EA%B5%90%EC%83%81%EB%96%BC%EB%B9%8C%ED%8C%8C%ED%81%AC%EB%B7%B0",
+   "sonpoom": "광교상떼빌파크뷰",
+   "dong": "상현동",
+   "gu": "용인시",
+   "match": 1.0,
+   "at": "2026-12-09"
+  },
+  "목동한신청구": {
+   "url": "https://son-poom.co.kr/apt/%EC%84%9C%EC%9A%B8-%EC%96%91%EC%B2%9C%EA%B5%AC/%EB%AA%A9%EB%8F%99-929/%EB%AA%A9%EB%8F%99%EC%B2%AD%EA%B5%AC%ED%95%9C%EC%8B%A0%EC%95%84%ED%8C%8C%ED%8A%B8",
+   "sonpoom": "목동청구한신아파트",
+   "dong": "목동",
+   "gu": "양천구",
+   "match": 0.67,
+   "at": "2026-12-09"
+  },
+  "마곡벽산": {
+   "url": "https://son-poom.co.kr/apt/%EC%84%9C%EC%9A%B8-%EA%B0%95%EC%84%9C%EA%B5%AC/%EB%A7%88%EA%B3%A1%EB%8F%99-429/%EB%B2%BD%EC%82%B0",
+   "sonpoom": "벽산",
+   "dong": "마곡동",
+   "gu": "강서구",
+   "match": 0.67,
+   "at": "2026-12-09"
+  },
+  "부천범박힐스테이트4단지": {
+   "url": "https://son-poom.co.kr/apt/%EA%B2%BD%EA%B8%B0-%EB%B6%80%EC%B2%9C%EC%8B%9C/%EB%B2%94%EB%B0%95%EB%8F%99-152-2/%EB%B6%80%EC%B2%9C%EB%B2%94%EB%B0%95%ED%9E%90%EC%8A%A4%ED%85%8C%EC%9D%B4%ED%8A%B84%EB%8B%A8%EC%A7%80",
+   "sonpoom": "부천범박힐스테이트4단지",
+   "dong": "범박동",
+   "gu": "부천시",
+   "match": 1.0,
+   "at": "2026-12-09"
+  },
+  "철산래미안자이": {
+   "url": "https://son-poom.co.kr/apt/%EA%B2%BD%EA%B8%B0-%EA%B4%91%EB%AA%85%EC%8B%9C/%EC%B2%A0%EC%82%B0%EB%8F%99-634/%EC%B2%A0%EC%82%B0%EB%9E%98%EB%AF%B8%EC%95%88%EC%9E%90%EC%9D%B4",
+   "sonpoom": "철산래미안자이",
+   "dong": "철산동",
+   "gu": "광명시",
+   "match": 1.0,
+   "at": "2026-12-09"
+  },
+  "서정6단지휴먼시아": {
+   "url": "https://son-poom.co.kr/apt/%EA%B2%BD%EA%B8%B0-%EA%B3%A0%EC%96%91%EC%8B%9C/%ED%96%89%EC%8B%A0%EB%8F%99-1090/%EC%84%9C%EC%A0%95%EB%A7%88%EC%9D%847%EB%8B%A8%EC%A7%80%ED%8C%8C%ED%81%AC%ED%95%98%EC%9E%84%ED%9C%B4%EB%A8%BC%EC%8B%9C%EC%95%84",
+   "sonpoom": "서정마을7단지파크하임휴먼시아",
+   "dong": "행신동",
+   "gu": "고양시",
+   "match": 0.67,
+   "at": "2026-12-09"
+  },
+  "한양": {
+   "url": "https://son-poom.co.kr/apt/%EC%84%9C%EC%9A%B8-%EC%98%81%EB%93%B1%ED%8F%AC%EA%B5%AC/%EC%97%AC%EC%9D%98%EB%8F%84%EB%8F%99-42/%ED%95%9C%EC%96%91",
+   "sonpoom": "한양",
+   "dong": "여의도동",
+   "gu": "영등포구",
+   "match": 1.0,
+   "at": "2026-12-09"
+  },
+  "더샵송도아크베이(주)": {
+   "url": "https://son-poom.co.kr/apt/%EC%9D%B8%EC%B2%9C-%EC%97%B0%EC%88%98%EA%B5%AC/%EC%86%A1%EB%8F%84%EB%8F%99-30-5/%EB%8D%94%EC%83%B5%EC%86%A1%EB%8F%84%EC%95%84%ED%81%AC%EB%B2%A0%EC%9D%B4",
+   "sonpoom": "더샵송도아크베이",
+   "dong": "송도동",
+   "gu": "연수구",
+   "match": 1.0,
+   "at": "2026-12-09"
+  },
+  "잠원훼미리": {
+   "url": "https://son-poom.co.kr/apt/%EC%84%9C%EC%9A%B8-%EC%84%9C%EC%B4%88%EA%B5%AC/%EC%9E%A0%EC%9B%90%EB%8F%99-51/%ED%9B%BC%EB%AF%B8%EB%A6%AC",
+   "sonpoom": "훼미리",
+   "dong": "잠원동",
+   "gu": "서초구",
+   "match": 0.75,
+   "at": "2026-12-09"
+  },
+  "샛별삼부": {
+   "url": "https://son-poom.co.kr/apt/%EA%B2%BD%EA%B8%B0-%EC%84%B1%EB%82%A8%EC%8B%9C/%EB%B6%84%EB%8B%B9%EB%8F%99-39/%EC%83%9B%EB%B3%84%EB%A7%88%EC%9D%84(%EC%82%BC%EB%B6%80)",
+   "sonpoom": "샛별마을(삼부)",
+   "dong": "분당동",
+   "gu": "성남시",
+   "match": 0.67,
+   "at": "2026-12-09"
+  },
+  "자연앤자이3단지": {
+   "url": "https://son-poom.co.kr/apt/%EA%B2%BD%EA%B8%B0-%EC%88%98%EC%9B%90%EC%8B%9C/%EC%9D%B4%EC%9D%98%EB%8F%99-1339/%EC%9E%90%EC%97%B0%EC%95%A4%EC%9E%90%EC%9D%B43%EB%8B%A8%EC%A7%80",
+   "sonpoom": "자연앤자이3단지",
+   "dong": "이의동",
+   "gu": "수원시",
+   "match": 1.0,
+   "at": "2026-12-09"
+  },
+  "마포쌍용황금": {
+   "url": "https://son-poom.co.kr/apt/%EC%84%9C%EC%9A%B8-%EB%A7%88%ED%8F%AC%EA%B5%AC/%EB%A7%88%ED%8F%AC%EB%8F%99-253/%EB%A7%88%ED%8F%AC%EC%8C%8D%EC%9A%A9%ED%99%A9%EA%B8%88%EC%95%84%ED%8C%8C%ED%8A%B8",
+   "sonpoom": "마포쌍용황금아파트",
+   "dong": "마포동",
+   "gu": "마포구",
+   "match": 1.0,
+   "at": "2026-12-09"
+  },
+  "삼일무지개": {
+   "url": "https://son-poom.co.kr/apt/%EC%B6%A9%EB%B6%81-%EC%B2%AD%EC%A3%BC%EC%8B%9C/%EC%9A%A9%EC%95%94%EB%8F%99-2083/%EC%82%BC%EC%9D%BC%EB%AC%B4%EC%A7%80%EA%B0%9C",
+   "sonpoom": "삼일무지개",
+   "dong": "용암동",
+   "gu": "청주시",
+   "match": 1.0,
+   "at": "2026-12-09"
+  },
+  "등촌동성": {
+   "url": "https://son-poom.co.kr/apt/%EC%84%9C%EC%9A%B8-%EA%B0%95%EC%84%9C%EA%B5%AC/%EB%93%B1%EC%B4%8C%EB%8F%99-691-1/%EB%8F%99%EC%84%B1",
+   "sonpoom": "동성",
+   "dong": "등촌동",
+   "gu": "강서구",
+   "match": 0.67,
+   "at": "2026-12-09"
+  },
+  "목동신시가지6단지": {
+   "url": "https://son-poom.co.kr/apt/%EC%84%9C%EC%9A%B8-%EC%96%91%EC%B2%9C%EA%B5%AC/%EB%AA%A9%EB%8F%99-911/%EB%AA%A9%EB%8F%99%EC%8B%A0%EC%8B%9C%EA%B0%80%EC%A7%806",
+   "sonpoom": "목동신시가지6",
+   "dong": "목동",
+   "gu": "양천구",
+   "match": 1.0,
+   "at": "2026-12-09"
+  },
+  "한진타운": {
+   "url": "https://son-poom.co.kr/apt/%EC%84%9C%EC%9A%B8-%EC%84%B1%EB%8F%99%EA%B5%AC/%EC%84%B1%EC%88%98%EB%8F%991%EA%B0%80-704/%ED%95%9C%EC%A7%84%ED%83%80%EC%9A%B4",
+   "sonpoom": "한진타운",
+   "dong": "성수동1가",
+   "gu": "성동구",
+   "match": 1.0,
+   "at": "2026-12-09"
+  },
+  "e편한세상문래에듀플라츠": {
+   "url": "https://son-poom.co.kr/apt/%EC%84%9C%EC%9A%B8-%EC%98%81%EB%93%B1%ED%8F%AC%EA%B5%AC/%EB%AC%B8%EB%9E%98%EB%8F%996%EA%B0%80-58/e%ED%8E%B8%ED%95%9C%EC%84%B8%EC%83%81-%EB%AC%B8%EB%9E%98-%EC%97%90%EB%93%80%ED%94%8C%EB%9D%BC%EC%B8%A0",
+   "sonpoom": "e편한세상-문래-에듀플라츠",
+   "dong": "문래동6가",
+   "gu": "영등포구",
+   "match": 1.0,
+   "at": "2026-12-09"
+  },
+  "한아름라이프,현대": {
+   "url": "https://son-poom.co.kr/apt/%EA%B2%BD%EA%B8%B0-%EB%B6%80%EC%B2%9C%EC%8B%9C/%EC%83%81%EB%8F%99-392/%ED%95%9C%EC%95%84%EB%A6%84%EB%A7%88%EC%9D%84(%ED%98%84%EB%8C%80%2C%EB%9D%BC%EC%9D%B4%ED%94%84)",
+   "sonpoom": "한아름마을(현대,라이프)",
+   "dong": "상동",
+   "gu": "부천시",
+   "match": 0.6,
+   "at": "2026-12-09"
+  },
+  "등촌대림": {
+   "url": "https://son-poom.co.kr/apt/%EC%84%9C%EC%9A%B8-%EA%B0%95%EC%84%9C%EA%B5%AC/%EB%93%B1%EC%B4%8C%EB%8F%99-694/%EB%8C%80%EB%A6%BC",
+   "sonpoom": "대림",
+   "dong": "등촌동",
+   "gu": "강서구",
+   "match": 0.67,
+   "at": "2026-12-09"
+  },
+  "염창동아3차": {
+   "url": "https://son-poom.co.kr/apt/%EC%84%9C%EC%9A%B8-%EA%B0%95%EC%84%9C%EA%B5%AC/%EC%97%BC%EC%B0%BD%EB%8F%99-258-1/%EB%8F%99%EC%95%843",
+   "sonpoom": "동아3",
+   "dong": "염창동",
+   "gu": "강서구",
+   "match": 0.67,
+   "at": "2026-12-09"
+  },
+  "청라한양수자인": {
+   "url": "https://son-poom.co.kr/apt/%EC%9D%B8%EC%B2%9C-%EC%84%9C%ED%95%B4%EA%B5%AC/%EC%B2%AD%EB%9D%BC%EB%8F%99-102-2/%EC%B2%AD%EB%9D%BC%ED%95%9C%EC%96%91%EC%88%98%EC%9E%90%EC%9D%B8",
+   "sonpoom": "청라한양수자인",
+   "dong": "청라동",
+   "gu": "서해구",
+   "match": 1.0,
+   "at": "2026-12-09"
+  },
+  "부영": {
+   "url": "https://son-poom.co.kr/apt/%EC%84%9C%EC%9A%B8-%EA%B0%95%EC%84%9C%EA%B5%AC/%EB%93%B1%EC%B4%8C%EB%8F%99-691-3/%EB%B6%80%EC%98%81",
+   "sonpoom": "부영",
+   "dong": "등촌동",
+   "gu": "강서구",
+   "match": 1.0,
+   "at": "2026-12-09"
+  },
+  "남산타운": {
+   "url": "https://son-poom.co.kr/apt/%EC%84%9C%EC%9A%B8-%EC%A4%91%EA%B5%AC/%EC%8B%A0%EB%8B%B9%EB%8F%99-844/%EB%82%A8%EC%82%B0%ED%83%80%EC%9A%B4",
+   "sonpoom": "남산타운",
+   "dong": "신당동",
+   "gu": "중구",
+   "match": 1.0,
+   "at": "2026-12-09"
+  },
+  "신도림4차e-편한세상": {
+   "url": "https://son-poom.co.kr/apt/%EC%84%9C%EC%9A%B8-%EA%B5%AC%EB%A1%9C%EA%B5%AC/%EC%8B%A0%EB%8F%84%EB%A6%BC%EB%8F%99-646/%EB%8C%80%EB%A6%BCe-%ED%8E%B8%ED%95%9C%EC%84%B8%EC%83%814",
+   "sonpoom": "대림e-편한세상4",
+   "dong": "신도림동",
+   "gu": "구로구",
+   "match": 0.67,
+   "at": "2026-12-09"
+  },
+  "LIG서울역리가": {
+   "url": "https://son-poom.co.kr/apt/%EC%84%9C%EC%9A%B8-%EC%A4%91%EA%B5%AC/%EB%A7%8C%EB%A6%AC%EB%8F%991%EA%B0%80-231/LIG%EC%84%9C%EC%9A%B8%EC%97%AD%EB%A6%AC%EA%B0%80",
+   "sonpoom": "LIG서울역리가",
+   "dong": "만리동1가",
+   "gu": "중구",
+   "match": 1.0,
+   "at": "2026-12-09"
+  },
+  "래미안크레시티": {
+   "url": "https://son-poom.co.kr/apt/%EC%84%9C%EC%9A%B8-%EB%8F%99%EB%8C%80%EB%AC%B8%EA%B5%AC/%EC%A0%84%EB%86%8D%EB%8F%99-690/%EB%9E%98%EB%AF%B8%EC%95%88%ED%81%AC%EB%A0%88%EC%8B%9C%ED%8B%B0",
+   "sonpoom": "래미안크레시티",
+   "dong": "전농동",
+   "gu": "동대문구",
+   "match": 1.0,
+   "at": "2026-12-09"
+  },
+  "매탄위브하늘채": {
+   "url": "https://son-poom.co.kr/apt/%EA%B2%BD%EA%B8%B0-%EC%88%98%EC%9B%90%EC%8B%9C/%EB%A7%A4%ED%83%84%EB%8F%99-1352/%EB%A7%A4%ED%83%84%EC%9C%84%EB%B8%8C%ED%95%98%EB%8A%98%EC%B1%84",
+   "sonpoom": "매탄위브하늘채",
+   "dong": "매탄동",
+   "gu": "수원시",
+   "match": 1.0,
+   "at": "2026-12-09"
+  },
+  "염창한화꿈에그린2차": {
+   "url": "https://son-poom.co.kr/apt/%EC%84%9C%EC%9A%B8-%EA%B0%95%EC%84%9C%EA%B5%AC/%EC%97%BC%EC%B0%BD%EB%8F%99-281-22/%EC%97%BC%EC%B0%BD1%EC%B0%A8%ED%95%9C%ED%99%94%EA%BF%88%EC%97%90%EA%B7%B8%EB%A6%B0",
+   "sonpoom": "염창1차한화꿈에그린",
+   "dong": "염창동",
+   "gu": "강서구",
+   "match": 0.8,
+   "at": "2026-12-09"
+  },
+  "용산파크자이": {
+   "url": "https://son-poom.co.kr/apt/%EC%84%9C%EC%9A%B8-%EC%9A%A9%EC%82%B0%EA%B5%AC/%ED%95%9C%EA%B0%95%EB%A1%9C1%EA%B0%80-50-1/%EC%9A%A9%EC%82%B0%ED%8C%8C%ED%81%AC%EC%9E%90%EC%9D%B4",
+   "sonpoom": "용산파크자이",
+   "dong": "한강로1가",
+   "gu": "용산구",
+   "match": 1.0,
+   "at": "2026-12-09"
+  },
+  "신도림우성5차": {
+   "url": "https://son-poom.co.kr/apt/%EC%84%9C%EC%9A%B8-%EA%B5%AC%EB%A1%9C%EA%B5%AC/%EC%8B%A0%EB%8F%84%EB%A6%BC%EB%8F%99-638/%EC%9A%B0%EC%84%B15",
+   "sonpoom": "우성5",
+   "dong": "신도림동",
+   "gu": "구로구",
+   "match": 0.6,
+   "at": "2026-12-09"
+  },
+  "문래금호어울림": {
+   "url": "https://son-poom.co.kr/apt/%EC%84%9C%EC%9A%B8-%EC%98%81%EB%93%B1%ED%8F%AC%EA%B5%AC/%EB%AC%B8%EB%9E%98%EB%8F%993%EA%B0%80-97/%EB%AC%B8%EB%9E%98%EA%B8%88%ED%98%B8%EC%96%B4%EC%9A%B8%EB%A6%BC",
+   "sonpoom": "문래금호어울림",
+   "dong": "문래동3가",
+   "gu": "영등포구",
+   "match": 1.0,
+   "at": "2026-12-09"
+  },
+  "마포자이더센트리지": {
+   "url": "https://son-poom.co.kr/apt/%EC%84%9C%EC%9A%B8-%EB%A7%88%ED%8F%AC%EA%B5%AC/%EC%97%BC%EB%A6%AC%EB%8F%99-533/%EB%A7%88%ED%8F%AC%EC%9E%90%EC%9D%B4%EB%8D%94%EC%84%BC%ED%8A%B8%EB%A6%AC%EC%A7%80(102%EB%8F%99~112%EB%8F%99)",
+   "sonpoom": "마포자이더센트리지(102동~112동)",
+   "dong": "염리동",
+   "gu": "마포구",
+   "match": 0.62,
+   "at": "2026-12-09"
+  },
+  "위시티일산2단지자이": {
+   "url": "https://son-poom.co.kr/apt/%EA%B2%BD%EA%B8%B0-%EA%B3%A0%EC%96%91%EC%8B%9C/%EC%8B%9D%EC%82%AC%EB%8F%99-1487/%EC%9C%84%EC%8B%9C%ED%8B%B0%EC%9D%BC%EC%82%B0%EC%9E%90%EC%9D%B41%EB%8B%A8%EC%A7%80",
+   "sonpoom": "위시티일산자이1단지",
+   "dong": "식사동",
+   "gu": "고양시",
+   "match": 0.78,
+   "at": "2026-12-09"
+  },
+  "현대2,3,4차": {
+   "url": "https://son-poom.co.kr/apt/%EC%84%9C%EC%9A%B8-%EC%86%A1%ED%8C%8C%EA%B5%AC/%EC%98%A4%EA%B8%88%EB%8F%99-43/%ED%98%84%EB%8C%80(2-4%EC%B0%A8)",
+   "sonpoom": "현대(2-4차)",
+   "dong": "오금동",
+   "gu": "송파구",
+   "match": 0.77,
+   "at": "2026-12-09"
+  },
+  "염창한화꿈에그린1차": {
+   "url": "https://son-poom.co.kr/apt/%EC%84%9C%EC%9A%B8-%EA%B0%95%EC%84%9C%EA%B5%AC/%EC%97%BC%EC%B0%BD%EB%8F%99-281-22/%EC%97%BC%EC%B0%BD1%EC%B0%A8%ED%95%9C%ED%99%94%EA%BF%88%EC%97%90%EA%B7%B8%EB%A6%B0",
+   "sonpoom": "염창1차한화꿈에그린",
+   "dong": "염창동",
+   "gu": "강서구",
+   "match": 0.8,
+   "at": "2026-12-09"
+  },
+  "월드메르디앙": {
+   "url": "https://son-poom.co.kr/apt/%EA%B2%BD%EA%B8%B0-%EC%88%98%EC%9B%90%EC%8B%9C/%EC%9A%B0%EB%A7%8C%EB%8F%99-600/%EC%9B%94%EB%93%9C%EB%A9%94%EB%A5%B4%EB%94%94%EC%95%99",
+   "sonpoom": "월드메르디앙",
+   "dong": "우만동",
+   "gu": "수원시",
+   "match": 1.0,
+   "at": "2026-12-09"
+  },
+  "동부센트레빌": {
+   "url": "https://son-poom.co.kr/apt/%EC%84%9C%EC%9A%B8-%EC%98%81%EB%93%B1%ED%8F%AC%EA%B5%AC/%EB%8B%B9%EC%82%B0%EB%8F%993%EA%B0%80-561/%EB%8F%99%EB%B6%80%EC%84%BC%ED%8A%B8%EB%A0%88%EB%B9%8C",
+   "sonpoom": "동부센트레빌",
+   "dong": "당산동3가",
+   "gu": "영등포구",
+   "match": 1.0,
+   "at": "2026-12-09"
+  },
+  "서울숲대림": {
+   "url": "https://son-poom.co.kr/apt/%EC%84%9C%EC%9A%B8-%EC%84%B1%EB%8F%99%EA%B5%AC/%EC%84%B1%EC%88%98%EB%8F%991%EA%B0%80-656-234/%EC%84%9C%EC%9A%B8%EC%88%B2%EB%8C%80%EB%A6%BC",
+   "sonpoom": "서울숲대림",
+   "dong": "성수동1가",
+   "gu": "성동구",
+   "match": 1.0,
+   "at": "2026-12-09"
+  },
+  "개포우성5차": {
+   "url": "https://son-poom.co.kr/apt/%EC%84%9C%EC%9A%B8-%EA%B0%95%EB%82%A8%EA%B5%AC/%EA%B0%9C%ED%8F%AC%EB%8F%99-652/%EA%B0%9C%ED%8F%AC%EC%9A%B0%EC%84%B13%EC%B0%A8",
+   "sonpoom": "개포우성3차",
+   "dong": "개포동",
+   "gu": "강남구",
+   "match": 0.83,
+   "at": "2026-12-09"
+  },
+  "강나루현대": {
+   "url": "https://son-poom.co.kr/apt/%EC%84%9C%EC%9A%B8-%EA%B0%95%EC%84%9C%EA%B5%AC/%EA%B0%80%EC%96%91%EB%8F%99-448/%EA%B0%95%EB%82%98%EB%A3%A82%ED%98%84%EB%8C%80",
+   "sonpoom": "강나루2현대",
+   "dong": "가양동",
+   "gu": "강서구",
+   "match": 0.91,
+   "at": "2026-12-09"
+  },
+  "강선15단지보성": {
+   "url": "https://son-poom.co.kr/apt/%EA%B2%BD%EA%B8%B0-%EA%B3%A0%EC%96%91%EC%8B%9C/%EC%A3%BC%EC%97%BD%EB%8F%99-84/%EA%B0%95%EC%84%A0%EB%A7%88%EC%9D%8415%EB%8B%A8%EC%A7%80%EB%B3%B4%EC%84%B1",
+   "sonpoom": "강선마을15단지보성",
+   "dong": "주엽동",
+   "gu": "고양시",
+   "match": 0.89,
+   "at": "2026-12-09"
+  },
+  "목동삼익": {
+   "url": "https://son-poom.co.kr/apt/%EC%84%9C%EC%9A%B8-%EC%96%91%EC%B2%9C%EA%B5%AC/%EB%AA%A9%EB%8F%99-933/%EC%82%BC%EC%9D%B5",
+   "sonpoom": "삼익",
+   "dong": "목동",
+   "gu": "양천구",
+   "match": 0.67,
+   "at": "2026-12-09"
+  },
+  "비단마을현대성우,우방": {
+   "url": "https://son-poom.co.kr/apt/%EA%B2%BD%EA%B8%B0-%EC%88%98%EC%9B%90%EC%8B%9C/%EC%B2%9C%EC%B2%9C%EB%8F%99-531/%EB%B9%84%EB%8B%A8%EB%A7%88%EC%9D%84%EC%84%B1%EC%9A%B0%EC%9A%B0%EB%B0%A9",
+   "sonpoom": "비단마을성우우방",
+   "dong": "천천동",
+   "gu": "수원시",
+   "match": 0.89,
+   "at": "2026-12-09"
+  },
+  "강남자곡아이파크": {
+   "url": "https://son-poom.co.kr/apt/%EC%84%9C%EC%9A%B8-%EA%B0%95%EB%82%A8%EA%B5%AC/%EC%9E%90%EA%B3%A1%EB%8F%99-602/%EA%B0%95%EB%82%A8%EC%9E%90%EA%B3%A1%EC%95%84%EC%9D%B4%ED%8C%8C%ED%81%AC",
+   "sonpoom": "강남자곡아이파크",
+   "dong": "자곡동",
+   "gu": "강남구",
+   "match": 1.0,
+   "at": "2026-12-09"
+  },
+  "목동현대": {
+   "url": "https://son-poom.co.kr/apt/%EC%84%9C%EC%9A%B8-%EC%96%91%EC%B2%9C%EA%B5%AC/%EC%8B%A0%EC%A0%95%EB%8F%99-1279/%EB%AA%A9%EB%8F%99%ED%98%84%EB%8C%803%EC%B0%A8",
+   "sonpoom": "목동현대3차",
+   "dong": "신정동",
+   "gu": "양천구",
+   "match": 0.8,
+   "at": "2026-12-09"
+  },
+  "목동신시가지8단지": {
+   "url": "https://son-poom.co.kr/apt/%EC%84%9C%EC%9A%B8-%EC%96%91%EC%B2%9C%EA%B5%AC/%EC%8B%A0%EC%A0%95%EB%8F%99-314/%EB%AA%A9%EB%8F%99%EC%8B%A0%EC%8B%9C%EA%B0%80%EC%A7%808",
+   "sonpoom": "목동신시가지8",
+   "dong": "신정동",
+   "gu": "양천구",
+   "match": 1.0,
+   "at": "2026-12-09"
+  },
+  "더샵송도프라임뷰20BL": {
+   "url": "https://son-poom.co.kr/apt/%EC%9D%B8%EC%B2%9C-%EC%97%B0%EC%88%98%EA%B5%AC/%EC%86%A1%EB%8F%84%EB%8F%99-109/%EB%8D%94%EC%83%B5%EC%86%A1%EB%8F%84%ED%94%84%EB%9D%BC%EC%9E%84%EB%B7%B020BL",
+   "sonpoom": "더샵송도프라임뷰20BL",
+   "dong": "송도동",
+   "gu": "연수구",
+   "match": 1.0,
+   "at": "2026-12-09"
+  },
+  "강선8단지럭키,롯데": {
+   "url": "https://son-poom.co.kr/apt/%EA%B2%BD%EA%B8%B0-%EA%B3%A0%EC%96%91%EC%8B%9C/%EC%A3%BC%EC%97%BD%EB%8F%99-63/%EA%B0%95%EC%84%A0%EB%A7%88%EC%9D%848%EB%8B%A8%EC%A7%80(%EB%A1%AF%EB%8D%B0%2C%EB%9F%AD%ED%82%A4)",
+   "sonpoom": "강선마을8단지(롯데,럭키)",
+   "dong": "주엽동",
+   "gu": "고양시",
+   "match": 0.64,
+   "at": "2026-12-09"
+  },
+  "중앙하이츠빌3단지": {
+   "url": "https://son-poom.co.kr/apt/%EA%B0%95%EC%9B%90-%EC%B6%98%EC%B2%9C%EC%8B%9C/%ED%87%B4%EA%B3%84%EB%8F%99-1133/%EC%A4%91%EC%95%99%ED%95%98%EC%9D%B4%EC%B8%A0%EB%B9%8C3%EB%8B%A8%EC%A7%80",
+   "sonpoom": "중앙하이츠빌3단지",
+   "dong": "퇴계동",
+   "gu": "춘천시",
+   "match": 1.0,
+   "at": "2026-12-09"
+  },
+  "유현현대프라임빌": {
+   "url": "https://son-poom.co.kr/apt/%EA%B2%BD%EA%B8%B0-%EA%B9%80%ED%8F%AC%EC%8B%9C/%ED%92%8D%EB%AC%B4%EB%8F%99-759/%EC%9C%A0%ED%98%84%EB%A7%88%EC%9D%84(%ED%98%84%EB%8C%80%ED%94%84%EB%9D%BC%EC%9E%84%EB%B9%8C)",
+   "sonpoom": "유현마을(현대프라임빌)",
+   "dong": "풍무동",
+   "gu": "김포시",
+   "match": 0.8,
+   "at": "2026-12-09"
+  },
+  "영등포푸르지오": {
+   "url": "https://son-poom.co.kr/apt/%EC%84%9C%EC%9A%B8-%EC%98%81%EB%93%B1%ED%8F%AC%EA%B5%AC/%EC%98%81%EB%93%B1%ED%8F%AC%EB%8F%99-647/%EC%98%81%EB%93%B1%ED%8F%AC%ED%91%B8%EB%A5%B4%EC%A7%80%EC%98%A4",
+   "sonpoom": "영등포푸르지오",
+   "dong": "영등포동",
+   "gu": "영등포구",
+   "match": 1.0,
+   "at": "2026-12-09"
+  },
+  "일산두산위브더제니스": {
+   "url": "https://son-poom.co.kr/apt/%EA%B2%BD%EA%B8%B0-%EA%B3%A0%EC%96%91%EC%8B%9C/%ED%83%84%ED%98%84%EB%8F%99-1640/%EC%9D%BC%EC%82%B0%EB%91%90%EC%82%B0%EC%9C%84%EB%B8%8C%EB%8D%94%EC%A0%9C%EB%8B%88%EC%8A%A4",
+   "sonpoom": "일산두산위브더제니스",
+   "dong": "탄현동",
+   "gu": "고양시",
+   "match": 1.0,
+   "at": "2026-12-09"
+  },
+  "경남": {
+   "url": "https://son-poom.co.kr/apt/%EC%84%9C%EC%9A%B8-%EB%8F%99%EC%9E%91%EA%B5%AC/%EC%8B%A0%EB%8C%80%EB%B0%A9%EB%8F%99-710/%EA%B2%BD%EB%82%A8%EA%B5%90%EC%88%98",
+   "sonpoom": "경남교수",
+   "dong": "신대방동",
+   "gu": "동작구",
+   "match": 0.67,
+   "at": "2026-12-09"
+  },
+  "자연앤자이2단지": {
+   "url": "https://son-poom.co.kr/apt/%EA%B2%BD%EA%B8%B0-%EC%88%98%EC%9B%90%EC%8B%9C/%EC%9D%B4%EC%9D%98%EB%8F%99-1353/%EC%9E%90%EC%97%B0%EC%95%A4%EC%9E%90%EC%9D%B42%EB%8B%A8%EC%A7%80",
+   "sonpoom": "자연앤자이2단지",
+   "dong": "이의동",
+   "gu": "수원시",
+   "match": 1.0,
+   "at": "2026-12-09"
+  },
+  "봉명아이파크": {
+   "url": "https://son-poom.co.kr/apt/%EC%B6%A9%EB%B6%81-%EC%B2%AD%EC%A3%BC%EC%8B%9C/%EB%B4%89%EB%AA%85%EB%8F%99-2752/%EB%B4%89%EB%AA%85%EC%95%84%EC%9D%B4%ED%8C%8C%ED%81%AC",
+   "sonpoom": "봉명아이파크",
+   "dong": "봉명동",
+   "gu": "청주시",
+   "match": 1.0,
+   "at": "2026-12-09"
+  },
+  "목동삼성래미안2차": {
+   "url": "https://son-poom.co.kr/apt/%EC%84%9C%EC%9A%B8-%EC%96%91%EC%B2%9C%EA%B5%AC/%EC%8B%A0%EC%A0%95%EB%8F%99-1295/%EB%AA%A9%EB%8F%992%EC%82%BC%EC%84%B1%EB%9E%98%EB%AF%B8%EC%95%88",
+   "sonpoom": "목동2삼성래미안",
+   "dong": "신정동",
+   "gu": "양천구",
+   "match": 0.82,
+   "at": "2026-12-09"
+  },
+  "유원제일2차": {
+   "url": "https://son-poom.co.kr/apt/%EC%84%9C%EC%9A%B8-%EC%98%81%EB%93%B1%ED%8F%AC%EA%B5%AC/%EB%8B%B9%EC%82%B0%EB%8F%995%EA%B0%80-7-2/%EC%9C%A0%EC%9B%90%EC%A0%9C%EC%9D%BC2%EC%B0%A8",
+   "sonpoom": "유원제일2차",
+   "dong": "당산동5가",
+   "gu": "영등포구",
+   "match": 1.0,
+   "at": "2026-12-09"
+  },
+  "신봉마을3단지동일하이빌": {
+   "url": "https://son-poom.co.kr/apt/%EA%B2%BD%EA%B8%B0-%EC%9A%A9%EC%9D%B8%EC%8B%9C/%EC%8B%A0%EB%B4%89%EB%8F%99-985/%EC%8B%A0%EB%B4%89%EB%A7%88%EC%9D%84%EB%8F%99%EC%9D%BC%ED%95%98%EC%9D%B4%EB%B9%8C3%EB%8B%A8%EC%A7%80",
+   "sonpoom": "신봉마을동일하이빌3단지",
+   "dong": "신봉동",
+   "gu": "용인시",
+   "match": 0.82,
+   "at": "2026-12-09"
+  },
+  "e편한세상센트레빌": {
+   "url": "https://son-poom.co.kr/apt/%EA%B2%BD%EA%B8%B0-%EA%B4%91%EB%AA%85%EC%8B%9C/%ED%95%98%EC%95%88%EB%8F%99-864/%EC%9D%B4%ED%8E%B8%ED%95%9C%EC%84%B8%EC%83%81%EC%84%BC%ED%8A%B8%EB%A0%88%EB%B9%8C",
+   "sonpoom": "이편한세상센트레빌",
+   "dong": "하안동",
+   "gu": "광명시",
+   "match": 0.94,
+   "at": "2026-12-09"
+  },
+  "목동신시가지14단지": {
+   "url": "https://son-poom.co.kr/apt/%EC%84%9C%EC%9A%B8-%EC%96%91%EC%B2%9C%EA%B5%AC/%EC%8B%A0%EC%A0%95%EB%8F%99-329/%EB%AA%A9%EB%8F%99%EC%8B%A0%EC%8B%9C%EA%B0%80%EC%A7%8014",
+   "sonpoom": "목동신시가지14",
+   "dong": "신정동",
+   "gu": "양천구",
+   "match": 1.0,
+   "at": "2026-12-09"
+  },
+  "e편한세상서울대입구": {
+   "url": "https://son-poom.co.kr/apt/%EC%84%9C%EC%9A%B8-%EA%B4%80%EC%95%85%EA%B5%AC/%EB%B4%89%EC%B2%9C%EB%8F%99-1730/e%ED%8E%B8%ED%95%9C%EC%84%B8%EC%83%81%EC%84%9C%EC%9A%B8%EB%8C%80%EC%9E%85%EA%B5%AC1%EB%8B%A8%EC%A7%80",
+   "sonpoom": "e편한세상서울대입구1단지",
+   "dong": "봉천동",
+   "gu": "관악구",
+   "match": 0.95,
+   "at": "2026-12-09"
+  },
+  "삼호한숲": {
+   "url": "https://son-poom.co.kr/apt/%EC%84%9C%EC%9A%B8-%EC%98%81%EB%93%B1%ED%8F%AC%EA%B5%AC/%EC%96%91%ED%8F%89%EB%8F%994%EA%B0%80-94/%EC%82%BC%ED%98%B8%ED%95%9C%EC%88%B2",
+   "sonpoom": "삼호한숲",
+   "dong": "양평동4가",
+   "gu": "영등포구",
+   "match": 1.0,
+   "at": "2026-12-09"
+  },
+  "한빛마을래미안이스트팰리스1단지": {
+   "url": "https://son-poom.co.kr/apt/%EA%B2%BD%EA%B8%B0-%EC%9A%A9%EC%9D%B8%EC%8B%9C/%EB%8F%99%EC%B2%9C%EB%8F%99-935/%EB%9E%98%EB%AF%B8%EC%95%88%EC%9D%B4%EC%8A%A4%ED%8A%B8%ED%8C%B0%EB%A6%AC%EC%8A%A41%EB%8B%A8%EC%A7%80",
+   "sonpoom": "래미안이스트팰리스1단지",
+   "dong": "동천동",
+   "gu": "용인시",
+   "match": 0.83,
+   "at": "2026-12-09"
+  },
+  "월드컵참누리": {
+   "url": "https://son-poom.co.kr/apt/%EC%84%9C%EC%9A%B8-%EB%A7%88%ED%8F%AC%EA%B5%AC/%EC%A4%91%EB%8F%99-398/%EC%9A%B8%ED%8A%B8%EB%9D%BC%EC%9B%94%EB%93%9C%EC%BB%B5(%EC%B0%B8%EB%88%84%EB%A6%AC)",
+   "sonpoom": "울트라월드컵(참누리)",
+   "dong": "중동",
+   "gu": "마포구",
+   "match": 0.71,
+   "at": "2026-12-09"
+  }
+ }
+}
