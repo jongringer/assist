@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-09",
- "collectedAt": "2026-12-09T13:44:22+09:00",
+ "updated": "2026-12-10",
+ "collectedAt": "2026-12-10T05:47:58+09:00",
  "pipeline": "firecrawl_apt.py — Firecrawl(키리스) 검색·렌더링 + 공개 RSS",
  "denied": [
   "api-m.richgo.ai",
@@ -16,101 +16,101 @@
  ],
  "items": [
   {
-   "title": "LH, 서울 신축매입약정 1만가구 돌파…2년 안에 입주 가능",
-   "url": "<![CDATA[https://www.hankyung.com/article/202612098960i]]>",
-   "source": "한국경제",
-   "date": "2026-12-09",
-   "via": "rss"
-  },
-  {
-   "title": "남양주 평내4지구 5000가구 개발 본격화…내년 하반기 분양",
-   "url": "<![CDATA[https://www.hankyung.com/article/202612098877i]]>",
-   "source": "한국경제",
-   "date": "2026-12-09",
-   "via": "rss"
-  },
-  {
-   "title": "현대건설, 美 터너·獨 호흐티프와 원전 동맹…북미 시장 공략 본격화",
-   "url": "<![CDATA[https://www.hankyung.com/article/2026120987006]]>",
-   "source": "한국경제",
-   "date": "2026-12-09",
-   "via": "rss"
-  },
-  {
-   "title": "\"지방 가면 집 한 채 살 수 있겠지\" 했는데…현실은 달랐다",
-   "url": "<![CDATA[https://www.hankyung.com/article/2026120986266]]>",
-   "source": "한국경제",
-   "date": "2026-12-09",
-   "via": "rss"
-  },
-  {
-   "title": "일산 마지막 대규모 주거용지 나온다…공급예정가 5648억원",
-   "url": "<![CDATA[https://www.hankyung.com/article/202612098339i]]>",
-   "source": "한국경제",
-   "date": "2026-12-09",
-   "via": "rss"
-  },
-  {
-   "title": "로즈데일빌딩 업무·상업시설 2700억에 팔렸다",
-   "url": "<![CDATA[https://www.hankyung.com/article/2026120982276]]>",
-   "source": "한국경제",
-   "date": "2026-12-09",
-   "via": "rss"
-  },
-  {
-   "title": "'국민평형' 부담스러워 눈 돌렸더니…인기 폭발한 아파트",
-   "url": "<![CDATA[https://www.hankyung.com/article/2026120982056]]>",
-   "source": "한국경제",
-   "date": "2026-12-09",
-   "via": "rss"
-  },
-  {
-   "title": "'동탄만 뜨는 줄 알았는데'…1년 새 집값 2억 넘게 뛴 동네 [주간이집]",
-   "url": "<![CDATA[https://www.hankyung.com/article/2026120860356]]>",
-   "source": "한국경제",
-   "date": "2026-12-09",
-   "via": "rss"
-  },
-  {
    "title": "“재산권 침해” vs “관리비 부담” … 아파트 커뮤니티 규제에 ‘술렁’",
    "url": "https://www.mk.co.kr/news/realestate/12228982",
    "source": "매일경제",
-   "date": "2026-12-09",
+   "date": "2026-12-10",
    "via": "firecrawl"
   },
   {
-   "title": "부모님 집 물려받으니 어느새 '환갑'…달라진 부동산 상속",
-   "url": "<![CDATA[https://www.hankyung.com/article/2026120876477]]>",
+   "title": "철도노조, 파업 9시간 앞두고 잠정합의…오늘 열차 '정상 운행'",
+   "url": "<![CDATA[https://www.hankyung.com/article/202612090409i]]>",
    "source": "한국경제",
-   "date": "2026-12-08",
+   "date": "2026-12-09",
    "via": "rss"
   },
   {
-   "title": "'출퇴근 지옥' 막을 복합환승센터, 하남·판교·죽전에 만든다",
-   "url": "<![CDATA[https://www.hankyung.com/article/2026120873971]]>",
+   "title": "李대통령 \"동의율 50%정도 되면…'공공방식 반쯤 강제' 연구\"",
+   "url": "<![CDATA[https://www.hankyung.com/article/202612090390i]]>",
    "source": "한국경제",
-   "date": "2026-12-08",
+   "date": "2026-12-09",
    "via": "rss"
   },
   {
-   "title": "\"반도체 공장 옆이면 다 오를까?\"…철길 늦어진 용인 배후지의 미래는",
-   "url": "<![CDATA[https://www.hankyung.com/article/202612086010i]]>",
+   "title": "'시속 400㎞' 고속철 추진…전국 교통망 더 촘촘하게",
+   "url": "<![CDATA[https://www.hankyung.com/article/2026120901121]]>",
    "source": "한국경제",
-   "date": "2026-12-08",
+   "date": "2026-12-09",
    "via": "rss"
   },
   {
-   "title": "\"매일 길에서 1시간 넘게 버렸는데…\" 수도권 직장인 '들썩'",
-   "url": "<![CDATA[https://www.hankyung.com/article/2026120874901]]>",
+   "title": "영등포·동자동 쪽방촌, 4396가구 복합단지로",
+   "url": "<![CDATA[https://www.hankyung.com/article/2026120999411]]>",
    "source": "한국경제",
-   "date": "2026-12-08",
+   "date": "2026-12-09",
+   "via": "rss"
+  },
+  {
+   "title": "올해 청약 10건 중 3건, '전용 60㎡ 이하' 몰렸다",
+   "url": "<![CDATA[https://www.hankyung.com/article/2026120999461]]>",
+   "source": "한국경제",
+   "date": "2026-12-09",
+   "via": "rss"
+  },
+  {
+   "title": "잠실까지 30분도 안 걸린다…서울 사람들 몰려간 '이 동네'",
+   "url": "<![CDATA[https://www.hankyung.com/article/2026120999491]]>",
+   "source": "한국경제",
+   "date": "2026-12-09",
+   "via": "rss"
+  },
+  {
+   "title": "LH, 서울 신축매입약정 1만가구 돌파",
+   "url": "<![CDATA[https://www.hankyung.com/article/2026120999431]]>",
+   "source": "한국경제",
+   "date": "2026-12-09",
+   "via": "rss"
+  },
+  {
+   "title": "'강남 연결' 기대 커지는 과천지식정보타운",
+   "url": "<![CDATA[https://www.hankyung.com/article/2026120999421]]>",
+   "source": "한국경제",
+   "date": "2026-12-09",
+   "via": "rss"
+  },
+  {
+   "title": "온수역·시흥사거리역에 2247가구",
+   "url": "<![CDATA[https://www.hankyung.com/article/2026120999471]]>",
+   "source": "한국경제",
+   "date": "2026-12-09",
+   "via": "rss"
+  },
+  {
+   "title": "고양방송영상밸리 M3·4블록…GH, 1665가구 용지 공급",
+   "url": "<![CDATA[https://www.hankyung.com/article/2026120999481]]>",
+   "source": "한국경제",
+   "date": "2026-12-09",
+   "via": "rss"
+  },
+  {
+   "title": "철도노조 총파업 땐 KTX 77%·수도권 전철 75%만 운행",
+   "url": "<![CDATA[https://www.hankyung.com/article/202612099822i]]>",
+   "source": "한국경제",
+   "date": "2026-12-09",
+   "via": "rss"
+  },
+  {
+   "title": "매물 8만건 쌓인 서울…\"외곽 중저가·공공택지 관심둘만\"",
+   "url": "<![CDATA[https://www.hankyung.com/article/2026120983571]]>",
+   "source": "한국경제",
+   "date": "2026-12-09",
    "via": "rss"
   },
   {
    "title": "‘목동 선두주자’ 목동6단지, 사업시행인가 임박",
    "url": "https://www.arunews.com/news/articleView.html?idxno=69816",
    "source": "아파트뉴스",
-   "date": "2026-11-25",
+   "date": "2026-11-26",
    "via": "firecrawl-search",
    "query": "목동 재건축 6단지 사업시행인가"
   },
@@ -118,7 +118,7 @@
    "title": "목동 5·12·14단지, 통합심의 통과로 6곳 '심의 졸업'…14개 단지 추진 현황 톺아보기",
    "url": "https://www.dailyhousing.kr/news/articleView.html?idxno=1058",
    "source": "dailyhousing",
-   "date": "2026-11-25",
+   "date": "2026-11-26",
    "via": "firecrawl-search",
    "query": "목동 재건축 6단지 사업시행인가"
   },
@@ -126,30 +126,30 @@
    "title": "목동 재건축, 연말 인허가 속도전…6단지 이어 후속 단지도 본격화",
    "url": "https://www.ajunews.com/view/20261119144010157",
    "source": "아주경제",
-   "date": "2026-11-18",
+   "date": "2026-11-19",
    "via": "firecrawl-search",
    "query": "목동 재건축 6단지 사업시행인가"
   },
   {
    "title": "목동6단지 재건축, 사업시행계획안 통과···이주 시점 선점 ‘속도전’",
    "url": "https://www.sisajournal-e.com/news/articleView.html?idxno=424471",
-   "source": "sisajournal-e",
-   "date": "2026-11-09",
+   "source": "시사저널e",
+   "date": "2026-11-10",
    "via": "firecrawl-search",
    "query": "목동 재건축 6단지 사업시행인가"
   },
   {
-   "title": "목동6단지 재건축, 사업시행계획안 통과…내년 관리처분인가 목표",
-   "url": "https://www.dpnews.co.kr/news/articleView.html?idxno=2611",
-   "source": "dpnews",
-   "date": "2026-11-09",
+   "title": "[단독]‘목동 재건축 마중물’ 목동6단지, 사업시행계획 수립... 총회 성공적 개최",
+   "url": "https://www.housingtimes.co.kr/news/articleView.html?idxno=2602",
+   "source": "housingtimes",
+   "date": "2026-11-10",
    "via": "firecrawl-search",
    "query": "목동 재건축 6단지 사업시행인가"
   },
   {
    "title": "목동 이주 시계 빨라지나… 6단지, 1년 앞당겨 2027년 검토",
    "url": "https://www.fnnews.com/news/202610131821588330",
-   "source": "fnnews",
+   "source": "파이낸셜뉴스",
    "date": "2026-10-13",
    "via": "firecrawl-search",
    "query": "목동 재건축 6단지 사업시행인가"
