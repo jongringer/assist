@@ -6897,16 +6897,27 @@
       return;
     }
 
+    /* 눈금 범위 — 기록값이 기준이다. 목표는 가까울 때만 축에 넣는다.
+       먼 목표(예: 몸무게 4kg 아래)까지 억지로 담으면 매일의 변화가 납작해져서 안 보이기 때문이다. */
     function scaleOf(pts, key, step) {
       var vals = pts.map(function (r) { return r[key]; });
-      var g = key === 'w' ? st.goal.w : st.goal.wa;
-      if (g != null) vals.push(g);
       var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
       if (!isFinite(lo) || !isFinite(hi)) return null;
       if (hi - lo < 0.001) { lo -= step; hi += step; }
       var p = Math.max((hi - lo) * 0.16, step * 0.5);
-      return [lo - p, hi + p];
+      var d0 = lo - p, d1 = hi + p;
+      var g = key === 'w' ? st.goal.w : st.goal.wa;
+      if (g != null) {
+        var room = (hi - lo) * 1.2 + step;
+        if (g >= d0 - room && g <= d1 + room) {
+          d0 = Math.min(d0, g - p * 0.7);
+          d1 = Math.max(d1, g + p * 0.7);
+        }
+      }
+      return [d0, d1];
     }
+    var goalWIn = showW && st.goal.w != null && scW && Y(st.goal.w, scW) > PT - 2 && Y(st.goal.w, scW) < PT + plotH + 2;
+    var goalAIn = showA && st.goal.wa != null && scA && Y(st.goal.wa, scA) > PT - 2 && Y(st.goal.wa, scA) < PT + plotH + 2;
     var scW = showW ? scaleOf(wPts, 'w', 0.4) : null;
     var scA = showA ? scaleOf(aPts, 'wa', 0.8) : null;
     var leftKey = showW ? 'w' : 'wa';
@@ -7007,7 +7018,13 @@
       var lg = '';
       if (showW) lg += '<span class="dt-lg w"><i></i>몸무게 <em>kg</em></span>';
       if (showA) lg += '<span class="dt-lg a"><i></i>배둘레 <em>cm</em></span>';
-      if ((showW && st.goal.w != null) || (showA && st.goal.wa != null)) lg += '<span class="dt-lg g"><i></i>목표</span>';
+      if (goalWIn || goalAIn) lg += '<span class="dt-lg g"><i></i>목표</span>';
+      if (!goalWIn && !goalAIn) {
+        var far = [];
+        if (showW && st.goal.w != null) far.push('몸무게 ' + dtF1(st.goal.w) + 'kg');
+        if (showA && st.goal.wa != null) far.push('배둘레 ' + dtF1(st.goal.wa) + 'cm');
+        if (far.length) lg += '<span class="dt-lg off">목표 ' + far.join(' · ') + ' 는 그래프 범위 밖</span>';
+      }
       lg += '<span class="dt-lg tip">점을 누르면 그날 기록</span>';
       if (recs.length === 1) lg += '<span class="dt-lg note">점이 하나예요 · 다음 기록부터 선으로 이어져요</span>';
       legend.innerHTML = lg;

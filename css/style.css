@@ -3224,12 +3224,12 @@ a.trk.trk-go .dot{margin-top:6px}
 .dt-chart{min-height:120px}
 .dt-svg{display:block;width:100%;height:auto;overflow:visible}
 .dt-grid{stroke:#EFE7D7;stroke-width:1}
-.dt-ax{font-family:'Pretendard Variable',Pretendard,sans-serif;font-size:10px;font-weight:700;letter-spacing:-0.2px}
-.dt-xlb{font-family:'Pretendard Variable',Pretendard,sans-serif;font-size:10.5px;font-weight:800;fill:#A2977F;letter-spacing:-0.2px}
+.dt-ax{font-family:'Pretendard Variable',Pretendard,sans-serif;font-size:11px;font-weight:700;letter-spacing:-0.3px}
+.dt-xlb{font-family:'Pretendard Variable',Pretendard,sans-serif;font-size:11px;font-weight:800;fill:#A2977F;letter-spacing:-0.3px}
 .dt-goal{stroke-width:1.4;stroke-dasharray:5 4;opacity:.75}
 .dt-goal.w{stroke:#0F2942}
 .dt-goal.a{stroke:#C68B2C}
-.dt-goaltx{font-family:'Pretendard Variable',Pretendard,sans-serif;font-size:9.5px;font-weight:800;letter-spacing:-0.2px;opacity:.85}
+.dt-goaltx{font-family:'Pretendard Variable',Pretendard,sans-serif;font-size:10.5px;font-weight:800;letter-spacing:-0.3px;opacity:.85}
 .dt-line{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 .dt-line.w{stroke:#0F2942}
 .dt-line.a{stroke:#C68B2C}
@@ -3261,6 +3261,7 @@ a.trk.trk-go .dot{margin-top:6px}
 .dt-lg.g i{width:14px;height:0;border-radius:0;border-top:1.5px dashed #8C8371}
 .dt-lg.tip{color:#B0A794;font-weight:700}
 .dt-lg.note{flex-basis:100%;color:#A79E8C;font-weight:700;line-height:1.5}
+.dt-lg.off{flex-basis:100%;color:#A79E8C;font-weight:700;line-height:1.5}
 .dt-empty{
   border:1px dashed #E4DAC6;border-radius:16px;background:var(--cream2);
   padding:22px 16px;text-align:center;
