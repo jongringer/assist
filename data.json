@@ -1046,85 +1046,109 @@
  },
  "presetTasks": [],
  "newspaper": {
-  "date": "2026-12-10",
-  "dateLabel": "2026년 12월 10일 목요일",
-  "chip": "12.10 목요일",
-  "pages": 40,
-  "faceNote": "오늘 지면 40면 · 1·2면 수록",
-  "collectedAt": "2026-12-10T20:14:48+09:00",
-  "collectedLabel": "매일경제 2026년 12월 10일 목요일 지면 40면 · 실시간 뉴스 10건 · 20:14 기준",
+  "date": "2026-12-11",
+  "dateLabel": "2026년 12월 11일 금요일",
+  "chip": "12.11 금요일",
+  "pages": 32,
+  "faceNote": "오늘 지면 32면 · 1·2면 수록",
+  "collectedAt": "2026-12-11T05:12:38+09:00",
+  "collectedLabel": "매일경제 2026년 12월 11일 금요일 지면 32면 · 실시간 뉴스 10건 · 05:12 기준",
   "paper": {
    "id": "mk",
    "name": "매일경제",
    "en": "MAEIL BUSINESS NEWSPAPER",
-   "faceNote": "오늘 지면 40면 · 1·2면 수록",
+   "faceNote": "오늘 지면 32면 · 1·2면 수록",
    "paperUrl": "https://www.mk.co.kr/today-paper",
    "paperUrlNote": "오늘의 매경 · 1면부터 면별 기사",
    "lead": {
-    "title": "41년만에 대법원장 탄핵안 발의…與 표결 속도전",
-    "deck": "민주당 등 범여 5당 공동발의 10~12일 본회의서 처리 방침",
+    "title": "초유의 대법원장 직무정지…曺 \"탄핵사유 부당\"",
+    "deck": "범여 표결 강행 … 찬성 169·반대 4·기권 3·무효 4 / 조희대, 조목조목 반박 \"국민의 공정한 재판권 위태\"",
     "face": "1면 · 종합",
-    "url": "https://www.mk.co.kr/news/society/12230249"
+    "url": "https://www.mk.co.kr/news/society/12231375"
    },
    "articles": [
     {
      "id": "mk-a1",
-     "title": "41년만에 대법원장 탄핵안 발의…與 표결 속도전",
+     "title": "초유의 대법원장 직무정지…曺 \"탄핵사유 부당\"",
      "face": "1면 · 종합",
-     "deck": "민주당 등 범여 5당 공동발의 10~12일 본회의서 처리 방침",
-     "summary": "범여권 5당 의원 180명이 조희대 대법원장 탄핵소추안을 공동발의해 본회의에 보고했습니다. 헌정사 두 번째·41년 만이며, 민주당은 법사위 회부 없이 10~12일 본회의 처리 강행을 예고했습니다. 국민의힘은 필리버스터로 맞섰습니다.",
-     "url": "https://www.mk.co.kr/news/society/12230249"
+     "deck": "범여 표결 강행 … 찬성 169·반대 4·기권 3·무효 4 / 조희대, 조목조목 반박 \"국민의 공정한 재판권 위태\"",
+     "summary": "더불어민주당을 비롯한 범여권 5당이 주도한 조희대 대법원장에 대한 탄핵소추안이 10일 국회에서 찬성 169표로 가결돼 헌정사상 처음 대법원장 직무가 정지됐다. 조 대법원장은 대국민 담화를 통해 탄핵 사유를 반박하며 사법 독립 침해를 지적했고, 법원조직법에 따라 천대엽 대법관이 권한대행을 맡게 됐다.",
+     "url": "https://www.mk.co.kr/news/society/12231375"
     },
     {
      "id": "mk-a2",
-     "title": "AI해킹 대란에 '사이버차르' 조기가동",
+     "title": "\"몸값 두배불러 빼가\" … 美삼성팹 인력 비상",
      "face": "1면 · 종합",
-     "deck": "국가 사이버 안보체계 대수술 정부 보안총괄 내년초 출범할 듯…해킹공격 4년새 3.7배 양자암호 전환도 1년 앞당겨, 국방·금융·통신 우선 논의",
-     "summary": "정부가 AI발 해킹 공세에 맞서 '사이버 보안 차르' 체제 출범을 서두르고, 2031년 예정이던 양자내성암호(PQC) 전환을 1년 더 앞당기는 협의에 착수했습니다. 해킹 공격은 4년 새 3.7배로 늘었습니다.",
-     "url": "https://www.mk.co.kr/news/it/12230246"
+     "deck": "美반도체 공장 새 복병 / 테슬라·빅테크 영입경쟁 치열, 90분 거리 TSMC공장도 예정",
+     "summary": "미국 텍사스주 오스틴과 테일러에 위치한 삼성전자 반도체 공장에서 테슬라·오픈AI·메타 등 빅테크 AI 데이터센터와 TSMC의 파격적인 연봉·주식 보상 공세로 인재 이탈이 가속화하고 있다. 내년 테일러 1공장 2나노 양산과 2공장 건설을 앞둔 가운데 TSMC가 차량 90분 거리 칼리지스테이션에 226억달러 규모 로직 팹 건립까지 검토해 인력난 긴장이 커졌다.",
+     "url": "https://www.mk.co.kr/news/business/12231307"
     },
     {
      "id": "mk-a3",
-     "title": "삼성, AIDC 냉각시장 공략 … 美모덱서스 19조원에 인수",
+     "title": "美연준 석달만에 금리인상 … 내년 2차례 추가인상 시사",
      "face": "1면 · 종합",
-     "deck": "지분 100% 전액 현금 지급 美 빅테크 고객·생산망 확보",
-     "summary": "삼성전자가 미국 AI 데이터센터 냉각·HVAC 기업 모덱서스를 약 145억달러(19조원)에 인수합니다. 지분 100%를 전액 현금으로 지급하며, 북미 하이퍼스케일러 고객과 10개국 29개 생산거점을 확보합니다.",
-     "url": "https://www.mk.co.kr/news/business/12230247"
+     "deck": "미국 기준금리 4.0~4.25% / 워시 \"인플레 여전히 높아\"",
+     "summary": "미국 연방준비제도가 인플레이션 확산 우려로 9일(현지시간) FOMC에서 위원 12명 만장일치로 기준금리를 4.0~4.25%로 0.25%포인트 인상했다. 케빈 워시 연준 의장은 물가가 여전히 높다며 점도표를 통해 내년 최소 2차례 추가 인상을 시사했다.",
+     "url": "https://www.mk.co.kr/news/world/12231309"
     },
     {
      "id": "mk-a4",
-     "title": "공공기관 2차이전 내주 발표 … 먼저 옮기면 이주비용 지원",
+     "title": "분당·과천 집값도 꺾였다",
      "face": "1면 · 종합",
-     "deck": "금감원·국책은행 서울 남을듯",
-     "summary": "정부가 오는 15일 제2차 공공기관 지방 이전 방안을 발표합니다. 수도권 공공기관 350여 곳이 대상이며, 금감원과 국책은행 3사는 서울에 남을 가능성이 큽니다.",
-     "url": "https://www.mk.co.kr/news/realestate/12230248"
+     "deck": "이번주 서울 0.05% 떨어져 / 전셋값은 상승폭 더 키워",
+     "summary": "10일 한국부동산원 12월 첫째 주 동향에 따르면 서울 아파트 매매가격이 0.05% 떨어지며 2주째 하락했고 송파(-0.58%)·강남(-0.38%) 낙폭이 커졌다. 성남 분당(-0.02%, 92주 만)과 과천(-0.02%, 23주 만)도 하락 전환한 반면 서울 전셋값은 0.10% 올라 상승폭을 키웠다.",
+     "url": "https://www.mk.co.kr/news/realestate/12231308"
     },
     {
      "id": "mk-a5",
-     "title": "\"아직도 AI비서 안쓰니?\"… 피클 이어 부이·키링 돌풍",
-     "face": "2면 · 종합",
-     "deck": "스타트업 AI비서 춘추전국시대 식당예약 척척 생활밀착 비서 무료 서비스로 고객 끌어모아 키링 다운로드 6일새 7배 쑥 막대한 AI 토큰 비용은 부담 진입장벽…",
-     "summary": "AI 에이전트들이 혜택과 새 기능으로 이용자 확보 경쟁에 나섰습니다. 키링은 초대 링크 가입에 배민·올리브영 상품권 5,000원을 걸었고, 피클 미니앱으로 게임을 만들었다는 후기도 소개됐습니다.",
-     "url": "https://www.mk.co.kr/news/it/12230129"
+     "title": "5천만명 붕괴 5년 늦췄지만 … 생산인구 10년뒤 381만명↓",
+     "face": "2면 · 대한민국 인구전망",
+     "deck": "2025~2075년 인구 추계 / 혼인·출산 늘고 외국인 유입, 2030년까지 인구 증가 전망",
+     "summary": "국가데이터처 장래인구추계에 따르면 출산율 반등과 외국인 유입 확대로 총인구 5000만명 하회 시점이 2046년으로 5년 늦춰졌고 2030년 5194만명 정점이 예상됐다. 다만 30대 여성 인구 감소로 2028년부터 출생아 수가 다시 줄고 15~64세 생산연령인구는 2035년까지 381만명 급감할 전망이다.",
+     "url": "https://www.mk.co.kr/news/economy/12231240"
     },
     {
      "id": "mk-a6",
-     "title": "먹는 임신중지약 내년 1분기 도입 … 미성년자도 처방 가능",
-     "face": "2면 · 종합",
-     "deck": "9주 이내 임신부에 복용 허가 초기 2년은 병원서 처방·조제 의료계 \"구체적 기준 마련을\"",
-     "summary": "정부가 9일 임신 중지약 판매를 공식 허가했습니다. 이르면 내년 1분기부터 임신 9주 이내면 미성년자도 처방받을 수 있고, 보호자 동의 여부는 추가 논의가 필요합니다.",
-     "url": "https://www.mk.co.kr/news/it/12230128"
+     "title": "50년뒤 한국 절반이 62세 이상 … 노년부양비 OECD 1위 전망",
+     "face": "2면 · 대한민국 인구전망",
+     "deck": "생산인구 1명, 노인 1명 부양 / 노인 인구가 유소년의 7배",
+     "summary": "2075년 한국의 15~64세 생산연령인구 비중은 46.9%로 절반 아래로 줄고 65세 이상 고령층은 46.3%까지 늘어 중위연령이 62.5세에 이를 것으로 전망됐다. 생산연령인구 100명당 노인 인구를 뜻하는 노년부양비는 98.7명, 총부양비는 113.0명으로 모두 OECD 1위가 될 것으로 예측됐다.",
+     "url": "https://www.mk.co.kr/news/economy/12231241"
     }
    ]
   },
   "days": [
+   {
+    "date": "2026-12-11",
+    "label": "12월 11일 금요일",
+    "chip": "12.11",
+    "weekday": "금요일",
+    "pages": 32,
+    "today": true,
+    "images": [
+     {
+      "face": "1면",
+      "page": 1,
+      "w": 2300,
+      "h": 3154,
+      "url": "https://wimg.mk.co.kr/mkde/2026/12/11/page/01_01_BIG.jpg"
+     },
+     {
+      "face": "2면",
+      "page": 2,
+      "w": 2300,
+      "h": 3154,
+      "url": "https://wimg.mk.co.kr/mkde/2026/12/11/page/01_02_BIG.jpg"
+     }
+    ]
+   },
    {
     "date": "2026-12-10",
     "label": "12월 10일 목요일",
     "chip": "12.10",
     "weekday": "목요일",
     "pages": 40,
-    "today": true,
+    "today": false,
     "images": [
      {
       "face": "1면",
@@ -1165,33 +1189,58 @@
       "url": "https://wimg.mk.co.kr/mkde/2026/12/09/page/01_02_BIG.jpg"
      }
     ]
-   },
-   {
-    "date": "2026-12-08",
-    "label": "12월 8일 화요일",
-    "chip": "12.08",
-    "weekday": "화요일",
-    "pages": 36,
-    "today": false,
-    "images": [
-     {
-      "face": "1면",
-      "page": 1,
-      "w": 2300,
-      "h": 3154,
-      "url": "https://wimg.mk.co.kr/mkde/2026/12/08/page/01_01_BIG.jpg"
-     },
-     {
-      "face": "2면",
-      "page": 2,
-      "w": 2300,
-      "h": 3154,
-      "url": "https://wimg.mk.co.kr/mkde/2026/12/08/page/01_02_BIG.jpg"
-     }
-    ]
    }
   ],
   "realtime": [
+   {
+    "when": "05:00",
+    "paper": "매일경제",
+    "title": "제목/11일/“김과장, 점심 얼른 먹고 美 주식 사자” … 거래시간 확대에 나스닥 ‘진격’",
+    "summary": "미국 주식시장이 하루 23시간 거래 체제에 들어갔다. 나스닥과 뉴욕증권거래소(NYSE) 계열 전자거래소 등 미국 주요 거래소들은 지난 6일 오후 9시(현지시간), 한국시간으로 7일 오전 11시부터 야간 거래 세션을 가동했다.",
+    "url": "https://www.mk.co.kr/news/stock/12231080"
+   },
+   {
+    "when": "05:00",
+    "paper": "매일경제",
+    "title": "강방천이 아들에게 전한 ‘인생 투자원칙’ … “공포스러울 때 다가서라”",
+    "summary": "“흥분할 때 냉정하고, 공포스러울 때 다가서라.” 강방천 에셋플러스자산운용 설립자가 최근 아들인 강자인 에셋플러스자산운용 국내주식운용본부장에게 건넨 조언이다.",
+    "url": "https://www.mk.co.kr/news/stock/12230976"
+   },
+   {
+    "when": "04:30",
+    "paper": "매일경제",
+    "title": "돈 주고도 석유 못 사는 날 온다 … 日 40%·韓 10% 이 숫자가 위험한 이유",
+    "summary": "“유전에서 석유를 뽑아 올리는 건 지구상에서 가장 위험한 일이다. 우리가 좋아서 하는 게 아니라, 달리 방법이 없어서 하는 것이다.” 텍사스 유전 현장을 배경으로 한 미국 드라마 ‘랜드맨’의 대사다.",
+    "url": "https://www.mk.co.kr/news/economy/12231327"
+   },
+   {
+    "when": "04:30",
+    "paper": "매일경제",
+    "title": "“31일 오후 4시전 연금 넣으면 수백만원 이득” … 노후준비·절세 ‘한 번에’",
+    "summary": "1년 중 ‘ 연금 ’이라는 단어가 유독 자주 들리는 12월이다. 연말 보너스 등 여윳돈을 연금계좌에 넣으면 연말정산 때 최대 148만5000원 의 세액공제 혜택을 받을 수 있기 때문이다.",
+    "url": "https://www.mk.co.kr/news/economy/12231002"
+   },
+   {
+    "when": "02:42",
+    "paper": "매일경제",
+    "title": "마세라티, 신형 르반떼·트리덴티 콘셉트카 공개",
+    "summary": "이탈리아 럭셔리 자동차 브랜드 마세라티가 스포츠유틸리티차량(SUV) 신형 르반떼 출시 계획 등 중장기 전략을 발표했다. 중국 화웨이와 자동차용 소프트웨어 협업을 시도하는 등 그동안 시장에서 부진을 씻기 위해 선택과 집중을 본격적으로 개시하기로 한 것이다.",
+    "url": "https://www.mk.co.kr/news/business/12231531"
+   },
+   {
+    "when": "21:28",
+    "paper": "매일경제",
+    "title": "코스피 급등에 불안했다는 李대통령…“한국 증시 여전히 저평가”",
+    "summary": "이재명 대통령이 국내 주식시장에 대해 여전히 저평가돼 있다며 자본시장 정상화를 핵심 경제 정책으로 꼽았다. 코스피가 당초 예상보다 빠르게 상승해 불안감을 느끼기도 했다면서도 구조적 문제를 해소하면 한국 증시가 오히려 고평가받을 수 있다고 내다봤다.",
+    "url": "https://www.mk.co.kr/news/economy/12231428"
+   },
+   {
+    "when": "20:51",
+    "paper": "매일경제",
+    "title": "“같은 수술인데 1900만원 차이”…다급한 환자 울리는 로봇수술비",
+    "summary": "같은 암 로봇수술을 받더라도 병원에 따라 수술비가 최대 1900만원 차이 나는 것으로 나타났다. 건강보험이 적용되지 않는 로봇수술의 안전성과 효과성이 충분히 검증되지 않은 상황에서 환자의 경제적 부담을 줄이기 위한 정부 차원의 관리가 필요하다는 지적이 나온다.",
+    "url": "https://www.mk.co.kr/news/economy/12231411"
+   },
    {
     "when": "19:46",
     "paper": "매일경제",
@@ -1212,94 +1261,40 @@
     "title": "확대거시경제금융회의 참석하는 경제수장들",
     "summary": "이형일 부총리 겸 재정경제부 장관이 10일 서울 중구 은행회관에서 열린 확대거시경제금융회의에 참석자들과 입장하고 있다 2026.12.10 [이승환 기자]",
     "url": "https://www.mk.co.kr/news/economy/12231335"
-   },
-   {
-    "when": "18:36",
-    "paper": "매일경제",
-    "title": "“지역상생 모델 우수성 입증”…서부발전, 8년 연속 ‘지역사회공헌 인정기관’ 선정",
-    "summary": "한국서부발전이 8년 연속 지역사회공헌 인정기관으로 선정됐다. 서부발전은 지난 9일 충남 청양 행복누리센터에서 열린 ‘충남 나눔과 인정의 날’ 행사에서 ‘2026년 지역사회공헌 인정제’ 인정패를 받았다고 10일 밝혔다.",
-    "url": "https://www.mk.co.kr/news/business/12231334"
-   },
-   {
-    "when": "18:36",
-    "paper": "매일경제",
-    "title": "한자리에 모인 금융수장들",
-    "summary": "이형일 부총리 겸 재정경제부 장관이 10일 서울 중구 은행회관에서 열린 확대거시경제금융회의에 참석자들과 대화를 나누고 있다. 왼쪽부터 홍지선 국토교통부 장관, 신현송 한국은행 총재, 이 부총리, 이억원 금융위원장, 이찬진 금융감독원장, 2026.12.10 [이승환 기자]",
-    "url": "https://www.mk.co.kr/news/economy/12231333"
-   },
-   {
-    "when": "18:35",
-    "paper": "매일경제",
-    "title": "확대거시경제금융회의 발언하는 경제부총리",
-    "summary": "이형일 부총리 겸 재정경제부 장관(가운데)이 10일 서울 중구 은행회관에서 열린 확대거시경제금융회의에서 모두발언을 하고 있다. 2026.12.10 [이승환 기자]",
-    "url": "https://www.mk.co.kr/news/economy/12231332"
-   },
-   {
-    "when": "18:29",
-    "paper": "매일경제",
-    "title": "“노사 공동 윤리경영 선포”…동서발전,‘인공지능 윤리 확인마크’ 획득",
-    "summary": "한국동서발전 노사가 공동으로 인공지능(AI) 윤리경영을 선포했다. 동서발전은 10일 오후 3시 울산 중구 본사에서 한국지능정보사회진흥원(NIA)으로부터 ‘AI 윤리 확인마크’를 획득하고, 노사 공동 AI 윤리경영 선포식을 개최했다고 밝혔다.",
-    "url": "https://www.mk.co.kr/news/business/12231329"
-   },
-   {
-    "when": "18:11",
-    "paper": "매일경제",
-    "title": "“넷플릭스·유튜브 모두 안 끊기네”…대한항공, 기내 와이파이 써보니",
-    "summary": "“와! 넷플릭스 하나도 안 끊겨!” 대한항공이 스타링크 기반 초고속 기내 와이파이 서비스를 확대하며 항공 여행의 디지털 전환에 속도를 내고 있다.",
-    "url": "https://www.mk.co.kr/news/business/12231322"
-   },
-   {
-    "when": "18:03",
-    "paper": "매일경제",
-    "title": "“오늘 증시 왜 괜찮죠?” 어리둥절…조용히 지나간 ‘네 마녀의 날’",
-    "summary": "선물·옵션 동시 만기일에다 주요 지수의 정기 변경에 따라 종목 비중을 조정하는 이른바 ‘리밸런싱’ 수요까지 맞물렸지만 큰 충격은 없었다. 주요 섹터지수 편출에 따른 대형주 매도 충격이 눈에 띄지 않은 가운데 선물시장에서도 만기일 수급 부담을 비교적 무난히 소화했다.",
-    "url": "https://www.mk.co.kr/news/stock/12231320"
-   },
-   {
-    "when": "18:00",
-    "paper": "매일경제",
-    "title": "‘통합 대한항공’ 출범 D-7…조원태 “승객 편의 위해 최선 다할 것”",
-    "summary": "아시아나항공을 품은 통합 대한항공이 오는 17일 출범하는 가운데 조원태 한진그룹 회장이 “승객들과 고객들의 편의, 그리고 혜택을 위해서 최선을 다하겠다”고 다짐했다. 양사 합병이 ‘독점’이라는 비판에는 선을 긋는 한편 향후 부산을 중심으로 통합 저비용항공사(LCC)를 확장하겠단 사업 구상도 제시했다.",
-    "url": "https://www.mk.co.kr/news/business/12231131"
    }
   ]
  },
  "newspaperHK": {
-  "date": "2026-12-10",
-  "dateLabel": "2026년 12월 10일 목요일",
-  "chip": "12.10 목요일",
-  "weekday": "목요일",
-  "pages": 48,
-  "faceNote": "오늘 지면 48면 · 1~3면 원본(300dpi)·나머지 면 미리보기",
-  "collectedAt": "2026-12-10T20:14:48+09:00",
-  "collectedLabel": "한국경제 2026년 12월 10일 목요일 지면 48면 · 실시간 뉴스 10건 · 20:14 기준",
+  "date": "2026-12-11",
+  "dateLabel": "2026년 12월 11일 금요일",
+  "chip": "12.11 금요일",
+  "weekday": "금요일",
+  "pages": 44,
+  "faceNote": "오늘 지면 44면 · 1~3면 원본(300dpi)·나머지 면 미리보기",
+  "collectedAt": "2026-12-11T05:12:38+09:00",
+  "collectedLabel": "한국경제 2026년 12월 11일 금요일 지면 44면 · 실시간 뉴스 10건 · 05:12 기준",
   "paper": {
    "id": "hk",
    "name": "한국경제",
    "en": "THE HANKYUNG",
-   "paperUrl": "https://pdf.hankyung.com/apps/newspaper.index?date=20261210",
+   "paperUrl": "https://pdf.hankyung.com/apps/newspaper.index?date=20261211",
    "paperUrlNote": "한경 지면보기 · 기사보기(1~3면 무료)",
    "lead": {
-    "title": "엔화의 추락 … 같은 길 걷는 日경제",
-    "deck": "9일 도쿄외환시장에서 엔·달러 환율이 ‘심리적 마지노선’인 달러당 160엔을 재돌파해 161.2엔까지 치솟았다.",
+    "title": "조희대 탄핵 … 초유의 사법수장 직무정지",
+    "deck": "",
     "face": "A1면 · 종합",
-    "url": "https://www.hankyung.com/article/2026120901351"
+    "url": ""
    }
   },
   "sections": [
    {
     "id": "A",
     "name": "A·종합",
-    "count": 32
+    "count": 36
    },
    {
     "id": "B",
     "name": "B·2부",
-    "count": 8
-   },
-   {
-    "id": "C",
-    "name": "C·3부",
     "count": 8
    }
   ],
@@ -1311,41 +1306,41 @@
     "name": "종합",
     "kind": "article",
     "group": "lead",
-    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261210&ftype=A&sz=myun&face=A001",
-    "hi": "https://plusimg.hankyung.com/apps/image.load?date=20261210&ftype=A&sz=myun2400&face=A001",
-    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261210&face=A001",
+    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun&face=A001",
+    "hi": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun2400&face=A001",
+    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261211&face=A001",
     "articles": [
      {
-      "id": "YJA0000003584035",
-      "title": "엔화의 추락 … 같은 길 걷는 日경제",
-      "summary": "9일 도쿄외환시장에서 엔·달러 환율이 ‘심리적 마지노선’인 달러당 160엔을 재돌파해 161.2엔까지 치솟았다.",
-      "url": "https://www.hankyung.com/article/2026120901351",
-      "aid": "2026120901351",
-      "paid": false
-     },
-     {
-      "id": "YJA0000003583977",
-      "title": "AI 그림자금융 5000兆 내년 세계경제 뇌관으로",
-      "summary": "이른바 ‘순환금융’으로 불리는 미국 테크기업의 ‘장부 밖 약정’이 세계 금융시장의 위험 요인으로 떠올랐다. 아직 지어지지 않은 데이터센터의 미래 임대료, 반도체와 전력 구매 약정, 협력사에 제공한 보증 등이다.",
-      "url": "https://www.hankyung.com/article/2026120901331",
-      "aid": "2026120901331",
-      "paid": false
-     },
-     {
-      "id": "YJA0000003583882",
-      "title": "하만의 2배 … 삼성전자 19조 초대형 M&A",
-      "summary": "삼성전자가 미국 인공지능(AI) 데이터센터 냉각·공조 기업 모덱서스솔루션스를 인수한다. 인수 금액은 19조원에 달한다.",
-      "url": "https://www.hankyung.com/article/2026120901371",
-      "aid": "2026120901371",
-      "paid": false
-     },
-     {
-      "id": "YJA0000003583884",
-      "title": "국책銀 보험 자회사 IBK연금·KDB생명 합친다",
+      "id": "YJA0000003585181",
+      "title": "조희대 탄핵 … 초유의 사법수장 직무정지",
       "summary": "",
-      "url": "https://www.hankyung.com/article/2026120901381",
-      "aid": "2026120901381",
+      "url": "",
+      "aid": "",
       "paid": true
+     },
+     {
+      "id": "YJA0000003584715",
+      "title": "기업 운명 뒤흔들 ‘5대 시한폭탄’",
+      "summary": "",
+      "url": "https://www.hankyung.com/article/2026121028411",
+      "aid": "2026121028411",
+      "paid": true
+     },
+     {
+      "id": "YJA0000003584648",
+      "title": "美 내년 최소 2회 금리인상 ‘동시다발 긴축’의 시대로",
+      "summary": "",
+      "url": "https://www.hankyung.com/article/2026121028421",
+      "aid": "2026121028421",
+      "paid": true
+     },
+     {
+      "id": "YJA0000003584634",
+      "title": "과천·분당·용인 집값도 떨어졌다",
+      "summary": "서울 아파트값이 2주 연속 떨어진 가운데 경기 성남 분당구와 과천도 하락세로 전환했다. 수도권 주택시장이 본격적인 조정 국면에 접어든 것 아니냐는 관측이 나온다.",
+      "url": "https://www.hankyung.com/article/2026121028431",
+      "aid": "2026121028431",
+      "paid": false
      }
     ]
    },
@@ -1356,32 +1351,32 @@
     "name": "종합",
     "kind": "article",
     "group": "lead",
-    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261210&ftype=A&sz=myun&face=A002",
-    "hi": "https://plusimg.hankyung.com/apps/image.load?date=20261210&ftype=A&sz=myun2400&face=A002",
-    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261210&face=A002",
+    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun&face=A002",
+    "hi": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun2400&face=A002",
+    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261211&face=A002",
     "articles": [
      {
-      "id": "YJA0000003583716",
-      "title": "수십년 추억 쌓인 우리 동네 명물 식당이 사라졌다",
-      "summary": "이미지 크게보기 서울 논현동 중식당 ‘취영루’는 지난 9월 23일 마지막 손님을 받았다. 1945년 서울 소공동에서 시작해 1988년 논현동으로 이전한 취영루는 영업 기간만 80년이 넘었다.",
-      "url": "https://www.hankyung.com/article/2026120999621",
-      "aid": "2026120999621",
+      "id": "YJA0000003584785",
+      "title": "최강 AI 비서 메타 ‘뮤즈’ 상륙 … ‘일하는 AI’ 경쟁 격화",
+      "summary": "",
+      "url": "https://www.hankyung.com/article/2026121026951",
+      "aid": "2026121026951",
+      "paid": true
+     },
+     {
+      "id": "YJA0000003584653",
+      "title": "한경TV ‘고향드림’서 기부땐 네이버페이 포인트 쌓인다",
+      "summary": "백승주 전남광주시 균형발전부시장(왼쪽부터), 이미영 네이버페이 인프라&비즈 책임리더, 이동원 액티부키 대표﻿. 한국경제TV와 액티부키가 공동 운영하는 고향사랑기부 플랫폼 ‘고향드림’이 네이버페이와 손잡고 기부 혜택을 확대한다.",
+      "url": "https://www.hankyung.com/article/2026121026931",
+      "aid": "2026121026931",
       "paid": false
      },
      {
-      "id": "YJA0000003583767",
-      "title": "K컬처의 힘 … 韓 출입국자 사상 첫 1억명",
-      "summary": "올해 국내 출입국자가 사상 처음으로 1억 명을 돌파했다. K컬처가 인기를 끌면서 외국인의 방한이 증가한 영향으로 풀이된다.",
-      "url": "https://www.hankyung.com/article/2026120999631",
-      "aid": "2026120999631",
-      "paid": false
-     },
-     {
-      "id": "YJA0000003583820",
-      "title": "투자 땐 삼전닉스 먹을 땐 두쫀쿠 물을 땐 제미나이",
-      "summary": "반도체주 투자 열풍에 ‘삼전닉스’라는 신조어가 등장하고 고물가로 각종 민생지원금에 대한 관심이 높아진 한 해였다. 두바이 쫀득 쿠키(두쫀쿠)와 버터떡 등 이색 디저트도 한국인의 검색창을 달궜다.",
-      "url": "https://www.hankyung.com/article/2026120999641",
-      "aid": "2026120999641",
+      "id": "YJA0000003584624",
+      "title": "무신사·올리브영·컬리 AI비서 손잡는 유통가",
+      "summary": "인공지능(AI) 에이전트를 고객 유입 경로로 선점하려는 유통가 경쟁이 뜨거워지고 있다. 어느 AI 기업과 먼저 손잡는지에 따라 시장 주도권이 갈릴 것으로 예상돼서다.",
+      "url": "https://www.hankyung.com/article/2026121026941",
+      "aid": "2026121026941",
       "paid": false
      }
     ]
@@ -1393,32 +1388,32 @@
     "name": "종합",
     "kind": "article",
     "group": "lead",
-    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261210&ftype=A&sz=myun&face=A003",
-    "hi": "https://plusimg.hankyung.com/apps/image.load?date=20261210&ftype=A&sz=myun2400&face=A003",
-    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261210&face=A003",
+    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun&face=A003",
+    "hi": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun2400&face=A003",
+    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261211&face=A003",
     "articles": [
      {
-      "id": "YJA0000003584014",
-      "title": "허약해진 日체력 ‘백약이 무효’ … “엔저 탈출은 美에 달렸다”",
-      "summary": "9일 도쿄외환시장에서 엔·달러 환율이 ‘심리적 마지노선’인 달러당 160엔을 재돌파해 161.2엔까지 치솟았다.",
-      "url": "https://www.hankyung.com/article/2026120900641",
-      "aid": "2026120900641",
-      "paid": false
-     },
-     {
-      "id": "YJA0000003583846",
-      "title": "“비행기값 뽑는다” … 너도나도 日 원정쇼핑",
+      "id": "YJA0000003584890",
+      "title": "“관세 압박에 美 증설 불가피 … 고금리에 대규모 자금조달 어려워”",
       "summary": "",
-      "url": "",
-      "aid": "",
+      "url": "https://www.hankyung.com/article/2026121027351",
+      "aid": "2026121027351",
       "paid": true
      },
      {
-      "id": "YJA0000003584044",
-      "title": "韓수출 ‘엔저 충격’ 없다 … 환율보다 업황이 좌우",
-      "summary": "엔화 약세가 장기화하고 원화 가치가 반등하면서 국내 수출 기업이 타격받을 것이라고 우려하는 목소리가 크다. 하지만 과거와 달리 엔저가 한국 전체 수출에 미치는 부정적 영향은 미미하다는 분석이 나온다.",
-      "url": "https://www.hankyung.com/article/2026120900671",
-      "aid": "2026120900671",
+      "id": "YJA0000003584811",
+      "title": "앞날 캄캄해도 … 기업 37% “미래 먹거리는 공격 투자”",
+      "summary": "국내 대기업은 내년 불확실한 경영 환경에도 차세대 기술 투자를 이어갈 계획이다. 불황에 대비해 원가 절감 및 구조조정을 하면서도 인공지능(AI)과 혁신 기술 경쟁력을 확보하기 위해 아낌없이 투자한다는 기조다.",
+      "url": "https://www.hankyung.com/article/2026121027361",
+      "aid": "2026121027361",
+      "paid": false
+     },
+     {
+      "id": "YJA0000003584777",
+      "title": "낸드플래시·LNG선까지 ‘차이나 쇼크’",
+      "summary": "범용 제품 시장을 장악한 중국 기업이 반도체, 조선 등 첨단 고부가가치 산업으로 보폭을 넓히며 국내 제조업 입지를 위협하고 있다. 중국과의 경쟁 심화로 국내 기업의 수익성이 악화하면 차세대 기술 개발을 위한 투자 여력이 줄어들 것이라는 우려가 나온다.",
+      "url": "https://www.hankyung.com/article/2026121027341",
+      "aid": "2026121027341",
       "paid": false
      }
     ]
@@ -1430,29 +1425,29 @@
     "name": "종합",
     "kind": "article",
     "group": "news",
-    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261210&ftype=A&sz=myun&face=A004",
+    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun&face=A004",
     "hi": "",
-    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261210&face=A004",
+    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261211&face=A004",
     "articles": [
      {
-      "id": "YJA0000003583915",
-      "title": "美 넘자 EU ‘비관세 장벽’ … 韓 철강·자동차 수출 ‘비상’",
+      "id": "YJA0000003584802",
+      "title": "현대차그룹, 협력사 대미관세 보전 … “車산업 생태계 뿌리 지켜야”",
       "summary": "",
       "url": "",
       "aid": "",
       "paid": true
      },
      {
-      "id": "YJA0000003583960",
-      "title": "명목GDP 증가율 47년 만에 최고인데 … 국민은 지갑 더 닫았다",
+      "id": "YJA0000003584805",
+      "title": "HD현대, 페루에 2조 규모 국산 잠수함 수출 ‘초읽기’",
       "summary": "",
       "url": "",
       "aid": "",
       "paid": true
      },
      {
-      "id": "YJA0000003583967",
-      "title": "내년 취업자 17.8만명 ? 4년째 20만명 밑돌 듯",
+      "id": "YJA0000003584791",
+      "title": "슈퍼엘니뇨, 방산업계엔 되레 기회?",
       "summary": "",
       "url": "",
       "aid": "",
@@ -1467,29 +1462,29 @@
     "name": "종합",
     "kind": "article",
     "group": "news",
-    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261210&ftype=A&sz=myun&face=A005",
+    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun&face=A005",
     "hi": "",
-    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261210&face=A005",
+    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261211&face=A005",
     "articles": [
      {
-      "id": "YJA0000003584051",
-      "title": "빅테크 한 곳만 흔들려도 ‘도미노 충격’ … 시험대 오른 AI 순환금융",
+      "id": "YJA0000003584873",
+      "title": "민주당 결국 대법원장 탄핵 … 여권 결집 노린 ‘정치적 선택’",
       "summary": "",
       "url": "",
       "aid": "",
       "paid": true
      },
      {
-      "id": "YJA0000003584019",
-      "title": "‘약한 고리’ 소프트뱅크, 신용위험 17년來 최고",
+      "id": "YJA0000003584875",
+      "title": "曺 탄핵으로 멈춰버린 여당의 사법개혁 동력",
       "summary": "",
       "url": "",
       "aid": "",
       "paid": true
      },
      {
-      "id": "YJA0000003583953",
-      "title": "엔비디아 순환금융, ‘제2 닷컴버블’ 초래할까",
+      "id": "YJA0000003585186",
+      "title": "조희대 “사법부 독립 훼손 우려 국민 재판권리 위태로워질 수도”",
       "summary": "",
       "url": "",
       "aid": "",
@@ -1504,53 +1499,53 @@
     "name": "정치",
     "kind": "article",
     "group": "news",
-    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261210&ftype=A&sz=myun&face=A006",
+    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun&face=A006",
     "hi": "",
-    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261210&face=A006",
+    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261211&face=A006",
     "articles": [
      {
-      "id": "YJA0000003584073",
-      "title": "與 “조희대, K민주주의 치욕” … 野 “삼권분립 내팽개쳐”",
+      "id": "YJA0000003584844",
+      "title": "허위 이력 드러나자 ‘콤플렉스’ 탓 … 변명 쏟아낸 한준호",
       "summary": "",
       "url": "",
       "aid": "",
       "paid": true
      },
      {
-      "id": "YJA0000003584080",
-      "title": "與 ‘한준호 거짓’ 엄호에 2030 반발 … 조국혁신당마저 “사퇴하라”",
+      "id": "YJA0000003584659",
+      "title": "李 “AI해킹 위협에 선제 대처 … 10대 전략기술 시설 보안 점검”",
       "summary": "",
       "url": "",
       "aid": "",
       "paid": true
      },
      {
-      "id": "YJA0000003583985",
-      "title": "‘韓후보와 인연’ 헬스트레이너 與 부대변인 거쳐 시의원 됐다",
+      "id": "YJA0000003584613",
+      "title": "한미 핵협의그룹 “北비핵화, 변함없는 공동 목표”",
       "summary": "",
       "url": "",
       "aid": "",
       "paid": true
      },
      {
-      "id": "YJA0000003584363",
-      "title": "李, 정청래 겨냥한 듯 “무책임 극단주의 경계”",
+      "id": "YJA0000003584769",
+      "title": "“대북제재 완화 유연하게 검토”",
       "summary": "",
       "url": "",
       "aid": "",
       "paid": true
      },
      {
-      "id": "YJA0000003584459",
-      "title": "주한미군 감축에 제동 건다 美의회, 전작권 전환도 점검",
+      "id": "YJA0000003584781",
+      "title": "李, 내주 G20서 트럼프 만난다",
       "summary": "",
       "url": "",
       "aid": "",
       "paid": true
      },
      {
-      "id": "YJA0000003584016",
-      "title": "국힘, 필리버스터로 맞섰지만 …",
+      "id": "YJA0000003584615",
+      "title": "방사청장에 김일동 차장 20년 방산 정책 전문가",
       "summary": "",
       "url": "",
       "aid": "",
@@ -1565,9 +1560,9 @@
     "name": "전면광고",
     "kind": "ad",
     "group": "etc",
-    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261210&ftype=A&sz=myun&face=A007",
+    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun&face=A007",
     "hi": "",
-    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261210&face=A007",
+    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261211&face=A007",
     "articles": []
    },
    {
@@ -1577,29 +1572,29 @@
     "name": "종합",
     "kind": "article",
     "group": "news",
-    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261210&ftype=A&sz=myun&face=A008",
+    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun&face=A008",
     "hi": "",
-    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261210&face=A008",
+    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261211&face=A008",
     "articles": [
      {
-      "id": "YJA0000003584100",
-      "title": "삼성, AI인프라 빅딜 … 북미 빅테크 고객·냉각 기술 한꺼번에 확보",
+      "id": "YJA0000003584767",
+      "title": "‘매파 본색’ 워시 “물가 안정이 우선” … 고금리 터널 길어지나",
       "summary": "",
       "url": "",
       "aid": "",
       "paid": true
      },
      {
-      "id": "YJA0000003583969",
-      "title": "한화오션, LNG운반선 10척 3.2조원에 수주 … ‘창사 최대’ 단일계약",
+      "id": "YJA0000003584726",
+      "title": "빅스텝 피하고 엔비디아 악재 일단락 … 코스피 상승",
       "summary": "",
       "url": "",
       "aid": "",
       "paid": true
      },
      {
-      "id": "YJA0000003583906",
-      "title": "삼성DX, 공조·로봇·의료기술 ‘3대 축’ 재편",
+      "id": "YJA0000003584789",
+      "title": "젠슨 황 연봉 1달러",
       "summary": "",
       "url": "",
       "aid": "",
@@ -1614,9 +1609,9 @@
     "name": "전면광고",
     "kind": "ad",
     "group": "etc",
-    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261210&ftype=A&sz=myun&face=A009",
+    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun&face=A009",
     "hi": "",
-    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261210&face=A009",
+    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261211&face=A009",
     "articles": []
    },
    {
@@ -1626,45 +1621,45 @@
     "name": "국제",
     "kind": "article",
     "group": "news",
-    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261210&ftype=A&sz=myun&face=A010",
+    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun&face=A010",
     "hi": "",
-    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261210&face=A010",
+    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261211&face=A010",
     "articles": [
      {
-      "id": "YJA0000003583948",
-      "title": "제조업 장악한 中 … 전세계서 뿌린 보조금 빨아들인다",
+      "id": "YJA0000003584828",
+      "title": "‘제번스 역설’ 깨지나 … AI 사용 두 배 뛸 때, 매출 제자리",
       "summary": "",
       "url": "",
       "aid": "",
       "paid": true
      },
      {
-      "id": "YJA0000003583776",
-      "title": "7년 멈춘 日 LNG선 건조 … 정부 나선다고 부활 가능할까",
+      "id": "YJA0000003584609",
+      "title": "美·中·러 우주전쟁 … 지구 궤도 ‘핵 위성’ 쏜다",
       "summary": "",
       "url": "",
       "aid": "",
       "paid": true
      },
      {
-      "id": "YJA0000003583951",
-      "title": "‘원전 르네상스’ 佛, 20기 더 짓는다",
+      "id": "YJA0000003585120",
+      "title": "美 봉쇄 강화 … 이란, 가스·의약품 수입 꽉 막혔다",
       "summary": "",
       "url": "",
       "aid": "",
       "paid": true
      },
      {
-      "id": "YJA0000003583741",
-      "title": "베트남, 관세 로비용 ‘트럼프타워’ 건설",
+      "id": "YJA0000003584584",
+      "title": "주택난 해결 나선 美 AI로 건설기간 단축",
       "summary": "",
       "url": "",
       "aid": "",
       "paid": true
      },
      {
-      "id": "YJA0000003583782",
-      "title": "아시아 첫 예측시장 싱가포르 개설 추진",
+      "id": "YJA0000003459689",
+      "title": "中, HBM 개발 차질 빨라야 2년 뒤 양산",
       "summary": "",
       "url": "",
       "aid": "",
@@ -1676,72 +1671,113 @@
     "face": "A011",
     "no": 11,
     "part": "A",
-    "name": "전면광고",
-    "kind": "ad",
-    "group": "etc",
-    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261210&ftype=A&sz=myun&face=A011",
+    "name": "비즈니스&마켓",
+    "kind": "article",
+    "group": "market",
+    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun&face=A011",
     "hi": "",
-    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261210&face=A011",
-    "articles": []
+    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261211&face=A011",
+    "articles": [
+     {
+      "id": "YJA0000003584869",
+      "title": "조원태 “항공업 꿈꾸는 사람과 준비된 사람 달라”",
+      "summary": "대한항공 항공우주사업본부 부산 테크센터에서 직원들이 항공기 기체 부품을 조립하고 있다. 조원태 한진그룹 회장이 지주사인 한진칼 지분을 늘리고 있는 호반그룹에 대해 “(항공업을) 꿈꾸는 사람이 있고, 준비된 사람이 있다”며 “실적을 보면 누가 어느 쪽인지 알 수 있을 것”이라고 10일 말했다.",
+      "url": "https://www.hankyung.com/article/2026121028501",
+      "aid": "2026121028501",
+      "paid": false
+     },
+     {
+      "id": "YJA0000003584816",
+      "title": "정용진의 이마트, 주주환원 늘리고 1兆 자회사 자산 인수",
+      "summary": "이마트 경영 일선에 복귀한 정용진 신세계그룹 회장(사진)이 주주환원 확대와 1조원대 그룹 자산 재배치를 동시에 진행한다. 이마트의 최저배당금을 20% 높여 주주 신뢰를 다지는 한편 자회사 보유 핵심 부동산을 사들여 그룹 차원의 재무 효율성을 끌어올리려는 포석이다.",
+      "url": "https://www.hankyung.com/article/2026121027871",
+      "aid": "2026121027871",
+      "paid": false
+     },
+     {
+      "id": "YJA0000003585139",
+      "title": "하이닉스, 말레이에 메모리 후공정 거점",
+      "summary": "",
+      "url": "",
+      "aid": "",
+      "paid": true
+     },
+     {
+      "id": "YJA0000003584749",
+      "title": "체코 “韓 두코바니 원전 차질 없을 것”",
+      "summary": "카렐 하블리체크 체코 제1부총리 겸 산업통상부 장관이 10일 “두코바니 원전 사업의 ‘온타임·온버짓’(정해진 공기와 예산 준수)을 의심하지 않는다”고 말했다. 시공사 교체로 불거진 사업 차질 우려를 발주처가 일축한 것이다.",
+      "url": "https://www.hankyung.com/article/2026121027891",
+      "aid": "2026121027891",
+      "paid": false
+     },
+     {
+      "id": "YJA0000003584800",
+      "title": "갤폴드8, 아이폰 듀오에 소비자평가 ‘압승’",
+      "summary": "삼성전자의 폴더블 스마트폰 ‘갤럭시Z 폴드8’이 국내 소비자 평가에서 애플의 첫 폴더블폰 ‘아이폰 듀오’보다 전 항목에서 높은 평가를 받았다. 시장조사업체 컨슈머인사이트가 지난달 23~29일 전국 20~64세 스마트폰 이용자 2032명을 대상으로 실시해 10일 발표한 설문조사 결과에 따르면 갤럭시Z 폴드8은 12개 평가 항목…",
+      "url": "https://www.hankyung.com/article/2026121027931",
+      "aid": "2026121027931",
+      "paid": false
+     },
+     {
+      "id": "YJA0000003584629",
+      "title": "한화오션, 4700억 부유식 LNG 설비 수주",
+      "summary": "한화오션이 4700억원 규모의 부유식 액화천연가스 저장·재기화 설비(LNG-FSRU) 1척을 수주했다고 10일 발표했다. 한화오션이 9~10일 이틀간 수주한 금액은 모두 3조7000억원에 달한다.",
+      "url": "https://www.hankyung.com/article/2026121027901",
+      "aid": "2026121027901",
+      "paid": false
+     }
+    ]
    },
    {
     "face": "A012",
     "no": 12,
     "part": "A",
-    "name": "비즈니스&마켓",
+    "name": "비즈&마켓",
     "kind": "article",
-    "group": "market",
-    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261210&ftype=A&sz=myun&face=A012",
+    "group": "news",
+    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun&face=A012",
     "hi": "",
-    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261210&face=A012",
+    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261211&face=A012",
     "articles": [
      {
-      "id": "YJA0000003584023",
-      "title": "장기 렌터카 자동차세 10배 오르나 … 업계 강력반발",
-      "summary": "장기 렌터카의 자동차세를 10배 가까이 올리는 내용의 지방세법 개정안이 국회 행정안전위원회 법안소위를 통과하자 렌터카업계가 강력 반발했다. 3300㏄ 승용차 기준으로 보유세가 연 80만원 가까이 오르는 만큼 세금 인상분이 소비자 비용으로 전가될 수밖에 없다는 지적이 나온다.",
-      "url": "https://www.hankyung.com/article/2026120900961",
-      "aid": "2026120900961",
-      "paid": false
+      "id": "YJA0000003584855",
+      "title": "“M&A·해외투자로 반도체 호황 이후 대비를”",
+      "summary": "",
+      "url": "",
+      "aid": "",
+      "paid": true
      },
      {
-      "id": "YJA0000003583813",
-      "title": "화재 감지하는 기지국 … 전파로 드론 추적",
-      "summary": "배경훈 부총리 겸 과학기술정보통신부 장관(왼쪽 다섯 번째)이 9일 인천 송도컨벤시아에서 열린 ‘6G 비전 페스트 2026’에서 박윤영 KT 대표(첫 번째), 정재현 SK텔레콤 대표(여덟 번째), 홍범식 LG유플러스 대표(아홉 번째) 등과 함께 기념사진을 찍고 있다. /연합뉴스 공장에서 화재가 발생하면 통신 기지국이 로봇의 두뇌가…",
-      "url": "https://www.hankyung.com/article/2026120900901",
-      "aid": "2026120900901",
-      "paid": false
+      "id": "YJA0000003584787",
+      "title": "“영상 보고 바로 결제” … 틱톡숍, 내년 3월 韓 상륙",
+      "summary": "",
+      "url": "",
+      "aid": "",
+      "paid": true
      },
      {
-      "id": "YJA0000003583923",
-      "title": "포스코 차기 회장에 전·현직 CEO 출사표",
-      "summary": "포스코그룹이 이달 중순 차기 회장 선임 절차에 들어간다. 장인화 포스코그룹 회장(사진)의 연임 가능성에 무게가 실리는 가운데 전현직 최고경영자(CEO)와의 경합 구도에 관심이 쏠린다.",
-      "url": "https://www.hankyung.com/article/2026120900911",
-      "aid": "2026120900911",
-      "paid": false
+      "id": "YJA0000003584729",
+      "title": "SKT, 독자 AI 모델 속도·처리 효율 높였다",
+      "summary": "",
+      "url": "",
+      "aid": "",
+      "paid": true
      },
      {
-      "id": "YJA0000003584061",
-      "title": "비톨, SK인천석화 지분 50% 산다",
-      "summary": "SK이노베이션이 SK인천석유화학 지분 50%를 세계 최대 에너지 트레이딩 기업 비톨에 매각하는 방안을 추진한다. 매각 대금으로 재무구조를 개선하는 동시에 글로벌 원유 거래 네트워크를 갖춘 기업을 전략적 투자자로 끌어들여 사업 경쟁력을 강화하겠다는 전략이다.",
-      "url": "https://www.hankyung.com/article/2026120900971",
-      "aid": "2026120900971",
-      "paid": false
+      "id": "YJA0000003584702",
+      "title": "모레, 국방·공공 피지컬 AI시장 진출",
+      "summary": "",
+      "url": "",
+      "aid": "",
+      "paid": true
      },
      {
-      "id": "YJA0000003583993",
-      "title": "로템·HD현대·대한항공 육해공 무인무기 AI동맹 NC AI 모델 ‘배키’로 연결",
-      "summary": "현대로템과 HD현대중공업, 대한항공, NC AI가 국방 인공지능(AI) 육해공 연합 전선을 구축한다. 무인기와 무인차량, 무인수상정을 아우르는 통합 AI 플랫폼으로 미래 무기체계의 주도권을 잡는다는 구상이다.",
-      "url": "https://www.hankyung.com/article/2026120900951",
-      "aid": "2026120900951",
-      "paid": false
-     },
-     {
-      "id": "YJA0000003584486",
-      "title": "LG엔솔 글로벌 공장 15곳 모두 재가동",
-      "summary": "사이버 공격에 대응해 전 세계 생산라인을 멈춰 세운 LG에너지솔루션이 87시간 만에 모든 공장의 가동을 재개했다. LG에너지솔루션은 9일 오후 10시 중국 난징 2공장을 끝으로 6개국 15개 생산시설이 시스템 복구를 마치고 생산에 들어갔다고 밝혔다.",
-      "url": "https://www.hankyung.com/article/2026120903791",
-      "aid": "2026120903791",
-      "paid": false
+      "id": "YJA0000003584783",
+      "title": "정부, 내년 1200억 투입 사이버보안 특화 사업 추진",
+      "summary": "",
+      "url": "",
+      "aid": "",
+      "paid": true
      }
     ]
    },
@@ -1749,52 +1785,52 @@
     "face": "A013",
     "no": 13,
     "part": "A",
-    "name": "비즈&테크",
+    "name": "비즈&커머스",
     "kind": "article",
-    "group": "market",
-    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261210&ftype=A&sz=myun&face=A013",
+    "group": "news",
+    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun&face=A013",
     "hi": "",
-    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261210&face=A013",
+    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261211&face=A013",
     "articles": [
      {
-      "id": "YJA0000003583988",
-      "title": "고흥에 ‘민관 우주수송 거점’ 짓는다",
-      "summary": "정부가 2034년까지 전남광주특별시 고흥군에 1조1400억원을 투자해 제2우주센터를 짓는다. 제1우주센터(나로우주센터)를 품고 있는 고흥은 스페이스X의 ‘팰컨9’과 같이 재사용 방식으로 개발 중인 차세대 발사체를 포함해 민관의 발사체를 운용하는 우주수송 거점이 된다.",
-      "url": "https://www.hankyung.com/article/2026120900291",
-      "aid": "2026120900291",
-      "paid": false
+      "id": "YJA0000003584731",
+      "title": "네이버, 내년 말까지 서울 전역 새벽배송",
+      "summary": "",
+      "url": "",
+      "aid": "",
+      "paid": true
      },
      {
-      "id": "YJA0000003583808",
-      "title": "넥쏘, 수소 충전 한번에 1469㎞ 주행 … 기네스 기록",
-      "summary": "홍은희 현대자동차그룹 에너지&수소사업본부장 부사장(왼쪽부터), 김창환 전동화에너지솔루션담당 부사장, 장재훈 부회장, 후지부치 후미카 기네스 공식 심판관이 9일 서울 양재 사옥에서 열린 ‘넥쏘 1회 충전 주행거리 기네스 세계기록 인증서 수여식’에서 기념 촬영하고 있다. 현대자동차의 수소전기차 넥쏘가 수소 1회…",
-      "url": "https://www.hankyung.com/article/2026120900311",
-      "aid": "2026120900311",
-      "paid": false
+      "id": "YJA0000003583024",
+      "title": "“색조 화장품 기술력으로 美·日 공략”",
+      "summary": "",
+      "url": "",
+      "aid": "",
+      "paid": true
      },
      {
-      "id": "YJA0000003583897",
-      "title": "“AI 팩토리·사우디 사업에 집중” 이해진, 네이버 성장축 전환 주문",
-      "summary": "이해진 네이버 이사회 의장(사진)이 “인공지능(AI) 인프라와 사우디아라비아 사업을 더 꼼꼼히 챙겨보자”고 그룹 경영진에게 강조했다. 기존 검색·광고 중심의 사업 구조를 넘어 새로운 성장축을 제시한 것으로 해석된다.",
-      "url": "https://www.hankyung.com/article/2026120900301",
-      "aid": "2026120900301",
-      "paid": false
+      "id": "YJA0000003584877",
+      "title": "한화 ‘김동선 첫 야심작’ 파이브가이즈 350억에 매각",
+      "summary": "",
+      "url": "",
+      "aid": "",
+      "paid": true
      },
      {
-      "id": "YJA0000003583901",
-      "title": "“해저케이블·인재 갖춘 韓, AI 인프라 유리”",
-      "summary": "“반도체나 인프라가 중요한 게 아닙니다. 이를 얼마나 잘 활용하느냐가 중요합니다.” 수레시 바부 휴렛팩커드엔터프라이즈(HPE) 고성능컴퓨팅(HPC)·AI 부문 총괄 수석부사장(사진)은 지난 8일 기자와 만나 AI 산업의 경쟁 구도가 달라질 것이라며 이같이 말했다.",
-      "url": "https://www.hankyung.com/article/2026120900281",
-      "aid": "2026120900281",
-      "paid": false
+      "id": "YJA0000003584646",
+      "title": "유통가 점령한 ‘힙트래디션’",
+      "summary": "",
+      "url": "",
+      "aid": "",
+      "paid": true
      },
      {
-      "id": "YJA0000003584063",
-      "title": "넥슨 신임 대표이사에 강대현 넥슨코리아 대표",
-      "summary": "넥슨은 신임 대표이사에 강대현 넥슨코리아 대표(사진)를 내정했다고 9일 밝혔다. 강 대표 내정자가 내년 3월 주주총회와 이사회를 거쳐 취임하면, 패트릭 쇠더룬드 회장과 함께 글로벌 사업을 총괄하게 된다.",
-      "url": "https://www.hankyung.com/article/2026120900341",
-      "aid": "2026120900341",
-      "paid": false
+      "id": "YJA0000003584602",
+      "title": "롯데타워, 새해맞이 불꽃쇼 축포 2만8000발 쏘아올린다",
+      "summary": "",
+      "url": "",
+      "aid": "",
+      "paid": true
      }
     ]
    },
@@ -1802,43 +1838,43 @@
     "face": "A014",
     "no": 14,
     "part": "A",
-    "name": "비즈&이노베이션",
+    "name": "비즈&파이낸스",
     "kind": "article",
     "group": "market",
-    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261210&ftype=A&sz=myun&face=A014",
+    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun&face=A014",
     "hi": "",
-    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261210&face=A014",
+    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261211&face=A014",
     "articles": [
      {
-      "id": "YJA0000003583971",
-      "title": "휴머노이드 감속기, 주도권 경쟁 불붙었다",
-      "summary": "휴머노이드로봇 시장이 커지면서 관절의 핵심 부품인 감속기를 둘러싼 주도권 경쟁이 벌어지고 있다. 산업용 로봇 시장에서 탄탄한 입지를 다져온 하모닉 감속기 업체에 대해 자동차 부품업계의 양산 기술을 활용한 유성감속기 업체가 도전하는 모양새다.",
-      "url": "https://www.hankyung.com/article/2026120901001",
-      "aid": "2026120901001",
+      "id": "YJA0000003584917",
+      "title": "내년부터 15억 넘는 주택대출 문턱 높인다",
+      "summary": "",
+      "url": "",
+      "aid": "",
+      "paid": true
+     },
+     {
+      "id": "YJA0000003584733",
+      "title": "은행장 이어 손보 CEO도 70년대생 … KB금융, 가장 젊어졌다",
+      "summary": "KB금융그룹이 국민은행장에 이어 KB손해보험 대표를 1970년대생으로 교체했다. 이번 인사로 KB금융은 4대 금융지주 가운데 최고경영자(CEO) 평균 연령이 가장 젊어졌다.",
+      "url": "https://www.hankyung.com/article/2026121026271",
+      "aid": "2026121026271",
       "paid": false
      },
      {
-      "id": "YJA0000003584078",
-      "title": "입 닫은 경제단체, 속 타는 기업인",
-      "summary": "(사진=게티이미지뱅크) “할 말이 정말 많은데, 업계를 대표하는 단체들은 전혀 목소리를 내지 않고 있어요.” 최근 만난 한 중견기업 대표는 가업 승계 얘기가 나오자 “가슴이 너무 답답하다”며 이렇게 하소연했다.",
-      "url": "https://www.hankyung.com/article/2026120901011",
-      "aid": "2026120901011",
+      "id": "YJA0000003584650",
+      "title": "다올證 태국법인 매각 추진 알짜 자회사 팔아 유동성 확보",
+      "summary": "다올투자증권이 해외 핵심 자회사인 태국법인 매각을 추진한다. 다올저축은행 재무적 투자자(FI)의 투자금 회수 기한 도래에 따른 유동성 압박에 대응하고 재무구조를 개선하기 위해 ‘알짜’ 자산을 정리하기로 했다.",
+      "url": "https://www.hankyung.com/article/2026121026291",
+      "aid": "2026121026291",
       "paid": false
      },
      {
-      "id": "YJA0000003583938",
-      "title": "한앤코, ‘엑시트 가뭄’ 속 올해 4조 회수",
-      "summary": "국내 사모펀드(PEF) 운용사들이 대형 포트폴리오 투자금 회수에 애를 먹는 가운데 한앤컴퍼니(한앤코)가 올해 들어 굵직한 회수 실적을 잇달아 쌓고 있다. 조 단위 매각만 3건을 마무리하면서 올해 회수 관련 거래 규모만 4조원에 육박한다.",
-      "url": "https://www.hankyung.com/article/2026120901021",
-      "aid": "2026120901021",
-      "paid": false
-     },
-     {
-      "id": "YJA0000003584008",
-      "title": "“관절염약, 반전 실마리 있다” 코오롱티슈진, 美 임상 재도전",
-      "summary": "“새로운 임상 3상에서 ‘TG-C(옛 인보사)’의 효능을 반드시 입증하겠습니다.” 전승호 코오롱티슈진 대표(사진)는 9일 서울 마곡 코오롱사옥에서 열린 기자간담회에서 “TG-C의 효능은 과거 임상 때와 달라지지 않았다”며 “이번 임상에서 변수가 된 위약 효과를 극복하겠다”고 했다.",
-      "url": "https://www.hankyung.com/article/2026120900991",
-      "aid": "2026120900991",
+      "id": "YJA0000003584771",
+      "title": "우리銀, 6개월 예금에 연 4% 이자",
+      "summary": "우리은행이 6개월 만기에 연 4%의 금리를 주는 ‘우리VIP 정기예금’을 10일 내놓았다. 모바일 앱 ‘우리WON뱅킹’에서 오는 31일까지 3조원 한도로 판매된다.",
+      "url": "https://www.hankyung.com/article/2026121026301",
+      "aid": "2026121026301",
       "paid": false
      }
     ]
@@ -1847,52 +1883,20 @@
     "face": "A015",
     "no": 15,
     "part": "A",
-    "name": "비즈&마케팅",
+    "name": "arte",
     "kind": "article",
-    "group": "market",
-    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261210&ftype=A&sz=myun&face=A015",
+    "group": "news",
+    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun&face=A015",
     "hi": "",
-    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261210&face=A015",
+    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261211&face=A015",
     "articles": [
      {
-      "id": "YJA0000003584021",
-      "title": "브랜드 입점 두고 … 올영-무신사 ‘정면충돌’",
-      "summary": "CJ올리브영과 무신사가 뷰티 유통 주도권을 두고 정면충돌했다. 헬스앤뷰티(H&B) 업계 1위 올리브영의 아성에 패션 분야에서 영토를 넓혀 온 무신사가 도전장을 내면서 벌어진 일이다.",
-      "url": "https://www.hankyung.com/article/2026120900411",
-      "aid": "2026120900411",
-      "paid": false
-     },
-     {
-      "id": "YJA0000003583899",
-      "title": "폰으로 일정 관리하는데 … 다이어리 잘 팔리는 까닭",
-      "summary": "사진은 기사와 관련 없음 /게티이미지뱅크 새해 다이어리를 여러 권 장만하는 사람들이 늘고 있다. 공부 계획용과 일기용을 따로 사고, 꾸미기용 수첩도 마련한다.",
-      "url": "https://www.hankyung.com/article/2026120900391",
-      "aid": "2026120900391",
-      "paid": false
-     },
-     {
-      "id": "YJA0000003583844",
-      "title": "세븐일레븐의 ‘PB 승부수’ 수출 1년 새 435% 껑충",
-      "summary": "“한국 드라마에서 보던 과자를 캐나다 편의점에서 샀다.” 올해 들어 캐나다 SNS에 ‘K스낵’을 편의점 세븐일레븐(사진)서 구매했다는 인증글이 잇따라 올라왔다.",
-      "url": "https://www.hankyung.com/article/2026120900361",
-      "aid": "2026120900361",
-      "paid": false
-     },
-     {
-      "id": "YJA0000003583726",
-      "title": "직장인 연말회식, 백화점·호텔로 몰린다",
-      "summary": "신세계백화점 하우스오브신세계 한식당 '자주한상' 백화점 식품관과 호텔이 직장인 회식 장소로 떠오르고 있다. 밤늦게 이어지는 술자리 대신 식사 위주로 짧게 끝내는 회식 문화가 자리 잡으면서다.",
-      "url": "https://www.hankyung.com/article/2026120900421",
-      "aid": "2026120900421",
-      "paid": false
-     },
-     {
-      "id": "YJA0000003583713",
-      "title": "디지털 온누리상품권 할인 오늘부터 7%→10% 상향",
-      "summary": "디지털 온누리상품권 할인율이 연말까지 기존 7%에서 10%로 3%포인트 상향됐다. 중소벤처기업부는 연말 소비 활성화를 위해 10일부터 31일까지 디지털 온누리상품권 특별 할인 판매를 시행한다고 9일 밝혔다.",
-      "url": "https://www.hankyung.com/article/2026120900401",
-      "aid": "2026120900401",
-      "paid": false
+      "id": "YJA0000003583796",
+      "title": "르네상스의 서막 경배하라, 인간의 부활을",
+      "summary": "",
+      "url": "",
+      "aid": "",
+      "paid": true
      }
     ]
    },
@@ -1900,52 +1904,20 @@
     "face": "A016",
     "no": 16,
     "part": "A",
-    "name": "비즈&파이낸스",
+    "name": "arte",
     "kind": "article",
-    "group": "market",
-    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261210&ftype=A&sz=myun&face=A016",
+    "group": "news",
+    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun&face=A016",
     "hi": "",
-    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261210&face=A016",
+    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261211&face=A016",
     "articles": [
      {
-      "id": "YJA0000003584010",
-      "title": "매각 대신 합병 … 자산 27조 국책보험사 생기나",
+      "id": "YJA0000003583822",
+      "title": "“돈놀이를 사하소서” 메디치家의 속죄 후원 예술 황금기 열다",
       "summary": "",
-      "url": "https://www.hankyung.com/article/2026120901041",
-      "aid": "2026120901041",
+      "url": "",
+      "aid": "",
       "paid": true
-     },
-     {
-      "id": "YJA0000003583973",
-      "title": "“뱅크 아닌 테크기업” … IT 솔루션 파는 은행들",
-      "summary": "은행이 내부 시스템에 적용한 금융 기술을 외부에 판매하는 사례가 늘고 있다. 이자이익에 집중된 수익 구조를 다변화하려는 노력의 일환이다.",
-      "url": "https://www.hankyung.com/article/2026120901061",
-      "aid": "2026120901061",
-      "paid": false
-     },
-     {
-      "id": "YJA0000003584069",
-      "title": "김성식 “예별손보 매각 빨리 끝내야” OK금융 보험업 진출 지연 우려",
-      "summary": "김성식 예금보험공사 사장(사진)이 예별손해보험(옛 MG손해보험) 매각이 공정거래위원회의 OK금융그룹 제재 전에 종결되기를 바란다고 공개적으로 밝혔다. ▶본지 12월 9일자 A15면 참조 김 사장은 9일 서울 태평로 한국프레스센터에서 열린 기자간담회를 열어 “OK금융의 대주주 적격 승인 신청이 이뤄진 상태”라며 “가능하다면 중단…",
-      "url": "https://www.hankyung.com/article/2026120901081",
-      "aid": "2026120901081",
-      "paid": false
-     },
-     {
-      "id": "YJA0000003584025",
-      "title": "인터넷銀 직원 생산성 시중銀의 1.5배",
-      "summary": "인터넷은행의 직원 1인당 생산성이 시중은행의 1.5배 수준인 것으로 나타났다.",
-      "url": "https://www.hankyung.com/article/2026120901071",
-      "aid": "2026120901071",
-      "paid": false
-     },
-     {
-      "id": "YJA0000003583866",
-      "title": "신한은행, 생산적 금융 전년 대비 40% 이상 증가",
-      "summary": "신한은행의 올해 생산적 금융 공급액이 지난해 같은 기간보다 40% 이상 늘어난 것으로 나타났다. 전체 기업여신 공급액에서 생산적 금융이 차지하는 비중도 40%에 달했다.",
-      "url": "https://www.hankyung.com/article/2026120901091",
-      "aid": "2026120901091",
-      "paid": false
      }
     ]
    },
@@ -1953,67 +1925,27 @@
     "face": "A017",
     "no": 17,
     "part": "A",
-    "name": "마켓",
+    "name": "arte",
     "kind": "article",
-    "group": "market",
-    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261210&ftype=A&sz=myun&face=A017",
+    "group": "news",
+    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun&face=A017",
     "hi": "",
-    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261210&face=A017",
+    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261211&face=A017",
     "articles": [
      {
-      "id": "YJA0000003583918",
-      "title": "5천피 버팀목, 알고보니 삼성전자 특별배당 30조",
-      "summary": "",
-      "url": "https://www.hankyung.com/article/2026120999901",
-      "aid": "2026120999901",
-      "paid": true
-     },
-     {
-      "id": "YJA0000003583875",
-      "title": "주가 하락에 … CB·우선주 자금조달 비상등",
-      "summary": "전환사채(CB)와 우선주 발행을 준비한 기업이 줄줄이 일정을 연기하고 있다. 5320억원 규모 자본 확충을 준비한 LIG디펜스앤에어로스페이스(LIG D&A)는 우선주 발행 일정을 내년으로 미뤘다.",
-      "url": "https://www.hankyung.com/article/2026120999871",
-      "aid": "2026120999871",
-      "paid": false
-     },
-     {
-      "id": "YJA0000003583888",
-      "title": "삼성SDS·케이엔솔·GST … AI 냉각 인프라주 들썩",
-      "summary": "삼성전자가 미국 데이터센터 냉각설비 업체 모덱서스솔루션스를 19조원에 인수하기로 해 국내 증시에서 인공지능(AI) 인프라 관련주가 들썩이고 있다. 데이터센터를 운영하는 삼성SDS를 비롯해 냉각설비 사업을 확대하는 LG전자, GST, 케이엔솔 등이 주목받고 있다.",
-      "url": "https://www.hankyung.com/article/2026120999891",
-      "aid": "2026120999891",
-      "paid": false
-     },
-     {
-      "id": "YJA0000003583842",
-      "title": "부국증권, 약세장서 ‘나홀로 강세’",
+      "id": "YJA0000003583886",
+      "title": "보티첼리 그림 속 ‘내돈내산’ 인증 … 그리스 여신은 독일패션 뽐내",
       "summary": "",
       "url": "",
       "aid": "",
       "paid": true
      },
      {
-      "id": "YJA0000003584365",
-      "title": "반토막 난 전력기기주 “수요위축 우려 과도”",
+      "id": "YJA0000003584393",
+      "title": "200만명 찾는 미술관 이름이 ‘사무실’ 이라고?",
       "summary": "",
       "url": "",
       "aid": "",
-      "paid": true
-     },
-     {
-      "id": "YJA0000003584053",
-      "title": "공정위 “증권사 퇴직연금 수익률 담합 조사”",
-      "summary": "공정거래위원회가 국내 대형 증권사 6곳이 원리금 보장형 퇴직연금의 상품 수익률을 담합한 정황을 포착하고 조사에 나섰다. 9일 정부 안팎에 따르면 공정위는 이날 한국투자·미래에셋·NH투자·삼성·KB·신한투자증권을 대상으로 현장조사를 벌여 퇴직연금 상품과 관련한 자료를 확보했다.",
-      "url": "https://www.hankyung.com/article/2026120999841",
-      "aid": "2026120999841",
-      "paid": false
-     },
-     {
-      "id": "YJA0000003583868",
-      "title": "JP모간 “韓 밸류업주 내년 다시 주목해야”",
-      "summary": "",
-      "url": "https://www.hankyung.com/article/2026120999831",
-      "aid": "2026120999831",
       "paid": true
      }
     ]
@@ -2022,60 +1954,95 @@
     "face": "A018",
     "no": 18,
     "part": "A",
-    "name": "마켓데이터",
-    "kind": "data",
-    "group": "market",
-    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261210&ftype=A&sz=myun&face=A018",
+    "name": "arte",
+    "kind": "article",
+    "group": "news",
+    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun&face=A018",
     "hi": "",
-    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261210&face=A018",
-    "articles": []
+    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261211&face=A018",
+    "articles": [
+     {
+      "id": "YJA0000003584516",
+      "title": "물결치는 지붕 아래 강을 품은 미술관 누구나 오가는 시민 광장 되기를",
+      "summary": "",
+      "url": "",
+      "aid": "",
+      "paid": true
+     }
+    ]
    },
    {
     "face": "A019",
     "no": 19,
     "part": "A",
-    "name": "시세표",
-    "kind": "data",
-    "group": "market",
-    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261210&ftype=A&sz=myun&face=A019",
-    "hi": "",
-    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261210&face=A019",
-    "articles": []
-   },
-   {
-    "face": "A020",
-    "no": 20,
-    "part": "A",
-    "name": "전면광고",
-    "kind": "ad",
-    "group": "etc",
-    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261210&ftype=A&sz=myun&face=A020",
-    "hi": "",
-    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261210&face=A020",
-    "articles": []
-   },
-   {
-    "face": "A021",
-    "no": 21,
-    "part": "A",
-    "name": "딥인사이트",
+    "name": "wave",
     "kind": "article",
     "group": "news",
-    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261210&ftype=A&sz=myun&face=A021",
+    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun&face=A019",
     "hi": "",
-    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261210&face=A021",
+    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261211&face=A019",
     "articles": [
      {
-      "id": "YJA0000003583718",
-      "title": "침대 뺀 호텔방서 하루 5000건 미팅 … 월가의 ‘바이오 딜’ 전쟁",
+      "id": "YJA0000003584222",
+      "title": "“한국은 거대한 푸드 안테나숍 … 한식의 진화엔 국경 없어요”",
       "summary": "",
       "url": "",
       "aid": "",
       "paid": true
      },
      {
-      "id": "YJA0000003583765",
-      "title": "“블록버스터 신약 찾아라” K바이오 수장들 제주 집결",
+      "id": "YJA0000003584123",
+      "title": "“AI 안경도 예뻐야 팔린다 … 메타가 리사와 손잡은 이유죠”",
+      "summary": "",
+      "url": "",
+      "aid": "",
+      "paid": true
+     }
+    ]
+   },
+   {
+    "face": "A020",
+    "no": 20,
+    "part": "A",
+    "name": "arte",
+    "kind": "article",
+    "group": "news",
+    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun&face=A020",
+    "hi": "",
+    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261211&face=A020",
+    "articles": [
+     {
+      "id": "YJA0000003583925",
+      "title": "신들만 몰래 즐기려 했나 베트남 깊은 산 속 무릉도원",
+      "summary": "",
+      "url": "",
+      "aid": "",
+      "paid": true
+     },
+     {
+      "id": "YJA0000003583625",
+      "title": "굽이친 물길 따라 석회암 동굴 탐험 닌빈 나룻배 투어",
+      "summary": "",
+      "url": "",
+      "aid": "",
+      "paid": true
+     }
+    ]
+   },
+   {
+    "face": "A021",
+    "no": 21,
+    "part": "A",
+    "name": "wave",
+    "kind": "article",
+    "group": "news",
+    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun&face=A021",
+    "hi": "",
+    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261211&face=A021",
+    "articles": [
+     {
+      "id": "YJA0000003584093",
+      "title": "부적절한 미신 같나요? … 럭셔리 입은 우아한 부적!",
       "summary": "",
       "url": "",
       "aid": "",
@@ -2090,77 +2057,77 @@
     "name": "전면광고",
     "kind": "ad",
     "group": "etc",
-    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261210&ftype=A&sz=myun&face=A022",
+    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun&face=A022",
     "hi": "",
-    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261210&face=A022",
+    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261211&face=A022",
     "articles": []
    },
    {
     "face": "A023",
     "no": 23,
     "part": "A",
-    "name": "부동산",
+    "name": "코리아마켓",
     "kind": "article",
-    "group": "land",
-    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261210&ftype=A&sz=myun&face=A023",
+    "group": "news",
+    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun&face=A023",
     "hi": "",
-    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261210&face=A023",
+    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261211&face=A023",
     "articles": [
      {
-      "id": "YJA0000003584002",
-      "title": "영등포·동자동 쪽방촌, 4396가구 복합단지로",
-      "summary": "이재명 대통령이 9일 공공정비사업 현장인 서울 영등포역 인근 노후 쪽방촌을 찾아 현장을 살펴보고 있다.﻿ /김범준 기자\"> 이재명 대통령이 9일 공공정비사업 현장인 서울 영등포역 인근 노후 쪽방촌을 찾아 현장을 살펴보고 있다.﻿ /김범준 기자 서울 영등포역 인근 노후 쪽방촌이 용적률 800%의 고밀 복합 주거·상업단지로…",
-      "url": "https://www.hankyung.com/article/2026120999411",
-      "aid": "2026120999411",
-      "paid": false
+      "id": "YJA0000003584797",
+      "title": "대주주보다 소액주주에 더 주는 차등배당 기업 늘었다",
+      "summary": "",
+      "url": "",
+      "aid": "",
+      "paid": true
      },
      {
-      "id": "YJA0000003583787",
-      "title": "서울 집값 뛰자 … 남양주 매매 늘고 경매 뜨겁다",
-      "summary": "서울 외곽 아파트값이 오르면서 경기 남양주시가 주목받고 있다. 상대적으로 저렴한 비규제지역인 데다 서울 접근성도 개선되고 있어서다.",
-      "url": "https://www.hankyung.com/article/2026120999491",
-      "aid": "2026120999491",
-      "paid": false
+      "id": "YJA0000003584682",
+      "title": "주가 누르기 방지법 ‘진짜 수혜주’는 배당확대 기업",
+      "summary": "",
+      "url": "",
+      "aid": "",
+      "paid": true
      },
      {
-      "id": "YJA0000003583891",
-      "title": "‘강남 연결’ 기대 커지는 과천지식정보타운",
-      "summary": "수도권 대표 자족형 신도시인 경기 과천지식정보타운의 광역철도망 확충 기대가 커지고 있다. 위례과천선 남부 연장인 ‘의왕 연장’ 사업이 국가철도망 구축계획 수립안에 신규 사업으로 반영되면서다.",
-      "url": "https://www.hankyung.com/article/2026120999421",
-      "aid": "2026120999421",
-      "paid": false
+      "id": "YJA0000001900573",
+      "title": "국민성장펀드, 내년 40조로 해외 창업기업·광물도 투자",
+      "summary": "",
+      "url": "",
+      "aid": "",
+      "paid": true
      },
      {
-      "id": "YJA0000003583724",
-      "title": "올해 청약 10건 중 3건 ‘전용 60㎡ 이하’ 몰렸다",
-      "summary": "올해 아파트 1순위 청약 10건 중 3건이 전용면적 60㎡ 이하 중소형에 몰렸다. 전체 일반분양 물량에서 중소형 비중은 10% 남짓에 그쳤다.",
-      "url": "https://www.hankyung.com/article/2026120999461",
-      "aid": "2026120999461",
-      "paid": false
+      "id": "YJA0000003584762",
+      "title": "마벨·루멘텀 50% 투자 … ‘SOL 美 AI광통신TOP2’ 출격",
+      "summary": "",
+      "url": "",
+      "aid": "",
+      "paid": true
      },
      {
-      "id": "YJA0000003583690",
-      "title": "LH, 서울 신축매입약정 1만가구 돌파",
-      "summary": "한국토지주택공사(LH)가 서울에서 건설 중이거나 건설 예정인 신축 주택 1만여 가구를 매입해 임대주택으로 공급한다. 가용 택지가 부족한 서울 도심에서 민간 주택을 활용해 공급 속도를 높이려는 것이다.",
-      "url": "https://www.hankyung.com/article/2026120999431",
-      "aid": "2026120999431",
-      "paid": false
+      "id": "YJA0000003584745",
+      "title": "美 빅테크 납품설에 LG이노텍 8% 급등",
+      "summary": "",
+      "url": "",
+      "aid": "",
+      "paid": true
      },
      {
-      "id": "YJA0000003583737",
-      "title": "온수역·시흥사거리역에 2247가구",
-      "summary": "서울 구로구 온수역 인근에 최고 42층, 2047가구 규모의 주거복합단지가 들어선다. 금천구 신안산선 시흥사거리역 인근에는 200가구 규모 주거복합시설이 조성된다.",
-      "url": "https://www.hankyung.com/article/2026120999471",
-      "aid": "2026120999471",
-      "paid": false
+      "id": "YJA0000001900354",
+      "title": "양자암호주 동반 강세 … “5대銀도 도입 추진”",
+      "summary": "",
+      "url": "",
+      "aid": "",
+      "paid": true
      },
      {
-      "id": "YJA0000003583661",
-      "title": "고양방송영상밸리 M3·4블록 GH, 1665가구 용지 공급",
-      "summary": "경기주택도시공사(GH)가 고양 방송영상밸리 도시개발구역 내 주상복합용지인 M3·M4블록(6만5456㎡)을 공급한다고 9일 밝혔다. 두 필지에는 공동주택 1665가구를 지을 수 있다.",
-      "url": "https://www.hankyung.com/article/2026120999481",
-      "aid": "2026120999481",
-      "paid": false
+      "id": "YJA0000003584713",
+      "title": "“삼전닉스 순익 증가세 2028년 급속 둔화”",
+      "summary": "",
+      "url": "",
+      "aid": "",
+      "paid": true
      }
     ]
    },
@@ -2168,48 +2135,48 @@
     "face": "A024",
     "no": 24,
     "part": "A",
-    "name": "전국",
+    "name": "글로벌마켓",
     "kind": "article",
-    "group": "news",
-    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261210&ftype=A&sz=myun&face=A024",
+    "group": "market",
+    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun&face=A024",
     "hi": "",
-    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261210&face=A024",
+    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261211&face=A024",
     "articles": [
      {
-      "id": "YJA0000003583778",
-      "title": "부산항 등 5개 항만에 ‘청정에너지 터미널’",
+      "id": "YJA0000003584688",
+      "title": "주주환원·AI 호실적 … 마이크론·브로드컴 ‘동반 랠리’",
+      "summary": "",
+      "url": "https://www.hankyung.com/article/2026121027291",
+      "aid": "2026121027291",
+      "paid": true
+     },
+     {
+      "id": "YJA0000003584626",
+      "title": "스마트 카메라 시장 93% 삼킨 中 기업들",
       "summary": "",
       "url": "",
       "aid": "",
       "paid": true
      },
      {
-      "id": "YJA0000003583774",
-      "title": "울산, AI로 뱃길 짠다 … 연료 아끼고 탄소 줄여",
+      "id": "YJA0000003584596",
+      "title": "보안주 급등에도 … ‘빅쇼트’ 버리, 하락 베팅",
+      "summary": "인공지능(AI)을 활용한 사이버 공격이 급증하면서 보안 관련주가 치솟자 거품 논란이 커지고 있다. 월가에서는 주가 상승세가 과도하다는 판단에 주요 사이버 보안주 하락에 베팅하는 투자자도 등장했다.",
+      "url": "https://www.hankyung.com/article/2026121027301",
+      "aid": "2026121027301",
+      "paid": false
+     },
+     {
+      "id": "YJA0000003584705",
+      "title": "EU ‘클라우드 규제’에 MS, 하반기 최대 낙폭",
       "summary": "",
       "url": "",
       "aid": "",
       "paid": true
      },
      {
-      "id": "YJA0000003583784",
-      "title": "인천항 ‘선박·철도 복합운송’ 올들어 물동량 41% 늘었다",
-      "summary": "",
-      "url": "",
-      "aid": "",
-      "paid": true
-     },
-     {
-      "id": "YJA0000003583772",
-      "title": "광주송정역 ‘전남광주 교통허브’ 된다",
-      "summary": "",
-      "url": "",
-      "aid": "",
-      "paid": true
-     },
-     {
-      "id": "YJA0000003583769",
-      "title": "해양관광 공들이는 화성, 출렁다리 흥행 이어간다",
+      "id": "YJA0000003584793",
+      "title": "어도비, 실적 뛰었지만 ‘AI 대체’ 우려에 급락",
       "summary": "",
       "url": "",
       "aid": "",
@@ -2221,263 +2188,116 @@
     "face": "A025",
     "no": 25,
     "part": "A",
-    "name": "사회",
-    "kind": "article",
-    "group": "news",
-    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261210&ftype=A&sz=myun&face=A025",
+    "name": "전면광고",
+    "kind": "ad",
+    "group": "etc",
+    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun&face=A025",
     "hi": "",
-    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261210&face=A025",
-    "articles": [
-     {
-      "id": "YJA0000003584029",
-      "title": "배달 시켜놓고 오토바이 출입 막는 아파트",
-      "summary": "",
-      "url": "",
-      "aid": "",
-      "paid": true
-     },
-     {
-      "id": "YJA0000003584494",
-      "title": "철도 노사 막판 잠정합의 오늘 예정 총파업 철회",
-      "summary": "",
-      "url": "",
-      "aid": "",
-      "paid": true
-     },
-     {
-      "id": "YJA0000003583956",
-      "title": "작년 태어난 아이, 평균 84세까지 산다",
-      "summary": "",
-      "url": "",
-      "aid": "",
-      "paid": true
-     },
-     {
-      "id": "YJA0000003583747",
-      "title": "‘가석방 없는 무기형’ 도입 검토",
-      "summary": "",
-      "url": "",
-      "aid": "",
-      "paid": true
-     },
-     {
-      "id": "YJA0000003583802",
-      "title": "‘시속 400㎞’ 고속철 추진 … 전국 교통망 더 촘촘하게",
-      "summary": "",
-      "url": "",
-      "aid": "",
-      "paid": true
-     },
-     {
-      "id": "YJA0000003583944",
-      "title": "먹는 임신중지약 ‘미프진’ 국내 허가",
-      "summary": "",
-      "url": "",
-      "aid": "",
-      "paid": true
-     }
-    ]
+    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261211&face=A025",
+    "articles": []
    },
    {
     "face": "A026",
     "no": 26,
     "part": "A",
-    "name": "전면광고",
-    "kind": "ad",
-    "group": "etc",
-    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261210&ftype=A&sz=myun&face=A026",
+    "name": "마켓데이터",
+    "kind": "data",
+    "group": "market",
+    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun&face=A026",
     "hi": "",
-    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261210&face=A026",
+    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261211&face=A026",
     "articles": []
    },
    {
     "face": "A027",
     "no": 27,
     "part": "A",
-    "name": "문화",
-    "kind": "article",
-    "group": "news",
-    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261210&ftype=A&sz=myun&face=A027",
+    "name": "시세표",
+    "kind": "data",
+    "group": "market",
+    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun&face=A027",
     "hi": "",
-    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261210&face=A027",
-    "articles": [
-     {
-      "id": "YJA0000003583817",
-      "title": "베토벤 추앙했던 후예들의 향연이 펼쳐진다",
-      "summary": "",
-      "url": "",
-      "aid": "",
-      "paid": true
-     },
-     {
-      "id": "YJA0000003583908",
-      "title": "스위스 최대 미술관이 선보이는 유럽 미술 보물들",
-      "summary": "",
-      "url": "",
-      "aid": "",
-      "paid": true
-     },
-     {
-      "id": "YJA0000003583829",
-      "title": "AI 번역을 사람이 한 듯이 속여 글항아리 “전적으로 잘못했다”",
-      "summary": "",
-      "url": "",
-      "aid": "",
-      "paid": true
-     },
-     {
-      "id": "YJA0000003583997",
-      "title": "백세 노인 연기하는 여든넷 박정자",
-      "summary": "",
-      "url": "",
-      "aid": "",
-      "paid": true
-     },
-     {
-      "id": "YJA0000003583840",
-      "title": "BTS, 올해 티켓 매출 세계 최대 빌보드 “역대 투어 톱5에 들 것”",
-      "summary": "",
-      "url": "",
-      "aid": "",
-      "paid": true
-     }
-    ]
+    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261211&face=A027",
+    "articles": []
    },
    {
     "face": "A028",
     "no": 28,
     "part": "A",
-    "name": "종합",
-    "kind": "article",
-    "group": "news",
-    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261210&ftype=A&sz=myun&face=A028",
+    "name": "전면광고",
+    "kind": "ad",
+    "group": "etc",
+    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun&face=A028",
     "hi": "",
-    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261210&face=A028",
-    "articles": [
-     {
-      "id": "YJA0000003583946",
-      "title": "농식품 투자조합 AI로 분석 … “민간 자금 유인책 필요”",
-      "summary": "",
-      "url": "",
-      "aid": "",
-      "paid": true
-     },
-     {
-      "id": "YJA0000003583720",
-      "title": "왜 이 연구가 필요하지? … 분석 기법보다 문제의식이 우선",
-      "summary": "",
-      "url": "",
-      "aid": "",
-      "paid": true
-     },
-     {
-      "id": "YJA0000003583735",
-      "title": "“현장 중심 실용 연구로 한 단계 도약”",
-      "summary": "",
-      "url": "",
-      "aid": "",
-      "paid": true
-     },
-     {
-      "id": "YJA0000003583991",
-      "title": "농식품 관련 기업 벤처캐피털과 연결",
-      "summary": "",
-      "url": "",
-      "aid": "",
-      "paid": true
-     }
-    ]
+    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261211&face=A028",
+    "articles": []
    },
    {
     "face": "A029",
     "no": 29,
     "part": "A",
-    "name": "PEOPLE",
+    "name": "부동산",
     "kind": "article",
-    "group": "news",
-    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261210&ftype=A&sz=myun&face=A029",
+    "group": "land",
+    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun&face=A029",
     "hi": "",
-    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261210&face=A029",
+    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261211&face=A029",
     "articles": [
      {
-      "id": "YJA0000003584046",
-      "title": "물류 현장 누비던 컨설턴트 “이제 AI로 광고효과 분석”",
-      "summary": "",
-      "url": "",
-      "aid": "",
-      "paid": true
+      "id": "YJA0000003584824",
+      "title": "강남·한강벨트 낙폭 커져 … 경기 남부도 꺾였다",
+      "summary": "서울 아파트값이 2주 연속 떨어진 가운데 경기 성남 분당구와 과천도 하락세로 전환했다. 수도권 주택시장이 본격적인 조정 국면에 접어든 것 아니냐는 관측이 나온다.",
+      "url": "https://www.hankyung.com/article/2026121026061",
+      "aid": "2026121026061",
+      "paid": false
      },
      {
-      "id": "YJA0000003584371",
-      "title": "국민의 일상을 지키는 힘, 적극행정에 있다",
-      "summary": "",
-      "url": "",
-      "aid": "",
-      "paid": true
+      "id": "YJA0000003584685",
+      "title": "재개발 ‘공공전환’ 유도 … 인센티브 확대할 듯",
+      "summary": "이재명 대통령이 공공 방식의 재건축·재개발 활성화를 잇달아 강조하면서 민간 정비사업의 공공 전환을 유도하는 제도 개선이 추진될 전망이다. 업계에서는 자금 지원 등 인센티브를 확대하고 사업 전환에 필요한 동의율 기준을 낮추는 방안 등이 거론된다.",
+      "url": "https://www.hankyung.com/article/2026121025991",
+      "aid": "2026121025991",
+      "paid": false
      },
      {
-      "id": "YJA0000003583665",
-      "title": "‘주민의 한마디’ 동네의 내일이 되다",
-      "summary": "",
-      "url": "",
-      "aid": "",
-      "paid": true
+      "id": "YJA0000003584604",
+      "title": "은마 상가 “관리처분 총회 미뤄달라”",
+      "summary": "서울 강남구 대치동 은마아파트(사진)가 상가 소유자와의 갈등으로 진통을 겪고 있다. 상가 조합원 일부가 다음달 관리처분계획 총회를 연기하라고 요구하면서다.",
+      "url": "https://www.hankyung.com/article/2026121026001",
+      "aid": "2026121026001",
+      "paid": false
      },
      {
-      "id": "YJA0000003583932",
-      "title": "HD현대·SK, 취약층 아동 주거 개선 확대",
-      "summary": "",
-      "url": "",
-      "aid": "",
-      "paid": true
+      "id": "YJA0000003584618",
+      "title": "롯데건설이 연말 음악회 여는 까닭은",
+      "summary": "롯데건설이 아파트 브랜드 르엘과 롯데캐슬 입주민을 초청해 연말 클래식 음악회를 연다. ‘6세대 주거 공간’의 가치를 문화예술로 알리고 입주민 서비스를 차별화하기 위해서다.",
+      "url": "https://www.hankyung.com/article/2026121026021",
+      "aid": "2026121026021",
+      "paid": false
      },
      {
-      "id": "YJA0000003583794",
-      "title": "문혁수 LG이노텍 사장, 해동기술상 수상",
-      "summary": "",
-      "url": "",
-      "aid": "",
-      "paid": true
+      "id": "YJA0000003584631",
+      "title": "민간 미분양 매입가격 착공 빠르면 높여준다",
+      "summary": "수도권 규제지역에서 민간 아파트를 짓다가 미분양이 발생하면 LH(한국토지주택공사)가 사들이는 매입확약 가격 기준이 나왔다. 착공이 빠르고 단지 규모가 클수록 매입 가격을 높여주는 방식이다.",
+      "url": "https://www.hankyung.com/article/2026121026041",
+      "aid": "2026121026041",
+      "paid": false
      },
      {
-      "id": "YJA0000003583981",
-      "title": "경찰대학 총동문회 공상경찰관 자녀에 장학금",
-      "summary": "",
-      "url": "",
-      "aid": "",
-      "paid": true
+      "id": "YJA0000003584580",
+      "title": "주거 플랫폼 ‘홈닉’ 도입 3년 새 25개 건설사로",
+      "summary": "삼성물산 건설부문의 주거 플랫폼 ‘홈닉’이 건설업계로 빠르게 확산하고 있다. 2023년 서울 서초구 래미안 원베일리에 처음 적용된 뒤 도입 건설사가 25곳으로 늘었다.",
+      "url": "https://www.hankyung.com/article/2026121026031",
+      "aid": "2026121026031",
+      "paid": false
      },
      {
-      "id": "YJA0000003583911",
-      "title": "포스코, 이웃사랑 성금 100억원 기탁",
-      "summary": "",
-      "url": "",
-      "aid": "",
-      "paid": true
-     },
-     {
-      "id": "YJA0000003583824",
-      "title": "두산, 육군 21사단에 ‘사랑의 茶’ 전달",
-      "summary": "",
-      "url": "",
-      "aid": "",
-      "paid": true
-     },
-     {
-      "id": "YJA0000003584096",
-      "title": "이주형 삼성D 부사장 은탑훈장",
-      "summary": "",
-      "url": "",
-      "aid": "",
-      "paid": true
-     },
-     {
-      "id": "YJA0000003584048",
-      "title": "97세 전기만 목조각가 은관훈장",
-      "summary": "",
-      "url": "",
-      "aid": "",
-      "paid": true
+      "id": "YJA0000003584514",
+      "title": "숙박시설 투자·운영까지 … 한경 실전 세미나",
+      "summary": "한경닷컴은 숙박업 예비 창업자와 기존 사업자에게 성공적 사업 운영에 필요한 솔루션을 제공하는 ‘한경 숙박사업 지원센터’ 출범을 기념해 이달 숙박시설 투자·운영 실전 세미나를 개최합니다. 이번 세미나는 부동산 중개 및 사업성 분석 등 숙박사업 전반에 걸쳐 전문 서비스를 제공하는 에이치원그룹과 공동으로 엽니다.",
+      "url": "https://www.hankyung.com/article/2026121026011",
+      "aid": "2026121026011",
+      "paid": false
      }
     ]
    },
@@ -2485,85 +2305,60 @@
     "face": "A030",
     "no": 30,
     "part": "A",
-    "name": "오피니언",
-    "kind": "article",
-    "group": "news",
-    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261210&ftype=A&sz=myun&face=A030",
+    "name": "전면광고",
+    "kind": "ad",
+    "group": "etc",
+    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun&face=A030",
     "hi": "",
-    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261210&face=A030",
-    "articles": [
-     {
-      "id": "YJA0000003583676",
-      "title": "멸종 위기에 직면한 ‘신입 정규직’",
-      "summary": "",
-      "url": "",
-      "aid": "",
-      "paid": true
-     },
-     {
-      "id": "YJA0000003583995",
-      "title": "데스크 칼럼 느림보 일본에 뒤지는 한국",
-      "summary": "",
-      "url": "",
-      "aid": "",
-      "paid": true
-     },
-     {
-      "id": "YJA0000003582919",
-      "title": "취재수첩 불확실성만 키운 자본위의 ‘공개 저격’",
-      "summary": "",
-      "url": "",
-      "aid": "",
-      "paid": true
-     }
-    ]
+    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261211&face=A030",
+    "articles": []
    },
    {
     "face": "A031",
     "no": 31,
     "part": "A",
-    "name": "오피니언",
+    "name": "사회",
     "kind": "article",
     "group": "news",
-    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261210&ftype=A&sz=myun&face=A031",
+    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun&face=A031",
     "hi": "",
-    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261210&face=A031",
+    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261211&face=A031",
     "articles": [
      {
-      "id": "YJA0000003583683",
-      "title": "시론 ‘반도체 변수’ 줄여야 할 국가재정",
+      "id": "YJA0000003584751",
+      "title": "전력망 급한데 … 출구 없는 송전탑 갈등",
       "summary": "",
       "url": "",
       "aid": "",
       "paid": true
      },
      {
-      "id": "YJA0000003583975",
-      "title": "천자칼럼 가장 위험한 독일인",
+      "id": "YJA0000003584773",
+      "title": "올해는 ‘물영어’ … 수험생 열에 하나는 1등급",
       "summary": "",
       "url": "",
       "aid": "",
       "paid": true
      },
      {
-      "id": "YJA0000003584040",
-      "title": "민주당 대법원장 탄핵안 발의 … ‘아니면 말고’식 정치는 곤란",
+      "id": "YJA0000003584642",
+      "title": "엿새째 ‘겨울장마’ … 최장 신기록",
       "summary": "",
       "url": "",
       "aid": "",
       "paid": true
      },
      {
-      "id": "YJA0000003583962",
-      "title": "정부 “협력사 이익 챙겨라” … 대기업 압박하면 상생 되나",
+      "id": "YJA0000003585347",
+      "title": "양경수, 민노총 첫 3선 위원장 사회적 대화 복귀 탄력 받나",
       "summary": "",
       "url": "",
       "aid": "",
       "paid": true
      },
      {
-      "id": "YJA0000003584000",
-      "title": "원전 14기 더 짓는 프랑스 … ‘공론화 덫’에 빠진 한국",
+      "id": "YJA0000003585209",
+      "title": "중수청 수사관 경력 채용 경쟁률 5.84 대 1",
       "summary": "",
       "url": "",
       "aid": "",
@@ -2578,25 +2373,188 @@
     "name": "전면광고",
     "kind": "ad",
     "group": "etc",
-    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261210&ftype=A&sz=myun&face=A032",
+    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun&face=A032",
     "hi": "",
-    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261210&face=A032",
+    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261211&face=A032",
+    "articles": []
+   },
+   {
+    "face": "A033",
+    "no": 33,
+    "part": "A",
+    "name": "PEOPLE",
+    "kind": "article",
+    "group": "news",
+    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun&face=A033",
+    "hi": "",
+    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261211&face=A033",
+    "articles": [
+     {
+      "id": "YJA0000003584895",
+      "title": "발 연구 30년 … “충격 흡수 열쇠는 뒤꿈치”",
+      "summary": "",
+      "url": "",
+      "aid": "",
+      "paid": true
+     },
+     {
+      "id": "YJA0000003584656",
+      "title": "석유최고가격제, 출구 열고 정산 시작해야",
+      "summary": "",
+      "url": "",
+      "aid": "",
+      "paid": true
+     },
+     {
+      "id": "YJA0000003584638",
+      "title": "토요일 오후, 신촌 캠퍼스에서",
+      "summary": "",
+      "url": "",
+      "aid": "",
+      "paid": true
+     },
+     {
+      "id": "YJA0000003585322",
+      "title": "국내 ‘1호 쥐 박사’ 전순표 세스코 총회장 별세",
+      "summary": "",
+      "url": "",
+      "aid": "",
+      "paid": true
+     },
+     {
+      "id": "YJA0000003584661",
+      "title": "‘지역 기업과의 상생’ 공로 기아·맥도날드 대통령 표창",
+      "summary": "",
+      "url": "",
+      "aid": "",
+      "paid": true
+     },
+     {
+      "id": "YJA0000003584747",
+      "title": "동서·동서식품, 이웃돕기 8억 기탁",
+      "summary": "",
+      "url": "",
+      "aid": "",
+      "paid": true
+     }
+    ]
+   },
+   {
+    "face": "A034",
+    "no": 34,
+    "part": "A",
+    "name": "오피니언",
+    "kind": "article",
+    "group": "news",
+    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun&face=A034",
+    "hi": "",
+    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261211&face=A034",
+    "articles": [
+     {
+      "id": "YJA0000003584567",
+      "title": "다산칼럼 지배구조 개선의 과유불급",
+      "summary": "",
+      "url": "",
+      "aid": "",
+      "paid": true
+     },
+     {
+      "id": "YJA0000003584820",
+      "title": "데스크 칼럼 ‘늘공’의 침묵",
+      "summary": "",
+      "url": "",
+      "aid": "",
+      "paid": true
+     },
+     {
+      "id": "YJA0000003584795",
+      "title": "취재수첩 5성급 호텔보다 중요한 지역관광 매력",
+      "summary": "",
+      "url": "",
+      "aid": "",
+      "paid": true
+     }
+    ]
+   },
+   {
+    "face": "A035",
+    "no": 35,
+    "part": "A",
+    "name": "오피니언",
+    "kind": "article",
+    "group": "news",
+    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun&face=A035",
+    "hi": "",
+    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261211&face=A035",
+    "articles": [
+     {
+      "id": "YJA0000003584574",
+      "title": "시론 워런 버핏이 남긴 두 개의 복리",
+      "summary": "",
+      "url": "",
+      "aid": "",
+      "paid": true
+     },
+     {
+      "id": "YJA0000003584722",
+      "title": "천자칼럼 젠슨 황의 ‘1달러 연봉’",
+      "summary": "",
+      "url": "",
+      "aid": "",
+      "paid": true
+     },
+     {
+      "id": "YJA0000003584807",
+      "title": "내년에도 금리인상 하겠다는 美 … 고금리 충격 대비해야",
+      "summary": "",
+      "url": "",
+      "aid": "",
+      "paid": true
+     },
+     {
+      "id": "YJA0000003585059",
+      "title": "헌정사 초유의 대법원장 탄핵 … 헌재, 신속하게 결론 내야",
+      "summary": "",
+      "url": "",
+      "aid": "",
+      "paid": true
+     },
+     {
+      "id": "YJA0000003584840",
+      "title": "中 자동차 수출 1000만대 돌파 … 한국은 생존경쟁력 갖췄나",
+      "summary": "",
+      "url": "",
+      "aid": "",
+      "paid": true
+     }
+    ]
+   },
+   {
+    "face": "A036",
+    "no": 36,
+    "part": "A",
+    "name": "전면광고",
+    "kind": "ad",
+    "group": "etc",
+    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun&face=A036",
+    "hi": "",
+    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261211&face=A036",
     "articles": []
    },
    {
     "face": "B001",
     "no": 1,
     "part": "B",
-    "name": "집코노미",
+    "name": "메세나&사회공헌",
     "kind": "article",
     "group": "news",
-    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261210&ftype=A&sz=myun&face=B001",
+    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun&face=B001",
     "hi": "",
-    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261210&face=B001",
+    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261211&face=B001",
     "articles": [
      {
-      "id": "YJA0000003580256",
-      "title": "매물 8만건 쌓인 서울 … “외곽 중저가·공공택지 관심둘만”",
+      "id": "YJA0000003581741",
+      "title": "집 짓고 밥 나누고 김장 담가주고 … 인천도시공사 ‘든든한 이웃’",
       "summary": "",
       "url": "",
       "aid": "",
@@ -2608,24 +2566,24 @@
     "face": "B002",
     "no": 2,
     "part": "B",
-    "name": "집코노미",
+    "name": "메세나&사회공헌",
     "kind": "article",
     "group": "news",
-    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261210&ftype=A&sz=myun&face=B002",
+    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun&face=B002",
     "hi": "",
-    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261210&face=B002",
+    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261211&face=B002",
     "articles": [
      {
-      "id": "YJA0000003581093",
-      "title": "서초 ‘디에이치 반포124’ 5007가구 … 분상제 청약 경쟁률에 촉각",
+      "id": "YJA0000003582757",
+      "title": "꽃 심고, 장 보고, 토사 치우고 현장 누비는 부산은행 사람들",
       "summary": "",
       "url": "",
       "aid": "",
       "paid": true
      },
      {
-      "id": "YJA0000003581762",
-      "title": "갑자기 받아든 상속세 … 해마다 나눠 내는 ‘연부연납’ 활용을",
+      "id": "YJA0000003581902",
+      "title": "물에 잠긴 거제, 쓰레기 쌓인 무인도 … 지역이 아파할 때 달려가 팔 걷어붙이다",
       "summary": "",
       "url": "",
       "aid": "",
@@ -2637,24 +2595,32 @@
     "face": "B003",
     "no": 3,
     "part": "B",
-    "name": "집코노미",
+    "name": "메세나&사회공헌",
     "kind": "article",
     "group": "news",
-    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261210&ftype=A&sz=myun&face=B003",
+    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun&face=B003",
     "hi": "",
-    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261210&face=B003",
+    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261211&face=B003",
     "articles": [
      {
-      "id": "YJA0000003581088",
-      "title": "세종 스마트시티·부산 센텀시티에 ‘브랜드 아파트’ 쏟아진다",
+      "id": "YJA0000003582686",
+      "title": "입주민과 함께 물물교환·농작물 나눔 … 아파트 가꾸던 손길이 이웃 돌봄까지",
       "summary": "",
       "url": "",
       "aid": "",
       "paid": true
      },
      {
-      "id": "YJA0000003582712",
-      "title": "세금과 금리가 끌어내린 집값 … ‘똘똘한 한 채’도 내다판다",
+      "id": "YJA0000003582568",
+      "title": "취약계층에 연탄 전하고 축제 수익 기부하고 … 대구와 함께 크는 상생의 전시장",
+      "summary": "",
+      "url": "",
+      "aid": "",
+      "paid": true
+     },
+     {
+      "id": "YJA0000003582578",
+      "title": "청소년엔 장학금·시장 상인엔 친절 교육 … 10년의 온정이 지역의 밑거름으로",
       "summary": "",
       "url": "",
       "aid": "",
@@ -2666,28 +2632,61 @@
     "face": "B004",
     "no": 4,
     "part": "B",
-    "name": "전면광고",
-    "kind": "ad",
-    "group": "etc",
-    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261210&ftype=A&sz=myun&face=B004",
+    "name": "메세나&사회공헌",
+    "kind": "article",
+    "group": "news",
+    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun&face=B004",
     "hi": "",
-    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261210&face=B004",
-    "articles": []
+    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261211&face=B004",
+    "articles": [
+     {
+      "id": "YJA0000003581861",
+      "title": "태양광설비 나누고 장애인 고용 늘리고 … ESG평가 첫 ‘AA 등급’ 결실로",
+      "summary": "",
+      "url": "",
+      "aid": "",
+      "paid": true
+     },
+     {
+      "id": "YJA0000003581864",
+      "title": "시민엔 축제를, 소상공인엔 판로를 … 어둠 밝히는 ‘상생의 무대’ 열다",
+      "summary": "",
+      "url": "",
+      "aid": "",
+      "paid": true
+     },
+     {
+      "id": "YJA0000003583085",
+      "title": "“옆 대학 강의 듣고 온·오프라인 동시 수업” … 배움의 지평이 더 넓어졌다",
+      "summary": "",
+      "url": "",
+      "aid": "",
+      "paid": true
+     }
+    ]
    },
    {
     "face": "B005",
     "no": 5,
     "part": "B",
-    "name": "집코노미",
+    "name": "메세나&사회공헌",
     "kind": "article",
     "group": "news",
-    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261210&ftype=A&sz=myun&face=B005",
+    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun&face=B005",
     "hi": "",
-    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261210&face=B005",
+    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261211&face=B005",
     "articles": [
      {
-      "id": "YJA0000002910812",
-      "title": "전국 주요 아파트 시세",
+      "id": "YJA0000003582854",
+      "title": "장학금 45년째 주고, 공부방 200곳 열어 … 전남광주의 미래를 키운다",
+      "summary": "",
+      "url": "",
+      "aid": "",
+      "paid": true
+     },
+     {
+      "id": "YJA0000003582856",
+      "title": "나주 시골마을의 에너지 실험, 아프리카 수출품으로",
       "summary": "",
       "url": "",
       "aid": "",
@@ -2699,133 +2698,36 @@
     "face": "B006",
     "no": 6,
     "part": "B",
-    "name": "집코노미",
-    "kind": "article",
-    "group": "news",
-    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261210&ftype=A&sz=myun&face=B006",
+    "name": "전면광고",
+    "kind": "ad",
+    "group": "etc",
+    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun&face=B006",
     "hi": "",
-    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261210&face=B006",
-    "articles": [
-     {
-      "id": "YJA0000003581099",
-      "title": "부산 괴정역에 1.2만가구 정비사업 첫 단지",
-      "summary": "",
-      "url": "",
-      "aid": "",
-      "paid": true
-     },
-     {
-      "id": "YJA0000003581102",
-      "title": "교통 호재 품은 평택지제역 … 삼성 캠퍼스 인접",
-      "summary": "",
-      "url": "",
-      "aid": "",
-      "paid": true
-     },
-     {
-      "id": "YJA0000003581106",
-      "title": "서울 6호선 상월곡·돌곶이역 도보권 3만3000가구 장위뉴타운 조성 기대",
-      "summary": "",
-      "url": "",
-      "aid": "",
-      "paid": true
-     },
-     {
-      "id": "YJA0000003581123",
-      "title": "영주에 29층 새 아파트 … 전매제한 없어",
-      "summary": "",
-      "url": "",
-      "aid": "",
-      "paid": true
-     },
-     {
-      "id": "YJA0000003581117",
-      "title": "대전 도안·관저 생활권 … 트램 개통 예정",
-      "summary": "",
-      "url": "",
-      "aid": "",
-      "paid": true
-     },
-     {
-      "id": "YJA0000003581120",
-      "title": "서초 남부터미널역 1분 … 추첨제 60%",
-      "summary": "",
-      "url": "",
-      "aid": "",
-      "paid": true
-     },
-     {
-      "id": "YJA0000003581114",
-      "title": "‘부산의 판교’ 센텀2지구 가까운 단지",
-      "summary": "",
-      "url": "",
-      "aid": "",
-      "paid": true
-     }
-    ]
+    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261211&face=B006",
+    "articles": []
    },
    {
     "face": "B007",
     "no": 7,
     "part": "B",
-    "name": "집코노미",
+    "name": "메세나&사회공헌",
     "kind": "article",
     "group": "news",
-    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261210&ftype=A&sz=myun&face=B007",
+    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun&face=B007",
     "hi": "",
-    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261210&face=B007",
+    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261211&face=B007",
     "articles": [
      {
-      "id": "YJA0000003581109",
-      "title": "익산 첫 ‘위브’ … 유리 난간에 넉넉한 조경",
+      "id": "YJA0000003581756",
+      "title": "서해 항만서 닻 올린 ‘상생 항로’ … 섬마을 사각지대 잇자, 골목상권까지 훈풍",
       "summary": "",
       "url": "",
       "aid": "",
       "paid": true
      },
      {
-      "id": "YJA0000003581111",
-      "title": "울산역세권 40층 … 미래형 신도시 조성 기대",
-      "summary": "",
-      "url": "",
-      "aid": "",
-      "paid": true
-     },
-     {
-      "id": "YJA0000003581126",
-      "title": "부산 관광단지에 들어선 실버타운 수영·골프 즐기고 외국어도 배운다",
-      "summary": "",
-      "url": "",
-      "aid": "",
-      "paid": true
-     },
-     {
-      "id": "YJA0000003581135",
-      "title": "대관령 호텔을 평생 별장으로 누려요",
-      "summary": "",
-      "url": "",
-      "aid": "",
-      "paid": true
-     },
-     {
-      "id": "YJA0000003581129",
-      "title": "5년 뒤 입회금 돌려받는 리조트 회원권",
-      "summary": "",
-      "url": "",
-      "aid": "",
-      "paid": true
-     },
-     {
-      "id": "YJA0000003581138",
-      "title": "해운대 객실 지분 소유하면 그린피 면제",
-      "summary": "",
-      "url": "",
-      "aid": "",
-      "paid": true
-     },
-     {
-      "id": "YJA0000003581132",
-      "title": "일본 고베 63홀 골프장서 겨울 라운드",
+      "id": "YJA0000003581760",
+      "title": "“섬에도 사람이 삽니다” … 민관 원팀, 문제해결사로 팔 걷고 나섰다",
       "summary": "",
       "url": "",
       "aid": "",
@@ -2840,116 +2742,54 @@
     "name": "전면광고",
     "kind": "ad",
     "group": "etc",
-    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261210&ftype=A&sz=myun&face=B008",
+    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun&face=B008",
     "hi": "",
-    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261210&face=B008",
-    "articles": []
-   },
-   {
-    "face": "C001",
-    "no": 1,
-    "part": "C",
-    "name": "광고대상",
-    "kind": "ad",
-    "group": "etc",
-    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261210&ftype=A&sz=myun&face=C001",
-    "hi": "",
-    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261210&face=C001",
-    "articles": []
-   },
-   {
-    "face": "C002",
-    "no": 2,
-    "part": "C",
-    "name": "광고대상",
-    "kind": "ad",
-    "group": "etc",
-    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261210&ftype=A&sz=myun&face=C002",
-    "hi": "",
-    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261210&face=C002",
-    "articles": []
-   },
-   {
-    "face": "C003",
-    "no": 3,
-    "part": "C",
-    "name": "광고대상",
-    "kind": "ad",
-    "group": "etc",
-    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261210&ftype=A&sz=myun&face=C003",
-    "hi": "",
-    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261210&face=C003",
-    "articles": []
-   },
-   {
-    "face": "C004",
-    "no": 4,
-    "part": "C",
-    "name": "전면광고",
-    "kind": "ad",
-    "group": "etc",
-    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261210&ftype=A&sz=myun&face=C004",
-    "hi": "",
-    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261210&face=C004",
-    "articles": []
-   },
-   {
-    "face": "C005",
-    "no": 5,
-    "part": "C",
-    "name": "광고대상",
-    "kind": "ad",
-    "group": "etc",
-    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261210&ftype=A&sz=myun&face=C005",
-    "hi": "",
-    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261210&face=C005",
-    "articles": []
-   },
-   {
-    "face": "C006",
-    "no": 6,
-    "part": "C",
-    "name": "전면광고",
-    "kind": "ad",
-    "group": "etc",
-    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261210&ftype=A&sz=myun&face=C006",
-    "hi": "",
-    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261210&face=C006",
-    "articles": []
-   },
-   {
-    "face": "C007",
-    "no": 7,
-    "part": "C",
-    "name": "광고대상",
-    "kind": "ad",
-    "group": "etc",
-    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261210&ftype=A&sz=myun&face=C007",
-    "hi": "",
-    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261210&face=C007",
-    "articles": []
-   },
-   {
-    "face": "C008",
-    "no": 8,
-    "part": "C",
-    "name": "전면광고",
-    "kind": "ad",
-    "group": "etc",
-    "preview": "https://plusimg.hankyung.com/apps/image.load?date=20261210&ftype=A&sz=myun&face=C008",
-    "hi": "",
-    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261210&face=C008",
+    "viewUrl": "https://pdf.hankyung.com/apps/newspaper.view?date=20261211&face=B008",
     "articles": []
    }
   ],
   "days": [
+   {
+    "date": "2026-12-11",
+    "label": "12월 11일 금요일",
+    "chip": "12.11",
+    "weekday": "금요일",
+    "pages": 44,
+    "today": true,
+    "images": [
+     {
+      "face": "1면",
+      "page": 1,
+      "w": 2300,
+      "h": 3348,
+      "url": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun2400&face=A001",
+      "thumb": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun&face=A001"
+     },
+     {
+      "face": "2면",
+      "page": 2,
+      "w": 2300,
+      "h": 3348,
+      "url": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun2400&face=A002",
+      "thumb": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun&face=A002"
+     },
+     {
+      "face": "3면",
+      "page": 3,
+      "w": 2300,
+      "h": 3348,
+      "url": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun2400&face=A003",
+      "thumb": "https://plusimg.hankyung.com/apps/image.load?date=20261211&ftype=A&sz=myun&face=A003"
+     }
+    ]
+   },
    {
     "date": "2026-12-10",
     "label": "12월 10일 목요일",
     "chip": "12.10",
     "weekday": "목요일",
     "pages": 48,
-    "today": true,
+    "today": false,
     "images": [
      {
       "face": "1면",
@@ -3010,112 +2850,78 @@
       "thumb": "https://plusimg.hankyung.com/apps/image.load?date=20261209&ftype=A&sz=myun&face=A003"
      }
     ]
-   },
-   {
-    "date": "2026-12-08",
-    "label": "12월 8일 화요일",
-    "chip": "12.08",
-    "weekday": "화요일",
-    "pages": 44,
-    "today": false,
-    "images": [
-     {
-      "face": "1면",
-      "page": 1,
-      "w": 2300,
-      "h": 3348,
-      "url": "https://plusimg.hankyung.com/apps/image.load?date=20261208&ftype=A&sz=myun2400&face=A001",
-      "thumb": "https://plusimg.hankyung.com/apps/image.load?date=20261208&ftype=A&sz=myun&face=A001"
-     },
-     {
-      "face": "2면",
-      "page": 2,
-      "w": 2300,
-      "h": 3348,
-      "url": "https://plusimg.hankyung.com/apps/image.load?date=20261208&ftype=A&sz=myun2400&face=A002",
-      "thumb": "https://plusimg.hankyung.com/apps/image.load?date=20261208&ftype=A&sz=myun&face=A002"
-     },
-     {
-      "face": "3면",
-      "page": 3,
-      "w": 2300,
-      "h": 3348,
-      "url": "https://plusimg.hankyung.com/apps/image.load?date=20261208&ftype=A&sz=myun2400&face=A003",
-      "thumb": "https://plusimg.hankyung.com/apps/image.load?date=20261208&ftype=A&sz=myun&face=A003"
-     }
-    ]
    }
   ],
   "realtime": [
    {
-    "when": "19:44",
+    "when": "01:21",
     "paper": "한국경제",
-    "title": "엔비디아 신용보증 지연에…엔스케일,데이터센터건설 중단",
+    "title": "값싼 중국AI반격 끝나나…美AI,성능에 가격도 앞서기 시작",
     "summary": "",
-    "url": "https://www.hankyung.com/article/202612102967i"
+    "url": "https://www.hankyung.com/article/202612113141i"
    },
    {
-    "when": "19:38",
+    "when": "00:34",
     "paper": "한국경제",
-    "title": "[속보] 헌재, 曺대법원장 탄핵심판 사건번호 부여…'2026헌나1'",
-    "summary": "[속보] 헌재, 曺대법원장 탄핵심판 사건번호 부여…'2026헌나1' 이수 한경닷컴 기자 2su@hankyung.com 좋아요 싫어요 후속기사 원해요",
-    "url": "https://www.hankyung.com/article/2026121029767"
+    "title": "국내 '1호 쥐 박사' 전순표 세스코 총회장 별세",
+    "summary": "국내 최대 종합환경위생기업 세스코를 창업한 전순표 총회장이 10일 별세했다. 향년 91세.",
+    "url": "https://www.hankyung.com/article/2026121030771"
    },
    {
-    "when": "19:37",
+    "when": "00:24",
     "paper": "한국경제",
-    "title": "[속보] 조희대, 탄핵 사유 반박…\"사법부 독립 훼손 우려\"",
-    "summary": "조희대 대법원장이 10일 오후 서울 서초구 대법원에서 국회 탄핵안 통과에 따른 대국민 입장 발표를 하고 있다. / 사진=뉴스1 조희대 대법원장은 10일 국회가 자신의 탄핵을 소추한 데 대해 “국내외 각계에서 깊은 우려를 나타냈음에도 탄핵소추안이 의결된 것에 유감을 표한다”고 말했다.",
-    "url": "https://www.hankyung.com/article/2026121029731"
+    "title": "브로드컴에 기대 거는 월가...2028년 AI 매출은 여전히 불안[박신영의 개장전 요것만]",
+    "summary": "1. 워시의 매파적 금리 인상…내년 두 차례 이상 추가 인상 시사 미국 중앙은행(Fed)은 9일(현지시간) 연방공개시장위원회(FOMC)에서 만장일치로 기준금리를 0.25%포인트 인상해 연 4.00~4.25%로 결정했습니다.",
+    "url": "https://www.hankyung.com/article/202612113128i"
    },
    {
-    "when": "19:35",
+    "when": "00:22",
     "paper": "한국경제",
-    "title": "[사설] 헌정사 초유의 대법원장 탄핵…헌재, 신속하게 결론 내야",
-    "summary": "더불어민주당 등 범여권 5당은 어제 조희대 대법원장에 대한 탄핵소추안을 본회의에서 강행 처리했다. 국민의힘 의원들이 표결에 불참한 가운데 재석 180명 중 찬성 169명으로 탄핵안이 통과됐다.",
-    "url": "https://www.hankyung.com/article/2026121029691"
+    "title": "연봉 1달러로 돌아온 젠슨황…엔비디아는 그래도 건재했다",
+    "summary": "",
+    "url": "https://www.hankyung.com/article/202612113123i"
    },
    {
-    "when": "19:30",
+    "when": "00:10",
     "paper": "한국경제",
-    "title": "[속보] 헌재, 曺대법원장 탄핵 소추의결서 접수…심판 개시",
-    "summary": "헌법재판소가 10일 조희대 대법원장에 대한 탄핵 심판 절차에 들어갔다. 헌정사상 대법원장이 헌재의 탄핵 심판을 받는 것은 이번이 처음이다.",
-    "url": "https://www.hankyung.com/article/2026121029657"
+    "title": "美 물가 3.7%에도 기술주 반등…나스닥 상승 전환",
+    "summary": "",
+    "url": "https://www.hankyung.com/article/202612113125i"
    },
    {
-    "when": "19:29",
+    "when": "00:00",
     "paper": "한국경제",
-    "title": "코닥, 아날로그로 역주행…마이크로필름 되살린다",
-    "summary": "미국 이미징 기업 이스트먼 코닥이 마이크로필름 생산을 재개한다. 사이버공격과 데이터 유실 우려가 커지면서 정부기관·대학·도서관 등이 위변조가 어렵고 전원 없이도 수백 년 보존되는 아날로그 기록매체를 다시 찾고 있다는 판단 때문이다.",
-    "url": "https://www.hankyung.com/article/2026121029497"
+    "title": "[오늘의 운세] 2026년 12월 11일 별자리 운세",
+    "summary": "오늘의 운세(2026년 12월 11일 금요일)확인하고, 나에게 맞는 오행으로 하루 루틴까지 챙겨보세요. ♒ 물병자리 (1.20~2.18) - 기상·식사·취침 시간 고정하기물병자리에게 오늘은 부드러운 흙처럼 묵직하고 고른 에너지가 흐르는 날입니다.",
+    "url": "https://www.hankyung.com/article/2026120378617"
    },
    {
-    "when": "19:25",
+    "when": "00:00",
     "paper": "한국경제",
-    "title": "전순표 세스코 총회장 별세",
-    "summary": "국내 해충 방제 전문기업 세스코를 창업한 전순표 세스코 총회장이 별세했다고 회사 측이 10일 밝혔다. 향년 91세.",
-    "url": "https://www.hankyung.com/article/2026121029571"
+    "title": "[오늘의 운세] 2026년 12월 11일 오행별 행운의 컬러",
+    "summary": "오늘의 운세(2026년 12월 11일 금요일)를 확인하고, 나에게 필요한 기운을 채워줄 오행별 행운의 컬러로 하루를 준비해 보세요. 12월 11일 금요일 - 흙(토)의 기운이 강한 날 겨울 햇살이 얼어붙은 대지를 조용히 데우듯, 오늘의 토 기운은 묵직하고 포근하게 흐른다.",
+    "url": "https://www.hankyung.com/article/2026120378967"
    },
    {
-    "when": "19:20",
+    "when": "00:00",
     "paper": "한국경제",
-    "title": "조원태 \"누가 '준비됐는지'가 중요\"…통합 D-7, 호반 겨냥 견제구",
-    "summary": "조원태 한진그룹 회장이 10일 서울 김포공항 출발 부산행 항공기에서 열린 '대한항공 통합 항공사 출범 기념 기자간담회'에서 발언하고 있다. \"꿈꾸는 사람이 있고 '준비된 사람'이 있습니다.\" 아시아나항공과의 통합 대한항공 출범을 일주일 앞둔 조원태 한진그룹 회장이 한진칼 지분 경쟁 상대인 호반그룹을 겨냥한 듯한…",
-    "url": "https://www.hankyung.com/article/202612102689g"
+    "title": "[오늘의 운세] 오늘 뭐 먹지?…12월 11일 띠별 추천 점심메뉴",
+    "summary": "오늘의 운세(2026년 12월 11일 금요일)로 살펴보는 띠별 점심 메뉴와 오후의 에너지를 채워줄 맞춤 한 끼를 전해드립니다. 🐭 쥐띠 - 김치수제비오늘은 쥐띠에게 살짝 브레이크가 걸리는 듯한 하루로, 빠르게 달려온 한 주의 끝에서 속도를 한 템포 늦추라는 신호가 느껴진다.",
+    "url": "https://www.hankyung.com/article/2026120378067"
    },
    {
-    "when": "19:16",
+    "when": "00:00",
     "paper": "한국경제",
-    "title": "[속보] 조희대 대법원장에 탄핵 소추의결서 송달…직무 정지",
-    "summary": "조희대 대법원장이 10일 오후 서울 서초구 대법원에서 국회 탄핵안 통과에 따른 대국민 입장 발표를 마친 후 퇴장하고 있다. / 사진=임형택 기자 조희대 대법원장이 국회에서 탄핵 소추됨으로써 헌재의 탄핵 심판 결과가 나올 때까지 직무가 정지됐다.",
-    "url": "https://www.hankyung.com/article/2026121029517"
+    "title": "[오늘의 운세] 12월 11일 띠별 운세",
+    "summary": "오늘의 운세(2026년 12월 11일 금요일)를 확인하고 하루를 힘차게 시작하세요. 오랫동안 쌓아온 경험과 신뢰가 빛을 발할 오늘, 나에게 찾아올 행운을 오늘의 띠별 운세로 살펴보세요.",
+    "url": "https://www.hankyung.com/article/2026113076837"
    },
    {
-    "when": "19:12",
+    "when": "23:41",
     "paper": "한국경제",
-    "title": "부친 살해·시신 유기한 30대 구속 송치…20여일간 아버지 행세",
-    "summary": "/사진=한경DB 아버지에게 수면제를 먹여 살해하고 시신을 유기한 30대 남성이 구속 송치됐다. 이 남성은 자신의 범행을 숨기기 위해 20여일간 아버지 행세를 한 것으로 드러났다.",
-    "url": "https://www.hankyung.com/article/2026121028987"
+    "title": "트럼프, '내년 1월 만료' 미중 무역휴전에 \"연장할 것\"",
+    "summary": "도널드 트럼프 미국 대통령이 내년 1월 만료 예정인 중국과의 무역 휴전을 연장하겠다는 입장을 밝혔다. 10일(현지시간) 트럼프 대통령은 백악관에서 기자들과 만나 중국과의 무역 휴전을 연장할 것이냐는 질문에 \"연장할 것\"이라면서 \"우리는 더 잘할 것\"이라고 답했다.",
+    "url": "https://www.hankyung.com/article/2026121031157"
    }
   ]
  },
