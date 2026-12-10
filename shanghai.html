@@ -315,14 +315,10 @@ a{color:inherit;text-decoration:none}
   background:var(--canvas);
   border-bottom:1px solid var(--line);
 }
-.tabs.more .tabs-in{
-  -webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 28px),transparent calc(100% - 2px));
-  mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 28px),transparent calc(100% - 2px));
-}
-.tabs-in{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+.tabs-in{display:flex;gap:5px}
 .tabs-in::-webkit-scrollbar{display:none}
 .tab{
-  flex:0 0 auto;height:40px;padding:0 12px;border-radius:999px;scroll-snap-align:start;
+  flex:0 0 auto;height:40px;padding:0 12px;border-radius:999px;
   border:1px solid var(--line);background:var(--surface);
   font-size:12.5px;font-weight:700;letter-spacing:-.02em;color:var(--ink-2);white-space:nowrap;
   display:inline-flex;align-items:center;gap:6px;
@@ -335,7 +331,7 @@ a{color:inherit;text-decoration:none}
 .tab:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
 
 /* ── 일차 ─────────────────────────────── */
-.day{padding-top:30px;scroll-margin-top:calc(var(--bar) + 72px)}
+.day{padding-top:30px;scroll-margin-top:calc(var(--bar) + 100px)}
 .day-head{display:flex;gap:14px;align-items:flex-start}
 .day-no{flex:none;width:44px;padding-top:2px}
 .day-no b{
@@ -526,6 +522,11 @@ a{color:inherit;text-decoration:none}
   .ev figcaption{padding-left:22px;padding-right:22px}
   .ev::before{left:-17px;top:25px}
   .foot a{margin-left:auto}
+}
+@media (max-width:520px){
+  .tabs{padding:8px 20px}
+  .tabs-in{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .tab{height:38px;justify-content:center;padding:0 6px;font-size:12.5px}
 }
 @media (max-width:430px){
   .stat{padding:13px 11px}
@@ -1026,31 +1027,15 @@ a{color:inherit;text-decoration:none}
     });
     SECS.forEach(function (s) { s.hidden = !(k === 'all' || s.getAttribute('data-sec') === k); });
     try { localStorage.setItem(TAB_KEY, k); } catch (e) {}
-    var strip = $('#tabs'), act = $('#tabs .tab.on');
-    if (strip && act) {
-      var l = act.offsetLeft, r = l + act.offsetWidth;
-      if (l < strip.scrollLeft) strip.scrollLeft = Math.max(l - 4, 0);
-      else if (r > strip.scrollLeft + strip.clientWidth) strip.scrollLeft = r - strip.clientWidth + 4;
-      tabHint();
-    }
     if (scroll) {
-      var y = $('#itinerary').getBoundingClientRect().top + window.pageYOffset - 106;
+      var top = $('.topbar').getBoundingClientRect().height + $('.tabs').getBoundingClientRect().height;
+      var y = $('#itinerary').getBoundingClientRect().top + window.pageYOffset - top - 10;
       window.scrollTo({ top: Math.max(y, 0), behavior: 'smooth' });
     }
   }
   TABS.forEach(function (b) {
     b.addEventListener('click', function () { setTab(b.getAttribute('data-tab'), true); });
   });
-  var tabsBox = $('#tabs').parentNode;
-  function tabHint() {
-    var s = $('#tabs');
-    var more = s.scrollWidth - s.clientWidth > 2 && s.scrollLeft < s.scrollWidth - s.clientWidth - 2;
-    tabsBox.classList.toggle('more', more);
-  }
-  $('#tabs').addEventListener('scroll', tabHint, { passive: true });
-  window.addEventListener('resize', tabHint);
-  tabHint();
-
   var savedTab = 'all';
   try { savedTab = localStorage.getItem(TAB_KEY) || 'all'; } catch (e) {}
   if (!$('#tabs .tab[data-tab="' + savedTab + '"]')) savedTab = 'all';
