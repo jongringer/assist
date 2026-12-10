@@ -1494,7 +1494,7 @@
      asset-monitor(jongringer/asset-monitor)에서 검증한 소스와 CORS 프록시 체인을 그대로 쓴다.
        · 지수·금·원유·환율·미국채  : Yahoo Finance spark (프록시 경유)
        · 코스피·코스닥·삼성전자·SK하이닉스 : 네이버 증권 polling (프록시 경유, 7초 갱신)
-       · 비트코인·이더리움 : CoinGecko (CORS 허용, 직접)
+       · 비트코인·이더리움 : OKX·Binance 거래소 체결가 (CORS 허용, 직접) → CoinGecko → CoinPaprika
      프록시를 모두 못 쓰면 조용히 data.json 값을 그대로 둔다(화면은 절대 비지 않는다). */
   var LIVE = {};          // sym -> {px, chg}
   var LIVE_KR = {};       // 네이버 장 상태
@@ -1617,36 +1617,107 @@
     });
   }
 
-  /* 3) CoinGecko — 비트코인·이더리움 (가끔 429가 나서 코인파프리카를 보험으로 둔다) */
-  function cryptoCp(id, sym) {
+  /* 3) 비트코인·이더리움 — 2026-12-11 사용자 요청: "거래소 실시간 시세를 1순위로".
+     1순위(두 거래소를 동시에 던져 먼저 답한 쪽이 이김) : OKX(/api/v5/market/ticker) · Binance(data-api.binance.vision)
+       — 키 없음·CORS 허용·0.2~0.4초, 체결가라 CoinGecko(1분 캐시)보다 촘촘하다. 한 곳이 지역 차단(451)·점검이어도 다른 한 곳이 채운다.
+     2순위 CoinGecko(가끔 429) → 3순위 CoinPaprika.
+     어느 출처가 채웠는지는 window.LIVE_CRYPTO = {src, ms, at}에 남긴다(점검용, 화면 표시는 없다).
+     등락률은 셋 다 '24시간 전 대비'로 맞춘다 — OKX는 (last-open24h)/open24h, Binance는 priceChangePercent. */
+  function okxOne(instId) {
+    return withTimeout(fetch('https://www.okx.com/api/v5/market/ticker?instId=' + instId, { cache: 'no-store' }), 4000)
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function (j) {
+        var d = j && j.data && j.data[0];
+        var px = num(d && d.last), open = num(d && d.open24h);
+        if (px == null || px <= 0) throw new Error('bad okx');
+        return { px: px, chg: (open ? (px - open) / open * 100 : null) };
+      });
+  }
+  function okxPair() {
+    return Promise.all([okxOne('BTC-USDT'), okxOne('ETH-USDT')]).then(function (q) {
+      return { BTC: q[0], ETH: q[1] };
+    });
+  }
+  function binancePair() {
+    var url = 'https://data-api.binance.vision/api/v3/ticker/24hr?symbols=' + encodeURIComponent('["BTCUSDT","ETHUSDT"]');
+    return withTimeout(fetch(url, { cache: 'no-store' }), 4000)
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function (arr) {
+        if (!Array.isArray(arr)) throw new Error('bad binance');
+        var out = {};
+        arr.forEach(function (row) {
+          var sym = row && (row.symbol === 'BTCUSDT' ? 'BTC' : (row.symbol === 'ETHUSDT' ? 'ETH' : ''));
+          if (!sym) return;
+          var px = num(row.lastPrice), chg = num(row.priceChangePercent);
+          if (px == null || px <= 0) return;
+          out[sym] = { px: px, chg: chg };
+        });
+        if (!out.BTC || !out.ETH) throw new Error('no binance');
+        return out;
+      });
+  }
+  function cgPair() {
+    return withTimeout(fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd&include_24hr_change=true&_=' + Date.now(), { cache: 'no-store' }), 6000)
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function (q) {
+        var out = {};
+        if (q && q.bitcoin && isFinite(q.bitcoin.usd)) out.BTC = { px: q.bitcoin.usd, chg: q.bitcoin.usd_24h_change };
+        if (q && q.ethereum && isFinite(q.ethereum.usd)) out.ETH = { px: q.ethereum.usd, chg: q.ethereum.usd_24h_change };
+        if (!out.BTC && !out.ETH) throw new Error('no coingecko');
+        return out;
+      });
+  }
+  function cryptoCp(id, sym) {                 // CoinPaprika — 마지막 보험
     return withTimeout(fetch('https://api.coinpaprika.com/v1/tickers/' + id + '?quotes=USD&_=' + Date.now(), { cache: 'no-store' }), 6000)
       .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
       .then(function (j) {
         var q = j && j.quotes && j.quotes.USD;
         if (!q || !isFinite(q.price)) throw new Error('bad crypto');
-        LIVE[sym] = { px: q.price, chg: q.percent_change_24h };
-        return 1;
+        var o = {};
+        o[sym] = { px: q.price, chg: q.percent_change_24h };
+        return o;
       });
   }
-  function fetchCrypto() {
-    return withTimeout(fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd&include_24hr_change=true&_=' + Date.now(), { cache: 'no-store' }), 6000)
-      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
-      .then(function (q) {
-        var n = 0;
-        if (q && q.bitcoin) { LIVE['BTC'] = { px: q.bitcoin.usd, chg: q.bitcoin.usd_24h_change }; n++; }
-        if (q && q.ethereum) { LIVE['ETH'] = { px: q.ethereum.usd, chg: q.ethereum.usd_24h_change }; n++; }
-        if (!n) throw new Error('no crypto');
-        return n;
-      })
-      .catch(function () {
-        return Promise.all([
-          cryptoCp('btc-bitcoin', 'BTC').catch(function () { return 0; }),
-          cryptoCp('eth-ethereum', 'ETH').catch(function () { return 0; })
-        ]).then(function (ns) {
-          if (!ns[0] && !ns[1]) throw new Error('no crypto');
-          return ns[0] + ns[1];
-        });
+  function cpPair() {
+    return Promise.all([
+      cryptoCp('btc-bitcoin', 'BTC').catch(function () { return {}; }),
+      cryptoCp('eth-ethereum', 'ETH').catch(function () { return {}; })
+    ]).then(function (os) {
+      var out = {};
+      os.forEach(function (o) {
+        for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) out[k] = o[k];
       });
+      if (!out.BTC && !out.ETH) throw new Error('no coinpaprika');
+      return out;
+    });
+  }
+  function fetchCrypto() {
+    var t0 = Date.now();
+    var pick = new Promise(function (resolve, reject) {   // 거래소 두 곳 동시 요청 — 먼저 온 쪽(BTC·ETH 한 묶음)만 쓴다
+      var left = 2, done = false;
+      function win(src) {
+        return function (q) { if (done) return; done = true; resolve({ src: src, q: q }); };
+      }
+      function lose() { if (!done && --left === 0) reject(new Error('no exchange crypto')); }
+      okxPair().then(win('okx'), lose);
+      binancePair().then(win('binance'), lose);
+    })
+      .catch(function () {
+        return cgPair().then(function (q) { return { src: 'coingecko', q: q }; })
+          .catch(function () { return cpPair().then(function (q) { return { src: 'coinpaprika', q: q }; }); });
+      });
+    return pick.then(function (res) {
+      var q = res.q || {}, n = 0;
+      ['BTC', 'ETH'].forEach(function (sym) {
+        var e = q[sym];
+        if (!e || e.px == null || !isFinite(e.px)) return;
+        LIVE[sym] = { px: e.px, chg: (e.chg != null && isFinite(e.chg)) ? e.chg : null };
+        n++;
+      });
+      if (!n) throw new Error('no crypto');
+      if (typeof window !== 'undefined') window.LIVE_CRYPTO = { src: res.src, ms: Date.now() - t0, at: Date.now() };
+      return n;
+    });
   }
 
   /* 4) 금 현물(XAU/USD) — api.gold-api.com (CORS 허용, 키 없음). COMEX 선물(GC=F)과 다른 '현물' 값
