@@ -6173,7 +6173,11 @@
 
   /* ── 🤖 AI 자동매매 성과판 ─────────────────────
      2026-12-01 사용자 요청: "피클 비서실 3선 메뉴에 AI 자동매매 넣자. 수익률 가끔 확인하게."
-     autostock 성과판(공개 대시보드)을 새 탭으로 열고 피클비서실 탭은 그대로 둔다. */
+     autostock 성과판(공개 대시보드)을 새 탭으로 열고 피클비서실 탭은 그대로 둔다.
+     2026-12-10 사용자 요청: "비서실에서 AI 자동매매 숨겨줘" → HIDE_AUTO = true.
+       서랍 메뉴와 종목 리서치 시트의 '자동매매 성과판 열기' 버튼이 함께 숨는다.
+       코드는 그대로 두었으니 다시 보이게 하려면 이 값을 false 로 바꾸면 된다. */
+  var HIDE_AUTO = true;
   var AUTOSTOCK_URL = 'https://jongringer.github.io/autostock/';
   function openAutoStock() {
     var w = window.open(AUTOSTOCK_URL, '_blank');
@@ -6260,7 +6264,7 @@
       (v.cards ? ' · ' + esc((v.cards || []).length) + '종목' : '') +
       '</p></div>';
     h += '<div class="res-list">' + (v.cards || []).map(resCard).join('') + '</div>';
-    h += '<button type="button" class="res-open" id="resOpenBoard">자동매매 성과판 열기 →</button>';
+    if (!HIDE_AUTO) h += '<button type="button" class="res-open" id="resOpenBoard">자동매매 성과판 열기 →</button>';
     h += '<p class="res-note">' + esc(v.method || '') + '<br>' + esc(v.disclaimer || '') + '</p>';
     box.innerHTML = h;
   }
@@ -6362,7 +6366,8 @@
     { k: 'shanghai', id: 'drSh', tone: 'c-blue', emoji: '✈️', b: '상하이 여행', s: '1.12–15 가족여행 3박 4일 · 일정·주소복사·준비물', href: 'shanghai.html', same: true },
     /* 2026-12-09 사용자 요청: "피클비서실 '깃허브 인기템' 코너 추가" — 매주 월요일 갈아 끼우는 오픈소스 1~10선 */
     { k: 'gh', id: 'drGh', tone: 'c-terra', emoji: '🔥', b: '깃허브 인기템', s: '금주의 오픈소스 1~10위 · 내 피클에 바로 적용' },
-    { k: 'auto', id: 'drAuto', tone: 'c-indigo', ico: 'bot', b: 'AI 자동매매', s: '자동매매 성과판 · 수익률 확인' },
+    /* 2026-12-10 사용자 요청: "비서실에서 AI 자동매매 숨겨줘" → hidden: HIDE_AUTO (메뉴는 남겨 두고 화면에서만 뺀다) */
+    { k: 'auto', id: 'drAuto', tone: 'c-indigo', ico: 'bot', b: 'AI 자동매매', s: '자동매매 성과판 · 수익률 확인', hidden: HIDE_AUTO },
     /* 2026-12-09 사용자 요청(깃허브 인기템 TradingAgents) — 강세/약세 쟁점 카드 */
     { k: 'res', id: 'drRes', tone: 'c-indigo', emoji: '🔬', b: '종목 리서치', s: '강세 vs 약세 쟁점 · 리스크 점검' },
     { k: 'tr', id: 'drTr', tone: 'c-teal', emoji: '🗣️', b: '통역기', s: '한국어 ↔ 내가 남긴 언어 칩 · 밀면 지워져요' },
@@ -6375,7 +6380,8 @@
     { k: 'install', id: 'drInstall', tone: 'c-blue', ico: 'phone', b: '홈 화면에 설치', s: '크롬 → 메뉴 → 앱 설치' }
   ];
 
-  /* 기본 차례: AI 자동매매 → (서비스 바로가기 data.json 순서) → 통역기 → 관심 아파트 → 할 일 → 시황 → 브리핑 → 설치 */
+  /* 기본 차례: (서비스 바로가기 data.json 순서) → 통역기 → 관심 아파트 → 할 일 → 시황 → 브리핑 → 설치
+     (2026-12-10 AI 자동매매는 hidden — 자리만 남기고 화면에는 나오지 않는다) */
   function drAllItems() {
     var svc = ((data && data.services) || []).filter(function (s) { return !isBlocked(s); }).map(function (s) {
       var isShift = s.icon === 'alarm' || /근무|알람/.test(s.name);
@@ -6388,8 +6394,8 @@
     });
     var out = [];
     DR_FIXED.forEach(function (it) {
-      out.push(it);
-      if (it.k === 'auto') svc.forEach(function (x) { out.push(x); });   // 서비스는 자동매매 바로 뒤에
+      if (!it.hidden) out.push(it);                                        // hidden 메뉴는 화면에서 뺀다
+      if (it.k === 'auto') svc.forEach(function (x) { out.push(x); });     // 서비스는 자동매매 자리(지금은 숨김) 바로 뒤에
     });
     return out;
   }
