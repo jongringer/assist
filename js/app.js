@@ -2307,25 +2307,59 @@
   }
 
   var liveRetry = null;
+  var liveStartAt = 0;        // 마지막으로 시세 요청을 띄운 시각 — 열기·복귀가 겹쳐도 같은 순간에 두 번 요청하지 않는다
+  var liveInflight = null;    // 진행 중인 시세 요청 (겹치면 이 결과를 함께 쓴다)
   function scheduleLiveRetry() {          // 첫 호출이 프록시 지연으로 비면 12초 뒤 한 번 더
     if (liveRetry) return;
     liveRetry = setTimeout(function () { liveRetry = null; refreshMarketLive(true); }, 12000);
   }
-  // 시황 새로고침: data.json + 실시간 시세(지수·국내주식·코인)
-  function refreshMarketLive(silent) {
-    if (!silent) toast('시황 새로고침 중…', 1200);
-    var loadP = silent ? Promise.resolve(null) : loadData().catch(function () { return null; });
-    var jobs = [
+  /* 2026-12-11 사용자 요청: "피클비서실 열자마자 시황".
+     앱을 열거나 앱으로 되돌아오면 data.json·뉴스·날씨를 기다리지 않고
+     실시간 시세(지수·국내주식·코인·금) 요청을 가장 먼저 보낸다.
+     받은 값은 LIVE에 담기고, 저장본(data)이 도착하는 대로 applyLive()가 화면 값을 덮어 그린다. */
+  function fetchLiveQuotes() {
+    return Promise.all([
       fetchYahoo().catch(function () { return 0; }),
       fetchNaver('domestic/index', ['KOSPI', 'KOSDAQ', 'KPI200']).catch(function () { return 0; }),
       fetchNaver('domestic/stock', ['005930', '000660']).catch(function () { return 0; }),
       fetchCrypto().catch(function () { return 0; }),
       fetchGoldSpot().catch(function () { return 0; })
-    ];
-    jobs.push(loadP);
+    ]).then(function (ns) {
+      var n = 0;
+      ns.forEach(function (x) { n += (x || 0); });
+      return n;
+    });
+  }
+  function marketLivePaint() {            // 이미 받아 둔 실시간 값을 지금 화면에 반영
+    if (!data) return 0;
+    var n = applyLive();
+    if (n) renderAll();
+    return n;
+  }
+  /* 부팅 즉시 시세 요청 — 저장본(data.json)이 아직 없어도 먼저 보낸다 */
+  function marketLiveFirst() {
+    if (liveInflight && Date.now() - liveStartAt < 1500) return liveInflight;
+    liveStartAt = Date.now();
+    liveInflight = fetchLiveQuotes().then(function (n) {
+      if (!n) { marketLivePaint(); scheduleLiveRetry(); }
+      return n;
+    });
+    return liveInflight;
+  }
+  // 시황 새로고침: data.json + 실시간 시세(지수·국내주식·코인)
+  function refreshMarketLive(silent) {
+    /* 열기(boot)·복귀(visibilitychange·pageshow)·타이머가 겹쳐 불러도 1.5초 안에는 한 번만 요청한다 */
+    if (liveInflight && Date.now() - liveStartAt < 1500) return liveInflight;
+    liveStartAt = Date.now();
+    if (!silent) toast('시황 새로고침 중…', 1200);
+    var loadP = silent ? Promise.resolve(null) : loadData().catch(function () { return null; });
+    var jobs = [fetchLiveQuotes()];
     if (!silent) jobs.push(fetchKbs().catch(function () { return 0; }));
-    return Promise.all(jobs).then(function (res) {
-      if (res[5]) { data = res[5]; LIVE_BASE_ASOF = null; }
+    var loadIdx = jobs.length;
+    jobs.push(loadP);
+    liveInflight = Promise.all(jobs);
+    return liveInflight.then(function (res) {
+      if (res[loadIdx]) { data = res[loadIdx]; LIVE_BASE_ASOF = null; }
       var n = applyLive();
       if (data) renderAll();
       if (!silent) {
@@ -2334,6 +2368,7 @@
       } else if (!n) {
         scheduleLiveRetry();
       }
+      return n;
     });
   }
 
@@ -6111,6 +6146,9 @@
       data = j;
       renderAll();
       if (keepSheet) fillSettings(); else closeAll();
+      /* 2026-12-11: 저장본(data.json)을 다시 받아도 화면이 아침 값으로 돌아가지 않게
+         이미 받아 둔 실시간 시세를 곧바로 다시 반영한다. 없으면 지금 받아 온다. */
+      if (!marketLivePaint()) refreshMarketLive(true);
       toast('최신 정보로 새로고침했어요');
     }).catch(function () { toast('새로고침하지 못했어요'); });
   }
@@ -7399,6 +7437,9 @@
   })();
 
   function boot() {
+    /* 2026-12-11 사용자 요청("열자마자 시황"): 앱을 열면 실시간 시세 요청이 가장 먼저 나간다.
+       data.json·주요뉴스·날씨는 그 뒤에 이어 받는다. */
+    var liveP = marketLiveFirst();
     /* 2026-12-03: 주요뉴스는 이 기기의 마지막 성공본 → data.json 저장본 순으로 먼저 그려 두고,
        네트워크에서 실시간 목록을 받아 오면 덮어 쓴다(화면이 비지 않게). */
     if (newsLoadCache()) newsPaint();
@@ -7409,7 +7450,8 @@
       syncPresetTasks(j);                // data.json presetTasks(설치·실행 안내)를 '내 할 일'에 한 번 넣는다
       if (newsLoadSnapshot()) newsPaint();
       renderAll();
-      refreshMarketLive(true);
+      /* 부팅과 동시에 보낸 시세가 먼저 도착해 있으면 여기서 곧바로 덮어 그린다 (기다리지 않는다) */
+      liveP.then(function () { marketLivePaint(); });
       newsRefresh();                    // 앱을 열 때마다 주요뉴스 Top 10을 실시간으로
       shiftMasterSync();                 // 근무표 열기(master-shifts.json)의 최신 변경 내역을 받아 대조
     }).catch(function () {
@@ -7417,7 +7459,7 @@
       fetch(DATA_URL).then(function (r) { return r.json(); }).then(function (j) {
         data = j; renderAll();
         lnRestore();
-        refreshMarketLive(true);          // 2026-12-08: 사본으로 열렸을 때도 실시간 시세는 별도로 받는다
+        liveP.then(function () { marketLivePaint(); });   // 2026-12-08: 사본으로 열렸을 때도 실시간 시세는 그대로 반영
         toast('저장된 최신 사본으로 열었어요');
       }).catch(function () {
         $('#grid').innerHTML = '<div class="panel" style="grid-column:1/-1">데이터를 불러오지 못했어요.<br><span class="tiny muted">data.json을 찾을 수 없습니다. 잠시 후 새로고침해 주세요.</span></div>';
@@ -10456,9 +10498,16 @@
   }, 30000);                                                                  // 현재 시각·근무 경계 갱신
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) { flushMemo(); return; }   // 화면이 꺼지거나 앱을 벗어나기 직전에 메모 저장
+    refreshMarketLive(true);                        // 2026-12-11: 앱으로 돌아오면 시황(실시간 시세)부터
     gpsRefreshQuiet();
     paintWeatherBadge();
     if (VOICE.on && VOICE.restart && !VOICE.active) { clearTimeout(VOICE.retryTimer); VOICE.retryTimer = setTimeout(vStartRec, 200); }
+  });
+  /* 뒤로가기·앱 전환으로 bfcache에서 되살아난 경우도 같은 규칙 — 시황 먼저 (2026-12-11) */
+  window.addEventListener('pageshow', function (e) {
+    if (!e.persisted) return;
+    refreshMarketLive(true);
+    paintWeatherBadge();
   });
 
   // 앱을 닫거나 다른 앱으로 넘어갈 때도 메모를 잃지 않게 마지막 저장
