@@ -1540,7 +1540,10 @@
         });
       }
       wave(PX_ROUTES.slice(0, 2), ms || 10000, function () {
-        wave(PX_ROUTES.slice(2), 6000, null);
+        /* 2026-12-11 수정: 마지막 단계가 모두 실패하면 반드시 reject.
+           예전엔 next가 null이라 프로미스가 영영 끝나지 않아, Yahoo 프록시가 다 죽은 날에는
+           Promise.all(fetchLiveQuotes)이 안 끝나 코인·금까지 한 번도 화면에 반영되지 않았다(실측: r.jina.ai 401). */
+        wave(PX_ROUTES.slice(2), 6000, function () { reject(new Error('all routes failed')); });
       });
     });
   }
