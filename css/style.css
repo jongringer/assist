@@ -3371,6 +3371,7 @@ a.trk.trk-go .dot{margin-top:6px}
 .rg-band i{width:11px;height:11px;border-radius:4px;flex:none}
 .rg-band b{margin-left:auto;font-variant-numeric:tabular-nums}
 .rg-band.off{opacity:.45}
+.rg-band.sel{border-color:#20304D;box-shadow:0 0 0 1.5px #20304D;background:#FFF6DE}
 .rg-fnote{margin-top:7px;font-size:10.5px;line-height:1.55;font-weight:700;color:#A79F8D;word-break:keep-all}
 .rg-legend{
   position:absolute;left:50%;transform:translateX(-50%);bottom:10px;z-index:510;
