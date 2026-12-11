@@ -105,6 +105,11 @@ a{color:inherit;text-decoration:none}
 .chip.status-close::before{background:#B7866A}
 .chip.mono{font-family:var(--font-mono);font-size:11px;font-weight:400;letter-spacing:.01em;color:var(--muted)}
 .chip.mono::before{display:none}
+@media (max-width:720px){
+  .mast-act{gap:10px 16px}
+  .mast-act .sep{display:none}
+  .mast-act .refresh-btn{margin-left:0}
+}
 
 .refresh-btn{
   display:inline-flex;align-items:center;gap:7px;margin-left:auto;height:34px;padding:0 14px;
@@ -141,7 +146,7 @@ a{color:inherit;text-decoration:none}
 }
 .search input::-webkit-search-cancel-button{display:none}
 .search input::placeholder{color:#A8A196}
-.search input:focus{outline:none;border-color:rgba(20,20,18,.26);box-shadow:0 0 0 3px rgba(166,124,82,.13)}
+.search input:focus{outline:none;border-color:rgba(20,20,18,.26);box-shadow:0 0 0 2px rgba(166,124,82,.16)}
 .search-clear{
   position:absolute;right:8px;top:50%;transform:translateY(-50%);width:26px;height:26px;
   display:none;align-items:center;justify-content:center;border:0;border-radius:50%;
@@ -161,7 +166,7 @@ a{color:inherit;text-decoration:none}
 }
 .summary-line>span{
   display:flex;flex-direction:column-reverse;gap:6px;padding:18px 22px 18px 0;
-  font-size:11px;font-weight:600;letter-spacing:.02em;color:var(--muted);
+  font-size:11.5px;font-weight:600;letter-spacing:.015em;color:#6E685C;
 }
 .summary-line>span+span{padding-left:22px;border-left:1px solid var(--hairline)}
 .summary-line b{font-size:22px;font-weight:700;letter-spacing:-.035em;line-height:1.2;color:var(--ink)}
@@ -229,7 +234,7 @@ a{color:inherit;text-decoration:none}
 .tile:active{opacity:.86}
 .tile:focus-visible{outline:2px solid var(--ink);outline-offset:2px;z-index:4}
 .tile.hit{box-shadow:0 0 0 2px var(--gold),0 8px 22px rgba(20,20,18,.14);z-index:2}
-.tile.dim{opacity:.14;filter:grayscale(.4)}
+.tile.dim{opacity:.2;filter:grayscale(.35)}
 .tile .t-name{font-size:17px;font-weight:700;line-height:1.32;letter-spacing:-.028em;word-break:keep-all}
 .tile .t-change{font-size:15px;font-weight:600;line-height:1.3;letter-spacing:-.015em;font-variant-numeric:tabular-nums}
 .tile .t-meta{margin-top:auto;padding-top:8px;font-size:11.5px;font-weight:400;line-height:1.35;letter-spacing:.005em;opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
