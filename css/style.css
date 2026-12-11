@@ -3342,7 +3342,7 @@ a.trk.trk-go .dot{margin-top:6px}
 .rg-filter[hidden]{display:none}
 .rg-filter.rg-swiping{transition:none}
 .rg-filter.rg-gone{transform:translateX(-115%);opacity:0}
-.rg-filter.rg-gone-up{transform:translateY(-115%);opacity:0}
+.rg-filter.rg-gone-right{transform:translateX(115%);opacity:0}
 .rg-fx{
   position:absolute;right:8px;top:8px;width:28px;height:28px;border-radius:9px;border:0;
   background:#F3EBDC;color:#8B8474;font-size:14px;font-weight:800;cursor:pointer;z-index:2;
