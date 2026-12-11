@@ -1,0 +1,1631 @@
+{
+ "generatedAt": "2026-12-01T21:58:25+0900",
+ "source": "리치고 지도 단지 데이터",
+ "basis": "단지 평당가 = 가격/대표평형 (만원/평). 가격은 실거래가 우선, 없으면 최저호가. 구 값 = 그 구 단지들 평당가의 중앙값(median). 인덱스에 최근 실거래가 1건만 있어 3개월 중앙값 등은 계산하지 않음. 경계는 KOSTAT 2018 시군구 경계 (southkorea/southkorea-maps) 기준, 인천 2026-07-01 개편은 중구 링 분리·동구 합병·서구 합산으로 반영.",
+ "bands": [
+  {
+   "label": "5억 미만",
+   "color": "#38BDF8"
+  },
+  {
+   "label": "5억~10억",
+   "color": "#22C55E"
+  },
+  {
+   "label": "10억~15억",
+   "color": "#EAB308"
+  },
+  {
+   "label": "15억~20억",
+   "color": "#F97316"
+  },
+  {
+   "label": "20억~30억",
+   "color": "#EF4444"
+  },
+  {
+   "label": "30억~50억",
+   "color": "#A855F7"
+  },
+  {
+   "label": "50억 이상",
+   "color": "#1D4ED8"
+  },
+  {
+   "label": "가격 없음",
+   "color": "#9CA3AF"
+  }
+ ],
+ "bandNote": "폴리곤 색 = 구 단지 총액(실거래가 우선) 중앙값 구간. 라벨 숫자 = 전용 평당가 중앙값(만원/3.3m2).",
+ "regions": {
+  "서울": {
+   "강남구": {
+    "n": 341,
+    "nPriced": 332,
+    "medPyeong": 7087,
+    "medTotal": 241000,
+    "band": 4
+   },
+   "강동구": {
+    "n": 302,
+    "nPriced": 289,
+    "medPyeong": 2906,
+    "medTotal": 87000,
+    "band": 1
+   },
+   "강북구": {
+    "n": 71,
+    "nPriced": 67,
+    "medPyeong": 2111,
+    "medTotal": 62000,
+    "band": 1
+   },
+   "강서구": {
+    "n": 355,
+    "nPriced": 343,
+    "medPyeong": 2774,
+    "medTotal": 80500,
+    "band": 1
+   },
+   "관악구": {
+    "n": 159,
+    "nPriced": 146,
+    "medPyeong": 2500,
+    "medTotal": 70000,
+    "band": 1
+   },
+   "광진구": {
+    "n": 126,
+    "nPriced": 126,
+    "medPyeong": 5093,
+    "medTotal": 161250,
+    "band": 3
+   },
+   "구로구": {
+    "n": 244,
+    "nPriced": 235,
+    "medPyeong": 2274,
+    "medTotal": 65500,
+    "band": 1
+   },
+   "금천구": {
+    "n": 92,
+    "nPriced": 86,
+    "medPyeong": 1933,
+    "medTotal": 50450,
+    "band": 1
+   },
+   "노원구": {
+    "n": 248,
+    "nPriced": 246,
+    "medPyeong": 2484,
+    "medTotal": 69500,
+    "band": 1
+   },
+   "도봉구": {
+    "n": 139,
+    "nPriced": 135,
+    "medPyeong": 1978,
+    "medTotal": 57000,
+    "band": 1
+   },
+   "동대문구": {
+    "n": 197,
+    "nPriced": 191,
+    "medPyeong": 2700,
+    "medTotal": 81854,
+    "band": 1
+   },
+   "동작구": {
+    "n": 157,
+    "nPriced": 154,
+    "medPyeong": 4427,
+    "medTotal": 139000,
+    "band": 2
+   },
+   "마포구": {
+    "n": 206,
+    "nPriced": 204,
+    "medPyeong": 4253,
+    "medTotal": 139000,
+    "band": 2
+   },
+   "서대문구": {
+    "n": 144,
+    "nPriced": 140,
+    "medPyeong": 2867,
+    "medTotal": 85000,
+    "band": 1
+   },
+   "서초구": {
+    "n": 308,
+    "nPriced": 297,
+    "medPyeong": 5566,
+    "medTotal": 220000,
+    "band": 4
+   },
+   "성동구": {
+    "n": 134,
+    "nPriced": 127,
+    "medPyeong": 5818,
+    "medTotal": 173000,
+    "band": 3
+   },
+   "성북구": {
+    "n": 142,
+    "nPriced": 138,
+    "medPyeong": 3105,
+    "medTotal": 90250,
+    "band": 1
+   },
+   "송파구": {
+    "n": 227,
+    "nPriced": 220,
+    "medPyeong": 4776,
+    "medTotal": 159500,
+    "band": 3
+   },
+   "양천구": {
+    "n": 265,
+    "nPriced": 264,
+    "medPyeong": 2608,
+    "medTotal": 80000,
+    "band": 1
+   },
+   "영등포구": {
+    "n": 237,
+    "nPriced": 230,
+    "medPyeong": 4106,
+    "medTotal": 117750,
+    "band": 2
+   },
+   "용산구": {
+    "n": 119,
+    "nPriced": 116,
+    "medPyeong": 5764,
+    "medTotal": 193000,
+    "band": 3
+   },
+   "은평구": {
+    "n": 205,
+    "nPriced": 201,
+    "medPyeong": 2500,
+    "medTotal": 71000,
+    "band": 1
+   },
+   "종로구": {
+    "n": 63,
+    "nPriced": 61,
+    "medPyeong": 2964,
+    "medTotal": 88500,
+    "band": 1
+   },
+   "중구": {
+    "n": 68,
+    "nPriced": 62,
+    "medPyeong": 3307,
+    "medTotal": 92500,
+    "band": 1
+   },
+   "중랑구": {
+    "n": 178,
+    "nPriced": 169,
+    "medPyeong": 2385,
+    "medTotal": 67000,
+    "band": 1
+   }
+  },
+  "경기": {
+   "가평군": {
+    "n": 26,
+    "nPriced": 26,
+    "medPyeong": 649,
+    "medTotal": 21350,
+    "band": 0
+   },
+   "고양시 덕양구": {
+    "n": 219,
+    "nPriced": 210,
+    "medPyeong": 1531,
+    "medTotal": 48000,
+    "band": 0
+   },
+   "고양시 일산동구": {
+    "n": 124,
+    "nPriced": 119,
+    "medPyeong": 1425,
+    "medTotal": 50000,
+    "band": 1
+   },
+   "고양시 일산서구": {
+    "n": 162,
+    "nPriced": 162,
+    "medPyeong": 1169,
+    "medTotal": 37000,
+    "band": 0
+   },
+   "과천시": {
+    "n": 25,
+    "nPriced": 21,
+    "medPyeong": 6636,
+    "medTotal": 215000,
+    "band": 4
+   },
+   "광명시": {
+    "n": 94,
+    "nPriced": 94,
+    "medPyeong": 2984,
+    "medTotal": 89008,
+    "band": 1
+   },
+   "광주시": {
+    "n": 138,
+    "nPriced": 138,
+    "medPyeong": 1279,
+    "medTotal": 44000,
+    "band": 0
+   },
+   "구리시": {
+    "n": 117,
+    "nPriced": 114,
+    "medPyeong": 2404,
+    "medTotal": 75000,
+    "band": 1
+   },
+   "군포시": {
+    "n": 150,
+    "nPriced": 150,
+    "medPyeong": 1625,
+    "medTotal": 45000,
+    "band": 0
+   },
+   "김포시": {
+    "n": 191,
+    "nPriced": 186,
+    "medPyeong": 1251,
+    "medTotal": 41300,
+    "band": 0
+   },
+   "남양주시": {
+    "n": 315,
+    "nPriced": 310,
+    "medPyeong": 1211,
+    "medTotal": 38775,
+    "band": 0
+   },
+   "동두천시": {
+    "n": 65,
+    "nPriced": 63,
+    "medPyeong": 500,
+    "medTotal": 12700,
+    "band": 0
+   },
+   "부천시 소사구": {
+    "n": 159,
+    "nPriced": 156,
+    "medPyeong": 1324,
+    "medTotal": 35350,
+    "band": 0
+   },
+   "부천시 오정구": {
+    "n": 156,
+    "nPriced": 154,
+    "medPyeong": 1075,
+    "medTotal": 20950,
+    "band": 0
+   },
+   "부천시 원미구": {
+    "n": 208,
+    "nPriced": 207,
+    "medPyeong": 1647,
+    "medTotal": 44800,
+    "band": 0
+   },
+   "성남시 분당구": {
+    "n": 211,
+    "nPriced": 201,
+    "medPyeong": 5000,
+    "medTotal": 178000,
+    "band": 3
+   },
+   "성남시 수정구": {
+    "n": 87,
+    "nPriced": 76,
+    "medPyeong": 2617,
+    "medTotal": 83750,
+    "band": 1
+   },
+   "성남시 중원구": {
+    "n": 73,
+    "nPriced": 73,
+    "medPyeong": 2500,
+    "medTotal": 63000,
+    "band": 1
+   },
+   "수원시 권선구": {
+    "n": 154,
+    "nPriced": 152,
+    "medPyeong": 1458,
+    "medTotal": 43900,
+    "band": 0
+   },
+   "수원시 영통구": {
+    "n": 152,
+    "nPriced": 149,
+    "medPyeong": 2354,
+    "medTotal": 73300,
+    "band": 1
+   },
+   "수원시 장안구": {
+    "n": 138,
+    "nPriced": 136,
+    "medPyeong": 1392,
+    "medTotal": 40500,
+    "band": 0
+   },
+   "수원시 팔달구": {
+    "n": 100,
+    "nPriced": 97,
+    "medPyeong": 1435,
+    "medTotal": 39200,
+    "band": 0
+   },
+   "시흥시": {
+    "n": 304,
+    "nPriced": 300,
+    "medPyeong": 1114,
+    "medTotal": 31000,
+    "band": 0
+   },
+   "안산시 단원구": {
+    "n": 102,
+    "nPriced": 88,
+    "medPyeong": 1409,
+    "medTotal": 42100,
+    "band": 0
+   },
+   "안산시 상록구": {
+    "n": 69,
+    "nPriced": 69,
+    "medPyeong": 1234,
+    "medTotal": 38000,
+    "band": 0
+   },
+   "안성시": {
+    "n": 84,
+    "nPriced": 81,
+    "medPyeong": 667,
+    "medTotal": 16500,
+    "band": 0
+   },
+   "안양시 동안구": {
+    "n": 185,
+    "nPriced": 183,
+    "medPyeong": 2818,
+    "medTotal": 70700,
+    "band": 1
+   },
+   "안양시 만안구": {
+    "n": 137,
+    "nPriced": 135,
+    "medPyeong": 1562,
+    "medTotal": 46000,
+    "band": 0
+   },
+   "양주시": {
+    "n": 140,
+    "nPriced": 138,
+    "medPyeong": 882,
+    "medTotal": 27000,
+    "band": 0
+   },
+   "양평군": {
+    "n": 37,
+    "nPriced": 37,
+    "medPyeong": 1109,
+    "medTotal": 35300,
+    "band": 0
+   },
+   "여주시": {
+    "n": 45,
+    "nPriced": 45,
+    "medPyeong": 602,
+    "medTotal": 16830,
+    "band": 0
+   },
+   "연천군": {
+    "n": 13,
+    "nPriced": 13,
+    "medPyeong": 545,
+    "medTotal": 12750,
+    "band": 0
+   },
+   "오산시": {
+    "n": 112,
+    "nPriced": 105,
+    "medPyeong": 1068,
+    "medTotal": 31000,
+    "band": 0
+   },
+   "용인시 기흥구": {
+    "n": 240,
+    "nPriced": 238,
+    "medPyeong": 1723,
+    "medTotal": 61500,
+    "band": 1
+   },
+   "용인시 수지구": {
+    "n": 227,
+    "nPriced": 225,
+    "medPyeong": 2739,
+    "medTotal": 95500,
+    "band": 1
+   },
+   "용인시 처인구": {
+    "n": 103,
+    "nPriced": 103,
+    "medPyeong": 1100,
+    "medTotal": 34000,
+    "band": 0
+   },
+   "의왕시": {
+    "n": 97,
+    "nPriced": 94,
+    "medPyeong": 2068,
+    "medTotal": 59750,
+    "band": 1
+   },
+   "의정부시": {
+    "n": 275,
+    "nPriced": 273,
+    "medPyeong": 1078,
+    "medTotal": 31500,
+    "band": 0
+   },
+   "이천시": {
+    "n": 147,
+    "nPriced": 142,
+    "medPyeong": 674,
+    "medTotal": 18500,
+    "band": 0
+   },
+   "파주시": {
+    "n": 190,
+    "nPriced": 182,
+    "medPyeong": 866,
+    "medTotal": 25650,
+    "band": 0
+   },
+   "평택시": {
+    "n": 327,
+    "nPriced": 318,
+    "medPyeong": 734,
+    "medTotal": 21650,
+    "band": 0
+   },
+   "포천시": {
+    "n": 47,
+    "nPriced": 45,
+    "medPyeong": 604,
+    "medTotal": 15500,
+    "band": 0
+   },
+   "하남시": {
+    "n": 119,
+    "nPriced": 116,
+    "medPyeong": 3553,
+    "medTotal": 115000,
+    "band": 2
+   },
+   "화성시 동탄구": {
+    "n": 173,
+    "nPriced": 156,
+    "medPyeong": 2697,
+    "medTotal": 90500,
+    "band": 1
+   },
+   "화성시 만세구": {
+    "n": 65,
+    "nPriced": 65,
+    "medPyeong": 1147,
+    "medTotal": 38000,
+    "band": 0
+   },
+   "화성시 병점구": {
+    "n": 73,
+    "nPriced": 70,
+    "medPyeong": 1290,
+    "medTotal": 40750,
+    "band": 0
+   },
+   "화성시 효행구": {
+    "n": 61,
+    "nPriced": 60,
+    "medPyeong": 1044,
+    "medTotal": 33600,
+    "band": 0
+   }
+  },
+  "인천": {
+   "강화군": {
+    "n": 9,
+    "nPriced": 8,
+    "medPyeong": 555,
+    "medTotal": 15550,
+    "band": 0
+   },
+   "검단구": {
+    "n": 143,
+    "nPriced": 136,
+    "medPyeong": 1053,
+    "medTotal": 34350,
+    "band": 0
+   },
+   "계양구": {
+    "n": 203,
+    "nPriced": 199,
+    "medPyeong": 922,
+    "medTotal": 20600,
+    "band": 0
+   },
+   "남동구": {
+    "n": 239,
+    "nPriced": 236,
+    "medPyeong": 906,
+    "medTotal": 23100,
+    "band": 0
+   },
+   "미추홀구": {
+    "n": 271,
+    "nPriced": 264,
+    "medPyeong": 765,
+    "medTotal": 17860,
+    "band": 0
+   },
+   "부평구": {
+    "n": 256,
+    "nPriced": 248,
+    "medPyeong": 1066,
+    "medTotal": 27150,
+    "band": 0
+   },
+   "서해구": {
+    "n": 213,
+    "nPriced": 212,
+    "medPyeong": 959,
+    "medTotal": 27750,
+    "band": 0
+   },
+   "연수구": {
+    "n": 185,
+    "nPriced": 185,
+    "medPyeong": 1485,
+    "medTotal": 45500,
+    "band": 0
+   },
+   "영종구": {
+    "n": 57,
+    "nPriced": 51,
+    "medPyeong": 1097,
+    "medTotal": 39000,
+    "band": 0
+   },
+   "제물포구": {
+    "n": 59,
+    "nPriced": 59,
+    "medPyeong": 750,
+    "medTotal": 19800,
+    "band": 0
+   }
+  }
+ },
+ "polygons": [
+  {
+   "key": "경기/가평군",
+   "sido": "경기",
+   "gu": "가평군",
+   "gus": [
+    "가평군"
+   ],
+   "n": 26,
+   "nPriced": 26,
+   "medPyeong": 649,
+   "medTotal": 21350,
+   "band": 0
+  },
+  {
+   "key": "경기/고양시 덕양구",
+   "sido": "경기",
+   "gu": "고양시 덕양구",
+   "gus": [
+    "고양시 덕양구"
+   ],
+   "n": 219,
+   "nPriced": 210,
+   "medPyeong": 1531,
+   "medTotal": 48000,
+   "band": 0
+  },
+  {
+   "key": "경기/고양시 일산동구",
+   "sido": "경기",
+   "gu": "고양시 일산동구",
+   "gus": [
+    "고양시 일산동구"
+   ],
+   "n": 124,
+   "nPriced": 119,
+   "medPyeong": 1425,
+   "medTotal": 50000,
+   "band": 1
+  },
+  {
+   "key": "경기/고양시 일산서구",
+   "sido": "경기",
+   "gu": "고양시 일산서구",
+   "gus": [
+    "고양시 일산서구"
+   ],
+   "n": 162,
+   "nPriced": 162,
+   "medPyeong": 1169,
+   "medTotal": 37000,
+   "band": 0
+  },
+  {
+   "key": "경기/과천시",
+   "sido": "경기",
+   "gu": "과천시",
+   "gus": [
+    "과천시"
+   ],
+   "n": 25,
+   "nPriced": 21,
+   "medPyeong": 6636,
+   "medTotal": 215000,
+   "band": 4
+  },
+  {
+   "key": "경기/광명시",
+   "sido": "경기",
+   "gu": "광명시",
+   "gus": [
+    "광명시"
+   ],
+   "n": 94,
+   "nPriced": 94,
+   "medPyeong": 2984,
+   "medTotal": 89008,
+   "band": 1
+  },
+  {
+   "key": "경기/광주시",
+   "sido": "경기",
+   "gu": "광주시",
+   "gus": [
+    "광주시"
+   ],
+   "n": 138,
+   "nPriced": 138,
+   "medPyeong": 1279,
+   "medTotal": 44000,
+   "band": 0
+  },
+  {
+   "key": "경기/구리시",
+   "sido": "경기",
+   "gu": "구리시",
+   "gus": [
+    "구리시"
+   ],
+   "n": 117,
+   "nPriced": 114,
+   "medPyeong": 2404,
+   "medTotal": 75000,
+   "band": 1
+  },
+  {
+   "key": "경기/군포시",
+   "sido": "경기",
+   "gu": "군포시",
+   "gus": [
+    "군포시"
+   ],
+   "n": 150,
+   "nPriced": 150,
+   "medPyeong": 1625,
+   "medTotal": 45000,
+   "band": 0
+  },
+  {
+   "key": "경기/김포시",
+   "sido": "경기",
+   "gu": "김포시",
+   "gus": [
+    "김포시"
+   ],
+   "n": 191,
+   "nPriced": 186,
+   "medPyeong": 1251,
+   "medTotal": 41300,
+   "band": 0
+  },
+  {
+   "key": "경기/남양주시",
+   "sido": "경기",
+   "gu": "남양주시",
+   "gus": [
+    "남양주시"
+   ],
+   "n": 315,
+   "nPriced": 310,
+   "medPyeong": 1211,
+   "medTotal": 38775,
+   "band": 0
+  },
+  {
+   "key": "경기/동두천시",
+   "sido": "경기",
+   "gu": "동두천시",
+   "gus": [
+    "동두천시"
+   ],
+   "n": 65,
+   "nPriced": 63,
+   "medPyeong": 500,
+   "medTotal": 12700,
+   "band": 0
+  },
+  {
+   "key": "경기/부천시",
+   "sido": "경기",
+   "gu": "부천시",
+   "gus": [
+    "부천시 소사구",
+    "부천시 오정구",
+    "부천시 원미구"
+   ],
+   "n": 523,
+   "nPriced": 517,
+   "medPyeong": 1342,
+   "medTotal": 35000,
+   "band": 0
+  },
+  {
+   "key": "경기/성남시 분당구",
+   "sido": "경기",
+   "gu": "성남시 분당구",
+   "gus": [
+    "성남시 분당구"
+   ],
+   "n": 211,
+   "nPriced": 201,
+   "medPyeong": 5000,
+   "medTotal": 178000,
+   "band": 3
+  },
+  {
+   "key": "경기/성남시 수정구",
+   "sido": "경기",
+   "gu": "성남시 수정구",
+   "gus": [
+    "성남시 수정구"
+   ],
+   "n": 87,
+   "nPriced": 76,
+   "medPyeong": 2617,
+   "medTotal": 83750,
+   "band": 1
+  },
+  {
+   "key": "경기/성남시 중원구",
+   "sido": "경기",
+   "gu": "성남시 중원구",
+   "gus": [
+    "성남시 중원구"
+   ],
+   "n": 73,
+   "nPriced": 73,
+   "medPyeong": 2500,
+   "medTotal": 63000,
+   "band": 1
+  },
+  {
+   "key": "경기/수원시 권선구",
+   "sido": "경기",
+   "gu": "수원시 권선구",
+   "gus": [
+    "수원시 권선구"
+   ],
+   "n": 154,
+   "nPriced": 152,
+   "medPyeong": 1458,
+   "medTotal": 43900,
+   "band": 0
+  },
+  {
+   "key": "경기/수원시 영통구",
+   "sido": "경기",
+   "gu": "수원시 영통구",
+   "gus": [
+    "수원시 영통구"
+   ],
+   "n": 152,
+   "nPriced": 149,
+   "medPyeong": 2354,
+   "medTotal": 73300,
+   "band": 1
+  },
+  {
+   "key": "경기/수원시 장안구",
+   "sido": "경기",
+   "gu": "수원시 장안구",
+   "gus": [
+    "수원시 장안구"
+   ],
+   "n": 138,
+   "nPriced": 136,
+   "medPyeong": 1392,
+   "medTotal": 40500,
+   "band": 0
+  },
+  {
+   "key": "경기/수원시 팔달구",
+   "sido": "경기",
+   "gu": "수원시 팔달구",
+   "gus": [
+    "수원시 팔달구"
+   ],
+   "n": 100,
+   "nPriced": 97,
+   "medPyeong": 1435,
+   "medTotal": 39200,
+   "band": 0
+  },
+  {
+   "key": "경기/시흥시",
+   "sido": "경기",
+   "gu": "시흥시",
+   "gus": [
+    "시흥시"
+   ],
+   "n": 304,
+   "nPriced": 300,
+   "medPyeong": 1114,
+   "medTotal": 31000,
+   "band": 0
+  },
+  {
+   "key": "경기/안산시 단원구",
+   "sido": "경기",
+   "gu": "안산시 단원구",
+   "gus": [
+    "안산시 단원구"
+   ],
+   "n": 102,
+   "nPriced": 88,
+   "medPyeong": 1409,
+   "medTotal": 42100,
+   "band": 0
+  },
+  {
+   "key": "경기/안산시 상록구",
+   "sido": "경기",
+   "gu": "안산시 상록구",
+   "gus": [
+    "안산시 상록구"
+   ],
+   "n": 69,
+   "nPriced": 69,
+   "medPyeong": 1234,
+   "medTotal": 38000,
+   "band": 0
+  },
+  {
+   "key": "경기/안성시",
+   "sido": "경기",
+   "gu": "안성시",
+   "gus": [
+    "안성시"
+   ],
+   "n": 84,
+   "nPriced": 81,
+   "medPyeong": 667,
+   "medTotal": 16500,
+   "band": 0
+  },
+  {
+   "key": "경기/안양시 동안구",
+   "sido": "경기",
+   "gu": "안양시 동안구",
+   "gus": [
+    "안양시 동안구"
+   ],
+   "n": 185,
+   "nPriced": 183,
+   "medPyeong": 2818,
+   "medTotal": 70700,
+   "band": 1
+  },
+  {
+   "key": "경기/안양시 만안구",
+   "sido": "경기",
+   "gu": "안양시 만안구",
+   "gus": [
+    "안양시 만안구"
+   ],
+   "n": 137,
+   "nPriced": 135,
+   "medPyeong": 1562,
+   "medTotal": 46000,
+   "band": 0
+  },
+  {
+   "key": "경기/양주시",
+   "sido": "경기",
+   "gu": "양주시",
+   "gus": [
+    "양주시"
+   ],
+   "n": 140,
+   "nPriced": 138,
+   "medPyeong": 882,
+   "medTotal": 27000,
+   "band": 0
+  },
+  {
+   "key": "경기/양평군",
+   "sido": "경기",
+   "gu": "양평군",
+   "gus": [
+    "양평군"
+   ],
+   "n": 37,
+   "nPriced": 37,
+   "medPyeong": 1109,
+   "medTotal": 35300,
+   "band": 0
+  },
+  {
+   "key": "경기/여주시",
+   "sido": "경기",
+   "gu": "여주시",
+   "gus": [
+    "여주시"
+   ],
+   "n": 45,
+   "nPriced": 45,
+   "medPyeong": 602,
+   "medTotal": 16830,
+   "band": 0
+  },
+  {
+   "key": "경기/연천군",
+   "sido": "경기",
+   "gu": "연천군",
+   "gus": [
+    "연천군"
+   ],
+   "n": 13,
+   "nPriced": 13,
+   "medPyeong": 545,
+   "medTotal": 12750,
+   "band": 0
+  },
+  {
+   "key": "경기/오산시",
+   "sido": "경기",
+   "gu": "오산시",
+   "gus": [
+    "오산시"
+   ],
+   "n": 112,
+   "nPriced": 105,
+   "medPyeong": 1068,
+   "medTotal": 31000,
+   "band": 0
+  },
+  {
+   "key": "경기/용인시 기흥구",
+   "sido": "경기",
+   "gu": "용인시 기흥구",
+   "gus": [
+    "용인시 기흥구"
+   ],
+   "n": 240,
+   "nPriced": 238,
+   "medPyeong": 1723,
+   "medTotal": 61500,
+   "band": 1
+  },
+  {
+   "key": "경기/용인시 수지구",
+   "sido": "경기",
+   "gu": "용인시 수지구",
+   "gus": [
+    "용인시 수지구"
+   ],
+   "n": 227,
+   "nPriced": 225,
+   "medPyeong": 2739,
+   "medTotal": 95500,
+   "band": 1
+  },
+  {
+   "key": "경기/용인시 처인구",
+   "sido": "경기",
+   "gu": "용인시 처인구",
+   "gus": [
+    "용인시 처인구"
+   ],
+   "n": 103,
+   "nPriced": 103,
+   "medPyeong": 1100,
+   "medTotal": 34000,
+   "band": 0
+  },
+  {
+   "key": "경기/의왕시",
+   "sido": "경기",
+   "gu": "의왕시",
+   "gus": [
+    "의왕시"
+   ],
+   "n": 97,
+   "nPriced": 94,
+   "medPyeong": 2068,
+   "medTotal": 59750,
+   "band": 1
+  },
+  {
+   "key": "경기/의정부시",
+   "sido": "경기",
+   "gu": "의정부시",
+   "gus": [
+    "의정부시"
+   ],
+   "n": 275,
+   "nPriced": 273,
+   "medPyeong": 1078,
+   "medTotal": 31500,
+   "band": 0
+  },
+  {
+   "key": "경기/이천시",
+   "sido": "경기",
+   "gu": "이천시",
+   "gus": [
+    "이천시"
+   ],
+   "n": 147,
+   "nPriced": 142,
+   "medPyeong": 674,
+   "medTotal": 18500,
+   "band": 0
+  },
+  {
+   "key": "경기/파주시",
+   "sido": "경기",
+   "gu": "파주시",
+   "gus": [
+    "파주시"
+   ],
+   "n": 190,
+   "nPriced": 182,
+   "medPyeong": 866,
+   "medTotal": 25650,
+   "band": 0
+  },
+  {
+   "key": "경기/평택시",
+   "sido": "경기",
+   "gu": "평택시",
+   "gus": [
+    "평택시"
+   ],
+   "n": 327,
+   "nPriced": 318,
+   "medPyeong": 734,
+   "medTotal": 21650,
+   "band": 0
+  },
+  {
+   "key": "경기/포천시",
+   "sido": "경기",
+   "gu": "포천시",
+   "gus": [
+    "포천시"
+   ],
+   "n": 47,
+   "nPriced": 45,
+   "medPyeong": 604,
+   "medTotal": 15500,
+   "band": 0
+  },
+  {
+   "key": "경기/하남시",
+   "sido": "경기",
+   "gu": "하남시",
+   "gus": [
+    "하남시"
+   ],
+   "n": 119,
+   "nPriced": 116,
+   "medPyeong": 3553,
+   "medTotal": 115000,
+   "band": 2
+  },
+  {
+   "key": "경기/화성시",
+   "sido": "경기",
+   "gu": "화성시",
+   "gus": [
+    "화성시 동탄구",
+    "화성시 만세구",
+    "화성시 병점구",
+    "화성시 효행구"
+   ],
+   "n": 372,
+   "nPriced": 351,
+   "medPyeong": 1636,
+   "medTotal": 55000,
+   "band": 1
+  },
+  {
+   "key": "서울/강남구",
+   "sido": "서울",
+   "gu": "강남구",
+   "gus": [
+    "강남구"
+   ],
+   "n": 341,
+   "nPriced": 332,
+   "medPyeong": 7087,
+   "medTotal": 241000,
+   "band": 4
+  },
+  {
+   "key": "서울/강동구",
+   "sido": "서울",
+   "gu": "강동구",
+   "gus": [
+    "강동구"
+   ],
+   "n": 302,
+   "nPriced": 289,
+   "medPyeong": 2906,
+   "medTotal": 87000,
+   "band": 1
+  },
+  {
+   "key": "서울/강북구",
+   "sido": "서울",
+   "gu": "강북구",
+   "gus": [
+    "강북구"
+   ],
+   "n": 71,
+   "nPriced": 67,
+   "medPyeong": 2111,
+   "medTotal": 62000,
+   "band": 1
+  },
+  {
+   "key": "서울/강서구",
+   "sido": "서울",
+   "gu": "강서구",
+   "gus": [
+    "강서구"
+   ],
+   "n": 355,
+   "nPriced": 343,
+   "medPyeong": 2774,
+   "medTotal": 80500,
+   "band": 1
+  },
+  {
+   "key": "서울/관악구",
+   "sido": "서울",
+   "gu": "관악구",
+   "gus": [
+    "관악구"
+   ],
+   "n": 159,
+   "nPriced": 146,
+   "medPyeong": 2500,
+   "medTotal": 70000,
+   "band": 1
+  },
+  {
+   "key": "서울/광진구",
+   "sido": "서울",
+   "gu": "광진구",
+   "gus": [
+    "광진구"
+   ],
+   "n": 126,
+   "nPriced": 126,
+   "medPyeong": 5093,
+   "medTotal": 161250,
+   "band": 3
+  },
+  {
+   "key": "서울/구로구",
+   "sido": "서울",
+   "gu": "구로구",
+   "gus": [
+    "구로구"
+   ],
+   "n": 244,
+   "nPriced": 235,
+   "medPyeong": 2274,
+   "medTotal": 65500,
+   "band": 1
+  },
+  {
+   "key": "서울/금천구",
+   "sido": "서울",
+   "gu": "금천구",
+   "gus": [
+    "금천구"
+   ],
+   "n": 92,
+   "nPriced": 86,
+   "medPyeong": 1933,
+   "medTotal": 50450,
+   "band": 1
+  },
+  {
+   "key": "서울/노원구",
+   "sido": "서울",
+   "gu": "노원구",
+   "gus": [
+    "노원구"
+   ],
+   "n": 248,
+   "nPriced": 246,
+   "medPyeong": 2484,
+   "medTotal": 69500,
+   "band": 1
+  },
+  {
+   "key": "서울/도봉구",
+   "sido": "서울",
+   "gu": "도봉구",
+   "gus": [
+    "도봉구"
+   ],
+   "n": 139,
+   "nPriced": 135,
+   "medPyeong": 1978,
+   "medTotal": 57000,
+   "band": 1
+  },
+  {
+   "key": "서울/동대문구",
+   "sido": "서울",
+   "gu": "동대문구",
+   "gus": [
+    "동대문구"
+   ],
+   "n": 197,
+   "nPriced": 191,
+   "medPyeong": 2700,
+   "medTotal": 81854,
+   "band": 1
+  },
+  {
+   "key": "서울/동작구",
+   "sido": "서울",
+   "gu": "동작구",
+   "gus": [
+    "동작구"
+   ],
+   "n": 157,
+   "nPriced": 154,
+   "medPyeong": 4427,
+   "medTotal": 139000,
+   "band": 2
+  },
+  {
+   "key": "서울/마포구",
+   "sido": "서울",
+   "gu": "마포구",
+   "gus": [
+    "마포구"
+   ],
+   "n": 206,
+   "nPriced": 204,
+   "medPyeong": 4253,
+   "medTotal": 139000,
+   "band": 2
+  },
+  {
+   "key": "서울/서대문구",
+   "sido": "서울",
+   "gu": "서대문구",
+   "gus": [
+    "서대문구"
+   ],
+   "n": 144,
+   "nPriced": 140,
+   "medPyeong": 2867,
+   "medTotal": 85000,
+   "band": 1
+  },
+  {
+   "key": "서울/서초구",
+   "sido": "서울",
+   "gu": "서초구",
+   "gus": [
+    "서초구"
+   ],
+   "n": 308,
+   "nPriced": 297,
+   "medPyeong": 5566,
+   "medTotal": 220000,
+   "band": 4
+  },
+  {
+   "key": "서울/성동구",
+   "sido": "서울",
+   "gu": "성동구",
+   "gus": [
+    "성동구"
+   ],
+   "n": 134,
+   "nPriced": 127,
+   "medPyeong": 5818,
+   "medTotal": 173000,
+   "band": 3
+  },
+  {
+   "key": "서울/성북구",
+   "sido": "서울",
+   "gu": "성북구",
+   "gus": [
+    "성북구"
+   ],
+   "n": 142,
+   "nPriced": 138,
+   "medPyeong": 3105,
+   "medTotal": 90250,
+   "band": 1
+  },
+  {
+   "key": "서울/송파구",
+   "sido": "서울",
+   "gu": "송파구",
+   "gus": [
+    "송파구"
+   ],
+   "n": 227,
+   "nPriced": 220,
+   "medPyeong": 4776,
+   "medTotal": 159500,
+   "band": 3
+  },
+  {
+   "key": "서울/양천구",
+   "sido": "서울",
+   "gu": "양천구",
+   "gus": [
+    "양천구"
+   ],
+   "n": 265,
+   "nPriced": 264,
+   "medPyeong": 2608,
+   "medTotal": 80000,
+   "band": 1
+  },
+  {
+   "key": "서울/영등포구",
+   "sido": "서울",
+   "gu": "영등포구",
+   "gus": [
+    "영등포구"
+   ],
+   "n": 237,
+   "nPriced": 230,
+   "medPyeong": 4106,
+   "medTotal": 117750,
+   "band": 2
+  },
+  {
+   "key": "서울/용산구",
+   "sido": "서울",
+   "gu": "용산구",
+   "gus": [
+    "용산구"
+   ],
+   "n": 119,
+   "nPriced": 116,
+   "medPyeong": 5764,
+   "medTotal": 193000,
+   "band": 3
+  },
+  {
+   "key": "서울/은평구",
+   "sido": "서울",
+   "gu": "은평구",
+   "gus": [
+    "은평구"
+   ],
+   "n": 205,
+   "nPriced": 201,
+   "medPyeong": 2500,
+   "medTotal": 71000,
+   "band": 1
+  },
+  {
+   "key": "서울/종로구",
+   "sido": "서울",
+   "gu": "종로구",
+   "gus": [
+    "종로구"
+   ],
+   "n": 63,
+   "nPriced": 61,
+   "medPyeong": 2964,
+   "medTotal": 88500,
+   "band": 1
+  },
+  {
+   "key": "서울/중구",
+   "sido": "서울",
+   "gu": "중구",
+   "gus": [
+    "중구"
+   ],
+   "n": 68,
+   "nPriced": 62,
+   "medPyeong": 3307,
+   "medTotal": 92500,
+   "band": 1
+  },
+  {
+   "key": "서울/중랑구",
+   "sido": "서울",
+   "gu": "중랑구",
+   "gus": [
+    "중랑구"
+   ],
+   "n": 178,
+   "nPriced": 169,
+   "medPyeong": 2385,
+   "medTotal": 67000,
+   "band": 1
+  },
+  {
+   "key": "인천/강화군",
+   "sido": "인천",
+   "gu": "강화군",
+   "gus": [
+    "강화군"
+   ],
+   "n": 9,
+   "nPriced": 8,
+   "medPyeong": 555,
+   "medTotal": 15550,
+   "band": 0
+  },
+  {
+   "key": "인천/검단·서해구",
+   "sido": "인천",
+   "gu": "검단·서해구",
+   "gus": [
+    "검단구",
+    "서해구"
+   ],
+   "n": 356,
+   "nPriced": 348,
+   "medPyeong": 1000,
+   "medTotal": 30650,
+   "band": 0
+  },
+  {
+   "key": "인천/계양구",
+   "sido": "인천",
+   "gu": "계양구",
+   "gus": [
+    "계양구"
+   ],
+   "n": 203,
+   "nPriced": 199,
+   "medPyeong": 922,
+   "medTotal": 20600,
+   "band": 0
+  },
+  {
+   "key": "인천/남동구",
+   "sido": "인천",
+   "gu": "남동구",
+   "gus": [
+    "남동구"
+   ],
+   "n": 239,
+   "nPriced": 236,
+   "medPyeong": 906,
+   "medTotal": 23100,
+   "band": 0
+  },
+  {
+   "key": "인천/미추홀구",
+   "sido": "인천",
+   "gu": "미추홀구",
+   "gus": [
+    "미추홀구"
+   ],
+   "n": 271,
+   "nPriced": 264,
+   "medPyeong": 765,
+   "medTotal": 17860,
+   "band": 0
+  },
+  {
+   "key": "인천/부평구",
+   "sido": "인천",
+   "gu": "부평구",
+   "gus": [
+    "부평구"
+   ],
+   "n": 256,
+   "nPriced": 248,
+   "medPyeong": 1066,
+   "medTotal": 27150,
+   "band": 0
+  },
+  {
+   "key": "인천/연수구",
+   "sido": "인천",
+   "gu": "연수구",
+   "gus": [
+    "연수구"
+   ],
+   "n": 185,
+   "nPriced": 185,
+   "medPyeong": 1485,
+   "medTotal": 45500,
+   "band": 0
+  },
+  {
+   "key": "인천/영종구",
+   "sido": "인천",
+   "gu": "영종구",
+   "gus": [
+    "영종구"
+   ],
+   "n": 57,
+   "nPriced": 51,
+   "medPyeong": 1097,
+   "medTotal": 39000,
+   "band": 0
+  },
+  {
+   "key": "인천/옹진군",
+   "sido": "인천",
+   "gu": "옹진군",
+   "gus": [
+    "옹진군"
+   ],
+   "n": 0,
+   "nPriced": 0,
+   "medPyeong": null,
+   "medTotal": null,
+   "band": null
+  },
+  {
+   "key": "인천/제물포구",
+   "sido": "인천",
+   "gu": "제물포구",
+   "gus": [
+    "제물포구"
+   ],
+   "n": 59,
+   "nPriced": 59,
+   "medPyeong": 750,
+   "medTotal": 19800,
+   "band": 0
+  }
+ ]
+}
