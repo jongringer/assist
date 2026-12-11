@@ -154,6 +154,7 @@ window.addEventListener('unhandledrejection', function (e) {
       <div class="apt-tabs" id="aptTabs" role="tablist" aria-label="관심 아파트 화면 선택">
         <button class="apt-tab on" type="button" role="tab" data-apttab="price" aria-selected="true">🏢 단지 시세</button>
         <button class="apt-tab" type="button" role="tab" data-apttab="map" aria-selected="false">🗺️ 지도</button>
+        <button class="apt-tab" type="button" role="tab" data-apttab="region" aria-selected="false">🗺️ 지역 시세</button>
         <button class="apt-tab" type="button" role="tab" data-apttab="news" aria-selected="false">📰 부동산 뉴스</button>
       </div>
 
@@ -185,6 +186,68 @@ window.addEventListener('unhandledrejection', function (e) {
 
       <div class="apt-pane" id="aptPaneNews" hidden>
         <div class="rn-list" id="rnList"></div>
+      </div>
+
+      <!-- 🗺️ 지역 시세 지도 (2026-12-11 사용자 요청) — 서울/경기/인천 구·시 코로플레스 + 구 상세 단지 핀 -->
+      <div class="apt-pane" id="aptPaneRegion" hidden>
+        <div class="rg-top">
+          <div class="rg-seg" id="rgSidoSeg" role="tablist" aria-label="지역 선택">
+            <button type="button" data-rg-sido="서울" class="on" aria-selected="true">서울</button>
+            <button type="button" data-rg-sido="경기" aria-selected="false">경기</button>
+            <button type="button" data-rg-sido="인천" aria-selected="false">인천</button>
+          </div>
+          <span class="rg-base" id="rgBaseDate">불러오는 중…</span>
+        </div>
+        <div class="rg-mapwrap" id="rgMapWrap">
+          <div id="rgMapEl"></div>
+          <button class="rg-back" id="rgBack" type="button" hidden>← 서울 전체 지도</button>
+          <button class="rg-filter-btn" id="rgFilterBtn" type="button" hidden>필터</button>
+          <div class="rg-filter" id="rgFilter" hidden>
+            <div class="rg-empty" id="rgEmpty" hidden>이 지역에는 인덱스에 단지가 없어요.</div>
+            <div class="rg-fsec">
+              <b>지역</b>
+              <div class="rg-frow">
+                <select id="rgGuSel" aria-label="시·구 선택"></select>
+                <select id="rgDongSel" aria-label="동 선택"></select>
+              </div>
+            </div>
+            <div class="rg-fsec">
+              <b>평형대 <span class="rg-fsub">대표평형 기준</span></b>
+              <div class="rg-chips" id="rgPyeongChips"></div>
+            </div>
+            <div class="rg-fsec">
+              <b>최소 세대수</b>
+              <div class="rg-chips" id="rgHhChips">
+                <button type="button" data-rg-hh="0" class="on">전체</button>
+                <button type="button" data-rg-hh="300">300</button>
+                <button type="button" data-rg-hh="500">500</button>
+                <button type="button" data-rg-hh="1000">1,000</button>
+                <button type="button" data-rg-hh="2000">2,000+</button>
+              </div>
+            </div>
+            <div class="rg-fsec">
+              <b>가격 기준</b>
+              <div class="rg-chips" id="rgBasisChips">
+                <button type="button" data-rg-basis="trade" class="on">실거래가</button>
+                <button type="button" data-rg-basis="hq">최저호가</button>
+              </div>
+            </div>
+            <div class="rg-fsec">
+              <b>가격대 강조</b>
+              <div class="rg-bands" id="rgBands"></div>
+              <div class="rg-fnote">선택한 가격 기준이 없는 단지는 다른 기준 가격으로 표시해요</div>
+            </div>
+          </div>
+          <div class="rg-legend" id="rgLegend"></div>
+          <div class="rg-pincard" id="rgPinCard" hidden></div>
+          <div class="rg-load on" id="rgLoad">지도를 준비하는 중…</div>
+          <div class="rg-err" id="rgErr" hidden>
+            <b>지도를 불러오지 못했어요</b>
+            <span>인터넷 연결을 확인하고 다시 시도해 주세요.</span>
+            <button id="rgRetry" type="button">다시 시도</button>
+          </div>
+        </div>
+        <div class="rg-note" id="rgNote"></div>
       </div>
     </section>
 
