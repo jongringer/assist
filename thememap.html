@@ -328,39 +328,59 @@ body.is-detail .summary-line,body.is-detail .legend,body.is-detail .compare-stri
   .tile.tiny .t-name{font-size:12.5px;line-height:1.25}
 }
 
-/* ── 요약 정리함 (맵 아래, 기본 접힘) ─────────── */
-.drawer{margin:14px 0 0;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.drawer>summary{display:flex;align-items:center;gap:10px;padding:15px 16px;cursor:pointer;
-  font-size:15px;font-weight:800;color:#26261F;list-style:none;user-select:none}
+/* ── 요약 정리함 (맵 아래, 기본 접힘 · 웜톤 음영) ─────────── */
+.drawer{
+  margin:14px 0 0;background:#FBF7EF;border:1px solid #E7DFD0;border-radius:14px;
+  box-shadow:0 4px 18px rgba(120,100,70,.07);overflow:hidden;
+}
+.drawer>summary{
+  display:flex;align-items:center;gap:10px;padding:15px 18px;cursor:pointer;
+  background:linear-gradient(180deg,#F8F3E8,#F2EBDA);
+  font-size:15px;font-weight:900;color:#2C291F;list-style:none;user-select:none;
+  white-space:nowrap;
+}
 .drawer>summary::-webkit-details-marker{display:none}
-.drawer>summary:active{background:#FBFAF6}
+.drawer>summary:active{background:#EFE6D2}
+.drawer[open]>summary{border-bottom:1px solid #E7DFD0}
 .dw-title{flex:none;white-space:nowrap}
-.dw-h{margin-left:auto;font-size:12px;font-weight:700;color:#8A8478}
-.dw-i{width:18px;height:18px;flex:none;color:#8A8478;transition:transform .18s var(--ease)}
+.dw-h{margin-left:auto;font-size:12px;font-weight:800;color:#8C8371;white-space:nowrap}
+.dw-i{width:18px;height:18px;flex:none;color:#8C8371;transition:transform .18s var(--ease)}
 .drawer[open] .dw-i{transform:rotate(180deg)}
-.dw-body{padding:2px 16px 16px;border-top:1px solid var(--line)}
-.dw-row{display:flex;align-items:baseline;gap:12px;padding:10px 0;border-bottom:1px solid #F2EFE8;font-size:13.5px}
-.dw-row:last-of-type{border-bottom:0}
-.dw-k{flex:none;width:108px;font-weight:700;color:#6E6A62}
-.dw-v{flex:1;font-weight:800;color:#1B1B18;text-align:right;font-variant-numeric:tabular-nums}
-.dw-note{margin:10px 0 0;font-size:12.5px;line-height:1.65;font-weight:600;color:#8A8478}
-@media (max-width:520px){.dw-k{width:92px}.dw-row{font-size:13px}}
-/* 장시황 테마별 정리 */
-.dw-mood{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:14px 0 12px;border-bottom:1px solid var(--line)}
-.dw-mood b{font-size:17px;font-weight:900;letter-spacing:-.03em;color:#141416}
-.dw-mood span{font-size:12.5px;font-weight:700;color:#8A8478}
+.dw-body{padding:0 18px 16px}
+.dw-sec{padding-top:4px}
+.dw-sec + .dw-sec{margin-top:8px;border-top:1px solid #E9E1D0}
+.dw-sec-h{
+  display:flex;align-items:center;gap:8px;margin:14px 0 8px;
+  font-size:13px;font-weight:900;letter-spacing:-.01em;color:#6A6255;white-space:nowrap;
+}
+.dw-mood{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:0 0 10px}
+.dw-mood b{font-size:17px;font-weight:900;letter-spacing:-.03em;color:#141416;white-space:nowrap}
+.dw-mood span{font-size:12.5px;font-weight:700;color:#8A8478;white-space:nowrap}
 .dw-list{list-style:none;margin:0;padding:0}
 .dw-t{display:grid;grid-template-columns:22px 1fr auto;grid-template-areas:"r n c" ". l l";
-  gap:2px 10px;padding:11px 0;border-bottom:1px solid #F2EFE8;align-items:baseline}
+  gap:3px 10px;padding:11px 0;border-bottom:1px solid #EFE8D9;align-items:baseline}
 .dw-t:last-child{border-bottom:0}
 .dw-r{grid-area:r;font-size:11.5px;font-weight:800;color:#B3AC9F;font-variant-numeric:tabular-nums}
-.dw-n{grid-area:n;font-size:15px;font-weight:800;letter-spacing:-.02em;color:#1B1B18}
-.dw-c{grid-area:c;font-size:15px;font-weight:900;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.dw-n{grid-area:n;font-size:15px;font-weight:800;letter-spacing:-.02em;color:#1B1B18;white-space:nowrap}
+.dw-c{grid-area:c;font-size:15px;font-weight:900;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .dw-c.up{color:#B91C1C}
 .dw-c.down{color:#1D4ED8}
 .dw-c.flat{color:#6E6A62}
-.dw-l{grid-area:l;font-size:12px;font-weight:600;color:#8A8478}
-body.is-detail .drawer{display:none!important}
+.dw-l{grid-area:l;font-size:12px;font-weight:600;color:#8A8478;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dw-row{display:flex;align-items:baseline;gap:12px;padding:9px 0;border-bottom:1px solid #EFE8D9;font-size:13.5px}
+.dw-row:last-of-type{border-bottom:0}
+.dw-k{flex:none;width:112px;font-weight:800;color:#6E6A62;white-space:nowrap}
+.dw-v{flex:1;min-width:0;font-weight:800;color:#1B1B18;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dw-note{margin:12px 0 0;font-size:12px;line-height:1.7;font-weight:600;color:#8A8478}
+@media (max-width:520px){
+  .drawer>summary{padding:14px 15px}
+  .dw-body{padding:0 15px 14px}
+  .dw-k{width:96px;font-size:12.5px}
+  .dw-row{font-size:13px}
+  .dw-n{font-size:14.5px}
+  .dw-c{font-size:14.5px}
+}
+body.is-detail .drawer{display:none!important}body.is-detail .drawer{display:none!important}
 #mapNote{display:none!important}
 
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
@@ -2279,14 +2299,6 @@ function renderDrawer() {
     upd = d.toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
   }
   var capText = isUsd() && capUsd ? fmtCapUsd(capUsd) : fmtCapKrw(cap);
-  var rows = [
-    ["기준", m.asOf || "—"],
-    ["갱신", upd || "—"],
-    ["출처", currentData.source || "네이버 금융"],
-    ["테마 · 종목", m.themes.length + "개 · " + stocks + "개"],
-    ["상승 · 하락 · 보합", up + " · " + down + " · " + flat],
-    ["전체 시가총액", capText]
-  ];
   var mood = up > down ? "상승 우위" : (down > up ? "하락 우위" : "혼조");
   var sorted = m.themes.slice().sort(function (a, b) { return b.change - a.change; });
   var list = sorted.map(function (t, i) {
@@ -2296,19 +2308,34 @@ function renderDrawer() {
       '<span class="dw-r">' + (i + 1) + '</span>' +
       '<span class="dw-n">' + esc(t.name) + '</span>' +
       '<span class="dw-c ' + cls + '">' + fmtRate(t.change) + '</span>' +
-      '<span class="dw-l">' + (lead ? esc(lead.name) + ' ' + fmtRate(lead.changeRate) : '') + '</span>' +
+      '<span class="dw-l">' + (lead ? esc(lead.name) + " " + fmtRate(lead.changeRate) : "") + '</span>' +
       '</li>';
   }).join("");
+  var rows = [
+    ["기준", m.asOf || "—"],
+    ["갱신", upd || "—"],
+    ["출처", "네이버 금융 · jongringer/muse"],
+    ["테마 · 종목", m.themes.length + "개 · " + stocks + "개"],
+    ["상승 · 하락 · 보합", up + " · " + down + " · " + flat],
+    ["전체 시가총액", capText],
+    ["타일 크기", "시가총액 비례 · 최소 크기 보장"],
+    ["타일 색", "등락 7단계 · ±1%·±3% 경계"]
+  ];
   box.innerHTML =
-    '<div class="dw-mood"><b>' + mood + '</b><span>' + marketLabel(currentMarket) +
-      ' · 상승 ' + up + ' · 하락 ' + down + ' · 보합 ' + flat + '</span></div>' +
-    '<ol class="dw-list">' + list + '</ol>' +
-    rows.map(function (r) {
-      return '<div class="dw-row"><span class="dw-k">' + r[0] + '</span><span class="dw-v">' + r[1] + '</span></div>';
-    }).join("") +
-    '<p class="dw-note">테마 옆 등락률은 그 테마의 시가총액 1위 종목입니다. ' +
-    '박스 넓이는 테마 시가총액에 비례하고(작은 테마도 누를 수 있게 최소 크기를 둡니다), 색은 당일 등락 — 0.1% 미만 보합, ±1%·±3% 경계. ' +
-    '평일 30분마다 자동 갱신하며 테마를 누르면 구성 종목이 나옵니다. 미장 가격은 달러, 미장 시가총액은 원화 환산입니다. 투자 권유가 아닙니다.</p>';
+    '<section class="dw-sec">' +
+      '<h3 class="dw-sec-h">📊 장시황 테마별 요약</h3>' +
+      '<div class="dw-mood"><b>' + mood + '</b><span>' + marketLabel(currentMarket) +
+        ' · 상승 ' + up + ' · 하락 ' + down + ' · 보합 ' + flat + '</span></div>' +
+      '<ol class="dw-list">' + list + '</ol>' +
+    '</section>' +
+    '<section class="dw-sec">' +
+      '<h3 class="dw-sec-h">ℹ️ 데이터 기준</h3>' +
+      rows.map(function (r) {
+        return '<div class="dw-row"><span class="dw-k">' + r[0] + '</span><span class="dw-v">' + r[1] + '</span></div>';
+      }).join("") +
+      '<p class="dw-note">테마 옆 등락률은 그 테마의 시가총액 1위 종목입니다. 박스 넓이는 시가총액에 비례하고, 색은 당일 등락입니다. ' +
+      '평일 30분마다 자동 갱신하며 테마를 누르면 구성 종목이 나옵니다. 미장 가격은 달러, 미장 시가총액은 원화 환산입니다. 투자 권유가 아닙니다.</p>' +
+    '</section>';
 }
 
 /* ---------- render: detail ---------- */
