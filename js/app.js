@@ -10836,7 +10836,16 @@
       },
       paint: { 'text-color': '#1F2937', 'text-halo-color': '#FFFFFF', 'text-halo-width': 2.2 }
     });
-    /* 지도 숫자는 빼고 구 이름만 표시한다 (2026-12-11 사용자 선택: 숫자는 빼고 핀 가격만 보기) */
+    map.addLayer({
+      id: 'rg-lab-price', type: 'symbol', source: 'rg-labels', minzoom: 7,
+      layout: {
+        'text-field': ['get', 'price'], 'text-font': ['Noto Sans Bold'],
+        'text-size': ['interpolate', ['linear'], ['zoom'], 7, 10, 9.5, 12, 12, 13.5],
+        'text-anchor': 'center', 'text-offset': [0, 0.95], 'text-max-width': 8, 'text-padding': 3,
+        'text-allow-overlap': true, 'text-ignore-placement': true
+      },
+      paint: { 'text-color': '#2563EB', 'text-halo-color': '#FFFFFF', 'text-halo-width': 2.2 }
+    });
   }
 
   /* ── 1단계: 지역 전체 ── */
@@ -10860,7 +10869,9 @@
     map.setFilter('rg-sel', ['==', ['get', 'key'], '']);
     /* 라벨도 고른 지역만 보여준다 (2026-12-11 사용자 요청: 서울을 보면 경기·인천 숫자가 안 보이게) */
     map.setFilter('rg-lab-name', ['==', ['get', 'sido'], sido]);
+    map.setFilter('rg-lab-price', ['==', ['get', 'sido'], sido]);
     map.setLayoutProperty('rg-lab-name', 'visibility', 'visible');
+    map.setLayoutProperty('rg-lab-price', 'visibility', 'visible');
     var bb = rgBboxOf(rgGuPolys(sido));
     if (bb) map.fitBounds(bb, { padding: first ? 30 : 40, duration: first ? 0 : 450, maxZoom: 10.2 });
     regionRenderLegend();
@@ -10910,6 +10921,7 @@
     map.setFilter('rg-line', ['==', ['get', 'key'], key]);
     map.setFilter('rg-sel', ['==', ['get', 'key'], key]);
     map.setLayoutProperty('rg-lab-name', 'visibility', 'none');
+    map.setLayoutProperty('rg-lab-price', 'visibility', 'none');
     var bb = rgBboxOf([feat]);
     /* 필터 패널(292px)이 열려 있을 때는 구가 패널에 안 가리게 왼쪽 여백을 넓게 준다. 다만 화면이 좁으면
        여백이 지도를 축소시켜 버리므로(2026-12-11 확인) 지도 너비가 900px을 넘을 때만 적용한다 */
@@ -10993,7 +11005,7 @@
     var counts = [0, 0, 0, 0, 0, 0, 0, 0];
     var title = '';
     if (RG.level === 'region') {
-      title = '색 = 구 단지 총액 중앙값 구간';
+      title = '숫자 = 평당가 중앙값(만원/평) · 색 = 총액 구간';
       rgGuPolys(RG.sido).forEach(function (f) {
         var b = f.properties.band;
         counts[b == null ? 7 : b]++;
