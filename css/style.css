@@ -3397,6 +3397,15 @@ a.trk.trk-go .dot{margin-top:6px}
 .rg-pincard .pc-sub{font-size:11px;font-weight:700;color:#A39983;margin-bottom:8px}
 .rg-pincard .pc-rows{display:grid;grid-template-columns:1fr 1fr;gap:5px 10px;font-size:12px;font-weight:700;color:#5A5343}
 .rg-pincard .pc-rows b{color:#20304D;font-variant-numeric:tabular-nums}
+.rg-pincard .pc-pt{margin-top:10px;padding-top:8px;border-top:1px solid #F0E8D9}
+.rg-pincard .pc-pt-h,.rg-pincard .pc-pt-r{display:grid;grid-template-columns:52px 1fr 1fr;gap:4px;align-items:center}
+.rg-pincard .pc-pt-h{padding-bottom:3px;font-size:10px;font-weight:800;color:#B0A794;border-bottom:1px solid #F0E8D9}
+.rg-pincard .pc-pt-h span:nth-child(n+2){text-align:right}
+.rg-pincard .pc-pt-r{padding:5px 0;border-bottom:1px solid #F6F0E4;font-size:12px;font-weight:700;color:#5A5343}
+.rg-pincard .pc-pt-r:last-child{border-bottom:0}
+.rg-pincard .pc-pt-r .p{color:#20304D;font-weight:800}
+.rg-pincard .pc-pt-r .hq,.rg-pincard .pc-pt-r .tr{text-align:right;color:#20304D;font-variant-numeric:tabular-nums}
+.rg-pincard .pc-pt-r i{color:#A39983;font-style:normal;font-weight:700}
 .rg-pincard .pc-x{
   position:absolute;right:8px;top:8px;width:26px;height:26px;border-radius:8px;border:0;
   background:#F3EBDC;color:#8B8474;font-size:13px;font-weight:800;cursor:pointer;
