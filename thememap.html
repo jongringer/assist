@@ -84,8 +84,10 @@ a{color:inherit;text-decoration:none}
 
 /* ── 머리말 ─────────────────────────────── */
 .mast{position:relative;padding:34px 0 0;overflow:hidden}
-.mast-bg{position:absolute;left:50%;top:-4px;transform:translateX(-50%);
-  width:min(1280px,120%);height:214px;color:#8B8578;opacity:.13;pointer-events:none}
+.mast-bg{position:absolute;left:50%;top:-10px;transform:translateX(-50%);
+  width:min(1280px,120%);height:200px;color:#8B8578;opacity:.12;pointer-events:none;
+  -webkit-mask-image:linear-gradient(180deg,#000 45%,rgba(0,0,0,.35) 78%,transparent 100%);
+  mask-image:linear-gradient(180deg,#000 45%,rgba(0,0,0,.35) 78%,transparent 100%)}
 .mast h1{position:relative;margin:0;font-size:clamp(32px,5.2vw,46px);line-height:1.14;font-weight:900;letter-spacing:-.05em;color:#141416;text-align:center}
 .mast .dek{margin:12px 0 0;font-size:17px;font-weight:600;letter-spacing:-.02em;color:#3F3F46;max-width:54ch}
 .mast-act{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin-top:18px}
