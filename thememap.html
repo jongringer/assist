@@ -334,6 +334,7 @@ body.is-detail .summary-line,body.is-detail .legend,body.is-detail .compare-stri
   font-size:15px;font-weight:800;color:#26261F;list-style:none;user-select:none}
 .drawer>summary::-webkit-details-marker{display:none}
 .drawer>summary:active{background:#FBFAF6}
+.dw-title{flex:none;white-space:nowrap}
 .dw-h{margin-left:auto;font-size:12px;font-weight:700;color:#8A8478}
 .dw-i{width:18px;height:18px;flex:none;color:#8A8478;transition:transform .18s var(--ease)}
 .drawer[open] .dw-i{transform:rotate(180deg)}
@@ -467,7 +468,7 @@ body.is-detail .drawer{display:none!important}
 
     <details class="drawer" id="summaryDrawer">
       <summary>
-        <span class="dw-t">요약 정리함</span>
+        <span class="dw-title">요약 정리함</span>
         <span class="dw-h">데이터 · 기준</span>
         <svg class="dw-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
       </summary>
