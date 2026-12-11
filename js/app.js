@@ -10885,7 +10885,9 @@
     map.setLayoutProperty('rg-lab-name', 'visibility', 'none');
     map.setLayoutProperty('rg-lab-price', 'visibility', 'none');
     var bb = rgBboxOf([feat]);
-    if (bb) map.fitBounds(bb, { padding: 40, duration: 450, maxZoom: 13.5 });
+    /* 데스크톱에서는 왼쪽 필터 패널(292px)이 지도를 가리므로, 구가 패널에 안 가리게 왼쪽 여백을 넓게 준다 (2026-12-11 수정) */
+    var padL = (window.innerWidth > 640) ? 316 : 40;
+    if (bb) map.fitBounds(bb, { padding: { top: 40, bottom: 40, left: padL, right: 40 }, duration: 450, maxZoom: 13.5 });
     regionRenderGuSelect(key);
     regionRenderFilters();
   }
@@ -10976,6 +10978,9 @@
       var shown = RG.markers.filter(function (m) { return m._shown; }).length;
       var total = regionFilteredRows(false).length;
       title += ' · ' + total + '개 단지 중 ' + shown + '개 표시';
+      /* 선택한 가격대 강조 상태를 글자로도 밝혀 둔다 (2026-12-11 수정: 눌렀는지 안 눌렀는지 알기 어려웠음) */
+      if (RG.band >= 0 && RG.band < RG_BANDS.length) title += ' · ' + RG_BANDS[RG.band].label + ' 강조 중';
+      else if (RG.band === 7) title += ' · 가격 없음 강조 중';
     }
     var h = '<span class="lg lg-t">' + esc(title) + '</span>';
     RG_BANDS.forEach(function (b, i) {
@@ -10994,10 +10999,10 @@
     });
     var h = '';
     RG_BANDS.forEach(function (b, i) {
-      h += '<button type="button" class="rg-band' + (RG.band === i ? '' : ' off') + '" data-rg-band="' + i + '">' +
+      h += '<button type="button" class="rg-band' + (RG.band === i ? ' sel' : ' off') + '" data-rg-band="' + i + '">' +
         '<i style="background:' + b.color + '"></i>' + b.label + '<b>' + counts[i] + '</b></button>';
     });
-    h += '<button type="button" class="rg-band' + (RG.band === 7 ? '' : ' off') + '" data-rg-band="7">' +
+    h += '<button type="button" class="rg-band' + (RG.band === 7 ? ' sel' : ' off') + '" data-rg-band="7">' +
       '<i style="background:' + RG_NO_COLOR + '"></i>가격 없음<b>' + counts[7] + '</b></button>';
     el.innerHTML = h;
   }
@@ -11021,7 +11026,7 @@
     var box = map.getContainer().getBoundingClientRect();
     var placed = [];
     var shown = 0;
-    var CAP = 60, MIN_GAP = 30; /* 스크린샷처럼 빽빽한 단지도 최대한 보여주고, 확대하면 벌어진다 */
+    var CAP = 100, MIN_GAP = 12; /* 빽빽한 단지도 최대한 보여주고, 확대하면 벌어진다 (2026-12-11 수정: 60/30에서는 목동신시가지2단지처럼 가까운 단지가 잘렸음) */
     for (var i = 0; i < rows.length && shown < CAP; i++) {
       var r = rows[i];
       var pt = map.project([r.lng, r.lat]);
@@ -11039,7 +11044,7 @@
       el.className = 'rg-pin';
       el.style.background = rgBandColor(band);
       var match = RG.band < 0 || (RG.band === 7 ? band < 0 : band === RG.band);
-      el.style.opacity = match ? '1' : '0.35';
+      el.style.opacity = match ? '1' : '0.2'; /* 강조 외 핀은 확 흐리게 (2026-12-11 수정: 0.35는 차이가 잘 안 보였음) */
       el.innerHTML = '<span class="rg-pn">' + esc(r.name) + '</span><b>' +
         (v != null ? aptPinYo(v) : '가격 없음') + '</b>';
       (function (row, val) {
