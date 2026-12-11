@@ -85,7 +85,7 @@ a{color:inherit;text-decoration:none}
 /* ── 머리말 ─────────────────────────────── */
 .mast{padding:28px 0 0}
 .mast h1{margin:0;font-size:clamp(33px,5.4vw,46px);line-height:1.14;font-weight:900;letter-spacing:-.05em;color:#141416}
-.mast .dek{margin:12px 0 0;font-size:17px;font-weight:600;letter-spacing:-.02em;color:#3F3F46;max-width:40ch}
+.mast .dek{margin:12px 0 0;font-size:17px;font-weight:600;letter-spacing:-.02em;color:#3F3F46;max-width:54ch}
 .mast-act{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px}
 
 .chip{
@@ -269,6 +269,18 @@ body.is-detail .summary-line,body.is-detail .legend,body.is-detail .compare-stri
 .app-footer p{margin:0 0 8px}
 .app-footer a{display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-size:13px;font-weight:700;color:var(--accent)}
 .app-footer a svg{width:14px;height:14px;flex:none}
+
+@media (max-width:520px){
+  .summary-line>span{padding:13px 13px}
+  .summary-line b{font-size:19px;letter-spacing:-.04em}
+  .tile .t-name{font-size:17px}
+  .tile .t-change{font-size:16px}
+  .tile.small .t-name{font-size:15px}
+  .tile.small .t-change{font-size:14.5px}
+  .tile.narrow .t-name{font-size:13px;letter-spacing:-.045em}
+  .tile.narrow .t-change{font-size:13px}
+  .tile.tiny .t-name{font-size:13px}
+}
 
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
@@ -2010,8 +2022,7 @@ function renderHeader() {
     upd = d.toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
   }
   document.getElementById("metaLine").textContent =
-    marketLabel(currentMarket) + " 기준: " + (m.asOf || "") + " · 갱신 " + upd +
-    " · 평일 30분마다 갱신 · 새로고침으로 최신 데이터 확인";
+    marketLabel(currentMarket) + " 기준 · 갱신 " + upd + " · 평일 30분 자동 갱신";
 
   var up = 0, down = 0, totalCap = 0, totalStocks = 0, totalCapUsd = 0;
   m.themes.forEach(function (t) {
