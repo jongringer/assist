@@ -50,7 +50,7 @@ body{
   font-size:18px;line-height:1.6;letter-spacing:-.02em;
   word-break:keep-all;overflow-wrap:break-word;
   -webkit-font-smoothing:antialiased;
-  padding-bottom:calc(28px + env(safe-area-inset-bottom));
+  padding-bottom:calc(10px + env(safe-area-inset-bottom));
 }
 [hidden]{display:none!important}
 img{display:block;max-width:100%}
@@ -77,20 +77,24 @@ a{color:inherit;text-decoration:none}
 .back:hover{border-color:var(--line-strong)}
 .back:active{transform:scale(.97)}
 .back svg{width:15px;height:15px;flex:none}
-.topbar-t{
-  margin-left:auto;font-size:12.5px;font-weight:800;
-  letter-spacing:.02em;color:#5A564E;white-space:nowrap;
+.clock{
+  margin-left:auto;display:inline-flex;align-items:center;gap:6px;
+  font-size:13.5px;font-weight:800;letter-spacing:-.01em;color:#3F3F46;white-space:nowrap;
 }
+.clock .ck{display:inline-flex;align-items:center;gap:5px}
+.clock b{font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:0}
+.clock .ck-sep{color:#B5AFA4}
+@media (max-width:430px){.clock{font-size:12.5px;gap:4px}.clock .ck{gap:3px}}
 
 /* ── 머리말 ─────────────────────────────── */
-.mast{position:relative;padding:34px 0 0;overflow:hidden}
-.mast-bg{position:absolute;left:50%;top:-10px;transform:translateX(-50%);
-  width:min(1280px,120%);height:200px;color:#8B8578;opacity:.12;pointer-events:none;
+.mast{position:relative;padding:10px 0 0;overflow:hidden}
+.mast-bg{position:absolute;left:50%;top:-64px;transform:translateX(-50%);
+  width:min(1280px,120%);height:160px;color:#8B8578;opacity:.1;pointer-events:none;
   -webkit-mask-image:linear-gradient(180deg,#000 45%,rgba(0,0,0,.35) 78%,transparent 100%);
   mask-image:linear-gradient(180deg,#000 45%,rgba(0,0,0,.35) 78%,transparent 100%)}
-.mast h1{position:relative;margin:0;font-size:clamp(32px,5.2vw,46px);line-height:1.14;font-weight:900;letter-spacing:-.05em;color:#141416;text-align:center}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .mast .dek{margin:12px 0 0;font-size:17px;font-weight:600;letter-spacing:-.02em;color:#3F3F46;max-width:54ch}
-.mast-act{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin-top:18px}
+.mast-act{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin-top:0}
 
 .chip{
   display:inline-flex;align-items:center;min-height:34px;padding:0 14px;
@@ -106,6 +110,11 @@ a{color:inherit;text-decoration:none}
 .chip.status-open::before{background:#fff;animation:chipPulse 1.7s ease-in-out infinite}
 .chip.status-open{animation:chipGlow 1.7s ease-in-out infinite}
 .chip.status-close::before{background:#9A9A9A}
+.chip.status-pre,.chip.status-after{background:#E9F0FA;border-color:#CBDCF2;color:#1D4ED8}
+.chip.status-pre::before,.chip.status-after::before{background:#1D4ED8;animation:chipPulse 1.7s ease-in-out infinite}
+.chip.status-pre,.chip.status-after{animation:chipGlowBlue 1.7s ease-in-out infinite}
+@keyframes chipGlowBlue{0%,100%{box-shadow:0 0 0 0 rgba(29,78,216,0)}50%{box-shadow:0 0 0 4px rgba(29,78,216,.14)}}
+@media (prefers-reduced-motion:reduce){.chip.status-pre,.chip.status-after,.chip.status-pre::before,.chip.status-after::before{animation:none}}
 @keyframes chipPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.72)}}
 @keyframes chipGlow{0%,100%{box-shadow:0 0 0 0 rgba(22,163,74,0)}50%{box-shadow:0 0 0 4px rgba(22,163,74,.16)}}
 @media (prefers-reduced-motion:reduce){.chip.status-open,.chip.status-open::before{animation:none}}
@@ -130,7 +139,7 @@ a{color:inherit;text-decoration:none}
 /* ── 시장 탭 ───────────────────────────── */
 .market-tabs{display:inline-flex;gap:8px}
 .market-tab{
-  min-height:50px;padding:0 28px;border-radius:12px;border:1.5px solid #E6DDCB;
+  min-height:46px;padding:0 26px;border-radius:12px;border:1.5px solid #E6DDCB;
   background:#FFFDF7;font-size:20px;font-weight:800;letter-spacing:-.03em;color:#4A463F;
   transition:background-color .16s var(--ease),color .16s var(--ease),border-color .16s var(--ease),transform .16s var(--ease);
 }
@@ -301,8 +310,15 @@ body.is-detail .summary-line,body.is-detail .legend,body.is-detail .compare-stri
 .tile .t-cap{display:none!important}
 
 /* 지도는 화면 높이에 맞춰 크게 */
-#treemap{height:calc(100vh - 300px);height:max(480px,calc(100dvh - 300px));margin:18px 0 0}
-@media (max-width:520px){#treemap{height:calc(100vh - 276px);height:max(460px,calc(100dvh - 276px))}}
+#treemap{height:calc(100vh - 142px);height:max(400px,calc(100dvh - 142px));margin:10px 0 0}
+@media (max-width:520px){#treemap{height:calc(100vh - 132px);height:max(400px,calc(100dvh - 132px));margin:8px 0 0}}
+
+@media (max-width:520px){
+  .tile.narrow{padding:7px}
+  .tile.narrow .t-name{font-size:12.5px;letter-spacing:-.05em;line-height:1.25}
+  .tile.narrow .t-change{font-size:12.5px}
+  .tile.tiny .t-name{font-size:12.5px;line-height:1.25}
+}
 
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
@@ -316,7 +332,11 @@ body.is-detail .summary-line,body.is-detail .legend,body.is-detail .compare-stri
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>
       비서실
     </a>
-    <span class="topbar-t">국장 · 미장 테마</span>
+    <span class="clock" aria-label="뉴욕 시각과 서울 시각">
+      <span class="ck">🇺🇸 <b class="num" id="clkUS">--:--</b></span>
+      <span class="ck-sep">·</span>
+      <span class="ck">🇰🇷 <b class="num" id="clkKR">--:--</b></span>
+    </span>
   </div>
 </div>
 
@@ -347,7 +367,7 @@ body.is-detail .summary-line,body.is-detail .legend,body.is-detail .compare-stri
         <line x1="850" y1="130" x2="850" y2="80"/><rect x="844" y="90" width="12" height="24" stroke="none"/>
       </g>
     </svg>
-    <h1>주식 테마맵</h1>
+    <h1 class="sr-only">주식 테마맵</h1>
     <div class="mast-act">
       <div class="market-tabs" role="tablist" aria-label="시장 선택">
         <button type="button" class="market-tab" id="tabKR" role="tab" aria-selected="true">국장</button>
@@ -2049,16 +2069,39 @@ function renderMap() {
   });
 }
 
+/* ---------- market phase (장중 / 프리마켓 / 애프터마켓 / 장 마감) ---------- */
+function marketPhase(mk) {
+  try {
+    var tz = mk === "US" ? "America/New_York" : "Asia/Seoul";
+    var parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: tz, hour12: false, weekday: "short", hour: "2-digit", minute: "2-digit"
+    }).formatToParts(new Date());
+    var o = {};
+    parts.forEach(function (p) { o[p.type] = p.value; });
+    if (o.weekday === "Sat" || o.weekday === "Sun") return "closed";
+    var t = parseInt(o.hour, 10) * 60 + parseInt(o.minute, 10);
+    if (mk === "US") {
+      if (t >= 240 && t < 570) return "pre";
+      if (t >= 570 && t < 960) return "open";
+      if (t >= 960 && t < 1200) return "after";
+      return "closed";
+    }
+    if (t >= 540 && t < 930) return "open";
+    return "closed";
+  } catch (e) { return null; }
+}
+var PHASE_LABEL = { open: "장중", pre: "프리마켓", after: "애프터마켓", closed: "장 마감" };
+
 /* ---------- render: header / summary / compare ---------- */
 function renderHeader() {
   var m = marketData();
   if (!m) return;
   var statusChip = document.getElementById("statusChip");
   var asOfChip = document.getElementById("asOfChip");
-  var isOpen = m.marketStatus === "OPEN";
-  statusChip.textContent = isOpen ? "장중" : "장 마감";
-  statusChip.classList.toggle("status-open", isOpen);
-  statusChip.classList.toggle("status-close", !isOpen);
+  var phase = marketPhase(currentMarket) || (m.marketStatus === "OPEN" ? "open" : "closed");
+  statusChip.textContent = PHASE_LABEL[phase];
+  statusChip.classList.remove("status-open", "status-close", "status-pre", "status-after");
+  statusChip.classList.add("status-" + phase);
   asOfChip.textContent = m.asOf || "";
   var upd = "";
   if (currentData.updatedAt) {
@@ -2322,6 +2365,22 @@ window.addEventListener("resize", function () {
   back.addEventListener("click", function (e) {
     if (window.history.length > 1) { e.preventDefault(); window.history.back(); }
   });
+})();
+
+/* ---------- 뉴욕 · 서울 시각 ---------- */
+(function () {
+  var us = document.getElementById("clkUS");
+  var kr = document.getElementById("clkKR");
+  if (!us || !kr) return;
+  var fUS = new Intl.DateTimeFormat("en-GB", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit", hour12: false });
+  var fKR = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", hour12: false });
+  function tick() {
+    var d = new Date();
+    us.textContent = fUS.format(d);
+    kr.textContent = fKR.format(d);
+  }
+  tick();
+  setInterval(tick, 1000);
 })();
 
 /* ---------- boot ---------- */
