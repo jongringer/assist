@@ -231,6 +231,16 @@ a{color:inherit;text-decoration:none}
 .tile.tiny .t-name{font-size:14.5px}
 .tile.tiny .t-change,.tile.tiny .t-cap{display:none}
 
+/* 타일 안 주요 종목 (테마명·등락률 아래 한두 줄) */
+.tile .t-stocks{
+  flex:none;display:block;margin-top:2px;max-width:100%;overflow:hidden;
+  letter-spacing:-.005em;opacity:.95;font-variant-numeric:tabular-nums;font-feature-settings:'tnum';
+}
+.tile .t-stocks .s-line{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .t-stocks .s-n{font-weight:700}
+.tile .t-stocks .s-r{font-weight:800;margin-left:.3em}
+.tile .t-stocks .s-sep{margin:0 .34em;opacity:.5;font-weight:700}
+
 .map-note{margin:10px 0 0;font-size:13.5px;line-height:1.6;font-weight:600;color:#6B6B6B}
 body.is-detail .summary-line,body.is-detail .legend,body.is-detail .compare-strip{display:none!important}
 
@@ -2100,6 +2110,176 @@ function splitLayout(items, x, y, w, h) {
   return splitLayout(left, x, y, w, h1).concat(splitLayout(right, x, y + h1, w, h - h1));
 }
 
+/* ---------- 타일 안 주요 종목 ----------
+   레퍼런스(EARLY BIRD POST 테마맵)처럼 테마명·등락률 아래에 대표 종목과
+   등락률을 작게 적는다. 타일 픽셀 크기에 맞춰 종목 수·줄 배치·글자 크기를
+   정하고, 실제로 재어서 넘칠 때만 한 단계씩 줄인다(잘림·겹침 없음).
+   미국 종목은 themes.json의 한글 정식명이 길어 티커/짧은 이름을 쓴다. */
+var STOCK_ALIAS = {
+  /* 미장 */
+  AAPL: "애플", MSFT: "마이크로소프트", AMZN: "아마존", GOOGL: "알파벳", META: "메타",
+  PLTR: "팔란티어", CRM: "세일즈포스", ADBE: "어도비",
+  NVDA: "엔비디아", TSM: "TSMC", AVGO: "브로드컴", MU: "마이크론", AMD: "AMD",
+  ASML: "ASML", AMAT: "AMAT", LRCX: "램리서치",
+  JPM: "JP모간", V: "비자", MA: "마스터카드", BAC: "BofA", MS: "모간스탠리",
+  GS: "골드만삭스", WFC: "웰스파고",
+  LLY: "일라이릴리", JNJ: "존슨앤존슨", UNH: "UNH", AMGN: "암젠", PFE: "화이자",
+  VRTX: "버텍스", REGN: "리제네론", MRNA: "모더나",
+  WMT: "월마트", COST: "코스트코", HD: "홈디포", MCD: "맥도날드", SBUX: "스타벅스", NKE: "나이키",
+  TSLA: "테슬라", GM: "GM", F: "포드", RIVN: "리비안", LI: "리오토", NIO: "니오", LCID: "루시드",
+  XOM: "엑슨모빌", CVX: "쉐브론", COP: "코노코", MPC: "매러선", EOG: "EOG", SLB: "SLB",
+  GE: "GE", RTX: "RTX", CAT: "캐터필러", LMT: "록히드마틴", BA: "보잉", HON: "허니웰",
+  NFLX: "넷플릭스", DIS: "디즈니", VZ: "버라이즌", T: "AT&T", CMCSA: "컴캐스트", FOXA: "폭스",
+  PANW: "팔로알토", CRWD: "CRWD", NET: "NET", DDOG: "데이터도그", ZS: "지스케일러", OKTA: "옥타",
+  /* 국장 (이름이 긴 종목만) */
+  "207940": "삼성바이오", "012450": "한화에어로", "079550": "LIG디펜스",
+  "138040": "메리츠", "316140": "우리금융", "086790": "하나금융",
+  "373220": "LG엔솔", "122870": "YG엔터", "277810": "레인보우", "402030": "코난테크",
+  "329180": "현대중공업"
+};
+
+function stockLabel(s) {
+  return STOCK_ALIAS[s.code] || STOCK_ALIAS[s.name] || s.name;
+}
+function stockWeight(s) { return s.mktCap || s.mktCapUsd || 0; }
+
+/* 들어갈 수 있는 종목 수 (타일 픽셀 크기 기준) */
+function stockCapacity(w, h) {
+  if (w >= 170 && h >= 120) return 4;
+  if (w >= 115 && h >= 95) return 2;
+  if (w >= 72 && h >= 72) return 1;
+  return 0;
+}
+
+function buildStockLine(cells) {
+  var line = document.createElement("div");
+  line.className = "s-line";
+  cells.forEach(function (cell, i) {
+    if (i) {
+      var sep = document.createElement("span");
+      sep.className = "s-sep";
+      sep.textContent = "·";
+      line.appendChild(sep);
+    }
+    if (cell.n) {
+      var nm = document.createElement("span");
+      nm.className = "s-n";
+      nm.textContent = cell.n;
+      line.appendChild(nm);
+    }
+    if (cell.r != null) {
+      var rt = document.createElement("span");
+      rt.className = "s-r num";
+      rt.textContent = fmtRate(cell.r);
+      if (!cell.n) rt.style.marginLeft = "0";
+      line.appendChild(rt);
+    }
+  });
+  return line;
+}
+
+/* 종목 k개의 줄 배치 후보 (등락률을 보여주는 배치를 먼저, 그다음 이름만) */
+function stockRowPlans(picks) {
+  var plans = [];
+  function rows(k, perLine, withRate) {
+    var use = picks.slice(0, k);
+    var out = [];
+    for (var i = 0; i < use.length; i += perLine) {
+      out.push(use.slice(i, i + perLine).map(function (s) {
+        return { n: stockLabel(s), r: withRate ? s.changeRate : null };
+      }));
+    }
+    return out;
+  }
+  for (var k = picks.length; k >= 1; k--) {
+    if (k >= 2) plans.push(rows(k, 2, true));
+    plans.push(rows(k, 1, true));
+    /* 좁은 타일: 이름 아래에 등락률만 한 줄 더 (레퍼런스의 NFLX / +3.03% 모양) */
+    if (k === 1) plans.push([[{ n: stockLabel(picks[0]), r: null }], [{ n: null, r: picks[0].changeRate }]]);
+  }
+  for (var k2 = picks.length; k2 >= 1; k2--) {
+    if (k2 >= 2) plans.push(rows(k2, 2, false));
+    plans.push(rows(k2, 1, false));
+  }
+  return plans;
+}
+
+/* 실제 글자 폭(소수점 포함) — scrollWidth는 말줄임과 함께면 정확하지 않다 */
+function stockLineWidth(line) {
+  var range = document.createRange();
+  range.selectNodeContents(line);
+  var w = range.getBoundingClientRect().width;
+  return w;
+}
+
+function decorateStocks(btn, w, h, theme) {
+  var cap = stockCapacity(w, h);
+  if (!cap || !theme.stocks || !theme.stocks.length) return null;
+  var cs = getComputedStyle(btn);
+  var padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+  var padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+  /* clientWidth는 정수로 반올림되어 0.3px 차이로 말줄임이 생기므로 실제 폭(소수)을 쓴다 */
+  var rect = btn.getBoundingClientRect();
+  var innerW = rect.width - padX;
+  var innerH = rect.height - padY;
+  if (innerW < 40 || innerH < 28) return null;
+  var nameEl = btn.querySelector(".t-name");
+  var chgEl = btn.querySelector(".t-change");
+  var usedH = (nameEl ? nameEl.offsetHeight : 0) + (chgEl ? chgEl.offsetHeight : 0) + 2;
+  var availH = innerH - usedH - 3;
+  if (availH < 11) return null;
+
+  var picks = theme.stocks.slice().sort(function (a, b) { return stockWeight(b) - stockWeight(a); }).slice(0, cap);
+  var baseFs = cap >= 4 ? 12 : (cap >= 2 ? 11 : 10.5);
+  if (innerW < 108) baseFs = Math.min(baseFs, 10);
+  var sizes = cap >= 4 ? [baseFs, baseFs - 1] : (cap >= 2 ? [baseFs, baseFs - 1] : [baseFs, 10]);
+  var plans = stockRowPlans(picks);
+
+  for (var fi = 0; fi < sizes.length; fi++) {
+    var fs = sizes[fi];
+    if (fs < 9.5) break;
+    var lineH = Math.round(fs * 1.42);
+    for (var pi = 0; pi < plans.length; pi++) {
+      var rows = plans[pi];
+      if ((rows.length * lineH + 2) > availH) continue;
+      var box = document.createElement("div");
+      box.className = "t-stocks";
+      box.style.fontSize = fs + "px";
+      box.style.lineHeight = lineH + "px";
+      box.style.width = innerW + "px";
+      rows.forEach(function (cells) { box.appendChild(buildStockLine(cells)); });
+      btn.appendChild(box);
+      var fits = true;
+      var lines = box.querySelectorAll(".s-line");
+      for (var li = 0; li < lines.length; li++) {
+        if (stockLineWidth(lines[li]) > innerW + 0.1) { fits = false; break; }
+      }
+      if (fits) {
+        var k = rows.reduce(function (n, row) { return n + row.filter(function (c) { return c.n; }).length; }, 0);
+        var names = picks.slice(0, Math.max(k, 1)).map(function (s) { return stockLabel(s) + " " + fmtRate(s.changeRate); });
+        btn.setAttribute("aria-label",
+          theme.name + ", " + fmtRate(theme.change) + ", " + theme.stage + " 단계, 시가총액 " + fmtCap(theme) +
+          ". 주요 종목 " + names.join(", ") + ". 상세 보기");
+        return box;
+      }
+      btn.removeChild(box);
+    }
+  }
+  return null;
+}
+
+/* 테마명이 길어 두 줄로 넘치면 타일 밖으로 잘리므로 이름 글자를 줄여 담는다 */
+function fitTileContent(btn) {
+  if (btn.scrollHeight <= btn.clientHeight + 1) return;
+  var nameEl = btn.querySelector(".t-name");
+  if (!nameEl) return;
+  var size = parseFloat(getComputedStyle(nameEl).fontSize) || 17;
+  while (size > 12.5 && btn.scrollHeight > btn.clientHeight + 1) {
+    size = Math.round((size - 0.5) * 10) / 10;
+    nameEl.style.fontSize = size + "px";
+  }
+}
+
 /* ---------- render: map ---------- */
 var treemapEl = document.getElementById("treemap");
 var GAP = 2;
@@ -2143,6 +2323,8 @@ function renderMap() {
     btn.appendChild(cap);
     btn.addEventListener("click", function () { showDetail(t.id); });
     treemapEl.appendChild(btn);
+    decorateStocks(btn, Math.max(0, r.w - GAP), Math.max(0, r.h - GAP), t);
+    fitTileContent(btn);
   });
 }
 
@@ -2545,6 +2727,19 @@ loadData().then(function (data) {
   document.getElementById("loadingBox").hidden = true;
   document.getElementById("errorBox").hidden = false;
 });
+
+/* 웹폰트가 늦게 도착하면 타일 글자 폭이 달라지므로, 폰트가 준비될 때마다 다시 그린다. */
+(function () {
+  if (!document.fonts) return;
+  function redraw() {
+    if (!currentThemeId && currentData && !treemapEl.hidden) renderMap();
+  }
+  if (document.fonts.ready) document.fonts.ready.then(redraw);
+  if (document.fonts.addEventListener) {
+    document.fonts.addEventListener("loadingdone", redraw);
+    document.fonts.addEventListener("loadingerror", redraw);
+  }
+})();
 
 </script>
 </body>
