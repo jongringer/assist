@@ -3343,9 +3343,16 @@ a.trk.trk-go .dot{margin-top:6px}
   position:absolute;left:10px;top:10px;z-index:515;width:292px;max-height:calc(100% - 76px);
   overflow-y:auto;background:rgba(255,253,249,.97);border:1px solid #EDE3D0;border-radius:16px;
   box-shadow:0 8px 22px rgba(120,100,62,.20);padding:13px 14px 11px;
-  -webkit-overflow-scrolling:touch;
+  -webkit-overflow-scrolling:touch;transition:transform .28s ease,opacity .28s ease;
 }
 .rg-filter[hidden]{display:none}
+.rg-filter.rg-swiping{transition:none}
+.rg-filter.rg-gone{transform:translateX(-115%);opacity:0}
+.rg-fx{
+  position:absolute;right:8px;top:8px;width:28px;height:28px;border-radius:9px;border:0;
+  background:#F3EBDC;color:#8B8474;font-size:14px;font-weight:800;cursor:pointer;z-index:2;
+}
+.rg-fx:active{transform:scale(.94)}
 .rg-fsec{padding-bottom:11px;margin-bottom:11px;border-bottom:1px solid #F0E9D9}
 .rg-fsec:last-child{border-bottom:0;padding-bottom:0;margin-bottom:0}
 .rg-fsec>b{display:block;font-size:12.5px;font-weight:800;color:#4A4436;letter-spacing:-.3px;margin-bottom:7px}
@@ -3427,17 +3434,9 @@ a.trk.trk-go .dot{margin-top:6px}
 .rg-pin .rg-pn{display:block;font-size:9.5px;font-weight:700;color:rgba(255,255,255,.92);letter-spacing:-.3px;max-width:110px;overflow:hidden;text-overflow:ellipsis}
 .rg-pin b{display:block;font-size:11.5px;font-weight:800;color:#FFFFFF;letter-spacing:-.4px;font-variant-numeric:tabular-nums}
 .rg-pin:active{transform:scale(.96)}
+.rg-pin.dim{filter:saturate(.25)}
 
 @media (max-width:640px){
   .rg-mapwrap{height:560px}
-  .rg-filter{
-    left:8px;right:8px;top:54px;width:auto;max-height:calc(100% - 118px);
-    display:none;
-  }
-  .rg-filter.open{display:block}
-  .rg-filter-btn{display:block}
   .rg-base{margin-left:0}
-}
-@media (min-width:641px){
-  .rg-filter-btn{display:none}
 }
