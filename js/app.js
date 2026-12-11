@@ -10889,11 +10889,11 @@
     if (f) { f.hidden = true; f.classList.remove('open'); }
     if (b && RG.level === 'gu') b.hidden = false;
   }
-  function regionSwipeCloseFilter() {
+  function regionSwipeCloseFilter(dir) {
     var f = $('#rgFilter');
     if (!f || f.hidden) return;
-    f.classList.add('rg-gone');
-    setTimeout(function () { f.classList.remove('rg-gone'); regionCloseFilter(); regionRefitGu(); }, 280);
+    f.classList.add(dir === 'right' ? 'rg-gone-right' : 'rg-gone');
+    setTimeout(function () { f.classList.remove('rg-gone'); f.classList.remove('rg-gone-right'); regionCloseFilter(); regionRefitGu(); }, 280);
   }
   /* 필터 패널이 닫힌 뒤에는 구 전체가 보이게 지도를 다시 맞춘다 */
   function regionRefitGu() {
@@ -11173,28 +11173,34 @@
     if (guSel) guSel.addEventListener('change', function () { if (guSel.value) regionOpenGu(guSel.value); });
     var dongSel = $('#rgDongSel');
     if (dongSel) dongSel.addEventListener('change', function () { RG.dong = dongSel.value; regionRenderFilters(); });
-    /* 필터 패널 스와이프로 닫기: 왼쪽으로 밀면 패널이 손가락을 따라가다 사라진다 (2026-12-11 사용자 요청) */
+    /* 필터 패널 스와이프로 닫기: 좌우로 밀면 패널이 손가락을 따라가다 사라진다 (2026-12-11 사용자 요청).
+       위·아래로 미는 동작은 닫히지 않고 패널 내용 스크롤로 쓴다 */
     var rf = $('#rgFilter');
     if (rf && !RG.swipeWired) {
       RG.swipeWired = true;
       var sw = null;
       rf.addEventListener('touchstart', function (e) {
-        if (e.touches.length === 1) sw = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        if (e.touches.length === 1) sw = { x: e.touches[0].clientX, y: e.touches[0].clientY, dir: null };
       }, { passive: true });
       rf.addEventListener('touchmove', function (e) {
         if (!sw) return;
         var dx = e.touches[0].clientX - sw.x, dy = e.touches[0].clientY - sw.y;
-        if (dx < -8 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-          rf.classList.add('rg-swiping');
-          rf.style.transform = 'translateX(' + Math.max(dx, -320) + 'px)';
+        if (!sw.dir) {
+          if (dx < -8 && Math.abs(dx) > Math.abs(dy) * 1.2) sw.dir = 'left';
+          else if (dx > 8 && Math.abs(dx) > Math.abs(dy) * 1.2) sw.dir = 'right';
+          else return;
         }
+        rf.classList.add('rg-swiping');
+        if (sw.dir === 'left') rf.style.transform = 'translateX(' + Math.min(0, Math.max(dx, -320)) + 'px)';
+        else if (sw.dir === 'right') rf.style.transform = 'translateX(' + Math.max(0, Math.min(dx, 320)) + 'px)';
       }, { passive: true });
       rf.addEventListener('touchend', function (e) {
         if (!sw) return;
         var dx = (e.changedTouches[0] ? e.changedTouches[0].clientX : sw.x) - sw.x;
         rf.classList.remove('rg-swiping');
         rf.style.transform = '';
-        if (dx < -70) regionSwipeCloseFilter();
+        if (sw.dir === 'left' && dx < -70) regionSwipeCloseFilter('left');
+        else if (sw.dir === 'right' && dx > 70) regionSwipeCloseFilter('right');
         sw = null;
       }, { passive: true });
     }
