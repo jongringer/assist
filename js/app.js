@@ -10423,22 +10423,16 @@
   function aptMapShow(id) {
     var map = MAP.map;
     if (!map) return;
-    var vis = aptAll().filter(function (a) { return aptHasGeo(a) && APT.hidden.indexOf(a.id) < 0; });
     var o = id ? MAP.all[id] : null;
     if (o) {
       map.jumpTo({ center: [o.a.lng, o.a.lat], zoom: APT_PREF.level === 'gu' ? 14.4 : 15.4 });
       aptMapSolo(id);
       aptMapCard(o.a.id);
-    } else if (APT.gu) {
-      var g = vis.filter(function (a) { return a.gu === APT.gu; });
-      if (g.length) {
-        map.fitBounds(lngLatBox(g), { padding: { top: 70, bottom: 130, left: 44, right: 44 }, maxZoom: 14, duration: 0 });
-      } else aptMapKorea();
-    } else if (vis.length) {
-      var cap = vis.filter(function (a) { return a.sd === '서울' || a.sd === '경기' || a.sd === '인천'; });
-      if (cap.length >= 4) vis = cap;
-      map.fitBounds(lngLatBox(vis), { padding: { top: 54, bottom: 96, left: 40, right: 40 }, maxZoom: 11, duration: 0 });
-    } else aptMapKorea();
+    } else {
+      /* 지도 열면 무조건 양천구 목동(사는 곳)부터 확대해서 보여준다 (2026-12-11 사용자 요청)
+         목동신시가지 1~14단지 중심 [126.872, 37.526], 줌 14.5 */
+      map.jumpTo({ center: [126.872, 37.526], zoom: 14.5 });
+    }
     setTimeout(aptMapTier, 60);
   }
   function lngLatBox(list) {
@@ -11104,9 +11098,55 @@
     regionRenderBands();
     regionRenderLegend();
   }
+  /* ── 지역 핀 카드: 평형별 시세 (옆 지도 일반 단지 카드와 똑같이 — 2026-12-11 사용자 요청)
+       · 리치고 onepage → 평형 목록(최대 4) 먼저, 이어서 평형별 단지 페이지(실거래 내역)
+       · 인덱스 id가 리치고 단지 id와 같아(목동신시가지2단지 a2DWSQp 확인) 같은 함수를 그대로 쓴다 */
+  var RG_PIN_SEQ = 0;
+  function regionPinTableRows(types, state) {
+    if (!types || !types.length) {
+      var msg = state === 'loading' ? '불러오는 중…' : (state === 'fail' ? '평형별 시세를 불러오지 못했어요' : '평형별 시세 없음');
+      return '<div class="pc-pt-r"><span class="p">-</span><span class="hq">-</span><span class="tr"><i>' + msg + '</i></span></div>';
+    }
+    return types.map(function (t) {
+      var v = aptTradeVals(t);
+      var tr = v.trade != null ? aptPinYo(v.trade) : '<i>실거래 없음</i>';
+      return '<div class="pc-pt-r">' +
+        '<span class="p">' + (t.p ? t.p + '평' : '-') + '</span>' +
+        '<span class="hq">' + (v.low != null ? aptPinYo(v.low) : '-') + '</span>' +
+        '<span class="tr">' + tr + '</span>' +
+      '</div>';
+    }).join('');
+  }
+  function regionPinPaint(seq, types, state) {
+    if (seq !== RG_PIN_SEQ) return;
+    var box = $('#rgPinPyeong');
+    if (!box) return;
+    box.innerHTML = '<div class="pc-pt-h"><span>평형</span><span>최저호가</span><span>실거래가</span></div>' + regionPinTableRows(types, state);
+  }
+  function regionPinLive(r, seq) {
+    if (!r || !r.id) { regionPinPaint(seq, [], 'fail'); return; }
+    aptLiveOnepage(r.id).then(function (op) {
+      if (seq !== RG_PIN_SEQ) return null;
+      var types = [];
+      try { types = aptLiveTypes(op, []); } catch (e) { types = []; }
+      if (!types.length) throw new Error('no-types');
+      regionPinPaint(seq, types, 'ok');
+      var jobs = types.map(function (t) {
+        return aptLivePage(r.id, t.p).then(function (pp) { aptLiveMerge(t, pp); return true; }).catch(function () { return false; });
+      });
+      return Promise.all(jobs).then(function () {
+        if (seq !== RG_PIN_SEQ) return;
+        regionPinPaint(seq, types, 'ok');
+      });
+    }).catch(function () {
+      regionPinPaint(seq, [], 'fail');
+    });
+  }
   function regionShowPinCard(r, v) {
     var card = $('#rgPinCard');
     if (!card) return;
+    RG_PIN_SEQ++;
+    var seq = RG_PIN_SEQ;
     var pp = (v != null && r.p) ? Math.round(v / r.p).toLocaleString() + '만원/평' : '–';
     card.innerHTML = '<button class="pc-x" type="button" aria-label="닫기">✕</button>' +
       '<h4>' + esc(r.name) + '</h4>' +
@@ -11117,10 +11157,15 @@
       '<span>최저호가 <b>' + (r.hq != null ? aptPinYo(r.hq) : '–') + '</b></span>' +
       '<span>평당가 <b>' + pp + '</b></span>' +
       '<span>기준 <b>' + (RG.basis === 'trade' ? '실거래가' : '최저호가') + '</b></span>' +
+      '</div>' +
+      '<div class="pc-pt" id="rgPinPyeong">' +
+        '<div class="pc-pt-h"><span>평형</span><span>최저호가</span><span>실거래가</span></div>' +
+        regionPinTableRows([], 'loading') +
       '</div>';
     card.hidden = false;
     var x = card.querySelector('.pc-x');
     if (x) x.addEventListener('click', function () { regionHidePinCard(); });
+    regionPinLive(r, seq);
   }
   function regionHidePinCard() { var c = $('#rgPinCard'); if (c) c.hidden = true; }
 
