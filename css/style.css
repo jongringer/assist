@@ -3310,3 +3310,133 @@ a.trk.trk-go .dot{margin-top:6px}
   .dt-num b{font-size:25px}
   .dt-row-btns button{padding:6px 7px}
 }
+
+/* ══ 🗺️ 지역 시세 지도 (2026-12-11 사용자 요청) ═══════════════════════════
+   크림 바탕 · 딥네이비 제목 · 골드 포인트는 기존 관심 아파트와 동일.
+   지도 위 필터 카드는 인서울아파트 스크린샷의 왼쪽 패널을 닮게. */
+.rg-top{display:flex;align-items:center;gap:8px;margin:2px 2px 10px;flex-wrap:wrap}
+.rg-seg{display:flex;gap:4px;padding:4px;background:#F3EBDC;border:1px solid #EAE0CC;border-radius:12px}
+.rg-seg button{
+  border:0;background:transparent;cursor:pointer;height:32px;padding:0 14px;border-radius:9px;
+  font-size:13px;font-weight:800;letter-spacing:-.4px;color:#8B8474;white-space:nowrap;
+}
+.rg-seg button.on{background:#FFFDF9;color:#20304D;box-shadow:0 1px 6px rgba(160,140,100,.18),inset 0 0 0 1px #EFE3CB}
+.rg-base{margin-left:auto;font-size:11.5px;font-weight:700;color:#A39983;letter-spacing:-.2px}
+.rg-mapwrap{
+  position:relative;height:600px;border-radius:18px;overflow:hidden;
+  border:1px solid #E6DCC7;background:#F1EADB;box-shadow:inset 0 1px 3px rgba(150,130,95,.10);
+}
+#rgMapEl{position:absolute;inset:0;background:#F8F5EE}
+#rgMapEl .maplibregl-canvas{outline:none}
+.rg-back{
+  position:absolute;right:10px;top:10px;z-index:520;height:36px;padding:0 14px;border-radius:12px;
+  border:0;background:rgba(32,48,77,.94);color:#FFF9EC;font-size:12.5px;font-weight:800;
+  letter-spacing:-.3px;cursor:pointer;box-shadow:0 3px 9px rgba(24,36,58,.35);
+}
+.rg-back:active{transform:scale(.97)}
+.rg-filter-btn{
+  position:absolute;left:10px;top:10px;z-index:520;height:36px;padding:0 14px;border-radius:12px;
+  border:1px solid #E2D8C3;background:rgba(255,253,249,.96);color:#4A4436;font-size:12.5px;font-weight:800;
+  letter-spacing:-.3px;cursor:pointer;box-shadow:0 3px 9px rgba(120,100,62,.22);
+}
+.rg-filter{
+  position:absolute;left:10px;top:10px;z-index:515;width:292px;max-height:calc(100% - 76px);
+  overflow-y:auto;background:rgba(255,253,249,.97);border:1px solid #EDE3D0;border-radius:16px;
+  box-shadow:0 8px 22px rgba(120,100,62,.20);padding:13px 14px 11px;
+  -webkit-overflow-scrolling:touch;
+}
+.rg-filter[hidden]{display:none}
+.rg-fsec{padding-bottom:11px;margin-bottom:11px;border-bottom:1px solid #F0E9D9}
+.rg-fsec:last-child{border-bottom:0;padding-bottom:0;margin-bottom:0}
+.rg-fsec>b{display:block;font-size:12.5px;font-weight:800;color:#4A4436;letter-spacing:-.3px;margin-bottom:7px}
+.rg-fsub{font-size:10.5px;font-weight:700;color:#A39983}
+.rg-frow{display:flex;gap:6px}
+.rg-frow select{
+  flex:1;min-width:0;height:36px;border:1px solid #E4DAC4;border-radius:10px;background:#FFFDF9;
+  font:inherit;font-size:12.5px;font-weight:700;color:#4A4436;padding:0 8px;letter-spacing:-.3px;
+}
+.rg-chips{display:flex;gap:5px;flex-wrap:wrap}
+.rg-chips button{
+  border:1px solid #E7DECB;background:#FFFDF9;color:#6B6355;border-radius:999px;
+  font:inherit;font-size:12px;font-weight:800;letter-spacing:-.3px;padding:6px 11px;cursor:pointer;
+}
+.rg-chips button.on{background:#2F6BE0;border-color:#2F6BE0;color:#FFFFFF}
+.rg-chips button:active{transform:scale(.96)}
+.rg-bands{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.rg-band{
+  display:flex;align-items:center;gap:6px;border:1px solid #EFE8D8;background:#FFFDF9;
+  border-radius:9px;padding:6px 8px;font-size:11.5px;font-weight:800;color:#5A5343;letter-spacing:-.3px;
+  cursor:pointer;text-align:left;
+}
+.rg-band i{width:11px;height:11px;border-radius:4px;flex:none}
+.rg-band b{margin-left:auto;font-variant-numeric:tabular-nums}
+.rg-band.off{opacity:.45}
+.rg-fnote{margin-top:7px;font-size:10.5px;line-height:1.55;font-weight:700;color:#A79F8D;word-break:keep-all}
+.rg-legend{
+  position:absolute;left:50%;transform:translateX(-50%);bottom:10px;z-index:510;
+  display:flex;gap:4px;align-items:center;max-width:calc(100% - 20px);overflow-x:auto;
+  background:rgba(255,253,249,.96);border:1px solid #EDE3D0;border-radius:12px;
+  box-shadow:0 4px 14px rgba(120,100,62,.18);padding:6px 9px;
+  scrollbar-width:none;
+}
+.rg-legend::-webkit-scrollbar{display:none}
+.rg-legend .lg{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-size:10.5px;font-weight:800;color:#6B6355}
+.rg-legend .lg i{width:10px;height:10px;border-radius:4px;display:block}
+.rg-legend .lg b{font-variant-numeric:tabular-nums}
+.rg-legend .lg-t{color:#A39983}
+.rg-pincard{
+  position:absolute;left:50%;transform:translateX(-50%);bottom:52px;z-index:525;width:min(320px,calc(100% - 20px));
+  background:#FFFDF9;border:1px solid #EDE3D0;border-radius:14px;box-shadow:0 8px 22px rgba(120,100,62,.25);
+  padding:12px 13px;
+}
+.rg-pincard[hidden]{display:none}
+.rg-pincard h4{margin:0 0 3px;font-size:14px;font-weight:800;color:#20304D;letter-spacing:-.4px}
+.rg-pincard .pc-sub{font-size:11px;font-weight:700;color:#A39983;margin-bottom:8px}
+.rg-pincard .pc-rows{display:grid;grid-template-columns:1fr 1fr;gap:5px 10px;font-size:12px;font-weight:700;color:#5A5343}
+.rg-pincard .pc-rows b{color:#20304D;font-variant-numeric:tabular-nums}
+.rg-pincard .pc-x{
+  position:absolute;right:8px;top:8px;width:26px;height:26px;border-radius:8px;border:0;
+  background:#F3EBDC;color:#8B8474;font-size:13px;font-weight:800;cursor:pointer;
+}
+.rg-load{
+  position:absolute;inset:0;z-index:530;display:none;place-items:center;
+  background:rgba(250,246,238,.9);color:#8B8474;font-size:12.5px;font-weight:800;
+}
+.rg-load.on{display:grid}
+.rg-err{
+  position:absolute;inset:0;z-index:535;display:none;flex-direction:column;align-items:center;
+  justify-content:center;gap:5px;background:rgba(250,246,238,.96);text-align:center;padding:20px;
+}
+.rg-err.on{display:flex}
+.rg-err b{font-size:13px;font-weight:800;color:#5A5343}
+.rg-err span{font-size:11px;font-weight:700;color:#A39983}
+.rg-err button{
+  margin-top:6px;height:36px;padding:0 16px;border-radius:11px;border:1px solid #E2D8C3;
+  background:#FFFDF9;color:#4A4436;font-size:12.5px;font-weight:800;cursor:pointer;
+}
+.rg-note{margin:9px 2px 0;font-size:11px;line-height:1.65;color:#A2977F;word-break:keep-all}
+.rg-note b{color:#7A6A4E}
+
+/* 단지 가격 핀 — 가격대 색 배경 + 흰 글씨 (인서울아파트 스타일) */
+.rg-pin{
+  border-radius:9px;padding:3px 7px 4px;text-align:center;cursor:pointer;
+  box-shadow:0 2px 7px rgba(24,36,58,.35);border:1.5px solid rgba(255,255,255,.85);
+  line-height:1.2;white-space:nowrap;
+}
+.rg-pin .rg-pn{display:block;font-size:9.5px;font-weight:700;color:rgba(255,255,255,.92);letter-spacing:-.3px;max-width:110px;overflow:hidden;text-overflow:ellipsis}
+.rg-pin b{display:block;font-size:11.5px;font-weight:800;color:#FFFFFF;letter-spacing:-.4px;font-variant-numeric:tabular-nums}
+.rg-pin:active{transform:scale(.96)}
+
+@media (max-width:640px){
+  .rg-mapwrap{height:560px}
+  .rg-filter{
+    left:8px;right:8px;top:54px;width:auto;max-height:calc(100% - 118px);
+    display:none;
+  }
+  .rg-filter.open{display:block}
+  .rg-filter-btn{display:block}
+  .rg-base{margin-left:0}
+}
+@media (min-width:641px){
+  .rg-filter-btn{display:none}
+}
