@@ -6485,6 +6485,9 @@
     { k: 'tr', id: 'drTr', tone: 'c-teal', emoji: '🗣️', b: '통역기', s: '한국어 ↔ 내가 남긴 언어 칩 · 밀면 지워져요' },
     /* 2026-12-10 사용자 요청: "피클비서실 다이어트 코너 추가" — 몸무게·배둘레 기록과 추이 그래프(이 기기에만 저장) */
     { k: 'diet', id: 'drDiet', tone: 'c-sage', emoji: '⚖️', b: '다이어트', s: '몸무게·배둘레 기록 · 추이 그래프 · 이 기기 저장' },
+    /* 2026-12-11 사용자 요청: "피클비서실 옷장·코디(Outfit) 코너" — outfit.html 별도 페이지(같은 탭에서 열림)
+       AI 모델 피팅 3벌 · 내 치수·실측 비교 · 상하 색상·핏 시뮬레이터 */
+    { k: 'outfit', id: 'drOutfit', tone: 'c-sand', emoji: '👔', b: '옷장 · 코디', s: 'AI 피팅 3벌 · 내 치수 · 상하 색상 시뮬레이터', href: 'outfit.html', same: true },
     { k: 'apts', id: 'drApts', tone: 'c-apricot', emoji: '🏠', b: '관심 아파트', s: '관심 단지 매매 호가 · 실거래가 · 급매 추정' },
     { k: 'tasks', id: 'drTasks', tone: 'c-slate', ico: 'note', b: '할 일 · 내 메모', s: '체크리스트 · 메모 · 음성 받아쓰기' },
     { k: 'refresh', id: 'drRefresh', tone: 'c-olive', ico: 'bars', b: '시황 새로고침', s: '실시간 시세·data.json을 다시 불러옵니다' },
