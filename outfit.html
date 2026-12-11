@@ -310,6 +310,58 @@ table.sz td.mine{background:#FFFCF8}
   font-size:15px;line-height:1;color:var(--muted);
 }
 .mylist .empty{border-top:0;color:var(--muted);font-weight:600;font-size:13.5px}
+.mylist li img.lsth{width:30px;height:30px;border-radius:8px;object-fit:cover;flex:none;background:#EDE9DE;box-shadow:inset 0 0 0 1px rgba(0,0,0,.07)}
+.mylist .szm{
+  flex:none;max-width:38%;font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:-.01em;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+
+/* ── 사진 · 사이즈 ───────────────────── */
+.photorow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ph-pickwrap{position:relative;display:inline-flex;flex:none}
+.ph-pick{
+  display:inline-flex;align-items:center;gap:7px;height:46px;padding:0 16px;
+  border:1.5px dashed var(--line-strong);border-radius:10px;background:var(--surface);
+  font-size:14.5px;font-weight:800;color:var(--ink-2);letter-spacing:-.02em;cursor:pointer;
+  transition:border-color .16s var(--ease),color .16s var(--ease),background .16s var(--ease);
+}
+.ph-pick svg{width:17px;height:17px;flex:none}
+.ph-pick:hover{border-color:var(--accent);color:var(--accent)}
+.ph-pick.on{border-style:solid;border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.ph-file{
+  position:absolute;left:0;top:0;width:100%;height:100%;margin:0;padding:0;
+  opacity:0;cursor:pointer;font-size:0;border:0;
+}
+.ph-prev{position:relative;flex:none}
+.ph-prev img{width:46px;height:46px;border-radius:10px;object-fit:cover;background:#EDE9DE;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.ph-prev button{
+  position:absolute;top:-6px;right:-6px;width:20px;height:20px;padding:0;border:1px solid var(--line);
+  border-radius:50%;background:var(--surface);font-size:11px;line-height:1;color:var(--ink-2);
+  display:grid;place-items:center;box-shadow:0 2px 6px rgba(15,23,42,.1);
+}
+.fld .hint{margin:7px 2px 0;font-size:12px;line-height:1.5;font-weight:600;color:var(--muted)}
+
+/* 칩·시뮬에 붙는 사진·사이즈 */
+.chip{max-width:100%}
+.chip .th{width:24px;height:24px;border-radius:7px;object-fit:cover;flex:none;background:#EDE9DE;box-shadow:inset 0 0 0 1px rgba(0,0,0,.07)}
+.chip .cn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip .sz{
+  flex:none;max-width:11em;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:-.01em;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.chip.on .sz{color:rgba(255,255,255,.74)}
+.sim-side{flex:1;min-width:0}
+.sim-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.sim-meta .sm{
+  display:inline-flex;align-items:center;gap:8px;max-width:100%;min-width:0;
+  padding:5px 11px 5px 5px;border:1px solid var(--line);border-radius:11px;background:var(--subtle);
+  font-size:12.5px;font-weight:700;color:var(--ink-2);letter-spacing:-.01em;
+}
+.sim-meta .sm img{width:36px;height:36px;border-radius:8px;object-fit:cover;flex:none;background:#EDE9DE}
+.sim-meta .sm .d{width:36px;height:36px;border-radius:8px;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.sim-meta .sm .sm-t{min-width:0}
+.sim-meta .sm i{display:block;font-style:normal;font-size:10.5px;font-weight:800;color:var(--accent);letter-spacing:.02em;margin-bottom:-1px}
+.sim-meta .sm b{display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* ── 아래 안내 ────────────────────────── */
 .foot{
@@ -377,7 +429,7 @@ table.sz td.mine{background:#FFFCF8}
     </div>
 
     <figure class="shot">
-      <img id="shotImg" src="outfit-img/model-base.jpg" alt="원본 모델 — 회색 니트와 데님" width="1200" height="1224" fetchpriority="high" decoding="async">
+      <img id="shotImg" src="outfit-img/model-base.jpg" alt="원본 모델 — 회색 니트와 데님" width="1100" height="1124" fetchpriority="high" decoding="async">
       <figcaption><b id="shotName">원본 모델</b><span id="shotSize">168cm · M</span></figcaption>
     </figure>
 
@@ -444,7 +496,10 @@ table.sz td.mine{background:#FFFCF8}
       <div class="sim-body">
         <div class="sim-head">
           <div class="score" id="simScoreBox"><b id="simScore">99<small>점</small></b><span id="simLabel">최고의 조화</span></div>
-          <p class="sim-pick" id="simPick">베이지 체크 셔츠<em>+ 안다르 블랙진 32숏</em></p>
+          <div class="sim-side">
+            <p class="sim-pick" id="simPick">베이지 체크 셔츠<em>+ 안다르 블랙진 32숏</em></p>
+            <div class="sim-meta" id="simMeta" hidden></div>
+          </div>
         </div>
         <ul class="notes" id="simNotes"></ul>
       </div>
@@ -472,6 +527,31 @@ table.sz td.mine{background:#FFFCF8}
           <div>
             <label for="ciName">옷 이름</label>
             <input id="ciName" type="text" maxlength="24" placeholder="예: 올리브 린넨 셔츠" autocomplete="off">
+          </div>
+        </div>
+        <div class="fld one">
+          <div>
+            <label for="ciSize">사이즈</label>
+            <input id="ciSize" type="text" maxlength="60" placeholder="예: M(100) · 총장 69cm / 32 숏 · 총장 95cm" autocomplete="off">
+          </div>
+        </div>
+        <div class="fld one">
+          <div>
+            <label for="ciPhoto">사진</label>
+            <div class="photorow">
+              <span class="ph-pickwrap">
+                <span class="ph-pick" id="ciPhotoBtn" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 8.5h3L9 6.5h6l1.5 2h3v10h-15z"/><circle cx="12" cy="13" r="3.2"/></svg>
+                  <span id="ciPhotoBtnLabel">사진 올리기</span>
+                </span>
+                <input class="ph-file" id="ciPhoto" type="file" accept="image/*" aria-label="옷 사진 올리기">
+              </span>
+              <div class="ph-prev" id="ciPhotoPrev" hidden>
+                <img id="ciPhotoImg" alt="올린 사진 미리보기">
+                <button type="button" id="ciPhotoClear" aria-label="올린 사진 빼기">✕</button>
+              </div>
+            </div>
+            <p class="hint" id="ciPhotoHint">사진을 올리면 360px로 줄여 이 기기에만 저장하고, 옷 색을 사진에 맞춰 골라 둡니다.</p>
           </div>
         </div>
         <div class="fld">
@@ -707,7 +787,7 @@ table.sz td.mine{background:#FFFCF8}
       return v == null ? fallback : v;
     } catch (e) { return fallback; }
   }
-  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
 
   var saved = loadJSON(SEL_KEY, null);
   if (saved && saved.top && saved.bot) sel = { top: saved.top, bot: saved.bot };
@@ -876,6 +956,20 @@ table.sz td.mine{background:#FFFCF8}
       : '가죽은 <b>블랙</b> — 상하가 무채색이라 블랙 가죽이 무난합니다. 브라운 구두도 잘 어울립니다.';
   }
 
+  function simMetaHTML(t, b) {
+    var rows = [];
+    if (t && t.mine && (t.photo || t.size)) rows.push(['상의', t]);
+    if (b && b.mine && (b.photo || b.size)) rows.push(['하의', b]);
+    return rows.map(function (r) {
+      var it = r[1];
+      var face = it.photo
+        ? '<img src="' + esc(it.photo) + '" alt="' + esc(it.name) + ' 사진">'
+        : '<span class="d" style="background:' + (it.hex || '#ccc') + '"></span>';
+      var txt = it.size ? esc(it.size) : esc(it.name);
+      return '<span class="sm">' + face + '<span class="sm-t"><i>' + r[0] + '</i><b>' + txt + '</b></span></span>';
+    }).join('');
+  }
+
   function renderSim() {
     var t = findTop(sel.top), b = findBot(sel.bot);
     sel.top = t.id; sel.bot = b.id;
@@ -889,6 +983,11 @@ table.sz td.mine{background:#FFFCF8}
     $('#simScore').innerHTML = r.score + '<small>점</small>';
     $('#simLabel').textContent = L.t;
     $('#simPick').innerHTML = esc(t.name) + '<em>+ ' + esc(b.name) + '</em>';
+
+    var meta = simMetaHTML(t, b);
+    var metaBox = $('#simMeta');
+    metaBox.innerHTML = meta;
+    metaBox.hidden = !meta;
 
     var key = t.colorKey + '|' + b.colorKey;
     var why = PAIR[key] || (r.ok
@@ -913,8 +1012,13 @@ table.sz td.mine{background:#FFFCF8}
   function chipHTML(it) {
     var on = (it.type === 'bottom' ? sel.bot : sel.top) === it.id;
     var dot = it.hex || COLOR_HEX[it.colorKey] || '#ccc';
-    return '<button type="button" class="chip' + (on ? ' on' : '') + (it.mine ? ' mine' : '') + '" data-pick="' + esc(it.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
-      '<span class="dot" style="background:' + dot + '"></span>' + esc(it.name) + '</button>';
+    var face = it.photo
+      ? '<img class="th" src="' + esc(it.photo) + '" alt="" loading="lazy" decoding="async">'
+      : '<span class="dot" style="background:' + dot + '"></span>';
+    var sz = it.size ? '<span class="sz">· ' + esc(it.size) + '</span>' : '';
+    var tip = it.name + (it.size ? ' · ' + it.size : '');
+    return '<button type="button" class="chip' + (on ? ' on' : '') + (it.mine ? ' mine' : '') + '" data-pick="' + esc(it.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '" title="' + esc(tip) + '">' +
+      face + '<span class="cn">' + esc(it.name) + '</span>' + sz + '</button>';
   }
 
   function paintChips() {
@@ -930,8 +1034,12 @@ table.sz td.mine{background:#FFFCF8}
       return;
     }
     box.innerHTML = customs.map(function (c) {
-      return '<li><span class="dot" style="background:' + (c.hex || COLOR_HEX[c.colorKey] || '#ccc') + '"></span>' +
+      var face = c.photo
+        ? '<img class="lsth" src="' + esc(c.photo) + '" alt="" loading="lazy" decoding="async">'
+        : '<span class="dot" style="background:' + (c.hex || COLOR_HEX[c.colorKey] || '#ccc') + '"></span>';
+      return '<li>' + face +
         '<span class="nm">' + esc(c.name) + '</span>' +
+        (c.size ? '<span class="szm">' + esc(c.size) + '</span>' : '') +
         '<span class="ty">' + (c.type === 'top' ? '상의' : '하의') + '</span>' +
         '<button type="button" class="del" data-del="' + esc(c.id) + '" aria-label="' + esc(c.name) + ' 지우기">✕</button></li>';
     }).join('');
@@ -977,27 +1085,125 @@ table.sz td.mine{background:#FFFCF8}
   ciType.addEventListener('change', syncAddForm);
   syncAddForm();
 
+  /* 내 옷 추가 — 사진·사이즈 */
+  var ciPhoto = $('#ciPhoto'), ciPhotoPrev = $('#ciPhotoPrev'), ciPhotoImg = $('#ciPhotoImg');
+  var photoData = '';
+
+  function clearPhoto() {
+    photoData = '';
+    ciPhoto.value = '';
+    ciPhotoPrev.hidden = true;
+    ciPhotoImg.removeAttribute('src');
+    $('#ciPhotoBtn').classList.remove('on');
+    $('#ciPhotoBtnLabel').textContent = '사진 올리기';
+  }
+
+  /* 사진 가운데 부분의 평균색으로 팔레트 색을 고른다 */
+  function pickColor(ctx, w, h) {
+    try {
+      var x0 = Math.max(0, Math.round(w * 0.28)), y0 = Math.max(0, Math.round(h * 0.26));
+      var sw = Math.min(w - x0, Math.max(1, Math.round(w * 0.44)));
+      var sh = Math.min(h - y0, Math.max(1, Math.round(h * 0.44)));
+      var d = ctx.getImageData(x0, y0, sw, sh).data;
+      var r = 0, g = 0, b = 0, n = 0;
+      for (var i = 0; i < d.length; i += 4) {
+        var R = d[i], G = d[i + 1], B = d[i + 2];
+        var lum = 0.299 * R + 0.587 * G + 0.114 * B;
+        if (lum > 247 || lum < 9) continue;   /* 하얀 배경·검은 그림자 제외 */
+        r += R; g += G; b += B; n++;
+      }
+      if (!n) return '';
+      r /= n; g /= n; b /= n;
+      var best = '', bd = Infinity;
+      Object.keys(COLOR_HEX).forEach(function (k) {
+        var hx = COLOR_HEX[k];
+        var pr = parseInt(hx.substr(1, 2), 16), pg = parseInt(hx.substr(3, 2), 16), pb = parseInt(hx.substr(5, 2), 16);
+        var dr = r - pr, dg = g - pg, db = b - pb;
+        var dist = 2 * dr * dr + 4 * dg * dg + 3 * db * db;
+        if (dist < bd) { bd = dist; best = k; }
+      });
+      return best;
+    } catch (e) { return ''; }
+  }
+
+  ciPhoto.addEventListener('change', function () {
+    var f = ciPhoto.files && ciPhoto.files[0];
+    if (!f) return;
+    if (f.type && !/^image\//.test(f.type)) { toast('사진 파일을 골라 주세요'); ciPhoto.value = ''; return; }
+    var url = URL.createObjectURL(f);
+    var im = new Image();
+    im.onload = function () {
+      var MAX = 360;
+      var w = im.naturalWidth || im.width, h = im.naturalHeight || im.height;
+      if (!w || !h) { URL.revokeObjectURL(url); ciPhoto.value = ''; toast('사진을 열 수 없어요'); return; }
+      var sc = Math.min(1, MAX / Math.max(w, h));
+      var cw = Math.max(1, Math.round(w * sc)), ch = Math.max(1, Math.round(h * sc));
+      var cv = document.createElement('canvas');
+      cv.width = cw; cv.height = ch;
+      var ctx = cv.getContext('2d');
+      if (!ctx) { URL.revokeObjectURL(url); ciPhoto.value = ''; toast('사진을 줄이지 못했어요'); return; }
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, cw, ch);
+      ctx.drawImage(im, 0, 0, cw, ch);
+      URL.revokeObjectURL(url);
+      var data = '';
+      try { data = cv.toDataURL('image/jpeg', 0.78); } catch (err) { data = ''; }
+      if (!data || data.length < 100) { ciPhoto.value = ''; toast('사진을 읽지 못했어요'); return; }
+      photoData = data;
+      ciPhotoImg.src = data;
+      ciPhotoPrev.hidden = false;
+      $('#ciPhotoBtn').classList.add('on');
+      $('#ciPhotoBtnLabel').textContent = '사진 바꾸기';
+      var pk = pickColor(ctx, cw, ch);
+      if (pk) {
+        $('#ciColor').value = pk;
+        toast('사진 색에 맞춰 ‘' + COLOR_KO[pk] + '’를 골랐어요');
+      } else {
+        toast('사진을 올렸어요.');
+      }
+    };
+    im.onerror = function () { URL.revokeObjectURL(url); ciPhoto.value = ''; toast('사진을 열 수 없어요'); };
+    im.src = url;
+  });
+
+  $('#ciPhotoClear').addEventListener('click', function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    clearPhoto();
+  });
+
   $('#ciAdd').addEventListener('click', function () {
     var name = ($('#ciName').value || '').trim();
     if (!name) { $('#ciName').focus(); toast('옷 이름을 먼저 적어 주세요'); return; }
     var type = ciType.value;
     var colorKey = $('#ciColor').value;
-    var pat = type === 'top' ? $('#ciPat').value : ($('#ciColor').value === 'BEIGE' || $('#ciColor').value === 'KHAKI' ? 'chino' : 'chino');
+    var sizeTxt = ($('#ciSize').value || '').trim().replace(/\s+/g, ' ').slice(0, 60);
     var item = {
       id: 'c-' + Date.now().toString(36),
-      name: name,
+      name: name.slice(0, 24),
       type: type,
       colorKey: colorKey,
       hex: COLOR_HEX[colorKey] || '#CCCCCC',
-      pattern: type === 'top' ? pat : pat,
+      pattern: type === 'top' ? $('#ciPat').value : 'chino',
       kind: type === 'top' ? ($('#ciTuck').value === '1' ? 'shirt' : 'polo') : 'bottom',
       tuck: type === 'top' ? $('#ciTuck').value === '1' : false,
       mine: true
     };
+    if (sizeTxt) item.size = sizeTxt;
+    if (photoData) item.photo = photoData;
     customs.push(item);
-    save(CUS_KEY, customs);
+    var ok = save(CUS_KEY, customs);
+    if (!ok && item.photo) {
+      delete item.photo;
+      photoData = '';
+      ok = save(CUS_KEY, customs);
+      if (ok) toast('저장 공간이 부족해 사진 없이 담았어요');
+    }
+    if (!ok) toast('이 브라우저에 저장하지 못했어요');
     if (type === 'top') sel.top = item.id; else sel.bot = item.id;
     $('#ciName').value = '';
+    $('#ciSize').value = '';
+    clearPhoto();
     renderSim();
     toast(name + ' — 옷장에 넣었어요');
   });
