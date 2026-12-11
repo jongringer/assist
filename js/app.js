@@ -4922,6 +4922,8 @@
      뒤로가기는 한 단씩만 닫으므로 지면 뷰어에서 뒤로가기를 누르면 홈이 아니라 경제신문에 남는다. */
   function uiLevels() {
     var n = uiOpen() ? 1 : 0;
+    /* 지역 시세 구 상세는 한 단 더: 뒤로가기를 누르면 홈이 아니라 서울 전체 지도로 간다 (2026-12-11) */
+    if (typeof RG !== 'undefined' && RG && RG.level === 'gu' && currentView === 'apts') n++;
     if (PPV && PPV.on) n++;
     return n;
   }
@@ -4977,6 +4979,13 @@
     guardDepth = Math.max(0, guardDepth - 1);
     if (PPV && PPV.on) {            // 지면 확대 뷰어만 닫고 경제신문 화면에 머문다
       ppvClose();
+      syncBackGuard();
+      return;
+    }
+    /* 지역 시세 구 상세에서는 한 단만 뒤로: 서울 전체 지도로 간다 (2026-12-11 사용자 요청 "뒤로가기 누르면 뒤로. 홈으로 가지말고").
+       시트·서랍이 열려 있으면 기존대로 전부 닫고 홈으로 간다. */
+    if (currentView === 'apts' && typeof RG !== 'undefined' && RG && RG.level === 'gu' && !document.querySelector('.ov.open')) {
+      regionBack();
       syncBackGuard();
       return;
     }
@@ -10794,7 +10803,7 @@
       var p = f.properties;
       labels.features.push({
         type: 'Feature',
-        properties: { key: p.key, gu: p.gu, price: p.medPyeong == null ? '–' : rgFmt(p.medPyeong) },
+        properties: { key: p.key, gu: p.gu, sido: p.sido, price: p.medPyeong == null ? '–' : rgFmt(p.medPyeong) },
         geometry: { type: 'Point', coordinates: [p.lx, p.ly] }
       });
     });
@@ -10858,11 +10867,41 @@
     map.setFilter('rg-fill', ['==', ['get', 'sido'], sido]);
     map.setFilter('rg-line', ['==', ['get', 'sido'], sido]);
     map.setFilter('rg-sel', ['==', ['get', 'key'], '']);
+    /* 라벨도 고른 지역만 보여준다 (2026-12-11 사용자 요청: 서울을 보면 경기·인천 숫자가 안 보이게) */
+    map.setFilter('rg-lab-name', ['==', ['get', 'sido'], sido]);
+    map.setFilter('rg-lab-price', ['==', ['get', 'sido'], sido]);
     map.setLayoutProperty('rg-lab-name', 'visibility', 'visible');
     map.setLayoutProperty('rg-lab-price', 'visibility', 'visible');
     var bb = rgBboxOf(rgGuPolys(sido));
     if (bb) map.fitBounds(bb, { padding: first ? 30 : 40, duration: first ? 0 : 450, maxZoom: 10.2 });
     regionRenderLegend();
+    scheduleBackGuard();
+  }
+
+  /* ── 지역 시세 필터 패널 열기/닫기 (2026-12-11 사용자 요청: 고른 뒤에는 스와이프나 ✕로 닫고 지도를 보게) ── */
+  function regionShowFilter() {
+    var f = $('#rgFilter'), b = $('#rgFilterBtn');
+    if (f) { f.hidden = false; f.classList.add('open'); }
+    if (b) b.hidden = true;
+  }
+  function regionCloseFilter() {
+    var f = $('#rgFilter'), b = $('#rgFilterBtn');
+    if (f) { f.hidden = true; f.classList.remove('open'); }
+    if (b && RG.level === 'gu') b.hidden = false;
+  }
+  function regionSwipeCloseFilter() {
+    var f = $('#rgFilter');
+    if (!f || f.hidden) return;
+    f.classList.add('rg-gone');
+    setTimeout(function () { f.classList.remove('rg-gone'); regionCloseFilter(); regionRefitGu(); }, 280);
+  }
+  /* 필터 패널이 닫힌 뒤에는 구 전체가 보이게 지도를 다시 맞춘다 */
+  function regionRefitGu() {
+    if (!RG.map || RG.level !== 'gu' || !RG.guKey) return;
+    var feat = rgPolyByKey(RG.guKey);
+    if (!feat) return;
+    var bb = rgBboxOf([feat]);
+    if (bb) RG.map.fitBounds(bb, { padding: 40, duration: 300, maxZoom: 13.5 });
   }
 
   /* ── 2단계: 구 상세 ── */
@@ -10876,8 +10915,7 @@
     var back = $('#rgBack');
     if (back) { back.hidden = false; back.textContent = '← ' + RG.sido + ' 전체 지도'; }
     var filter = $('#rgFilter'), fbtn = $('#rgFilterBtn');
-    if (filter) { filter.hidden = false; filter.classList.remove('open'); }
-    if (fbtn) fbtn.hidden = false;
+    regionShowFilter();
     var map = RG.map;
     map.setFilter('rg-fill', ['==', ['get', 'key'], key]);
     map.setFilter('rg-line', ['==', ['get', 'key'], key]);
@@ -10885,11 +10923,14 @@
     map.setLayoutProperty('rg-lab-name', 'visibility', 'none');
     map.setLayoutProperty('rg-lab-price', 'visibility', 'none');
     var bb = rgBboxOf([feat]);
-    /* 데스크톱에서는 왼쪽 필터 패널(292px)이 지도를 가리므로, 구가 패널에 안 가리게 왼쪽 여백을 넓게 준다 (2026-12-11 수정) */
-    var padL = (window.innerWidth > 640) ? 316 : 40;
+    /* 필터 패널(292px)이 열려 있을 때는 구가 패널에 안 가리게 왼쪽 여백을 넓게 준다. 다만 화면이 좁으면
+       여백이 지도를 축소시켜 버리므로(2026-12-11 확인) 지도 너비가 900px을 넘을 때만 적용한다 */
+    var cw = map.getContainer().getBoundingClientRect().width;
+    var padL = (cw > 900) ? 316 : 40;
     if (bb) map.fitBounds(bb, { padding: { top: 40, bottom: 40, left: padL, right: 40 }, duration: 450, maxZoom: 13.5 });
     regionRenderGuSelect(key);
     regionRenderFilters();
+    scheduleBackGuard();
   }
   function regionBack() { regionShowSido(RG.sido); }
   function regionGuRows() {
@@ -10964,7 +11005,7 @@
     var counts = [0, 0, 0, 0, 0, 0, 0, 0];
     var title = '';
     if (RG.level === 'region') {
-      title = '색 = 구 단지 총액 중앙값 구간';
+      title = '숫자 = 평당가 중앙값(만원/평) · 색 = 총액 구간';
       rgGuPolys(RG.sido).forEach(function (f) {
         var b = f.properties.band;
         counts[b == null ? 7 : b]++;
@@ -11044,7 +11085,8 @@
       el.className = 'rg-pin';
       el.style.background = rgBandColor(band);
       var match = RG.band < 0 || (RG.band === 7 ? band < 0 : band === RG.band);
-      el.style.opacity = match ? '1' : '0.2'; /* 강조 외 핀은 확 흐리게 (2026-12-11 수정: 0.35는 차이가 잘 안 보였음) */
+      el.style.opacity = match ? '1' : '0.25';
+      if (!match) el.classList.add('dim'); /* 강조 외 핀은 흐리고 채도도 낮춘다 (2026-12-11 수정) */
       el.innerHTML = '<span class="rg-pn">' + esc(r.name) + '</span><b>' +
         (v != null ? aptPinYo(v) : '가격 없음') + '</b>';
       (function (row, val) {
@@ -11108,9 +11150,11 @@
       if (t.closest && t.closest('#rgRetry')) { regionRetry(); return; }
       if (t.closest && t.closest('#rgFilterBtn')) {
         var f = $('#rgFilter');
-        if (f) f.classList.toggle('open');
+        if (f && !f.hidden) { regionCloseFilter(); regionRefitGu(); }
+        else regionShowFilter();
         return;
       }
+      if (t.closest && t.closest('#rgFilterX')) { regionCloseFilter(); regionRefitGu(); return; }
       var hhBtn = t.closest ? t.closest('[data-rg-hh]') : null;
       if (hhBtn && RG.level === 'gu') { RG.hh = Number(hhBtn.getAttribute('data-rg-hh')); regionRenderFilters(); return; }
       var basisBtn = t.closest ? t.closest('[data-rg-basis]') : null;
@@ -11129,6 +11173,31 @@
     if (guSel) guSel.addEventListener('change', function () { if (guSel.value) regionOpenGu(guSel.value); });
     var dongSel = $('#rgDongSel');
     if (dongSel) dongSel.addEventListener('change', function () { RG.dong = dongSel.value; regionRenderFilters(); });
+    /* 필터 패널 스와이프로 닫기: 왼쪽으로 밀면 패널이 손가락을 따라가다 사라진다 (2026-12-11 사용자 요청) */
+    var rf = $('#rgFilter');
+    if (rf && !RG.swipeWired) {
+      RG.swipeWired = true;
+      var sw = null;
+      rf.addEventListener('touchstart', function (e) {
+        if (e.touches.length === 1) sw = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      }, { passive: true });
+      rf.addEventListener('touchmove', function (e) {
+        if (!sw) return;
+        var dx = e.touches[0].clientX - sw.x, dy = e.touches[0].clientY - sw.y;
+        if (dx < -8 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          rf.classList.add('rg-swiping');
+          rf.style.transform = 'translateX(' + Math.max(dx, -320) + 'px)';
+        }
+      }, { passive: true });
+      rf.addEventListener('touchend', function (e) {
+        if (!sw) return;
+        var dx = (e.changedTouches[0] ? e.changedTouches[0].clientX : sw.x) - sw.x;
+        rf.classList.remove('rg-swiping');
+        rf.style.transform = '';
+        if (dx < -70) regionSwipeCloseFilter();
+        sw = null;
+      }, { passive: true });
+    }
   }
 
   function rnEnsure() {
