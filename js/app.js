@@ -10610,7 +10610,7 @@
   /* 상단 탭 — 단지 시세 / 지도 / 부동산 뉴스 (지도는 지금처럼 전체화면 시트) */
   function aptTab(name) {
     if (name === 'map') { aptMapOpen(null); return; }
-    var pp = $('#aptPanePrice'), pn = $('#aptPaneNews');
+    var pp = $('#aptPanePrice'), pn = $('#aptPaneNews'), pr = $('#aptPaneRegion');
     if (!pp || !pn) return;
     $$('#aptTabs .apt-tab').forEach(function (b) {
       var on = b.getAttribute('data-apttab') === name;
@@ -10619,13 +10619,511 @@
     });
     pp.hidden = name !== 'price';
     pn.hidden = name !== 'news';
+    if (pr) pr.hidden = name !== 'region';
     var news = name === 'news';
-    if ($('#aptTitle')) $('#aptTitle').hidden = news;
+    var region = name === 'region';
+    if ($('#aptTitle')) $('#aptTitle').hidden = news || region;
     if ($('#aptTitleNews')) $('#aptTitleNews').hidden = !news;
-    if ($('#aptSubPrice')) $('#aptSubPrice').hidden = news;
+    if ($('#aptSubPrice')) $('#aptSubPrice').hidden = news || region;
     if ($('#aptSubNews')) $('#aptSubNews').hidden = !news;
     if (news) rnEnsure();
+    if (region) regionEnsure();
     window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  /* ══ 🗺️ 지역 시세 지도 (2026-12-11 사용자 요청) ═════════════════════════
+     · 1단계: 서울/경기/인천 구·시 코로플레스 (data/geo/regions.json, KOSTAT 2018 경계)
+       폴리곤 색 = 구 단지 총액(실거래가 우선) 중앙값 구간, 라벨 숫자 = 평당가 중앙값(만원/평)
+     · 2단계: 구를 누르면 그 구로 확대 + 단지별 가격 핀 (같은 8색 밴드)
+       필터: 동 · 평형대(대표평형) · 최소 세대수 · 가격 기준(실거래가/최저호가) · 가격대 강조
+     · 가격·계약일은 절대 지어내지 않음. 인덱스에 최근 실거래가 1건만 있어
+       "최근 3개월 중앙값"은 제공하지 않고, 가격 기준은 실거래가/최저호가만 둔다.
+     · 단지 외곽선(폴리곤)은 데이터에 없어 좌표 핀으로 표시한다.
+     · 기존 관심 아파트(86단지)·3개 탭·지도 시트는 건드리지 않고, MapLibre 지연 로딩을 재사용한다. */
+  var RG_BANDS = [
+    { max: 50000, label: '5억 미만', color: '#38BDF8' },
+    { max: 100000, label: '5억~10억', color: '#22C55E' },
+    { max: 150000, label: '10억~15억', color: '#EAB308' },
+    { max: 200000, label: '15억~20억', color: '#F97316' },
+    { max: 300000, label: '20억~30억', color: '#EF4444' },
+    { max: 500000, label: '30억~50억', color: '#A855F7' },
+    { max: null, label: '50억 이상', color: '#1D4ED8' }
+  ];
+  var RG_NO_COLOR = '#9CA3AF';
+  var RG = {
+    map: null, loading: null, started: false, styleReady: false,
+    sido: '서울', level: 'region', guKey: null,
+    price: null, geo: null, rows: null, gusByKey: {},
+    markers: [], pyeong: -1, hh: 0, basis: 'trade', dong: '', band: -1,
+    wired: false
+  };
+  function rgBandOf(v) {
+    if (v == null) return -1;
+    for (var i = 0; i < RG_BANDS.length; i++) {
+      if (RG_BANDS[i].max == null || v < RG_BANDS[i].max) return i;
+    }
+    return RG_BANDS.length - 1;
+  }
+  function rgBandColor(b) { return b < 0 ? RG_NO_COLOR : RG_BANDS[b].color; }
+  function rgFmt(n) { return n == null ? '–' : Number(n).toLocaleString(); }
+  /* 대표평형 → 평형대 칩: 10평대(<20평) · 20평대 · 30평대 · 40평대 · 50평대+ */
+  function rgPyeongBucket(p) {
+    if (p == null) return -2;
+    if (p < 20) return 0;
+    if (p < 30) return 1;
+    if (p < 40) return 2;
+    if (p < 50) return 3;
+    return 4;
+  }
+  var RG_PYEONG_LABELS = ['10평대', '20평대', '30평대', '40평대', '50평대+'];
+  function rgRowPrice(r) {
+    if (RG.basis === 'hq') return r.hq != null ? r.hq : r.trade;
+    return r.trade != null ? r.trade : r.hq;
+  }
+  function rgGuPolys(sido) {
+    return (RG.geo ? RG.geo.features : []).filter(function (f) { return f.properties.sido === sido; });
+  }
+  function rgPolyByKey(key) {
+    var fs = RG.geo ? RG.geo.features : [];
+    for (var i = 0; i < fs.length; i++) if (fs[i].properties.key === key) return fs[i];
+    return null;
+  }
+  function rgBboxOf(feats) {
+    var b = [180, 90, -180, -90];
+    function walk(c) {
+      if (typeof c[0] === 'number') {
+        if (c[0] < b[0]) b[0] = c[0];
+        if (c[1] < b[1]) b[1] = c[1];
+        if (c[0] > b[2]) b[2] = c[0];
+        if (c[1] > b[3]) b[3] = c[1];
+        return;
+      }
+      c.forEach(walk);
+    }
+    feats.forEach(function (f) { walk(f.geometry.coordinates); });
+    if (b[0] > b[2]) return null;
+    return [[b[0], b[1]], [b[2], b[3]]];
+  }
+
+  function regionEnsure() {
+    if (RG.started) {
+      if (RG.map) { try { RG.map.resize(); } catch (e) {} }
+      return;
+    }
+    RG.started = true;
+    regionWire();
+    var load = $('#rgLoad'), err = $('#rgErr');
+    if (load) load.classList.add('on');
+    if (err) err.classList.remove('on');
+    RG.loading = Promise.all([
+      fetch('data/region_price.json', { cache: 'force-cache' }).then(function (r) { if (!r.ok) throw new Error('price'); return r.json(); }),
+      fetch('data/geo/regions.json', { cache: 'force-cache' }).then(function (r) { if (!r.ok) throw new Error('geo'); return r.json(); }),
+      aptIdxLoad(),
+      mapLoadLibs()
+    ]).then(function (rs) {
+      RG.price = rs[0]; RG.geo = rs[1]; RG.rows = rs[2];
+      (RG.price.polygons || []).forEach(function (p) { RG.gusByKey[p.key] = p.gus || [p.gu]; });
+      if (RG.price && RG.price.generatedAt) {
+        var gd = String(RG.price.generatedAt).slice(0, 10);
+        $('#rgBaseDate').textContent = '기준일 ' + gd + ' · 리치고 지도 단지 데이터';
+      }
+      $('#rgNote').innerHTML = '<b>평당가</b>는 가격 ÷ 대표평형(공급면적 기준) 중앙값이며 전용 평당가와 다릅니다. ' +
+        '가격은 실거래가 우선, 없으면 최저호가입니다. 인덱스에 최근 실거래가 1건만 있어 3개월 중앙값은 제공하지 않습니다. ' +
+        '경계는 KOSTAT 2018 기준이며, 인천은 2026-07-01 개편을 반영했습니다(검단·서해구는 구 서구 경계로 합산 표시, ' +
+        '제물포구는 옛 동구+중구 내륙, 영종구는 중구 섬 부분). 단지 외곽선은 제공되지 않아 좌표 핀으로 표시합니다.';
+      return regionMapInit();
+    }).then(function () {
+      if (load) load.classList.remove('on');
+      regionShowSido(RG.sido, true);
+    }).catch(function () {
+      if (load) load.classList.remove('on');
+      if (err) err.classList.add('on');
+    });
+    return RG.loading;
+  }
+  function regionRetry() {
+    RG.started = false; RG.loading = null;
+    if (RG.map) { try { RG.map.remove(); } catch (e) {} RG.map = null; RG.styleReady = false; }
+    regionEnsure();
+  }
+
+  /* ── 지역 지도 초기화 (관심 아파트 지도와 별개 인스턴스, 같은 지연 로딩·바탕지도) ── */
+  function regionMapInit() {
+    if (RG.map) return Promise.resolve();
+    if (!window.maplibregl) return Promise.reject(new Error('lib'));
+    var el = $('#rgMapEl');
+    if (!el) return Promise.reject(new Error('el'));
+    var map = new maplibregl.Map({
+      container: el,
+      style: MAP_STYLE_URL,
+      center: [127.02, 37.55],
+      zoom: 9.2,
+      minZoom: 7, maxZoom: 17,
+      attributionControl: false,
+      dragRotate: false, pitchWithRotate: false, touchPitch: false,
+      fadeDuration: 0,
+      maxPitch: 0,
+      renderWorldCopies: false
+    });
+    RG.map = map;
+    try {
+      map.addControl(new maplibregl.AttributionControl({
+        compact: true, customAttribution: '지도 © OpenFreeMap · OpenStreetMap | 경계 KOSTAT 2018 | 단지·호가·실거래 리치고'
+      }));
+    } catch (e) {}
+    try { map.touchZoomRotate.disableRotation(); } catch (e) {}
+    return new Promise(function (res, rej) {
+      var done = false;
+      var to = setTimeout(function () { if (!done) { done = true; rej(new Error('style-timeout')); } }, 20000);
+      map.on('load', function () {
+        if (done) return; done = true; clearTimeout(to);
+        try { regionMapLayers(map); } catch (e) { rej(e); return; }
+        RG.styleReady = true;
+        map.on('click', regionMapClick);
+        map.on('moveend', regionMapPinsSoon);
+        map.on('zoomend', regionMapPinsSoon);
+        res();
+      });
+      map.on('error', function () { if (!done) { done = true; clearTimeout(to); rej(new Error('style')); } });
+    });
+  }
+  function regionMapLayers(map) {
+    map.addSource('rg-regions', { type: 'geojson', data: RG.geo });
+    var labels = { type: 'FeatureCollection', features: [] };
+    RG.geo.features.forEach(function (f) {
+      var p = f.properties;
+      labels.features.push({
+        type: 'Feature',
+        properties: { key: p.key, gu: p.gu, price: p.medPyeong == null ? '–' : rgFmt(p.medPyeong) },
+        geometry: { type: 'Point', coordinates: [p.lx, p.ly] }
+      });
+    });
+    map.addSource('rg-labels', { type: 'geojson', data: labels });
+    var fillColor = ['match', ['get', 'band']];
+    RG_BANDS.forEach(function (b, i) { fillColor.push(i, b.color); });
+    fillColor.push(RG_NO_COLOR);
+    map.addLayer({
+      id: 'rg-fill', type: 'fill', source: 'rg-regions',
+      paint: { 'fill-color': fillColor, 'fill-opacity': 0.72, 'fill-antialias': true }
+    });
+    map.addLayer({
+      id: 'rg-line', type: 'line', source: 'rg-regions',
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': '#FFFFFF', 'line-width': 1.4, 'line-opacity': 0.9 }
+    });
+    map.addLayer({
+      id: 'rg-sel', type: 'line', source: 'rg-regions',
+      filter: ['==', ['get', 'key'], ''],
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': '#1D4ED8', 'line-width': 3, 'line-opacity': 0.95 }
+    });
+    map.addLayer({
+      id: 'rg-lab-name', type: 'symbol', source: 'rg-labels', minzoom: 7,
+      layout: {
+        'text-field': ['get', 'gu'], 'text-font': ['Noto Sans Bold'],
+        'text-size': ['interpolate', ['linear'], ['zoom'], 7, 10, 9.5, 12.5, 12, 14],
+        'text-anchor': 'center', 'text-max-width': 6, 'text-padding': 3,
+        'text-allow-overlap': true, 'text-ignore-placement': true
+      },
+      paint: { 'text-color': '#1F2937', 'text-halo-color': '#FFFFFF', 'text-halo-width': 2.2 }
+    });
+    map.addLayer({
+      id: 'rg-lab-price', type: 'symbol', source: 'rg-labels', minzoom: 7,
+      layout: {
+        'text-field': ['get', 'price'], 'text-font': ['Noto Sans Bold'],
+        'text-size': ['interpolate', ['linear'], ['zoom'], 7, 10, 9.5, 12, 12, 13.5],
+        'text-anchor': 'center', 'text-offset': [0, 0.95], 'text-max-width': 8, 'text-padding': 3,
+        'text-allow-overlap': true, 'text-ignore-placement': true
+      },
+      paint: { 'text-color': '#2563EB', 'text-halo-color': '#FFFFFF', 'text-halo-width': 2.2 }
+    });
+  }
+
+  /* ── 1단계: 지역 전체 ── */
+  function regionShowSido(sido, first) {
+    RG.sido = sido; RG.level = 'region'; RG.guKey = null;
+    regionClearPins();
+    regionHidePinCard();
+    $$('#rgSidoSeg button').forEach(function (b) {
+      var on = b.getAttribute('data-rg-sido') === sido;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    var back = $('#rgBack'), filter = $('#rgFilter'), fbtn = $('#rgFilterBtn');
+    if (back) back.hidden = true;
+    if (filter) { filter.hidden = true; filter.classList.remove('open'); }
+    if (fbtn) fbtn.hidden = true;
+    if (!RG.map || !RG.styleReady) return;
+    var map = RG.map;
+    map.setFilter('rg-fill', ['==', ['get', 'sido'], sido]);
+    map.setFilter('rg-line', ['==', ['get', 'sido'], sido]);
+    map.setFilter('rg-sel', ['==', ['get', 'key'], '']);
+    map.setLayoutProperty('rg-lab-name', 'visibility', 'visible');
+    map.setLayoutProperty('rg-lab-price', 'visibility', 'visible');
+    var bb = rgBboxOf(rgGuPolys(sido));
+    if (bb) map.fitBounds(bb, { padding: first ? 30 : 40, duration: first ? 0 : 450, maxZoom: 10.2 });
+    regionRenderLegend();
+  }
+
+  /* ── 2단계: 구 상세 ── */
+  function regionOpenGu(key) {
+    var feat = rgPolyByKey(key);
+    if (!feat || !RG.map || !RG.styleReady) return;
+    RG.level = 'gu'; RG.guKey = key;
+    RG.pyeong = -1; RG.hh = 0; RG.dong = ''; RG.band = -1;
+    regionHidePinCard();
+    var p = feat.properties;
+    var back = $('#rgBack');
+    if (back) { back.hidden = false; back.textContent = '← ' + RG.sido + ' 전체 지도'; }
+    var filter = $('#rgFilter'), fbtn = $('#rgFilterBtn');
+    if (filter) { filter.hidden = false; filter.classList.remove('open'); }
+    if (fbtn) fbtn.hidden = false;
+    var map = RG.map;
+    map.setFilter('rg-fill', ['==', ['get', 'key'], key]);
+    map.setFilter('rg-line', ['==', ['get', 'key'], key]);
+    map.setFilter('rg-sel', ['==', ['get', 'key'], key]);
+    map.setLayoutProperty('rg-lab-name', 'visibility', 'none');
+    map.setLayoutProperty('rg-lab-price', 'visibility', 'none');
+    var bb = rgBboxOf([feat]);
+    if (bb) map.fitBounds(bb, { padding: 40, duration: 450, maxZoom: 13.5 });
+    regionRenderGuSelect(key);
+    regionRenderFilters();
+  }
+  function regionBack() { regionShowSido(RG.sido); }
+  function regionGuRows() {
+    if (!RG.rows || !RG.guKey) return [];
+    var gus = RG.gusByKey[RG.guKey] || [];
+    return RG.rows.filter(function (r) {
+      return r.sd === RG.sido && gus.indexOf(r.sgg) >= 0 && r.lat && r.lng;
+    });
+  }
+  function regionFilteredRows(forPyeong) {
+    var rows = regionGuRows();
+    if (RG.dong) rows = rows.filter(function (r) { return r.emd === RG.dong; });
+    if (RG.hh > 0) rows = rows.filter(function (r) { return (r.hh || 0) >= RG.hh; });
+    if (!forPyeong && RG.pyeong >= 0) rows = rows.filter(function (r) { return rgPyeongBucket(r.p) === RG.pyeong; });
+    return rows;
+  }
+
+  /* ── 구 상세 필터 렌더링 ── */
+  function regionRenderGuSelect(key) {
+    var sel = $('#rgGuSel');
+    if (!sel) return;
+    var opts = rgGuPolys(RG.sido).slice().sort(function (a, b) {
+      return String(a.properties.gu).localeCompare(String(b.properties.gu), 'ko');
+    });
+    sel.innerHTML = opts.map(function (f) {
+      return '<option value="' + esc(f.properties.key) + '"' + (f.properties.key === key ? ' selected' : '') + '>' +
+        esc(f.properties.gu) + '</option>';
+    }).join('');
+    regionRenderDongSelect();
+  }
+  function regionRenderDongSelect() {
+    var sel = $('#rgDongSel');
+    if (!sel) return;
+    var counts = {};
+    regionGuRows().forEach(function (r) { counts[r.emd || ''] = (counts[r.emd || ''] || 0) + 1; });
+    var dongs = Object.keys(counts).filter(function (d) { return d; })
+      .sort(function (a, b) { return counts[b] - counts[a] || a.localeCompare(b, 'ko'); });
+    sel.innerHTML = '<option value="">전체 동</option>' + dongs.map(function (d) {
+      return '<option value="' + esc(d) + '"' + (RG.dong === d ? ' selected' : '') + '>' +
+        esc(d) + ' ' + counts[d] + '</option>';
+    }).join('');
+  }
+  function regionRenderFilters() {
+    var rows = regionGuRows();
+    var empty = $('#rgEmpty');
+    if (empty) empty.hidden = rows.length > 0;
+    regionRenderDongSelect();
+    /* 평형대 칩 개수: 동+세대수 필터 적용, 평형대 필터 적용 전 */
+    var base = regionFilteredRows(true);
+    var counts = [0, 0, 0, 0, 0];
+    base.forEach(function (r) { var b = rgPyeongBucket(r.p); if (b >= 0) counts[b]++; });
+    var chips = $('#rgPyeongChips');
+    if (chips) {
+      var h = '<button type="button" data-rg-pyeong="-1"' + (RG.pyeong < 0 ? ' class="on"' : '') + '>전체 ' + base.length + '</button>';
+      RG_PYEONG_LABELS.forEach(function (lb, i) {
+        h += '<button type="button" data-rg-pyeong="' + i + '"' + (RG.pyeong === i ? ' class="on"' : '') + '>' +
+          lb + ' ' + counts[i] + '곳</button>';
+      });
+      chips.innerHTML = h;
+    }
+    $$('#rgHhChips button').forEach(function (b) {
+      b.classList.toggle('on', Number(b.getAttribute('data-rg-hh')) === RG.hh);
+    });
+    $$('#rgBasisChips button').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-rg-basis') === RG.basis);
+    });
+    regionRenderPins();
+  }
+  function regionRenderLegend() {
+    var el = $('#rgLegend');
+    if (!el) return;
+    var counts = [0, 0, 0, 0, 0, 0, 0, 0];
+    var title = '';
+    if (RG.level === 'region') {
+      title = '색 = 구 단지 총액 중앙값 구간';
+      rgGuPolys(RG.sido).forEach(function (f) {
+        var b = f.properties.band;
+        counts[b == null ? 7 : b]++;
+      });
+    } else {
+      title = '색 = 단지 가격 구간';
+      regionFilteredRows(false).forEach(function (r) {
+        var b = rgBandOf(rgRowPrice(r));
+        counts[b < 0 ? 7 : b]++;
+      });
+      var shown = RG.markers.filter(function (m) { return m._shown; }).length;
+      var total = regionFilteredRows(false).length;
+      title += ' · ' + total + '개 단지 중 ' + shown + '개 표시';
+    }
+    var h = '<span class="lg lg-t">' + esc(title) + '</span>';
+    RG_BANDS.forEach(function (b, i) {
+      h += '<span class="lg"><i style="background:' + b.color + '"></i>' + b.label + ' <b>' + counts[i] + '</b></span>';
+    });
+    h += '<span class="lg"><i style="background:' + RG_NO_COLOR + '"></i>가격 없음 <b>' + counts[7] + '</b></span>';
+    el.innerHTML = h;
+  }
+  function regionRenderBands() {
+    var el = $('#rgBands');
+    if (!el) return;
+    var counts = [0, 0, 0, 0, 0, 0, 0, 0];
+    regionFilteredRows(false).forEach(function (r) {
+      var b = rgBandOf(rgRowPrice(r));
+      counts[b < 0 ? 7 : b]++;
+    });
+    var h = '';
+    RG_BANDS.forEach(function (b, i) {
+      h += '<button type="button" class="rg-band' + (RG.band === i ? '' : ' off') + '" data-rg-band="' + i + '">' +
+        '<i style="background:' + b.color + '"></i>' + b.label + '<b>' + counts[i] + '</b></button>';
+    });
+    h += '<button type="button" class="rg-band' + (RG.band === 7 ? '' : ' off') + '" data-rg-band="7">' +
+      '<i style="background:' + RG_NO_COLOR + '"></i>가격 없음<b>' + counts[7] + '</b></button>';
+    el.innerHTML = h;
+  }
+
+  /* ── 단지 핀 (뷰포트 컬링 + 개수 제한) ── */
+  var rgPinTimer = null;
+  function regionMapPinsSoon() {
+    if (RG.level !== 'gu') return;
+    clearTimeout(rgPinTimer);
+    rgPinTimer = setTimeout(regionRenderPins, 120);
+  }
+  function regionClearPins() {
+    RG.markers.forEach(function (m) { try { m.remove(); } catch (e) {} });
+    RG.markers = [];
+  }
+  function regionRenderPins() {
+    if (!RG.map || RG.level !== 'gu') return;
+    regionClearPins();
+    var rows = regionFilteredRows(false).slice().sort(function (a, b) { return (b.hh || 0) - (a.hh || 0); });
+    var map = RG.map;
+    var box = map.getContainer().getBoundingClientRect();
+    var placed = [];
+    var shown = 0;
+    var CAP = 60, MIN_GAP = 30; /* 스크린샷처럼 빽빽한 단지도 최대한 보여주고, 확대하면 벌어진다 */
+    for (var i = 0; i < rows.length && shown < CAP; i++) {
+      var r = rows[i];
+      var pt = map.project([r.lng, r.lat]);
+      if (pt.x < -20 || pt.y < -10 || pt.x > box.width + 20 || pt.y > box.height + 10) continue;
+      var ok = true;
+      for (var j = 0; j < placed.length; j++) {
+        var dx = placed[j].x - pt.x, dy = placed[j].y - pt.y;
+        if (Math.sqrt(dx * dx + dy * dy) < MIN_GAP) { ok = false; break; }
+      }
+      if (!ok) continue;
+      placed.push(pt);
+      var v = rgRowPrice(r);
+      var band = rgBandOf(v);
+      var el = document.createElement('div');
+      el.className = 'rg-pin';
+      el.style.background = rgBandColor(band);
+      var match = RG.band < 0 || (RG.band === 7 ? band < 0 : band === RG.band);
+      el.style.opacity = match ? '1' : '0.35';
+      el.innerHTML = '<span class="rg-pn">' + esc(r.name) + '</span><b>' +
+        (v != null ? aptPinYo(v) : '가격 없음') + '</b>';
+      (function (row, val) {
+        el.addEventListener('click', function (e) {
+          e.stopPropagation();
+          regionShowPinCard(row, val);
+        });
+      })(r, v);
+      var mk = new maplibregl.Marker({ element: el, anchor: 'center' })
+        .setLngLat([r.lng, r.lat]).addTo(map);
+      mk._shown = true;
+      RG.markers.push(mk);
+      shown++;
+    }
+    regionRenderBands();
+    regionRenderLegend();
+  }
+  function regionShowPinCard(r, v) {
+    var card = $('#rgPinCard');
+    if (!card) return;
+    var pp = (v != null && r.p) ? Math.round(v / r.p).toLocaleString() + '만원/평' : '–';
+    card.innerHTML = '<button class="pc-x" type="button" aria-label="닫기">✕</button>' +
+      '<h4>' + esc(r.name) + '</h4>' +
+      '<div class="pc-sub">' + esc(r.sd + ' ' + r.sgg + ' ' + r.emd) + ' · ' + (r.hh ? Number(r.hh).toLocaleString() + '세대' : '세대수 미상') +
+      ' · 대표 ' + (r.p ? r.p + '평' : '–') + '</div>' +
+      '<div class="pc-rows">' +
+      '<span>실거래가 <b>' + (r.trade != null ? aptPinYo(r.trade) : '–') + '</b></span>' +
+      '<span>최저호가 <b>' + (r.hq != null ? aptPinYo(r.hq) : '–') + '</b></span>' +
+      '<span>평당가 <b>' + pp + '</b></span>' +
+      '<span>기준 <b>' + (RG.basis === 'trade' ? '실거래가' : '최저호가') + '</b></span>' +
+      '</div>';
+    card.hidden = false;
+    var x = card.querySelector('.pc-x');
+    if (x) x.addEventListener('click', function () { regionHidePinCard(); });
+  }
+  function regionHidePinCard() { var c = $('#rgPinCard'); if (c) c.hidden = true; }
+
+  function regionMapClick(e) {
+    if (!RG.map) return;
+    if (RG.level === 'gu') { regionHidePinCard(); return; }
+    var feats = RG.map.queryRenderedFeatures(e.point, { layers: ['rg-fill'] });
+    if (feats && feats.length) {
+      var key = feats[0].properties.key;
+      if (key) regionOpenGu(key);
+    }
+  }
+
+  /* ── 이벤트 연결 (한 번만) ── */
+  function regionWire() {
+    if (RG.wired) return;
+    RG.wired = true;
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      var sidoBtn = t.closest ? t.closest('[data-rg-sido]') : null;
+      if (sidoBtn) {
+        var s = sidoBtn.getAttribute('data-rg-sido');
+        if (s !== RG.sido || RG.level !== 'region') regionShowSido(s);
+        return;
+      }
+      if (t.closest && t.closest('#rgBack')) { regionBack(); return; }
+      if (t.closest && t.closest('#rgRetry')) { regionRetry(); return; }
+      if (t.closest && t.closest('#rgFilterBtn')) {
+        var f = $('#rgFilter');
+        if (f) f.classList.toggle('open');
+        return;
+      }
+      var hhBtn = t.closest ? t.closest('[data-rg-hh]') : null;
+      if (hhBtn && RG.level === 'gu') { RG.hh = Number(hhBtn.getAttribute('data-rg-hh')); regionRenderFilters(); return; }
+      var basisBtn = t.closest ? t.closest('[data-rg-basis]') : null;
+      if (basisBtn && RG.level === 'gu') { RG.basis = basisBtn.getAttribute('data-rg-basis'); regionRenderFilters(); return; }
+      var pyBtn = t.closest ? t.closest('[data-rg-pyeong]') : null;
+      if (pyBtn && RG.level === 'gu') { RG.pyeong = Number(pyBtn.getAttribute('data-rg-pyeong')); regionRenderFilters(); return; }
+      var bandBtn = t.closest ? t.closest('[data-rg-band]') : null;
+      if (bandBtn && RG.level === 'gu') {
+        var b = Number(bandBtn.getAttribute('data-rg-band'));
+        RG.band = (RG.band === b) ? -1 : b;
+        regionRenderPins();
+        return;
+      }
+    });
+    var guSel = $('#rgGuSel');
+    if (guSel) guSel.addEventListener('change', function () { if (guSel.value) regionOpenGu(guSel.value); });
+    var dongSel = $('#rgDongSel');
+    if (dongSel) dongSel.addEventListener('change', function () { RG.dong = dongSel.value; regionRenderFilters(); });
   }
 
   function rnEnsure() {
