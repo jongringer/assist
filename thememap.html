@@ -202,6 +202,7 @@ a{color:inherit;text-decoration:none}
 .tile.tiny .t-change,.tile.tiny .t-cap{display:none}
 
 .map-note{margin:10px 0 0;font-size:13.5px;line-height:1.6;color:var(--muted)}
+body.is-detail .summary-line,body.is-detail .legend,body.is-detail .compare-strip{display:none!important}
 
 /* ── 테마 상세 ─────────────────────────── */
 .detail{margin-top:16px}
@@ -2063,7 +2064,9 @@ function renderCompare() {
     h3.textContent = marketLabel(mk);
     var st = document.createElement("span");
     st.className = "m-status " + (m.marketStatus === "OPEN" ? "is-open" : "is-close");
-    st.textContent = (m.marketStatus === "OPEN" ? "장중" : "장 마감") + " · " + (m.asOf || "");
+    st.textContent = (m.asOf && m.asOf.indexOf("장") !== -1)
+      ? m.asOf
+      : (m.marketStatus === "OPEN" ? "장중" : "장 마감") + (m.asOf ? " · " + m.asOf : "");
     h3.appendChild(st);
     card.appendChild(h3);
     [["최고 상승", topTheme(m.themes, 1)], ["최고 하락", topTheme(m.themes, -1)]].forEach(function (pair) {
@@ -2181,6 +2184,7 @@ function showDetail(themeId) {
     list.appendChild(li);
   });
 
+  document.body.classList.add("is-detail");
   treemapEl.hidden = true;
   document.getElementById("mapNote").hidden = true;
   document.getElementById("detailView").hidden = false;
@@ -2189,6 +2193,7 @@ function showDetail(themeId) {
 }
 
 function showMap() {
+  document.body.classList.remove("is-detail");
   currentThemeId = null;
   document.getElementById("detailView").hidden = true;
   treemapEl.hidden = false;
@@ -2198,6 +2203,7 @@ function showMap() {
 
 function switchMarket(mk) {
   if (currentMarket === mk) return;
+  document.body.classList.remove("is-detail");
   currentMarket = mk;
   currentThemeId = null;
   document.getElementById("detailView").hidden = true;
