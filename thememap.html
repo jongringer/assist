@@ -1,0 +1,2259 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>주식 테마맵 · 국장·미장 | 피클비서</title>
+<meta name="description" content="국장·미장 테마 22개의 시가총액과 당일 등락을 트리맵으로 — 테마를 누르면 구성 종목과 모멘텀 단계가 나옵니다.">
+<meta name="theme-color" content="#F7F7F4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+:root{
+  /* ── 비서실 테마 (상하이·옷장 페이지와 같은 크림 톤) ── */
+  --canvas:#F7F7F4;
+  --surface:#FFFFFF;
+  --subtle:#F0F0EC;
+  --line:#E5E6E1;
+  --line-strong:#D6D8D1;
+  --ink:#18181B;
+  --ink-2:#3F3F46;
+  --muted:#6B7280;
+  --accent:#9A5B2C;
+  --accent-soft:#FBEFE6;
+  --shadow:0 6px 24px rgba(15,23,42,.045);
+  --shadow-lift:0 10px 30px rgba(15,23,42,.07);
+  --ease:cubic-bezier(.23,1,.32,1);
+
+  /* ── 트리맵 색 (원본 그대로: 상승 빨강 · 하락 파랑) ── */
+  --red-deep:#991B1B; --red:#B91C1C; --red-light:#FECACA;
+  --blue-deep:#1E3A8A; --blue:#1D4ED8; --blue-light:#BFDBFE;
+  --flat:#E8E6E1;
+
+  --radius:14px;
+  --bar:54px;
+  --font-sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Samsung One UI',system-ui,sans-serif;
+  --font-mono:'JetBrains Mono','SF Mono',ui-monospace,'Roboto Mono','DejaVu Sans Mono',monospace;
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+html,body{margin:0;padding:0;max-width:100%;overflow-x:clip}
+body{
+  background:var(--canvas);color:var(--ink);font-family:var(--font-sans);
+  font-size:17px;line-height:1.62;letter-spacing:-.012em;
+  word-break:keep-all;overflow-wrap:break-word;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:calc(28px + env(safe-area-inset-bottom));
+}
+[hidden]{display:none!important}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit;text-decoration:none}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:'tnum'}
+.shell{width:100%;max-width:1120px;margin:0 auto;padding:0 20px}
+
+/* ── 상단 바 ───────────────────────────── */
+.topbar{
+  position:sticky;top:0;z-index:60;
+  padding-top:env(safe-area-inset-top);
+  background:rgba(247,247,244,.97);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.topbar-in{display:flex;align-items:center;gap:12px;height:var(--bar);max-width:1120px;margin:0 auto;padding:0 20px}
+.back{
+  display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px 0 10px;
+  border:1px solid var(--line);border-radius:999px;background:var(--surface);
+  font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap;
+  transition:border-color .16s var(--ease),transform .16s var(--ease);
+}
+.back:hover{border-color:var(--line-strong)}
+.back:active{transform:scale(.97)}
+.back svg{width:15px;height:15px;flex:none}
+.topbar-t{
+  margin-left:auto;font-family:var(--font-mono);font-size:10.5px;font-weight:500;
+  letter-spacing:.2em;text-transform:uppercase;color:var(--muted);white-space:nowrap;
+}
+
+/* ── 머리말 ─────────────────────────────── */
+.mast{padding:28px 0 0}
+.kicker{
+  display:flex;align-items:center;gap:10px;
+  font-family:var(--font-mono);font-size:10.5px;font-weight:500;
+  letter-spacing:.22em;text-transform:uppercase;color:var(--muted);
+}
+.kicker::before{content:'';width:24px;height:1px;background:var(--line-strong);flex:none}
+.mast h1{margin:14px 0 0;font-size:clamp(30px,5vw,44px);line-height:1.16;font-weight:800;letter-spacing:-.045em}
+.mast .dek{margin:12px 0 0;font-size:16.5px;font-weight:500;letter-spacing:-.018em;color:var(--ink-2);max-width:46ch}
+.mast-act{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px}
+
+.chip{
+  display:inline-flex;align-items:center;min-height:32px;padding:0 12px;
+  border-radius:999px;background:var(--subtle);border:1px solid var(--line);
+  font-size:13px;font-weight:700;color:var(--ink-2);white-space:nowrap;
+}
+.chip.mono{font-family:var(--font-mono);font-size:11.5px;font-weight:500;letter-spacing:0;color:var(--muted)}
+.chip.status-open{background:#16A34A;border-color:#16A34A;color:#fff}
+.chip.status-close{background:var(--ink);border-color:var(--ink);color:#fff}
+
+.refresh-btn{
+  display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 14px;
+  border-radius:999px;border:1px solid var(--line);background:var(--surface);
+  font-size:13.5px;font-weight:700;color:var(--ink);
+  transition:border-color .16s var(--ease),background-color .16s var(--ease),transform .16s var(--ease);
+}
+.refresh-btn:hover{border-color:var(--line-strong);background:#FCFCFA}
+.refresh-btn:active{transform:scale(.97)}
+.refresh-btn[disabled]{opacity:.55;cursor:default}
+.refresh-btn svg{width:16px;height:16px;flex:none}
+.refresh-btn .spin{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.meta-line{margin:12px 0 0;font-size:13.5px;line-height:1.6;color:var(--muted)}
+
+/* ── 시장 탭 ───────────────────────────── */
+.market-tabs{display:flex;gap:8px;margin-top:20px}
+.market-tab{
+  flex:1;min-height:54px;border-radius:12px;border:1px solid var(--line);
+  background:var(--surface);font-size:19px;font-weight:800;letter-spacing:-.025em;color:var(--ink-2);
+  transition:background-color .16s var(--ease),color .16s var(--ease),border-color .16s var(--ease),transform .16s var(--ease);
+}
+.market-tab:active{transform:scale(.985)}
+.market-tab[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:#fff;box-shadow:var(--shadow)}
+@media (min-width:768px){.market-tab{flex:0 0 190px}}
+
+/* ── 요약 (테마 수·상승·하락·시총) ─────── */
+.summary-line{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:1px;
+  margin:16px 0 0;background:var(--line);
+  border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden;
+}
+@media (min-width:680px){.summary-line{grid-template-columns:repeat(4,1fr)}}
+.summary-line>span{
+  display:flex;flex-direction:column;gap:5px;background:var(--surface);
+  padding:13px 15px;font-size:11.5px;font-weight:600;letter-spacing:0;color:var(--muted);
+}
+.summary-line b{font-size:20px;font-weight:800;letter-spacing:-.03em;color:var(--ink);line-height:1.25}
+.summary-line b.up{color:var(--red)}
+.summary-line b.down{color:var(--blue)}
+
+/* ── 색상 범례 ─────────────────────────── */
+.legend{
+  display:flex;flex-wrap:wrap;gap:8px 16px;margin:14px 0 0;padding:12px 15px;
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  font-size:13px;font-weight:600;color:var(--ink-2);
+}
+.legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.swatch{width:15px;height:15px;border-radius:4px;flex:none;border:1px solid rgba(0,0,0,.08)}
+
+/* ── 국장 · 미장 최고 상승/하락 ────────── */
+.compare-strip{display:grid;grid-template-columns:1fr;gap:12px;margin-top:16px}
+@media (min-width:768px){.compare-strip{grid-template-columns:1fr 1fr}}
+.compare-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:14px 16px}
+.compare-card h3{margin:0 0 8px;font-size:16px;font-weight:800;letter-spacing:-.02em;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+.compare-card h3 .m-status{font-family:var(--font-mono);font-size:11px;font-weight:500;letter-spacing:0;color:var(--muted)}
+.compare-card h3 .m-status.is-open{color:#15803D}
+.compare-card h3 .m-status.is-close{color:var(--muted)}
+.compare-row{display:flex;align-items:center;gap:10px;min-height:44px;padding:2px 0}
+.compare-row .lbl{flex:none;width:56px;font-size:12px;font-weight:600;color:var(--muted)}
+.compare-theme{
+  padding:0;border:0;background:none;font-size:17px;font-weight:800;letter-spacing:-.02em;
+  text-align:left;border-radius:6px;min-height:44px;display:inline-flex;align-items:center;color:var(--ink);
+}
+.compare-theme:hover{text-decoration:underline;text-underline-offset:3px}
+.compare-theme:active{opacity:.7}
+.compare-row .chg{margin-left:auto;font-size:16px;font-weight:800;letter-spacing:-.02em}
+.chg.up{color:var(--red)}
+.chg.down{color:var(--blue)}
+.chg.flat{color:var(--ink-2)}
+
+/* ── 트리맵 (맵 모양·색은 원본 그대로) ─── */
+#treemap{
+  position:relative;width:100%;height:560px;margin:16px 0 0;
+  border-radius:var(--radius);overflow:hidden;
+  background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);
+}
+@media (max-width:480px){#treemap{height:620px}}
+.tile{
+  position:absolute;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;
+  gap:2px;padding:10px 12px;border:0;border-radius:0;text-align:left;cursor:pointer;overflow:hidden;
+  transition:opacity .16s var(--ease),filter .16s var(--ease);
+}
+.tile:hover{filter:brightness(.96)}
+.tile:active{opacity:.82}
+.tile:focus-visible{outline:3px solid var(--ink);outline-offset:-3px;z-index:2}
+.tile .t-name{font-size:18px;font-weight:800;line-height:1.35;letter-spacing:-.01em;word-break:keep-all}
+.tile .t-change{font-size:17px;font-weight:700;line-height:1.35}
+.tile .t-cap{font-size:14px;font-weight:500;line-height:1.4;opacity:.85}
+.tile.small .t-name{font-size:16px}
+.tile.small .t-change{font-size:15px}
+.tile.small .t-cap{display:none}
+.tile.narrow{padding:8px}
+.tile.narrow .t-name{font-size:15px;letter-spacing:-.03em;overflow-wrap:anywhere}
+.tile.narrow .t-change{font-size:14px}
+.tile.tiny .t-name{font-size:14px}
+.tile.tiny .t-change,.tile.tiny .t-cap{display:none}
+
+.map-note{margin:10px 0 0;font-size:13.5px;line-height:1.6;color:var(--muted)}
+
+/* ── 테마 상세 ─────────────────────────── */
+.detail{margin-top:16px}
+.detail[hidden]{display:none}
+.back-btn{
+  display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 16px 0 12px;
+  border-radius:999px;border:1px solid var(--line);background:var(--surface);
+  font-size:14.5px;font-weight:700;color:var(--ink);
+  transition:border-color .16s var(--ease),transform .16s var(--ease);
+}
+.back-btn:hover{border-color:var(--line-strong)}
+.back-btn:active{transform:scale(.97)}
+.back-btn svg{width:18px;height:18px;flex:none}
+.detail-card{margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 18px}
+@media (min-width:768px){.detail-card{padding:24px 26px}}
+.detail-head h2{margin:0;font-size:26px;line-height:1.28;font-weight:800;letter-spacing:-.04em}
+.detail-stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:14px;font-size:16.5px}
+.detail-stats .stat b{font-size:21px;font-weight:800;letter-spacing:-.03em}
+.detail-stats .stat .lbl{display:block;font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:0}
+.stage-badge{display:inline-flex;align-items:center;min-height:30px;padding:0 13px;border-radius:999px;font-size:15px;font-weight:800}
+.stage-하락{background:var(--blue);color:#fff}
+.stage-상승{background:var(--red-light);color:var(--red-deep)}
+.stage-주도{background:var(--red);color:#fff}
+.stage-과열{background:var(--red-deep);color:#fff}
+.stage-note{margin:12px 0 0;font-size:14px;line-height:1.65;color:var(--ink-2)}
+
+.stock-list{list-style:none;margin:18px 0 0;padding:0}
+.stock-row{padding:14px 2px;border-top:1px solid var(--line)}
+.stock-row:last-child{border-bottom:1px solid var(--line)}
+.stock-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
+.stock-name{font-size:18px;font-weight:800;letter-spacing:-.02em}
+.stock-code{font-family:var(--font-mono);font-size:11.5px;letter-spacing:0;color:var(--muted)}
+.stock-vals{margin-left:auto;text-align:right;font-size:16.5px}
+.stock-vals .price{font-weight:700}
+.stock-vals .chg{font-weight:800;margin-left:10px;letter-spacing:-.02em}
+.stock-bar-wrap{display:flex;align-items:center;gap:12px;margin-top:8px}
+.stock-bar-label{flex:none;width:84px;font-size:12.5px;font-weight:600;color:var(--muted);text-align:right}
+.stock-bar-track{position:relative;flex:1;height:12px;background:var(--subtle);border-radius:999px;overflow:hidden}
+.stock-bar-track::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--line-strong)}
+.stock-bar-fill{position:absolute;top:0;bottom:0;border-radius:999px}
+.stock-bar-fill.up{background:var(--red)}
+.stock-bar-fill.down{background:var(--blue)}
+.stock-cap{flex:none;width:104px;font-size:12.5px;color:var(--ink-2);text-align:right}
+@media (max-width:560px){
+  .stock-bar-label{display:none}
+  .stock-cap{width:80px}
+}
+
+/* ── 안내·오류·꼬리말 ──────────────────── */
+.loading,.error-box{
+  margin-top:16px;padding:22px 16px;background:var(--surface);
+  border:1px solid var(--line);border-radius:12px;font-size:15px;text-align:center;color:var(--ink-2);
+}
+.error-box{color:var(--red-deep)}
+
+.app-footer{margin-top:32px;padding-top:16px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.7;color:var(--muted)}
+.app-footer p{margin:0 0 8px}
+.app-footer a{display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-size:13px;font-weight:700;color:var(--accent)}
+.app-footer a svg{width:14px;height:14px;flex:none}
+
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-in">
+    <a class="back" href="index.html" aria-label="피클 비서실로 돌아가기">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>
+      비서실
+    </a>
+    <span class="topbar-t">Theme Map · KR / US</span>
+  </div>
+</div>
+
+<div class="shell">
+
+  <header class="mast">
+    <div class="kicker">Stock Theme Map · 시가총액 트리맵</div>
+    <h1>주식 테마맵</h1>
+    <p class="dek">박스 하나가 테마 하나 — 넓이는 시가총액, 색은 오늘의 등락입니다.</p>
+    <div class="mast-act">
+      <span class="chip" id="statusChip">데이터 불러오는 중…</span>
+      <span class="chip mono" id="asOfChip">—</span>
+      <button type="button" class="refresh-btn" id="refreshBtn" aria-label="최신 시세로 새로고침">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+        <span id="refreshLabel">새로고침</span>
+      </button>
+    </div>
+    <p class="meta-line" id="metaLine">국장과 미장 테마 시세를 30분마다 갱신합니다. (평일)</p>
+  </header>
+
+  <main id="main">
+    <div class="market-tabs" role="tablist" aria-label="시장 선택">
+      <button type="button" class="market-tab" id="tabKR" role="tab" aria-selected="true">국장</button>
+      <button type="button" class="market-tab" id="tabUS" role="tab" aria-selected="false">미장</button>
+    </div>
+
+    <div class="summary-line" id="summaryLine" hidden></div>
+
+    <div class="legend" aria-label="색상 범례">
+      <span><span class="swatch" style="background:#991B1B"></span>3% 이상 상승</span>
+      <span><span class="swatch" style="background:#B91C1C"></span>1~3% 상승</span>
+      <span><span class="swatch" style="background:#FECACA"></span>0~1% 상승</span>
+      <span><span class="swatch" style="background:#E8E6E1"></span>보합</span>
+      <span><span class="swatch" style="background:#BFDBFE"></span>0~1% 하락</span>
+      <span><span class="swatch" style="background:#1D4ED8"></span>1~3% 하락</span>
+      <span><span class="swatch" style="background:#1E3A8A"></span>3% 이상 하락</span>
+    </div>
+
+    <div class="compare-strip" id="compareStrip" hidden></div>
+
+    <div class="loading" id="loadingBox">테마 데이터를 불러오는 중입니다…</div>
+    <div class="error-box" id="errorBox" hidden>데이터를 불러오지 못했습니다. 잠시 후 새로고침을 눌러 다시 시도해 주세요.</div>
+
+    <div id="treemap" role="group" aria-label="테마 트리맵. 박스 크기는 시가총액, 색상은 당일 등락입니다." hidden></div>
+    <p class="map-note" id="mapNote" hidden>박스 크기는 테마 시가총액에 비례합니다(작은 테마도 누를 수 있도록 최소 크기를 보장합니다). 색상은 당일 등락입니다. 테마를 누르면 구성 종목이 나옵니다.</p>
+
+    <section class="detail" id="detailView" hidden aria-label="테마 상세">
+      <button type="button" class="back-btn" id="backBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+        테마맵으로 돌아가기
+      </button>
+      <div class="detail-card">
+        <div class="detail-head">
+          <h2 id="detailName">—</h2>
+          <div class="detail-stats">
+            <div class="stat"><span class="lbl">당일 등락</span><b class="num" id="detailChange">—</b></div>
+            <div class="stat"><span class="lbl">테마 시가총액</span><b class="num" id="detailCap">—</b></div>
+            <div class="stat"><span class="lbl">모멘텀 단계</span><span class="stage-badge" id="detailStage">—</span></div>
+          </div>
+          <p class="stage-note" id="detailStageNote"></p>
+        </div>
+        <ul class="stock-list" id="stockList"></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p>데이터는 장 마감 후 종가 기준 또는 장중 실시간 스냅샷입니다. 미장 가격은 달러 기준이며, 미장 시가총액은 원화 환산값으로 계산합니다. 투자 권유가 아니며, 표시되는 시세는 참고용입니다.</p>
+    <p>테마 구성과 종목은 고정 목록이고 시세는 평일 30분마다 깃허브 액션이 갱신합니다. 국장에서는 더존비즈온(012510)·HD현대미포(010620)를, 미장에서는 ORCL·WBD·SNOW 대신 ADBE·FOXA·OKTA를 씁니다.</p>
+    <a href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>
+      피클 비서실로
+    </a>
+  </footer>
+
+</div>
+
+<script type="application/json" id="embedded-data">{
+  "updatedAt": "2026-12-12T05:27:40+09:00",
+  "markets": {
+    "KR": {
+      "marketStatus": "CLOSE",
+      "themes": [
+        {
+          "id": "semiconductor",
+          "name": "반도체",
+          "change": -4.8,
+          "mktCap": 1929095751430400,
+          "stage": "하락",
+          "stocks": [
+            {
+              "code": "005930",
+              "name": "삼성전자",
+              "price": 179500,
+              "change": -7400,
+              "changeRate": -3.96,
+              "mktCap": 1049407010136000
+            },
+            {
+              "code": "000660",
+              "name": "SK하이닉스",
+              "price": 1194000,
+              "change": -74000,
+              "changeRate": -5.84,
+              "mktCap": 843918117042000
+            },
+            {
+              "code": "042700",
+              "name": "한미반도체",
+              "price": 160800,
+              "change": -9600,
+              "changeRate": -5.63,
+              "mktCap": 15326201760000
+            },
+            {
+              "code": "036930",
+              "name": "주성엔지니어링",
+              "price": 141800,
+              "change": -9400,
+              "changeRate": -6.22,
+              "mktCap": 6591022957800
+            },
+            {
+              "code": "058470",
+              "name": "리노공업",
+              "price": 51300,
+              "change": -2800,
+              "changeRate": -5.18,
+              "mktCap": 3909667905000
+            },
+            {
+              "code": "240810",
+              "name": "원익IPS",
+              "price": 68800,
+              "change": -2100,
+              "changeRate": -2.96,
+              "mktCap": 3376972388800
+            },
+            {
+              "code": "000990",
+              "name": "DB하이텍",
+              "price": 76600,
+              "change": -3300,
+              "changeRate": -4.13,
+              "mktCap": 3287104240800
+            },
+            {
+              "code": "403870",
+              "name": "HPSP",
+              "price": 39850,
+              "change": -1250,
+              "changeRate": -3.04,
+              "mktCap": 3279655000000
+            }
+          ]
+        },
+        {
+          "id": "finance",
+          "name": "금융",
+          "change": -4.81,
+          "mktCap": 230822241827900,
+          "stage": "하락",
+          "stocks": [
+            {
+              "code": "032830",
+              "name": "삼성생명",
+              "price": 267000,
+              "change": -13500,
+              "changeRate": -4.81,
+              "mktCap": 53400000000000
+            },
+            {
+              "code": "105560",
+              "name": "KB금융",
+              "price": 146300,
+              "change": -6900,
+              "changeRate": -4.5,
+              "mktCap": 51890815484200
+            },
+            {
+              "code": "055550",
+              "name": "신한지주",
+              "price": 86700,
+              "change": -4800,
+              "changeRate": -5.25,
+              "mktCap": 40134446384100
+            },
+            {
+              "code": "086790",
+              "name": "하나금융지주",
+              "price": 115800,
+              "change": -9700,
+              "changeRate": -7.73,
+              "mktCap": 31159950823200
+            },
+            {
+              "code": "316140",
+              "name": "우리금융지주",
+              "price": 31250,
+              "change": -1400,
+              "changeRate": -4.29,
+              "mktCap": 23022787125000
+            },
+            {
+              "code": "138040",
+              "name": "메리츠금융지주",
+              "price": 123800,
+              "change": -2800,
+              "changeRate": -2.21,
+              "mktCap": 20717592397400
+            },
+            {
+              "code": "323410",
+              "name": "카카오뱅크",
+              "price": 22000,
+              "change": -500,
+              "changeRate": -2.22,
+              "mktCap": 10496649614000
+            }
+          ]
+        },
+        {
+          "id": "battery",
+          "name": "2차전지",
+          "change": -2.44,
+          "mktCap": 186258683284500,
+          "stage": "하락",
+          "stocks": [
+            {
+              "code": "373220",
+              "name": "LG에너지솔루션",
+              "price": 335000,
+              "change": -5000,
+              "changeRate": -1.47,
+              "mktCap": 78390000000000
+            },
+            {
+              "code": "006400",
+              "name": "삼성SDI",
+              "price": 460000,
+              "change": -13000,
+              "changeRate": -2.75,
+              "mktCap": 37069343800000
+            },
+            {
+              "code": "051910",
+              "name": "LG화학",
+              "price": 250500,
+              "change": -9500,
+              "changeRate": -3.65,
+              "mktCap": 17683381420500
+            },
+            {
+              "code": "003670",
+              "name": "포스코퓨처엠",
+              "price": 183900,
+              "change": -4500,
+              "changeRate": -2.39,
+              "mktCap": 16357209858000
+            },
+            {
+              "code": "096770",
+              "name": "SK이노베이션",
+              "price": 95600,
+              "change": -3200,
+              "changeRate": -3.24,
+              "mktCap": 16161446532800
+            },
+            {
+              "code": "247540",
+              "name": "에코프로비엠",
+              "price": 95200,
+              "change": -3800,
+              "changeRate": -3.84,
+              "mktCap": 10256031564800
+            },
+            {
+              "code": "086520",
+              "name": "에코프로",
+              "price": 71500,
+              "change": -3200,
+              "changeRate": -4.28,
+              "mktCap": 9707994868000
+            },
+            {
+              "code": "001570",
+              "name": "금양",
+              "price": 9900,
+              "change": 0,
+              "changeRate": 0.0,
+              "mktCap": 633275240400
+            }
+          ]
+        },
+        {
+          "id": "bio",
+          "name": "바이오",
+          "change": -1.46,
+          "mktCap": 154444476571600,
+          "stage": "하락",
+          "stocks": [
+            {
+              "code": "207940",
+              "name": "삼성바이오로직스",
+              "price": 1449000,
+              "change": -11000,
+              "changeRate": -0.75,
+              "mktCap": 70364817999000
+            },
+            {
+              "code": "068270",
+              "name": "셀트리온",
+              "price": 218500,
+              "change": -2000,
+              "changeRate": -0.91,
+              "mktCap": 50720227796500
+            },
+            {
+              "code": "196170",
+              "name": "알테오젠",
+              "price": 170300,
+              "change": -9800,
+              "changeRate": -5.44,
+              "mktCap": 11864815134900
+            },
+            {
+              "code": "326030",
+              "name": "SK바이오팜",
+              "price": 87800,
+              "change": -1300,
+              "changeRate": -1.46,
+              "mktCap": 6875903350000
+            },
+            {
+              "code": "128940",
+              "name": "한미약품",
+              "price": 457000,
+              "change": -16500,
+              "changeRate": -3.48,
+              "mktCap": 5815633475000
+            },
+            {
+              "code": "000100",
+              "name": "유한양행",
+              "price": 76800,
+              "change": -2400,
+              "changeRate": -3.03,
+              "mktCap": 5653691980800
+            },
+            {
+              "code": "141080",
+              "name": "리가켐바이오",
+              "price": 61300,
+              "change": -3100,
+              "changeRate": -4.81,
+              "mktCap": 2270149749400
+            },
+            {
+              "code": "185750",
+              "name": "종근당",
+              "price": 63700,
+              "change": -2500,
+              "changeRate": -3.78,
+              "mktCap": 879237086000
+            }
+          ]
+        },
+        {
+          "id": "auto",
+          "name": "자동차",
+          "change": -0.71,
+          "mktCap": 135227400272990,
+          "stage": "하락",
+          "stocks": [
+            {
+              "code": "005380",
+              "name": "현대차",
+              "price": 274000,
+              "change": -4000,
+              "changeRate": -1.44,
+              "mktCap": 55749818808000
+            },
+            {
+              "code": "000270",
+              "name": "기아",
+              "price": 98200,
+              "change": 0,
+              "changeRate": 0.0,
+              "mktCap": 38338556403600
+            },
+            {
+              "code": "012330",
+              "name": "현대모비스",
+              "price": 381000,
+              "change": -1000,
+              "changeRate": -0.26,
+              "mktCap": 34221642885000
+            },
+            {
+              "code": "018880",
+              "name": "한온시스템",
+              "price": 3545,
+              "change": -40,
+              "changeRate": -1.12,
+              "mktCap": 3638061007390
+            },
+            {
+              "code": "204320",
+              "name": "HL만도",
+              "price": 40300,
+              "change": -150,
+              "changeRate": -0.37,
+              "mktCap": 1892371936000
+            },
+            {
+              "code": "011210",
+              "name": "현대위아",
+              "price": 51000,
+              "change": -900,
+              "changeRate": -1.73,
+              "mktCap": 1386949233000
+            }
+          ]
+        },
+        {
+          "id": "defense",
+          "name": "방산·항공우주",
+          "change": -2.14,
+          "mktCap": 77021719629200,
+          "stage": "하락",
+          "stocks": [
+            {
+              "code": "012450",
+              "name": "한화에어로스페이스",
+              "price": 706000,
+              "change": -16000,
+              "changeRate": -2.22,
+              "mktCap": 36403761106000
+            },
+            {
+              "code": "272210",
+              "name": "한화시스템",
+              "price": 66100,
+              "change": -1400,
+              "changeRate": -2.07,
+              "mktCap": 12487571612900
+            },
+            {
+              "code": "047810",
+              "name": "한국항공우주",
+              "price": 102900,
+              "change": -3100,
+              "changeRate": -2.92,
+              "mktCap": 10030188510300
+            },
+            {
+              "code": "079550",
+              "name": "LIG디펜스앤에어로스페이스",
+              "price": 416500,
+              "change": -10000,
+              "changeRate": -2.34,
+              "mktCap": 9163000000000
+            },
+            {
+              "code": "064350",
+              "name": "현대로템",
+              "price": 68200,
+              "change": -100,
+              "changeRate": -0.15,
+              "mktCap": 7443504382600
+            },
+            {
+              "code": "103140",
+              "name": "풍산",
+              "price": 53300,
+              "change": -2400,
+              "changeRate": -4.31,
+              "mktCap": 1493694017400
+            }
+          ]
+        },
+        {
+          "id": "shipbuilding",
+          "name": "조선",
+          "change": -1.68,
+          "mktCap": 57906266051500,
+          "stage": "하락",
+          "stocks": [
+            {
+              "code": "329180",
+              "name": "HD현대중공업",
+              "price": 261500,
+              "change": -3500,
+              "changeRate": -1.32,
+              "mktCap": 27447360337500
+            },
+            {
+              "code": "042660",
+              "name": "한화오션",
+              "price": 51000,
+              "change": -1600,
+              "changeRate": -3.04,
+              "mktCap": 15627083094000
+            },
+            {
+              "code": "010140",
+              "name": "삼성중공업",
+              "price": 15700,
+              "change": -140,
+              "changeRate": -0.88,
+              "mktCap": 13816000000000
+            },
+            {
+              "code": "097230",
+              "name": "HJ중공업",
+              "price": 11250,
+              "change": -180,
+              "changeRate": -1.57,
+              "mktCap": 1015822620000
+            }
+          ]
+        },
+        {
+          "id": "ai",
+          "name": "AI·소프트웨어",
+          "change": -2.51,
+          "mktCap": 52918480601860,
+          "stage": "하락",
+          "stocks": [
+            {
+              "code": "035420",
+              "name": "NAVER",
+              "price": 160300,
+              "change": -4200,
+              "changeRate": -2.55,
+              "mktCap": 25437626928700
+            },
+            {
+              "code": "035720",
+              "name": "카카오",
+              "price": 30700,
+              "change": -1300,
+              "changeRate": -4.06,
+              "mktCap": 13600115657000
+            },
+            {
+              "code": "259960",
+              "name": "크래프톤",
+              "price": 200500,
+              "change": -1000,
+              "changeRate": -0.5,
+              "mktCap": 9119270322500
+            },
+            {
+              "code": "036570",
+              "name": "NC",
+              "price": 186500,
+              "change": -3600,
+              "changeRate": -1.89,
+              "mktCap": 4017960103000
+            },
+            {
+              "code": "030520",
+              "name": "한컴",
+              "price": 19700,
+              "change": -300,
+              "changeRate": -1.5,
+              "mktCap": 476340956800
+            },
+            {
+              "code": "402030",
+              "name": "코난테크놀로지",
+              "price": 15720,
+              "change": 80,
+              "changeRate": 0.51,
+              "mktCap": 196774911360
+            },
+            {
+              "code": "377480",
+              "name": "마음AI",
+              "price": 9900,
+              "change": -50,
+              "changeRate": -0.5,
+              "mktCap": 70391722500
+            }
+          ]
+        },
+        {
+          "id": "cosmetics",
+          "name": "화장품",
+          "change": -1.46,
+          "mktCap": 32171453507000,
+          "stage": "하락",
+          "stocks": [
+            {
+              "code": "278470",
+              "name": "에이피알",
+              "price": 295500,
+              "change": -7000,
+              "changeRate": -2.31,
+              "mktCap": 11062974802500
+            },
+            {
+              "code": "090430",
+              "name": "아모레퍼시픽",
+              "price": 141800,
+              "change": -3200,
+              "changeRate": -2.21,
+              "mktCap": 8294273226200
+            },
+            {
+              "code": "192820",
+              "name": "코스맥스",
+              "price": 344000,
+              "change": 1500,
+              "changeRate": 0.44,
+              "mktCap": 3904231096000
+            },
+            {
+              "code": "051900",
+              "name": "LG생활건강",
+              "price": 252500,
+              "change": 1500,
+              "changeRate": 0.6,
+              "mktCap": 3781319557500
+            },
+            {
+              "code": "161890",
+              "name": "한국콜마",
+              "price": 137400,
+              "change": -2700,
+              "changeRate": -1.93,
+              "mktCap": 3243337579800
+            },
+            {
+              "code": "257720",
+              "name": "실리콘투",
+              "price": 28750,
+              "change": -100,
+              "changeRate": -0.35,
+              "mktCap": 1885317245000
+            }
+          ]
+        },
+        {
+          "id": "robot",
+          "name": "로봇",
+          "change": 2.51,
+          "mktCap": 20338565396400,
+          "stage": "주도",
+          "stocks": [
+            {
+              "code": "277810",
+              "name": "레인보우로보틱스",
+              "price": 560000,
+              "change": 10000,
+              "changeRate": 1.82,
+              "mktCap": 10863920480000
+            },
+            {
+              "code": "108490",
+              "name": "로보티즈",
+              "price": 296000,
+              "change": 14000,
+              "changeRate": 4.96,
+              "mktCap": 4342624288000
+            },
+            {
+              "code": "454910",
+              "name": "두산로보틱스",
+              "price": 60300,
+              "change": 1200,
+              "changeRate": 2.03,
+              "mktCap": 3908644794000
+            },
+            {
+              "code": "388720",
+              "name": "유일로보틱스",
+              "price": 64400,
+              "change": 100,
+              "changeRate": 0.16,
+              "mktCap": 758718618000
+            },
+            {
+              "code": "348340",
+              "name": "뉴로메카",
+              "price": 19850,
+              "change": 730,
+              "changeRate": 3.82,
+              "mktCap": 464657216400
+            }
+          ]
+        },
+        {
+          "id": "entertainment",
+          "name": "엔터·미디어",
+          "change": -0.81,
+          "mktCap": 14059799081000,
+          "stage": "하락",
+          "stocks": [
+            {
+              "code": "352820",
+              "name": "하이브",
+              "price": 176600,
+              "change": -600,
+              "changeRate": -0.34,
+              "mktCap": 7612667237600
+            },
+            {
+              "code": "041510",
+              "name": "에스엠",
+              "price": 88400,
+              "change": -200,
+              "changeRate": -0.23,
+              "mktCap": 2023890596000
+            },
+            {
+              "code": "035900",
+              "name": "JYP Ent.",
+              "price": 46700,
+              "change": -650,
+              "changeRate": -1.37,
+              "mktCap": 1659367376400
+            },
+            {
+              "code": "035760",
+              "name": "CJ ENM",
+              "price": 46400,
+              "change": -1850,
+              "changeRate": -3.83,
+              "mktCap": 1017512745600
+            },
+            {
+              "code": "122870",
+              "name": "와이지엔터테인먼트",
+              "price": 47600,
+              "change": 100,
+              "changeRate": 0.21,
+              "mktCap": 889693932400
+            },
+            {
+              "code": "253450",
+              "name": "스튜디오드래곤",
+              "price": 28500,
+              "change": -800,
+              "changeRate": -2.73,
+              "mktCap": 856667193000
+            }
+          ]
+        },
+        {
+          "id": "game",
+          "name": "게임",
+          "change": -1.95,
+          "mktCap": 7114950635000,
+          "stage": "하락",
+          "stocks": [
+            {
+              "code": "251270",
+              "name": "넷마블",
+              "price": 31750,
+              "change": -1200,
+              "changeRate": -3.64,
+              "mktCap": 2582581671250
+            },
+            {
+              "code": "263750",
+              "name": "펄어비스",
+              "price": 34150,
+              "change": -750,
+              "changeRate": -2.15,
+              "mktCap": 2146119526500
+            },
+            {
+              "code": "293490",
+              "name": "카카오게임즈",
+              "price": 12950,
+              "change": 200,
+              "changeRate": 1.57,
+              "mktCap": 1382351181750
+            },
+            {
+              "code": "112040",
+              "name": "위메이드",
+              "price": 15060,
+              "change": -510,
+              "changeRate": -3.28,
+              "mktCap": 511264153980
+            },
+            {
+              "code": "225570",
+              "name": "넥슨게임즈",
+              "price": 7480,
+              "change": -50,
+              "changeRate": -0.66,
+              "mktCap": 492634101520
+            }
+          ]
+        }
+      ],
+      "timezone": "Asia/Seoul",
+      "currency": "KRW",
+      "asOf": "2026-12-11 장 마감"
+    },
+    "US": {
+      "marketStatus": "OPEN",
+      "themes": [
+        {
+          "id": "us-ai",
+          "name": "AI·빅테크",
+          "change": 0.37,
+          "mktCap": 20097167854414950,
+          "stage": "상승",
+          "stocks": [
+            {
+              "code": "AAPL",
+              "name": "애플",
+              "price": 339.66,
+              "change": -1.77,
+              "changeRate": -0.52,
+              "mktCap": 6545137243947120,
+              "mktCapUsd": 4936000938120
+            },
+            {
+              "code": "MSFT",
+              "name": "마이크로소프트",
+              "price": 441.14,
+              "change": -0.47,
+              "changeRate": -0.11,
+              "mktCap": 4343915446482222,
+              "mktCapUsd": 3275954333697
+            },
+            {
+              "code": "AMZN",
+              "name": "아마존닷컴",
+              "price": 252.19,
+              "change": 2.3,
+              "changeRate": 0.92,
+              "mktCap": 3615956053291140,
+              "mktCapUsd": 2726965349390
+            },
+            {
+              "code": "GOOGL",
+              "name": "알파벳 Class A",
+              "price": 268.31,
+              "change": -3.67,
+              "changeRate": -1.35,
+              "mktCap": 2389056387900000,
+              "mktCapUsd": 1801701650000
+            },
+            {
+              "code": "META",
+              "name": "메타",
+              "price": 681.71,
+              "change": 32.37,
+              "changeRate": 4.99,
+              "mktCap": 2346850274796534,
+              "mktCapUsd": 1769872002109
+            },
+            {
+              "code": "PLTR",
+              "name": "팔란티어 테크놀로지스",
+              "price": 179.93,
+              "change": -0.95,
+              "changeRate": -0.52,
+              "mktCap": 574859232569934,
+              "mktCapUsd": 433528833009
+            },
+            {
+              "code": "CRM",
+              "name": "세일즈포스",
+              "price": 165.12,
+              "change": -4.3,
+              "changeRate": -2.54,
+              "mktCap": 174286138260000,
+              "mktCapUsd": 131437510000
+            },
+            {
+              "code": "ADBE",
+              "name": "어도비",
+              "price": 207.54,
+              "change": 3.53,
+              "changeRate": 1.73,
+              "mktCap": 107107077168000,
+              "mktCapUsd": 80774568000
+            }
+          ],
+          "mktCapUsd": 15156235184325
+        },
+        {
+          "id": "us-semiconductor",
+          "name": "반도체",
+          "change": 3.46,
+          "mktCap": 11999848952251602,
+          "stage": "과열",
+          "stocks": [
+            {
+              "code": "NVDA",
+              "name": "엔비디아",
+              "price": 127.73,
+              "change": 2.16,
+              "changeRate": 1.72,
+              "mktCap": 4064720400000000,
+              "mktCapUsd": 3065400000000
+            },
+            {
+              "code": "TSM",
+              "name": "TSMC ADR",
+              "price": 330.17,
+              "change": 5.91,
+              "changeRate": 1.82,
+              "mktCap": 2270665987456854,
+              "mktCapUsd": 1712417788429
+            },
+            {
+              "code": "AVGO",
+              "name": "브로드컴",
+              "price": 346.6,
+              "change": 23.94,
+              "changeRate": 7.42,
+              "mktCap": 2193920187463134,
+              "mktCapUsd": 1654540111209
+            },
+            {
+              "code": "MU",
+              "name": "마이크론 테크놀로지",
+              "price": 752.96,
+              "change": 43.19,
+              "changeRate": 6.09,
+              "mktCap": 1278924943110126,
+              "mktCapUsd": 964498448801
+            },
+            {
+              "code": "AMD",
+              "name": "AMD(어드밴스드 마이크로 디바이시스)",
+              "price": 415.17,
+              "change": 7.72,
+              "changeRate": 1.89,
+              "mktCap": 902893321821348,
+              "mktCapUsd": 680915023998
+            },
+            {
+              "code": "ASML",
+              "name": "ASML 홀딩 ADR",
+              "price": 1301.61,
+              "change": 54.6,
+              "changeRate": 4.38,
+              "mktCap": 665203228363752,
+              "mktCapUsd": 501661559852
+            },
+            {
+              "code": "AMAT",
+              "name": "어플라이드 머티어리얼즈",
+              "price": 307.66,
+              "change": 10.76,
+              "changeRate": 3.62,
+              "mktCap": 323753759029038,
+              "mktCapUsd": 244158189313
+            },
+            {
+              "code": "LRCX",
+              "name": "램 리서치",
+              "price": 180.98,
+              "change": 3.11,
+              "changeRate": 1.75,
+              "mktCap": 299767125007350,
+              "mktCapUsd": 226068721725
+            }
+          ],
+          "mktCapUsd": 9049659843327
+        },
+        {
+          "id": "us-finance",
+          "name": "금융",
+          "change": -0.21,
+          "mktCap": 4242111514621032,
+          "stage": "하락",
+          "stocks": [
+            {
+              "code": "JPM",
+              "name": "제이피모간체이스",
+              "price": 302.88,
+              "change": -0.3,
+              "changeRate": -0.1,
+              "mktCap": 1066542916722036,
+              "mktCapUsd": 804331008086
+            },
+            {
+              "code": "V",
+              "name": "비자",
+              "price": 429.47,
+              "change": -1.04,
+              "changeRate": -0.24,
+              "mktCap": 1055176586935536,
+              "mktCapUsd": 795759115336
+            },
+            {
+              "code": "MA",
+              "name": "마스터카드",
+              "price": 660.43,
+              "change": -2.92,
+              "changeRate": -0.44,
+              "mktCap": 762909439226688,
+              "mktCapUsd": 575346485088
+            },
+            {
+              "code": "BAC",
+              "name": "뱅크오브아메리카",
+              "price": 45.41,
+              "change": 0.09,
+              "changeRate": 0.2,
+              "mktCap": 415485924049092,
+              "mktCapUsd": 313337800942
+            },
+            {
+              "code": "MS",
+              "name": "모간스탠리",
+              "price": 162.22,
+              "change": -0.15,
+              "changeRate": -0.09,
+              "mktCap": 336216549884280,
+              "mktCapUsd": 253556975780
+            },
+            {
+              "code": "GS",
+              "name": "골드만삭스",
+              "price": 795.58,
+              "change": 4.94,
+              "changeRate": 0.62,
+              "mktCap": 304280645905314,
+              "mktCapUsd": 229472583639
+            },
+            {
+              "code": "WFC",
+              "name": "웰스파고",
+              "price": 75.75,
+              "change": -1.07,
+              "changeRate": -1.39,
+              "mktCap": 301499451898086,
+              "mktCapUsd": 227375152261
+            }
+          ],
+          "mktCapUsd": 3199179121132
+        },
+        {
+          "id": "us-health",
+          "name": "헬스케어·바이오",
+          "change": 0.05,
+          "mktCap": 3939676228821606,
+          "stage": "상승",
+          "stocks": [
+            {
+              "code": "LLY",
+              "name": "일라이 릴리",
+              "price": 1371.61,
+              "change": 1.63,
+              "changeRate": 0.12,
+              "mktCap": 1710989087892552,
+              "mktCapUsd": 1290338678652
+            },
+            {
+              "code": "JNJ",
+              "name": "존슨앤드존슨",
+              "price": 259.76,
+              "change": 2.57,
+              "changeRate": 1.0,
+              "mktCap": 829162224420270,
+              "mktCapUsd": 625310878145
+            },
+            {
+              "code": "UNH",
+              "name": "유나이티드헬스 그룹",
+              "price": 341.08,
+              "change": -4.94,
+              "changeRate": -1.43,
+              "mktCap": 405246010004160,
+              "mktCapUsd": 305615392160
+            },
+            {
+              "code": "AMGN",
+              "name": "암젠",
+              "price": 473.44,
+              "change": 1.77,
+              "changeRate": 0.38,
+              "mktCap": 339574194105276,
+              "mktCapUsd": 256089135826
+            },
+            {
+              "code": "PFE",
+              "name": "화이자",
+              "price": 27.86,
+              "change": -0.2,
+              "changeRate": -0.7,
+              "mktCap": 210528258521958,
+              "mktCapUsd": 158769425733
+            },
+            {
+              "code": "VRTX",
+              "name": "버텍스 파마슈티컬",
+              "price": 522.48,
+              "change": -2.11,
+              "changeRate": -0.4,
+              "mktCap": 175651369591698,
+              "mktCapUsd": 132467096223
+            },
+            {
+              "code": "REGN",
+              "name": "리제네론 파마슈티컬스",
+              "price": 1042.99,
+              "change": 7.39,
+              "changeRate": 0.71,
+              "mktCap": 143068879339308,
+              "mktCapUsd": 107895082458
+            },
+            {
+              "code": "MRNA",
+              "name": "모더나",
+              "price": 233.83,
+              "change": -4.87,
+              "changeRate": -2.04,
+              "mktCap": 125456204946384,
+              "mktCapUsd": 94612522584
+            }
+          ],
+          "mktCapUsd": 2971098211781
+        },
+        {
+          "id": "us-consumer",
+          "name": "소비재·유통",
+          "change": -0.03,
+          "mktCap": 2878776820408944,
+          "stage": "하락",
+          "stocks": [
+            {
+              "code": "WMT",
+              "name": "월마트",
+              "price": 124.77,
+              "change": 0.4,
+              "changeRate": 0.32,
+              "mktCap": 1310071410643398,
+              "mktCapUsd": 987987489173
+            },
+            {
+              "code": "COST",
+              "name": "코스트코 홀세일",
+              "price": 1056.59,
+              "change": -9.73,
+              "changeRate": -0.91,
+              "mktCap": 621782275178220,
+              "mktCapUsd": 468915742970
+            },
+            {
+              "code": "HD",
+              "name": "홈디포",
+              "price": 345.83,
+              "change": 0.68,
+              "changeRate": 0.2,
+              "mktCap": 457586212922046,
+              "mktCapUsd": 345087641721
+            },
+            {
+              "code": "MCD",
+              "name": "맥도날드",
+              "price": 284.45,
+              "change": 1.13,
+              "changeRate": 0.4,
+              "mktCap": 266208383791506,
+              "mktCapUsd": 200760470431
+            },
+            {
+              "code": "SBUX",
+              "name": "스타벅스",
+              "price": 102.98,
+              "change": -1.21,
+              "changeRate": -1.16,
+              "mktCap": 155682342348000,
+              "mktCapUsd": 117407498000
+            },
+            {
+              "code": "NKE",
+              "name": "나이키",
+              "price": 34.25,
+              "change": 0.16,
+              "changeRate": 0.45,
+              "mktCap": 67446195525774,
+              "mktCapUsd": 50864400849
+            }
+          ],
+          "mktCapUsd": 2171023243144
+        },
+        {
+          "id": "us-ev",
+          "name": "전기차·모빌리티",
+          "change": 0.73,
+          "mktCap": 2032755051536898,
+          "stage": "상승",
+          "stocks": [
+            {
+              "code": "TSLA",
+              "name": "테슬라",
+              "price": 349.32,
+              "change": 1.45,
+              "changeRate": 0.42,
+              "mktCap": 1830910839954222,
+              "mktCapUsd": 1380777405697
+            },
+            {
+              "code": "GM",
+              "name": "제너럴 모터스 컴퍼니",
+              "price": 84.03,
+              "change": 2.3,
+              "changeRate": 2.81,
+              "mktCap": 93991465327890,
+              "mktCapUsd": 70883458015
+            },
+            {
+              "code": "F",
+              "name": "포드 모터",
+              "price": 11.68,
+              "change": 0.27,
+              "changeRate": 2.32,
+              "mktCap": 61819199252616,
+              "mktCapUsd": 46620813916
+            },
+            {
+              "code": "RIVN",
+              "name": "리비안 오토모티브",
+              "price": 11.8,
+              "change": 0.79,
+              "changeRate": 7.17,
+              "mktCap": 22902801509094,
+              "mktCapUsd": 17272097669
+            },
+            {
+              "code": "LI",
+              "name": "리 오토 ADR",
+              "price": 11.46,
+              "change": 0.81,
+              "changeRate": 7.56,
+              "mktCap": 13032674179980,
+              "mktCapUsd": 9828562730
+            },
+            {
+              "code": "NIO",
+              "name": "니오 ADR",
+              "price": 2.62,
+              "change": 0.14,
+              "changeRate": 5.58,
+              "mktCap": 8600592242580,
+              "mktCapUsd": 6486117830
+            },
+            {
+              "code": "LCID",
+              "name": "루시드 그룹",
+              "price": 2.85,
+              "change": -0.12,
+              "changeRate": -4.04,
+              "mktCap": 1497479070516,
+              "mktCapUsd": 1129320566
+            }
+          ],
+          "mktCapUsd": 1532997776423
+        },
+        {
+          "id": "us-energy",
+          "name": "에너지",
+          "change": -5.0,
+          "mktCap": 1854864686908740,
+          "stage": "하락",
+          "stocks": [
+            {
+              "code": "XOM",
+              "name": "엑슨모빌 홀딩스",
+              "price": 153.09,
+              "change": -7.92,
+              "changeRate": -4.92,
+              "mktCap": 828071305400352,
+              "mktCapUsd": 624488163952
+            },
+            {
+              "code": "CVX",
+              "name": "셰브론",
+              "price": 199.13,
+              "change": -10.95,
+              "changeRate": -5.21,
+              "mktCap": 518962481361558,
+              "mktCapUsd": 391374420333
+            },
+            {
+              "code": "COP",
+              "name": "코노코필립스",
+              "price": 128.74,
+              "change": -6.46,
+              "changeRate": -4.78,
+              "mktCap": 201835519005588,
+              "mktCapUsd": 152213815238
+            },
+            {
+              "code": "MPC",
+              "name": "매러선 페트롤리엄",
+              "price": 342.9,
+              "change": -15.33,
+              "changeRate": -4.28,
+              "mktCap": 123802777394712,
+              "mktCapUsd": 93365593812
+            },
+            {
+              "code": "EOG",
+              "name": "EOG 리소시스",
+              "price": 139.16,
+              "change": -8.77,
+              "changeRate": -5.93,
+              "mktCap": 95673902875512,
+              "mktCapUsd": 72152264612
+            },
+            {
+              "code": "SLB",
+              "name": "SLB",
+              "price": 44.21,
+              "change": -2.38,
+              "changeRate": -5.1,
+              "mktCap": 86518700871018,
+              "mktCapUsd": 65247889043
+            }
+          ],
+          "mktCapUsd": 1398842146990
+        },
+        {
+          "id": "us-industrial",
+          "name": "산업·방산",
+          "change": 0.87,
+          "mktCap": 1611735379297836,
+          "stage": "상승",
+          "stocks": [
+            {
+              "code": "GE",
+              "name": "GE 에어로스페이스",
+              "price": 344.5,
+              "change": 9.5,
+              "changeRate": 2.84,
+              "mktCap": 472042390976910,
+              "mktCapUsd": 355989736785
+            },
+            {
+              "code": "RTX",
+              "name": "RTX",
+              "price": 205.65,
+              "change": 0.93,
+              "changeRate": 0.45,
+              "mktCap": 367972560179718,
+              "mktCapUsd": 277505701493
+            },
+            {
+              "code": "CAT",
+              "name": "캐터필러",
+              "price": 530.54,
+              "change": 0.34,
+              "changeRate": 0.06,
+              "mktCap": 321915689336124,
+              "mktCapUsd": 242772013074
+            },
+            {
+              "code": "LMT",
+              "name": "록히드 마틴",
+              "price": 609.63,
+              "change": -8.73,
+              "changeRate": -1.41,
+              "mktCap": 186735546053160,
+              "mktCapUsd": 140826203660
+            },
+            {
+              "code": "BA",
+              "name": "보잉",
+              "price": 158.93,
+              "change": 0.89,
+              "changeRate": 0.56,
+              "mktCap": 166996581504090,
+              "mktCapUsd": 125940106715
+            },
+            {
+              "code": "HON",
+              "name": "허니웰 인터내셔널",
+              "price": 228.3,
+              "change": 1.14,
+              "changeRate": 0.5,
+              "mktCap": 96072611247834,
+              "mktCapUsd": 72452949659
+            }
+          ],
+          "mktCapUsd": 1215486711386
+        },
+        {
+          "id": "us-media",
+          "name": "통신·미디어",
+          "change": 0.92,
+          "mktCap": 1258636869606714,
+          "stage": "상승",
+          "stocks": [
+            {
+              "code": "NFLX",
+              "name": "넷플릭스",
+              "price": 61.81,
+              "change": 1.82,
+              "changeRate": 3.03,
+              "mktCap": 336537293427972,
+              "mktCapUsd": 253798863822
+            },
+            {
+              "code": "DIS",
+              "name": "월트 디즈니",
+              "price": 131.96,
+              "change": -0.45,
+              "changeRate": -0.34,
+              "mktCap": 298869254955414,
+              "mktCapUsd": 225391594989
+            },
+            {
+              "code": "VZ",
+              "name": "버라이존",
+              "price": 48.1,
+              "change": 0.09,
+              "changeRate": 0.18,
+              "mktCap": 264317489942220,
+              "mktCapUsd": 199334456970
+            },
+            {
+              "code": "T",
+              "name": "AT&T",
+              "price": 22.58,
+              "change": 0.11,
+              "changeRate": 0.49,
+              "mktCap": 201697289975142,
+              "mktCapUsd": 152109570117
+            },
+            {
+              "code": "CMCSA",
+              "name": "컴캐스트",
+              "price": 26.52,
+              "change": 0.24,
+              "changeRate": 0.89,
+              "mktCap": 124849441122198,
+              "mktCapUsd": 94154932973
+            },
+            {
+              "code": "FOXA",
+              "name": "폭스 Class A",
+              "price": 70.54,
+              "change": -0.26,
+              "changeRate": -0.36,
+              "mktCap": 32366100183768,
+              "mktCapUsd": 24408823668
+            }
+          ],
+          "mktCapUsd": 949198242539
+        },
+        {
+          "id": "us-cloud",
+          "name": "클라우드·보안",
+          "change": -1.2,
+          "mktCap": 1127782889484186,
+          "stage": "하락",
+          "stocks": [
+            {
+              "code": "PANW",
+              "name": "팔로 알토 네트웍스",
+              "price": 441.62,
+              "change": 2.5,
+              "changeRate": 0.57,
+              "mktCap": 480762403290000,
+              "mktCapUsd": 362565915000
+            },
+            {
+              "code": "CRWD",
+              "name": "크라우드 스트라이크 홀딩스",
+              "price": 231.32,
+              "change": -3.25,
+              "changeRate": -1.39,
+              "mktCap": 316115200677588,
+              "mktCapUsd": 238397587238
+            },
+            {
+              "code": "NET",
+              "name": "클라우드플레어",
+              "price": 314.82,
+              "change": -16.06,
+              "changeRate": -4.85,
+              "mktCap": 149608943787108,
+              "mktCapUsd": 112827257758
+            },
+            {
+              "code": "DDOG",
+              "name": "데이터도그",
+              "price": 166.58,
+              "change": -7.83,
+              "changeRate": -4.49,
+              "mktCap": 79748911435596,
+              "mktCapUsd": 60142467146
+            },
+            {
+              "code": "ZS",
+              "name": "지스케일러",
+              "price": 258.13,
+              "change": -4.2,
+              "changeRate": -1.6,
+              "mktCap": 56178037227312,
+              "mktCapUsd": 42366543912
+            },
+            {
+              "code": "OKTA",
+              "name": "옥타",
+              "price": 195.56,
+              "change": -0.73,
+              "changeRate": -0.37,
+              "mktCap": 45369393066582,
+              "mktCapUsd": 34215228557
+            }
+          ],
+          "mktCapUsd": 850514999611
+        }
+      ],
+      "timezone": "America/New_York",
+      "currency": "USD",
+      "asOf": "2026-12-11 장중 (미 동부시간)"
+    }
+  },
+  "source": "네이버 금융"
+}</script>
+<script>
+"use strict";
+
+/* ---------- data sources ---------- */
+var REMOTE_URL = "https://raw.githubusercontent.com/jongringer/muse/main/theme-map/data/themes.json";
+
+var currentData = null;
+var currentMarket = "KR";
+var currentThemeId = null;
+
+function embeddedData() {
+  try {
+    var el = document.getElementById("embedded-data");
+    var data = JSON.parse(el.textContent);
+    if (data && data.markets && data.markets.KR && Array.isArray(data.markets.KR.themes) && data.markets.KR.themes.length) return data;
+  } catch (e) { /* fall through */ }
+  return null;
+}
+
+function fetchJson(url, ms) {
+  var ctrl = new AbortController();
+  var timer = setTimeout(function () { ctrl.abort(); }, ms);
+  return fetch(url, { signal: ctrl.signal, cache: "no-store" })
+    .then(function (res) {
+      clearTimeout(timer);
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    })
+    .catch(function (err) { clearTimeout(timer); throw err; });
+}
+
+function loadData() {
+  return fetchJson(REMOTE_URL, 6000)
+    .catch(function () {
+      var emb = embeddedData();
+      if (emb) return emb;
+      throw new Error("no data source");
+    });
+}
+
+function marketData() {
+  return currentData && currentData.markets ? currentData.markets[currentMarket] : null;
+}
+function marketLabel(mk) { return mk === "KR" ? "국장" : "미장"; }
+
+/* ---------- formatting ---------- */
+function isUsd() {
+  var m = marketData();
+  return !!(m && m.currency === "USD");
+}
+function fmtPrice(n) {
+  if (isUsd()) return "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return n.toLocaleString("ko-KR") + "원";
+}
+function fmtSigned(n, digits) {
+  var sign = n > 0 ? "+" : (n < 0 ? "−" : "");
+  return sign + Math.abs(n).toLocaleString("ko-KR", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+}
+function fmtRate(r) { return fmtSigned(r, 2) + "%"; }
+function fmtChangeMoney(n) {
+  if (isUsd()) return (n < 0 ? "−$" : "+$") + Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return fmtSigned(n, 0) + "원";
+}
+function fmtCapKrw(krw) {
+  if (krw >= 1e12) return (krw / 1e12).toLocaleString("ko-KR", { maximumFractionDigits: 1 }) + "조";
+  if (krw >= 1e8) return Math.round(krw / 1e8).toLocaleString("ko-KR") + "억";
+  return krw.toLocaleString("ko-KR") + "원";
+}
+function fmtCapUsd(usd) {
+  if (usd >= 1e12) return "$" + (usd / 1e12).toLocaleString("en-US", { maximumFractionDigits: 2 }) + "조";
+  if (usd >= 1e9) return "$" + Math.round(usd / 1e9).toLocaleString("en-US") + "억";
+  return "$" + Math.round(usd / 1e6).toLocaleString("en-US") + "백만";
+}
+function fmtCap(themeOrStock) {
+  if (isUsd() && themeOrStock.mktCapUsd) return fmtCapUsd(themeOrStock.mktCapUsd);
+  return fmtCapKrw(themeOrStock.mktCap);
+}
+function changeClass(r) { return r > 0.05 ? "up" : (r < -0.05 ? "down" : "flat"); }
+
+/* Tile colors: Korean convention — rise RED, fall BLUE. */
+function tileColors(change) {
+  var a = Math.abs(change);
+  if (a < 0.1) return { bg: "#E8E6E1", fg: "#1F2937" };
+  if (change > 0) {
+    if (change >= 3) return { bg: "#991B1B", fg: "#FFFFFF" };
+    if (change >= 1) return { bg: "#B91C1C", fg: "#FFFFFF" };
+    return { bg: "#FECACA", fg: "#1F2937" };
+  }
+  if (change <= -3) return { bg: "#1E3A8A", fg: "#FFFFFF" };
+  if (change <= -1) return { bg: "#1D4ED8", fg: "#FFFFFF" };
+  return { bg: "#BFDBFE", fg: "#1F2937" };
+}
+
+var STAGE_NOTES = {
+  "과열": "테마 등락률이 3% 이상입니다. 단기 과열 구간일 수 있으니 추격 매수에 유의하세요.",
+  "주도": "테마 등락률이 1~3%입니다. 오늘 시장을 주도하는 테마입니다.",
+  "상승": "테마 등락률이 0~1%입니다. 완만한 상승 흐름입니다.",
+  "하락": "테마 등락률이 마이너스입니다. 오늘은 약세 흐름입니다."
+};
+
+/* ---------- treemap layout ----------
+   Tiles are sized by theme market cap, but each theme keeps a minimum
+   share (2.5% of the map) so small themes stay tappable (>=44px).
+   A binary-split layout (split the cap-sorted list near the half-sum,
+   recurse along the longer side) keeps tiles near-square.
+   Pure proportional areas would let 반도체 (~71% of total cap) swallow
+   the map and leave other themes as 1px strips. */
+var TILE_MIN_SHARE = 0.025;
+
+function layoutThemes(themes, x, y, w, h) {
+  var total = themes.reduce(function (s, t) { return s + t.mktCap; }, 0);
+  if (total <= 0 || w <= 0 || h <= 0) return [];
+  var rest = 1 - TILE_MIN_SHARE * themes.length;
+  var items = themes.map(function (t) {
+    return { value: TILE_MIN_SHARE + (t.mktCap / total) * rest, theme: t };
+  });
+  return splitLayout(items, x, y, w, h);
+}
+
+function splitLayout(items, x, y, w, h) {
+  if (items.length === 1) return [{ x: x, y: y, w: w, h: h, item: items[0] }];
+  var total = items.reduce(function (s, it) { return s + it.value; }, 0);
+  var acc = 0, k = 0, best = Infinity;
+  for (var i = 0; i < items.length - 1; i++) {
+    acc += items[i].value;
+    var d = Math.abs(acc - total / 2);
+    if (d < best) { best = d; k = i; }
+  }
+  var left = items.slice(0, k + 1), right = items.slice(k + 1);
+  var leftSum = left.reduce(function (s, it) { return s + it.value; }, 0);
+  if (w >= h) {
+    var w1 = w * leftSum / total;
+    return splitLayout(left, x, y, w1, h).concat(splitLayout(right, x + w1, y, w - w1, h));
+  }
+  var h1 = h * leftSum / total;
+  return splitLayout(left, x, y, w, h1).concat(splitLayout(right, x, y + h1, w, h - h1));
+}
+
+/* ---------- render: map ---------- */
+var treemapEl = document.getElementById("treemap");
+var GAP = 2;
+
+function renderMap() {
+  var m = marketData();
+  if (!m) return;
+  var themes = m.themes.slice().sort(function (a, b) { return b.mktCap - a.mktCap; });
+  var W = treemapEl.clientWidth, H = treemapEl.clientHeight;
+  if (W < 10 || H < 10) return;
+  var rects = layoutThemes(themes, 0, 0, W, H);
+  treemapEl.innerHTML = "";
+  rects.forEach(function (r) {
+    var t = r.item.theme;
+    var c = tileColors(t.change);
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "tile";
+    btn.style.left = (r.x + GAP / 2) + "px";
+    btn.style.top = (r.y + GAP / 2) + "px";
+    btn.style.width = Math.max(0, r.w - GAP) + "px";
+    btn.style.height = Math.max(0, r.h - GAP) + "px";
+    btn.style.backgroundColor = c.bg;
+    btn.style.color = c.fg;
+    btn.setAttribute("aria-label",
+      t.name + ", " + fmtRate(t.change) + ", " + t.stage + " 단계, 시가총액 " + fmtCap(t) + ". 상세 보기");
+    if (r.w < 110 || r.h < 74) btn.classList.add("small");
+    if (r.w < 96) btn.classList.add("narrow");
+    if (r.w < 78 || r.h < 52) btn.classList.add("tiny");
+    var name = document.createElement("span");
+    name.className = "t-name";
+    name.textContent = t.name;
+    var chg = document.createElement("span");
+    chg.className = "t-change num";
+    chg.textContent = fmtRate(t.change);
+    var cap = document.createElement("span");
+    cap.className = "t-cap num";
+    cap.textContent = fmtCap(t);
+    btn.appendChild(name);
+    btn.appendChild(chg);
+    btn.appendChild(cap);
+    btn.addEventListener("click", function () { showDetail(t.id); });
+    treemapEl.appendChild(btn);
+  });
+}
+
+/* ---------- render: header / summary / compare ---------- */
+function renderHeader() {
+  var m = marketData();
+  if (!m) return;
+  var statusChip = document.getElementById("statusChip");
+  var asOfChip = document.getElementById("asOfChip");
+  var isOpen = m.marketStatus === "OPEN";
+  statusChip.textContent = isOpen ? "장중" : "장 마감";
+  statusChip.classList.toggle("status-open", isOpen);
+  statusChip.classList.toggle("status-close", !isOpen);
+  asOfChip.textContent = m.asOf || "";
+  var upd = "";
+  if (currentData.updatedAt) {
+    var d = new Date(currentData.updatedAt);
+    upd = d.toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+  }
+  document.getElementById("metaLine").textContent =
+    marketLabel(currentMarket) + " 기준: " + (m.asOf || "") + " · 갱신 " + upd +
+    " · 평일 30분마다 갱신 · 새로고침으로 최신 데이터 확인";
+
+  var up = 0, down = 0, totalCap = 0, totalStocks = 0, totalCapUsd = 0;
+  m.themes.forEach(function (t) {
+    if (t.change > 0.05) up++; else if (t.change < -0.05) down++;
+    totalCap += t.mktCap;
+    totalCapUsd += t.mktCapUsd || 0;
+    totalStocks += t.stocks.length;
+  });
+  var summary = document.getElementById("summaryLine");
+  summary.hidden = false;
+  summary.innerHTML = "";
+  var capText = isUsd() && totalCapUsd ? fmtCapUsd(totalCapUsd) : fmtCapKrw(totalCap);
+  var parts = [
+    ["테마 ", m.themes.length + "개 · 종목 " + totalStocks + "개"],
+    ["상승 테마 ", up + "개"],
+    ["하락 테마 ", down + "개"],
+    ["전체 시가총액 ", capText]
+  ];
+  parts.forEach(function (p, idx) {
+    var span = document.createElement("span");
+    span.textContent = p[0];
+    var b = document.createElement("b");
+    b.className = "num";
+    b.textContent = p[1];
+    if (idx === 1) b.classList.add("up");
+    if (idx === 2) b.classList.add("down");
+    span.appendChild(b);
+    summary.appendChild(span);
+  });
+
+  document.getElementById("tabKR").setAttribute("aria-selected", currentMarket === "KR" ? "true" : "false");
+  document.getElementById("tabUS").setAttribute("aria-selected", currentMarket === "US" ? "true" : "false");
+}
+
+function topTheme(themes, dir) {
+  var best = null;
+  themes.forEach(function (t) {
+    if (!best) { best = t; return; }
+    if (dir > 0 && t.change > best.change) best = t;
+    if (dir < 0 && t.change < best.change) best = t;
+  });
+  return best;
+}
+
+function renderCompare() {
+  if (!currentData || !currentData.markets) return;
+  var strip = document.getElementById("compareStrip");
+  strip.hidden = false;
+  strip.innerHTML = "";
+  ["KR", "US"].forEach(function (mk) {
+    var m = currentData.markets[mk];
+    if (!m) return;
+    var card = document.createElement("div");
+    card.className = "compare-card";
+    var h3 = document.createElement("h3");
+    h3.textContent = marketLabel(mk);
+    var st = document.createElement("span");
+    st.className = "m-status " + (m.marketStatus === "OPEN" ? "is-open" : "is-close");
+    st.textContent = (m.marketStatus === "OPEN" ? "장중" : "장 마감") + " · " + (m.asOf || "");
+    h3.appendChild(st);
+    card.appendChild(h3);
+    [["최고 상승", topTheme(m.themes, 1)], ["최고 하락", topTheme(m.themes, -1)]].forEach(function (pair) {
+      var label = pair[0], theme = pair[1];
+      if (!theme) return;
+      var row = document.createElement("div");
+      row.className = "compare-row";
+      var lbl = document.createElement("span");
+      lbl.className = "lbl";
+      lbl.textContent = label;
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "compare-theme";
+      btn.textContent = theme.name;
+      btn.setAttribute("aria-label", marketLabel(mk) + " " + theme.name + " 테마 상세 보기, " + fmtRate(theme.change));
+      btn.addEventListener("click", function () {
+        if (currentMarket !== mk) switchMarket(mk);
+        showDetail(theme.id);
+      });
+      var chg = document.createElement("span");
+      chg.className = "chg num " + changeClass(theme.change);
+      chg.textContent = fmtRate(theme.change);
+      row.appendChild(lbl);
+      row.appendChild(btn);
+      row.appendChild(chg);
+      card.appendChild(row);
+    });
+    strip.appendChild(card);
+  });
+}
+
+/* ---------- render: detail ---------- */
+function showDetail(themeId) {
+  var m = marketData();
+  if (!m) return;
+  var theme = null;
+  m.themes.forEach(function (t) { if (t.id === themeId) theme = t; });
+  if (!theme) return;
+  currentThemeId = themeId;
+
+  document.getElementById("detailName").textContent = theme.name + " · " + marketLabel(currentMarket);
+  var chgEl = document.getElementById("detailChange");
+  chgEl.textContent = fmtRate(theme.change);
+  chgEl.className = "num " + changeClass(theme.change);
+  document.getElementById("detailCap").textContent = fmtCap(theme);
+  var stageEl = document.getElementById("detailStage");
+  stageEl.textContent = theme.stage;
+  stageEl.className = "stage-badge stage-" + theme.stage;
+  document.getElementById("detailStageNote").textContent = STAGE_NOTES[theme.stage] || "";
+
+  var maxAbs = 0;
+  theme.stocks.forEach(function (s) {
+    var a = Math.abs(s.changeRate);
+    if (a > maxAbs) maxAbs = a;
+  });
+  if (maxAbs < 0.5) maxAbs = 0.5;
+
+  var list = document.getElementById("stockList");
+  list.innerHTML = "";
+  theme.stocks.forEach(function (s) {
+    var li = document.createElement("li");
+    li.className = "stock-row";
+
+    var top = document.createElement("div");
+    top.className = "stock-top";
+    var name = document.createElement("span");
+    name.className = "stock-name";
+    name.textContent = s.name;
+    var code = document.createElement("span");
+    code.className = "stock-code num";
+    code.textContent = s.code;
+    var vals = document.createElement("span");
+    vals.className = "stock-vals";
+    var price = document.createElement("span");
+    price.className = "price num";
+    price.textContent = fmtPrice(s.price);
+    var chg = document.createElement("span");
+    chg.className = "chg num " + changeClass(s.changeRate);
+    chg.textContent = fmtChangeMoney(s.change) + " (" + fmtRate(s.changeRate) + ")";
+    vals.appendChild(price);
+    vals.appendChild(chg);
+    top.appendChild(name);
+    top.appendChild(code);
+    top.appendChild(vals);
+
+    var barWrap = document.createElement("div");
+    barWrap.className = "stock-bar-wrap";
+    var barLabel = document.createElement("span");
+    barLabel.className = "stock-bar-label num";
+    barLabel.textContent = fmtRate(s.changeRate);
+    var track = document.createElement("div");
+    track.className = "stock-bar-track";
+    track.setAttribute("role", "img");
+    track.setAttribute("aria-label", s.name + " 등락률 " + fmtRate(s.changeRate));
+    var fill = document.createElement("div");
+    fill.className = "stock-bar-fill " + changeClass(s.changeRate);
+    var pct = Math.min(100, (Math.abs(s.changeRate) / maxAbs) * 50);
+    if (s.changeRate >= 0) {
+      fill.style.left = "50%";
+      fill.style.width = pct + "%";
+    } else {
+      fill.style.right = "50%";
+      fill.style.width = pct + "%";
+    }
+    track.appendChild(fill);
+    var cap = document.createElement("span");
+    cap.className = "stock-cap num";
+    cap.textContent = "시총 " + fmtCap(s);
+    barWrap.appendChild(barLabel);
+    barWrap.appendChild(track);
+    barWrap.appendChild(cap);
+
+    li.appendChild(top);
+    li.appendChild(barWrap);
+    list.appendChild(li);
+  });
+
+  treemapEl.hidden = true;
+  document.getElementById("mapNote").hidden = true;
+  document.getElementById("detailView").hidden = false;
+  document.getElementById("backBtn").focus();
+  window.scrollTo({ top: 0, behavior: "auto" });
+}
+
+function showMap() {
+  currentThemeId = null;
+  document.getElementById("detailView").hidden = true;
+  treemapEl.hidden = false;
+  document.getElementById("mapNote").hidden = false;
+  renderMap();
+}
+
+function switchMarket(mk) {
+  if (currentMarket === mk) return;
+  currentMarket = mk;
+  currentThemeId = null;
+  document.getElementById("detailView").hidden = true;
+  treemapEl.hidden = false;
+  document.getElementById("mapNote").hidden = false;
+  renderHeader();
+  renderMap();
+}
+
+document.getElementById("backBtn").addEventListener("click", showMap);
+document.getElementById("tabKR").addEventListener("click", function () { switchMarket("KR"); });
+document.getElementById("tabUS").addEventListener("click", function () { switchMarket("US"); });
+
+/* ---------- refresh ---------- */
+var refreshBtn = document.getElementById("refreshBtn");
+var refreshIcon = refreshBtn.querySelector("svg");
+refreshBtn.addEventListener("click", function () {
+  refreshBtn.disabled = true;
+  refreshIcon.classList.add("spin");
+  document.getElementById("refreshLabel").textContent = "새로고침 중…";
+  loadData().then(function (data) {
+    currentData = data;
+    renderHeader();
+    renderCompare();
+    if (currentThemeId) { showDetail(currentThemeId); } else { renderMap(); }
+  }).catch(function () {
+    document.getElementById("errorBox").hidden = false;
+  }).finally(function () {
+    refreshBtn.disabled = false;
+    refreshIcon.classList.remove("spin");
+    document.getElementById("refreshLabel").textContent = "새로고침";
+  });
+});
+
+/* ---------- resize ---------- */
+var resizeTimer = null;
+window.addEventListener("resize", function () {
+  if (currentThemeId) return;
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(renderMap, 150);
+});
+
+/* ---------- boot ---------- */
+loadData().then(function (data) {
+  currentData = data;
+  document.getElementById("loadingBox").hidden = true;
+  renderHeader();
+  renderCompare();
+  treemapEl.hidden = false;
+  document.getElementById("mapNote").hidden = false;
+  renderMap();
+}).catch(function () {
+  document.getElementById("loadingBox").hidden = true;
+  document.getElementById("errorBox").hidden = false;
+});
+
+</script>
+</body>
+</html>

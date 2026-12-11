@@ -6491,6 +6491,10 @@
     { k: 'auto', id: 'drAuto', tone: 'c-indigo', ico: 'bot', b: 'AI 자동매매', s: '자동매매 성과판 · 수익률 확인', hidden: HIDE_AUTO },
     /* 2026-12-09 사용자 요청(깃허브 인기템 TradingAgents) — 강세/약세 쟁점 카드 */
     { k: 'res', id: 'drRes', tone: 'c-indigo', emoji: '🔬', b: '종목 리서치', s: '강세 vs 약세 쟁점 · 리스크 점검' },
+    /* 2026-12-12 사용자 요청: "이건 피클 비서실에 3선 카테고리에 주식테마맵 이란 이름으로 넣어줘"
+       muse.ai '주식 테마맵'을 thememap.html로 옮겨 붙였다 — 맵은 그대로, 글씨·색감만 비서실 테마.
+       same:true → 같은 탭에서 열리고, 페이지 안 '비서실' 버튼·뒤로가기로 홈에 돌아온다. */
+    { k: 'thememap', id: 'drThememap', tone: 'c-mustard', emoji: '🗺️', b: '주식테마맵', s: '국장·미장 테마 22개 시가총액 트리맵 · 구성 종목', href: 'thememap.html', same: true },
     { k: 'tr', id: 'drTr', tone: 'c-teal', emoji: '🗣️', b: '통역기', s: '한국어 ↔ 내가 남긴 언어 칩 · 밀면 지워져요' },
     /* 2026-12-10 사용자 요청: "피클비서실 다이어트 코너 추가" — 몸무게·배둘레 기록과 추이 그래프(이 기기에만 저장) */
     { k: 'diet', id: 'drDiet', tone: 'c-sage', emoji: '⚖️', b: '다이어트', s: '몸무게·배둘레 기록 · 추이 그래프 · 이 기기 저장' },
