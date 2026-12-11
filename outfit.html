@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>옷장 · 코디 | 피클비서</title>
-<meta name="description" content="168cm·상의 M·바지 32숏에 맞춘 세 벌 — AI 모델 피팅, 실측 사이즈, 상하 색상·핏 시뮬레이터.">
+<meta name="description" content="168cm·상의 M·바지 32숏에 맞춘 옷장 — 신발까지 함께, 하나를 고르면 나머지를 자동으로 세팅하고, 없으면 안다르·코스트코에서 찾습니다.">
 <meta name="theme-color" content="#F7F7F4">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -271,6 +271,88 @@ table.sz td.mine{background:#FFFCF8}
 }
 .rules li b{color:var(--ink);font-weight:800}
 
+/* ── 맞춤 자동 세팅 ───────────────────── */
+.autobar{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.autotog{
+  display:flex;align-items:center;gap:11px;width:100%;min-height:54px;padding:8px 14px;
+  border:1.5px solid var(--line);border-radius:12px;background:var(--surface);
+  font-size:15px;font-weight:800;letter-spacing:-.025em;color:var(--ink-2);text-align:left;line-height:1.35;
+  transition:border-color .16s var(--ease),background .16s var(--ease),color .16s var(--ease);
+}
+.autotog .sw{
+  position:relative;flex:none;width:44px;height:26px;border-radius:999px;background:var(--line-strong);
+  transition:background .18s var(--ease);
+}
+.autotog .sw::after{
+  content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;
+  background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.22);transition:transform .18s var(--ease);
+}
+.autotog .t2{
+  display:block;margin-top:2px;font-style:normal;font-size:12px;font-weight:700;
+  color:var(--muted);letter-spacing:-.01em;
+}
+.autotog[aria-pressed="true"]{border-color:#EBD2BC;background:var(--accent-soft);color:var(--accent)}
+.autotog[aria-pressed="true"] .sw{background:var(--accent)}
+.autotog[aria-pressed="true"] .sw::after{transform:translateX(18px)}
+.autotog[aria-pressed="true"] .t2{color:#A9754C}
+.autoset-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.autoset-grid button{
+  min-height:48px;padding:4px 6px;border:1px solid var(--line);border-radius:11px;background:var(--surface);
+  font-size:14px;font-weight:800;letter-spacing:-.035em;color:var(--ink);box-shadow:var(--shadow);
+  transition:transform .15s var(--ease),border-color .15s var(--ease);
+}
+.autoset-grid button:hover{border-color:var(--line-strong)}
+.autoset-grid button:active{transform:scale(.98)}
+.autoset-why{
+  margin:12px 0 0;padding:12px 14px;border:1px solid #EFD9C6;border-radius:12px;
+  background:var(--accent-soft);font-size:14.5px;line-height:1.65;font-weight:600;color:#7A4A22;
+  letter-spacing:-.015em;
+}
+.autoset-why b{font-weight:800;color:#66390F}
+.lookbadge{
+  display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;
+  border:1px solid var(--line);border-radius:12px;background:var(--subtle);
+  font-size:13.5px;font-weight:700;color:var(--ink-2);line-height:1.5;letter-spacing:-.015em;
+}
+.lookbadge b{color:var(--accent);font-weight:800}
+.lookbadge button{
+  margin-left:auto;flex:none;height:36px;padding:0 12px;border:1px solid var(--line-strong);
+  border-radius:9px;background:var(--surface);font-size:12.5px;font-weight:800;color:var(--ink);white-space:nowrap;
+}
+@keyframes chipPulse{0%{box-shadow:0 0 0 0 rgba(154,91,44,.34)}100%{box-shadow:0 0 0 11px rgba(154,91,44,0)}}
+.chip.just{animation:chipPulse .85s var(--ease) 2}
+
+/* ── 안다르 · 코스트코 찾기 ───────────── */
+.find-toggle{
+  width:100%;margin-top:12px;min-height:48px;border:1px dashed var(--line-strong);border-radius:12px;
+  background:#FBFBF9;font-size:14.5px;font-weight:800;color:var(--ink-2);letter-spacing:-.025em;
+}
+.find-toggle[aria-expanded="true"]{border-style:solid;border-color:#EBD2BC;background:var(--accent-soft);color:var(--accent)}
+.find{margin-top:10px;padding:16px}
+.find-h{display:flex;align-items:center;gap:8px;font-size:15.5px;font-weight:800;letter-spacing:-.03em;line-height:1.4}
+.find-h .tag{
+  margin-left:auto;flex:none;font-size:11px;font-weight:700;color:var(--accent);
+  background:var(--accent-soft);border-radius:999px;padding:3px 9px;white-space:nowrap;
+}
+.find p{margin:8px 0 0;font-size:14px;line-height:1.62;font-weight:600;color:var(--muted);letter-spacing:-.01em}
+.find p b{color:var(--ink-2);font-weight:800}
+.find-row{display:grid;grid-template-columns:38px 1fr;gap:8px;align-items:start;margin-top:12px}
+.find-row .lb{font-size:12px;font-weight:800;color:var(--accent);padding-top:13px;letter-spacing:-.01em}
+.find-row .btns{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.find-row a{
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  min-height:50px;padding:7px 4px;border:1px solid var(--line);border-radius:10px;
+  background:#FCFCFB;text-align:center;transition:transform .15s var(--ease),border-color .15s var(--ease);
+}
+.find-row a:hover{border-color:var(--line-strong)}
+.find-row a:active{transform:scale(.98)}
+.find-row a b{font-size:12.5px;font-weight:800;color:var(--ink);letter-spacing:-.03em;line-height:1.2}
+.find-row a span{
+  display:block;margin-top:3px;max-width:100%;font-size:10px;font-weight:700;color:var(--muted);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.find .fine{margin-top:12px;font-size:11.5px;line-height:1.55;font-weight:600;color:var(--muted)}
+
 /* ── 내 옷 추가 ───────────────────────── */
 .addwrap{margin-top:14px;border:1px dashed var(--line-strong);border-radius:14px;background:#FBFBF9}
 .addwrap summary{
@@ -362,6 +444,10 @@ table.sz td.mine{background:#FFFCF8}
 .sim-meta .sm .sm-t{min-width:0}
 .sim-meta .sm i{display:block;font-style:normal;font-size:10.5px;font-weight:800;color:var(--accent);letter-spacing:.02em;margin-bottom:-1px}
 .sim-meta .sm b{display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sim-meta .sm .sz2{
+  display:block;font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:-.01em;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
 
 /* ── 아래 안내 ────────────────────────── */
 .foot{
@@ -408,7 +494,7 @@ table.sz td.mine{background:#FFFCF8}
   <header class="mast">
     <div class="kicker">Smart Closet · AI Fitting</div>
     <h1>옷장 · 코디</h1>
-    <p class="dek">168cm, 상의 M, 바지 32숏 —<br>내 몸에 맞춘 세 벌을 미리 입어 봅니다</p>
+    <p class="dek">168cm, 상의 M, 바지 32숏 —<br>하나만 골라도 나머지와 신발까지 맞춰 입어 봅니다</p>
     <div class="mast-meta">
       <span class="pill mono">168cm</span>
       <span class="pill">상의 M (100)</span>
@@ -495,28 +581,48 @@ table.sz td.mine{background:#FFFCF8}
       <div class="sim-fig" id="simFig" aria-hidden="true"></div>
       <div class="sim-body">
         <div class="sim-head">
-          <div class="score" id="simScoreBox"><b id="simScore">99<small>점</small></b><span id="simLabel">최고의 조화</span></div>
+          <div class="score" id="simScoreBox"><b id="simScore">98<small>점</small></b><span id="simLabel">최고의 조화</span></div>
           <div class="sim-side">
-            <p class="sim-pick" id="simPick">베이지 체크 셔츠<em>+ 안다르 블랙진 32숏</em></p>
-            <div class="sim-meta" id="simMeta" hidden></div>
+            <p class="sim-pick" id="simPick">베이지 체크 셔츠<em>+ 안다르 블랙진 32숏 · 브라운 가죽 더비</em></p>
+            <div class="sim-meta" id="simMeta"></div>
           </div>
         </div>
+        <div id="simAutoWhy"></div>
+        <div id="simLook"></div>
         <ul class="notes" id="simNotes"></ul>
+        <div class="autobar">
+          <button class="autotog" id="autoToggle" type="button" aria-pressed="true">
+            <span class="sw" aria-hidden="true"></span>
+            <span>고르면 나머지 자동 세팅<em class="t2">상의를 고르면 하의·신발까지 맞춰 드려요</em></span>
+          </button>
+          <div class="autoset-grid">
+            <button type="button" id="autoTopBtn">✨ 상의 기준으로 세팅</button>
+            <button type="button" id="autoBotBtn">하의 기준으로 세팅</button>
+          </div>
+        </div>
       </div>
     </div>
 
-    <h3 class="sub">상의</h3>
+    <h3 class="sub">1. 상의</h3>
     <div class="chips" id="topChips" role="group" aria-label="상의 고르기"></div>
 
-    <h3 class="sub">하의</h3>
+    <h3 class="sub">2. 하의</h3>
     <div class="chips" id="botChips" role="group" aria-label="하의 고르기"></div>
+
+    <h3 class="sub">3. 신발</h3>
+    <div class="chips" id="shoeChips" role="group" aria-label="신발 고르기"></div>
+
+    <button class="find-toggle" id="findToggle" type="button" aria-expanded="false">🛍️ 안다르 · 코스트코에서 찾기</button>
+    <div class="card find" id="findBox" hidden></div>
 
     <div class="card rules">
       <ul>
         <li><b>셔츠는 바지 안에</b> — 총장 76cm가 허리선에서 끝나 다리 비율이 살아납니다.</li>
         <li><b>폴로·니트는 밖으로</b> — 69cm가 엉덩이 위에서 끝나 짧아 보이지 않습니다.</li>
         <li>바지는 <b>총장 95cm 숏</b>, 허리는 일반 33인치·안다르 32숏.</li>
+        <li><b>신발은 사진과 사이즈로</b> — 265·270mm를 올려 두면 코디에 함께 들어갑니다.</li>
         <li>가죽 톤은 <b>상하 색에 맞춰</b> — 베이지·브라운이 있으면 브라운, 모두 어두우면 블랙.</li>
+        <li><b>하나만 고르면 나머지는 자동</b> — 상의면 하의·신발, 하의면 상의·신발을 가장 높은 점수로 맞춥니다.</li>
       </ul>
     </div>
 
@@ -532,7 +638,7 @@ table.sz td.mine{background:#FFFCF8}
         <div class="fld one">
           <div>
             <label for="ciSize">사이즈</label>
-            <input id="ciSize" type="text" maxlength="60" placeholder="예: M(100) · 총장 69cm / 32 숏 · 총장 95cm" autocomplete="off">
+            <input id="ciSize" type="text" maxlength="60" placeholder="예: M(100) · 총장 69cm / 32 숏 · 총장 95cm / 265mm" autocomplete="off">
           </div>
         </div>
         <div class="fld one">
@@ -551,13 +657,13 @@ table.sz td.mine{background:#FFFCF8}
                 <button type="button" id="ciPhotoClear" aria-label="올린 사진 빼기">✕</button>
               </div>
             </div>
-            <p class="hint" id="ciPhotoHint">사진을 올리면 360px로 줄여 이 기기에만 저장하고, 옷 색을 사진에 맞춰 골라 둡니다.</p>
+            <p class="hint" id="ciPhotoHint">사진을 올리면 360px로 줄여 이 기기에만 저장하고, 옷·신발 색을 사진에 맞춰 골라 둡니다.</p>
           </div>
         </div>
         <div class="fld">
           <div>
             <label for="ciType">종류</label>
-            <select id="ciType"><option value="top">상의</option><option value="bottom">하의</option></select>
+            <select id="ciType"><option value="top">상의</option><option value="bottom">하의</option><option value="shoes">신발</option></select>
           </div>
           <div>
             <label for="ciColor">색</label>
@@ -571,6 +677,17 @@ table.sz td.mine{background:#FFFCF8}
               <option value="BLACK">블랙</option>
               <option value="KHAKI">올리브·카키</option>
               <option value="WHITE">화이트</option>
+            </select>
+          </div>
+        </div>
+        <div class="fld one" id="shoeKindFld" hidden>
+          <div>
+            <label for="ciShoeKind">신발 종류</label>
+            <select id="ciShoeKind">
+              <option value="derby">더비 · 정장 구두</option>
+              <option value="loafer">로퍼</option>
+              <option value="sneaker">스니커즈</option>
+              <option value="boot">부츠</option>
             </select>
           </div>
         </div>
@@ -598,8 +715,8 @@ table.sz td.mine{background:#FFFCF8}
   </section>
 
   <div class="foot">
-    <p>치수는 <b>outfit.md</b>(2026-12-10 저장)의 실측값을 그대로 씁니다. 시뮬레이터의 조화 점수는 옷장 규칙(베이지·브라운·차콜의 배합과 셔츠·폴로 착장법)을 따른 참고값입니다.</p>
-    <p>이 페이지에서 고른 옷과 추가한 옷은 <b>이 기기에만</b> 저장됩니다. · <a href="./">피클 비서실로 돌아가기</a></p>
+    <p>치수는 <b>outfit.md</b>(2026-12-10 저장)의 실측값을 그대로 씁니다. 조화 점수는 옷장 규칙(베이지·브라운·차콜의 배합, 셔츠·폴로 착장법, 신발의 격식)을 따른 참고값입니다.</p>
+    <p>추천룩은 <b>안다르 · 코스트코</b> 검색으로 바로 열립니다. 이 페이지에서 고른 옷·신발과 추가한 옷은 <b>이 기기에만</b> 저장됩니다. · <a href="./">피클 비서실로 돌아가기</a></p>
   </div>
 
 </div>
@@ -634,6 +751,7 @@ table.sz td.mine{background:#FFFCF8}
       alt: '베이지 체크 플란넬 셔츠를 바지 안에 넣고 블랙진을 입은 모습',
       title: '베이지 체크 셔츠 + 블랙진',
       items: [['카운테스 마라 베이지 체크 M', 1], ['안다르 블랙진 32숏', 1], ['브라운 가죽 더비', 1]],
+      combo: { top: 't-beige', bot: 'b-black', shoe: 'sh-derby' },
       rows: [
         ['핏', '셔츠 총장 76cm를 <b>바지 안에 넣어</b> 밑단이 허리선에 붙습니다. 벨트가 허리를 잡아 다리 비율이 살아납니다. 바지는 총장 95cm 숏 — 밑단이 복사뼈에 닿아 접히지 않습니다.'],
         ['색', '베이지·브라운 체크 속 <b>블랙 줄이 블랙진과 이어집니다</b>. 상의는 밝고 하의는 어두워 균형이 맞습니다.'],
@@ -645,6 +763,7 @@ table.sz td.mine{background:#FFFCF8}
       alt: '라이트 그레이 부클 니트 폴로를 밖으로 내놓고 블랙진을 입은 모습',
       title: '라이트 그레이 폴로 + 블랙진',
       items: [['에피그램 라이트 그레이 폴로 M', 1], ['안다르 블랙진 32숏', 1], ['브라운 가죽 더비', 0]],
+      combo: { top: 't-grey', bot: 'b-black', shoe: 'sh-derby' },
       rows: [
         ['핏', '폴로 총장 69cm를 <b>밖으로 내놓았습니다</b>. 엉덩이 중간에서 끝나 짧아 보이지 않고, 가슴 108cm·밑단 97cm라 몸에 붙지 않고 떨어집니다.'],
         ['색', '라이트 그레이와 블랙의 <b>모노톤</b>. 부클 질감이 무채색에 결을 더합니다.'],
@@ -656,6 +775,7 @@ table.sz td.mine{background:#FFFCF8}
       alt: '다크 브라운 부클 니트 폴로를 밖으로 내놓고 라이트 베이지 바지를 입은 모습',
       title: '브라운 폴로 + 베이지 팬츠',
       items: [['에피그램 다크 브라운 폴로 M', 0], ['베이지 슬림 팬츠 95cm', 0], ['브라운 가죽 더비', 0]],
+      combo: { top: 't-brown', bot: 'b-beige', shoe: 'sh-derby' },
       rows: [
         ['핏', '총장 69cm 폴로를 내놓고, 바지는 <b>95cm 숏</b>으로 발등 위에서 끝납니다. 위는 여유, 아래는 슬림 — 편하면서 깔끔합니다.'],
         ['색', '<b>어두운 브라운 위에 밝은 베이지</b>, 따뜻한 톤온톤. 좋아한다고 하신 배색 그대로입니다.'],
@@ -732,6 +852,14 @@ table.sz td.mine{background:#FFFCF8}
     { id: 'b-olive', name: '올리브 슬림', colorKey: 'KHAKI', hex: '#5A6042', pattern: 'chino' },
     { id: 'b-gray', name: '다크 그레이', colorKey: 'CHARCOAL', hex: '#4B4E55', pattern: 'chino' }
   ];
+  /* 신발 — 사용자가 고정한 기본 구두. 사진을 올리면 이 목록에 더해진다 */
+  var SHOES = [
+    {
+      id: 'sh-derby', name: '브라운 가죽 더비', sub: '기본 구두', colorKey: 'BROWN', hex: '#5B3B2A',
+      kind: 'derby', note: '포멀·스마트캐주얼 전천후'
+    }
+  ];
+  var SHOE_KIND = { derby: '더비 구두', loafer: '로퍼', sneaker: '스니커즈', boot: '부츠' };
 
   /* 옷장 규칙 — 잘 맞는 배합 (outfit.md 엔진 기준 + 없는 색은 확장) */
   var COMPAT = {
@@ -778,8 +906,14 @@ table.sz td.mine{background:#FFFCF8}
 
   var SEL_KEY = 'pickleOutfit.sel.v2';
   var CUS_KEY = 'pickleOutfit.custom.v2';
-  var sel = { top: 't-beige', bot: 'b-black' };
+  var AUTO_KEY = 'pickleOutfit.autoset.v1';
+  var sel = { top: 't-beige', bot: 'b-black', shoe: 'sh-derby' };
   var customs = [];
+  var autoOn = true;          /* 고르면 나머지 자동 세팅 */
+  var findOpen = null;        /* null이면 상황에 따라, true/false면 사용자가 정한 대로 */
+  var lastAuto = '';          /* 마지막 맞춤 세팅의 이유 */
+  var justIds = [];           /* 방금 자동으로 바뀐 칩에 잠깐 표시 */
+  var justTimer = null;
 
   function loadJSON(k, fallback) {
     try {
@@ -790,7 +924,10 @@ table.sz td.mine{background:#FFFCF8}
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
 
   var saved = loadJSON(SEL_KEY, null);
-  if (saved && saved.top && saved.bot) sel = { top: saved.top, bot: saved.bot };
+  if (saved && saved.top) sel.top = saved.top;
+  if (saved && saved.bot) sel.bot = saved.bot;
+  if (saved && saved.shoe) sel.shoe = saved.shoe;   /* 예전 저장값에는 신발이 없다 — 기본 구두 */
+  if (loadJSON(AUTO_KEY, null) === false) autoOn = false;
   var cs = loadJSON(CUS_KEY, []);
   if (Object.prototype.toString.call(cs) === '[object Array]') {
     customs = cs.filter(function (c) { return c && c.id && c.name && c.type; });
@@ -798,16 +935,21 @@ table.sz td.mine{background:#FFFCF8}
 
   function allTops() { return TOPS.concat(customs.filter(function (c) { return c.type === 'top'; })); }
   function allBots() { return BOTS.concat(customs.filter(function (c) { return c.type === 'bottom'; })); }
-  function findTop(id) {
-    var a = allTops();
+  function allShoes() { return SHOES.concat(customs.filter(function (c) { return c.type === 'shoes'; })); }
+  function firstOf(a, id) {
     for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i];
     return a[0];
   }
-  function findBot(id) {
-    var a = allBots();
-    for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i];
-    return a[0];
+  function findTop(id) { return firstOf(allTops(), id); }
+  function findBot(id) { return firstOf(allBots(), id); }
+  function findShoe(id) { return firstOf(allShoes(), id); }
+  function findItem(id) {
+    var t = findTop(id); if (t && t.id === id) return { it: t, type: 'top' };
+    var b = findBot(id); if (b && b.id === id) return { it: b, type: 'bottom' };
+    var s = findShoe(id); if (s && s.id === id) return { it: s, type: 'shoes' };
+    return null;
   }
+  function selKeyFor(type) { return type === 'bottom' ? 'bot' : (type === 'shoes' ? 'shoe' : 'top'); }
 
   /* ── 옷 그림 (SVG) ───────────────────── */
   function defs(t) {
@@ -842,7 +984,7 @@ table.sz td.mine{background:#FFFCF8}
     return o;
   }
 
-  function figure(t, b) {
+  function figure(t, b, sh) {
     t = customTop(t);
     var fill = t.pattern && t.pattern !== 'plain' ? 'url(#pt)' : t.hex;
     var edge = 'rgba(24,24,27,.16)';
@@ -880,11 +1022,17 @@ table.sz td.mine{background:#FFFCF8}
       s += '<path d="M110,236 v24" stroke="rgba(0,0,0,.14)" stroke-width="1.4"/>';
       s += '<path d="M86,398 h18 M116,398 h18" stroke="rgba(0,0,0,.16)" stroke-width="1.4"/>';
     }
-    /* 신발 */
-    var shoe = (b.colorKey === 'BEIGE' || b.colorKey === 'KHAKI') ? '#5A3A24' : '#43291A';
-    s += '<ellipse cx="95" cy="414" rx="13" ry="8.5" fill="' + shoe + '"/>';
-    s += '<ellipse cx="125" cy="414" rx="13" ry="8.5" fill="' + shoe + '"/>';
-    s += '<path d="M83,412 h24 M113,412 h24" stroke="rgba(255,255,255,.2)" stroke-width="1.3"/>';
+    /* 신발 — 고른 신발의 색·종류대로 */
+    var shoeHex = (sh && sh.hex) ? sh.hex : '#5B3B2A';
+    var sk = (sh && sh.kind) || 'derby';
+    var shoeRy = sk === 'boot' ? 9.6 : (sk === 'loafer' ? 7.8 : 8.5);
+    if (sk === 'boot') {
+      s += '<rect x="85" y="401" width="20" height="15" rx="3" fill="' + shoeHex + '"/>';
+      s += '<rect x="115" y="401" width="20" height="15" rx="3" fill="' + shoeHex + '"/>';
+    }
+    s += '<ellipse cx="95" cy="414" rx="13" ry="' + shoeRy + '" fill="' + shoeHex + '"/>';
+    s += '<ellipse cx="125" cy="414" rx="13" ry="' + shoeRy + '" fill="' + shoeHex + '"/>';
+    s += '<path d="M83,419 h24 M113,419 h24" stroke="' + (sk === 'sneaker' ? '#F4F2EC' : 'rgba(255,255,255,.22)') + '" stroke-width="' + (sk === 'sneaker' ? 2.4 : 1.3) + '"/>';
     /* 소매 — 몸판보다 먼저 그려 겨드랑이가 겹치게 */
     s += '<path d="M70,98 L56,142 L48,202 L62,208 L74,146 L86,100 Z" fill="' + fill + '" stroke="' + edge + '" stroke-width="1.2"/>';
     s += '<path d="M150,98 L164,142 L172,202 L158,208 L146,146 L134,100 Z" fill="' + fill + '" stroke="' + edge + '" stroke-width="1.2"/>';
@@ -917,16 +1065,48 @@ table.sz td.mine{background:#FFFCF8}
     return s;
   }
 
-  /* ── 점수와 해설 ──────────────────────── */
-  function rate(t, b) {
-    var clash = (t.colorKey === 'BLACK' && b.colorKey === 'NAVY') || (t.colorKey === 'NAVY' && b.colorKey === 'BLACK');
-    var ok = (COMPAT[t.colorKey] || []).indexOf(b.colorKey) >= 0 && !clash;
-    var s = 75;
-    s += ok ? 16 : -25;
-    if (LIGHT_TONE[t.colorKey] && DARK_BOT[b.colorKey]) s += 6;
+  /* ── 점수 ─────────────────────────────── */
+  function pairRate(t, b) {
+    var same = t.colorKey === b.colorKey;
+    var clash = !same && ((t.colorKey === 'BLACK' && b.colorKey === 'NAVY') || (t.colorKey === 'NAVY' && b.colorKey === 'BLACK'));
+    var ok = !clash && (same || (COMPAT[t.colorKey] || []).indexOf(b.colorKey) >= 0);
+    var s = 78;
+    s += ok ? (same ? 12 : 16) : -22;      /* 같은 색 톤온톤도 잘 맞는 배합으로 본다 */
+    if (LIGHT_TONE[t.colorKey] && DARK_BOT[b.colorKey]) s += 5;
     if (t.pattern === 'check' && b.pattern !== 'check') s += 3;
     s = Math.max(20, Math.min(99, s));
-    return { score: s, ok: ok, clash: clash };
+    return { score: s, ok: ok, clash: clash, same: same };
+  }
+
+  /* 신발 — 색과 격식을 위아래에 맞춘다 */
+  function shoeRate(t, b, sh) {
+    var sc = sh.colorKey, kind = sh.kind || 'derby';
+    var warmTop = ['BEIGE', 'BROWN', 'KHAKI', 'BURGUNDY'].indexOf(t.colorKey) >= 0;
+    var lightBot = ['BEIGE', 'WHITE', 'LIGHTGREY'].indexOf(b.colorKey) >= 0;
+    var v = 80, notes = [];
+
+    if (sc === 'BROWN' || sc === 'BEIGE' || sc === 'KHAKI') {
+      if (warmTop || lightBot) { v += 14; notes.push('브라운 가죽이 따뜻한 톤과 이어집니다'); }
+      else { v += 7; notes.push('무채색 위에 브라운 가죽으로 온기를 더합니다'); }
+    } else if (sc === 'BLACK' || sc === 'CHARCOAL') {
+      if (!lightBot) { v += 12; notes.push('어두운 하의와 검은 가죽이 무게를 맞춥니다'); }
+      else { v += 4; notes.push('밝은 하의에 검은 가죽은 대비가 셉니다'); }
+    } else if (sc === 'WHITE' || sc === 'LIGHTGREY') {
+      v += 8; notes.push('밝은 신발로 가볍게 정리합니다');
+    } else if (sc === 'NAVY') {
+      v += 6; notes.push('네이비 가죽은 무난하게 어울립니다');
+    }
+
+    if (t.tuck) {
+      if (kind === 'sneaker') { v -= 8; notes.push('셔츠를 넣어 입은 날에는 스니커즈가 조금 가볍습니다'); }
+      else { v += 2; }
+    } else if (kind === 'sneaker' || kind === 'loafer') {
+      v += 4; notes.push('밖으로 내놓은 폴로에는 가벼운 신발이 잘 맞습니다');
+    }
+    if (kind === 'boot') v -= 2;
+
+    v = Math.max(40, Math.min(99, v));
+    return { score: v, ok: v >= 80, notes: notes };
   }
 
   function label(score) {
@@ -937,10 +1117,11 @@ table.sz td.mine{background:#FFFCF8}
 
   function toneLine(t, b) {
     var lt = !!LIGHT_TONE[t.colorKey], db = !!DARK_BOT[b.colorKey];
-    var botLight = b.colorKey === 'BEIGE' || b.colorKey === 'WHITE';
-    if (lt && db) return '위는 밝고 아래는 어두운 기본 균형입니다.';
-    if (!lt && botLight) return '어두운 상의에 밝은 하의 — 다리가 길어 보이는 배색입니다.';
-    if (!lt && !db) return '위아래 모두 어두운 톤이라 차분하고 단정합니다.';
+    var botLight = b.colorKey === 'BEIGE' || b.colorKey === 'WHITE' || b.colorKey === 'LIGHTGREY';
+    if (t.colorKey === b.colorKey) return '위아래 같은 색의 <b>톤온톤</b> — 질감 차이로 결을 살립니다.';
+    if (lt && db) return '위는 밝고 아래는 어두운 <b>기본 균형</b>입니다.';
+    if (!lt && botLight) return '어두운 상의에 밝은 하의 — <b>다리가 길어 보이는</b> 배색입니다.';
+    if (!lt && !db) return '위아래 모두 어두운 톤이라 <b>차분하고 단정</b>합니다.';
     return '상하 밝기가 비슷해 편안한 인상입니다.';
   }
 
@@ -949,86 +1130,255 @@ table.sz td.mine{background:#FFFCF8}
     return '폴로는 <b>밖으로 내놓습니다</b> — 총장 69cm가 엉덩이 위에서 끝나 짧아 보이지 않습니다.';
   }
 
-  function shoeLine(t, b) {
-    var brown = b.colorKey === 'BEIGE' || b.colorKey === 'KHAKI' || t.colorKey === 'BEIGE' || t.colorKey === 'BROWN';
-    return brown
-      ? '가죽은 <b>브라운</b> — 베이지·브라운이 있어 신발과 벨트를 브라운으로 맞춥니다.'
-      : '가죽은 <b>블랙</b> — 상하가 무채색이라 블랙 가죽이 무난합니다. 브라운 구두도 잘 어울립니다.';
+  function shoeLine(t, b, sh) {
+    var r = shoeRate(t, b, sh);
+    var extra = sh.size ? ' (' + esc(sh.size) + ')' : (sh.sub ? ' (' + esc(sh.sub) + ')' : '');
+    var why = r.notes.length ? r.notes[0] : '무난한 가죽으로 정리합니다';
+    var tail = r.score < 80 ? ' 다른 신발로 바꾸면 더 안정됩니다.' : '';
+    return '<b>' + esc(sh.name) + '</b>' + extra + ' — ' + esc(why) + '.' + tail;
   }
 
-  function simMetaHTML(t, b) {
-    var rows = [];
-    if (t && t.mine && (t.photo || t.size)) rows.push(['상의', t]);
-    if (b && b.mine && (b.photo || b.size)) rows.push(['하의', b]);
-    return rows.map(function (r) {
+  function simMetaHTML(t, b, sh) {
+    return [['상의', t], ['하의', b], ['신발', sh]].map(function (r) {
       var it = r[1];
       var face = it.photo
         ? '<img src="' + esc(it.photo) + '" alt="' + esc(it.name) + ' 사진">'
-        : '<span class="d" style="background:' + (it.hex || '#ccc') + '"></span>';
-      var txt = it.size ? esc(it.size) : esc(it.name);
-      return '<span class="sm">' + face + '<span class="sm-t"><i>' + r[0] + '</i><b>' + txt + '</b></span></span>';
+        : '<span class="d" style="background:' + (it.hex || COLOR_HEX[it.colorKey] || '#ccc') + '"></span>';
+      var sub = it.size || it.sub || '';
+      return '<span class="sm">' + face + '<span class="sm-t"><i>' + r[0] + '</i><b>' + esc(it.name) + '</b>' +
+        (sub ? '<span class="sz2">' + esc(sub) + '</span>' : '') + '</span></span>';
     }).join('');
   }
 
+  /* ── 하나 고르면 나머지 맞추기 ────────── */
+  function bestBottomFor(t, keepId) {
+    var list = allBots(), best = list[0], bestS = -1, i;
+    for (i = 0; i < list.length; i++) {
+      var sc = pairRate(t, list[i]).score;
+      if (sc > bestS) { bestS = sc; best = list[i]; }
+    }
+    for (i = 0; i < list.length; i++) {
+      if (list[i].id === keepId && pairRate(t, list[i]).score === bestS) return list[i];
+    }
+    return best;
+  }
+  function bestTopFor(b, keepId) {
+    var list = allTops(), best = list[0], bestS = -1, i;
+    for (i = 0; i < list.length; i++) {
+      var sc = pairRate(list[i], b).score;
+      if (sc > bestS) { bestS = sc; best = list[i]; }
+    }
+    for (i = 0; i < list.length; i++) {
+      if (list[i].id === keepId && pairRate(list[i], b).score === bestS) return list[i];
+    }
+    return best;
+  }
+  function bestShoeFor(t, b, keepId) {
+    var list = allShoes(), best = list[0], bestS = -1, i;
+    for (i = 0; i < list.length; i++) {
+      var sc = shoeRate(t, b, list[i]).score;
+      if (sc > bestS) { bestS = sc; best = list[i]; }
+    }
+    for (i = 0; i < list.length; i++) {
+      if (list[i].id === keepId && shoeRate(t, b, list[i]).score === bestS) return list[i];
+    }
+    return best;
+  }
+
+  function autoSet(basis) {
+    var t = findTop(sel.top), b = findBot(sel.bot), sh = findShoe(sel.shoe);
+    var changed = [];
+    if (basis === 'bottom') {
+      var nt = bestTopFor(b, sel.top);
+      if (nt.id !== sel.top) changed.push(nt.id);
+      sel.top = nt.id; t = findTop(sel.top);
+      var ns1 = bestShoeFor(t, b, sel.shoe);
+      if (ns1.id !== sel.shoe) changed.push(ns1.id);
+      sel.shoe = ns1.id; sh = findShoe(sel.shoe);
+    } else {
+      var nb = bestBottomFor(t, sel.bot);
+      if (nb.id !== sel.bot) changed.push(nb.id);
+      sel.bot = nb.id; b = findBot(sel.bot);
+      var ns2 = bestShoeFor(t, b, sel.shoe);
+      if (ns2.id !== sel.shoe) changed.push(ns2.id);
+      sel.shoe = ns2.id; sh = findShoe(sel.shoe);
+    }
+    justIds = changed;
+    if (justTimer) clearTimeout(justTimer);
+    justTimer = setTimeout(function () { justIds = []; paintChips(); }, 2000);
+    lastAuto = autoReason(t, b, sh, basis);
+    return { t: t, b: b, sh: sh };
+  }
+
+  function autoReason(t, b, sh, basis) {
+    var pr = pairRate(t, b), sr = shoeRate(t, b, sh);
+    var head = basis === 'bottom'
+      ? '<b>' + esc(b.name) + '</b>에 맞춰 상의·신발을 다시 골랐습니다.'
+      : '<b>' + esc(t.name) + '</b>에 맞춰 하의·신발을 다시 골랐습니다.';
+    var whyB = pr.same ? '같은 색 톤온톤'
+      : (LIGHT_TONE[t.colorKey] && DARK_BOT[b.colorKey] ? '위는 밝고 아래는 어두운 균형' : '무게가 맞는 배색');
+    var whyS = sr.notes.length ? sr.notes[0] : '무난한 가죽';
+    return head + ' 하의 <b>' + esc(b.name) + ' ' + pr.score + '점</b> — ' + whyB +
+      ', 신발 <b>' + esc(sh.name) + ' ' + sr.score + '점</b> — ' + esc(whyS) + '.';
+  }
+
+  /* 같은 조합의 피팅 컷이 있으면 알려 준다 */
+  function renderLook(t, b, sh) {
+    var exact = -1, partial = -1, i, c;
+    for (i = 0; i < LOOKS.length; i++) {
+      c = LOOKS[i].combo;
+      if (!c) continue;
+      if (c.top === t.id && c.bot === b.id && c.shoe === sh.id) exact = i;
+      else if (c.top === t.id && c.bot === b.id) partial = i;
+    }
+    var box = $('#simLook');
+    var idx = exact >= 0 ? exact : partial;
+    if (idx < 0) { box.innerHTML = ''; return; }
+    var txt = exact >= 0
+      ? '<b>룩 ' + idx + '</b>과 똑같은 조합입니다 — 이미 피팅 컷이 있어요.'
+      : '상의·하의가 <b>룩 ' + idx + '</b>과 같습니다 — 신발만 다릅니다.';
+    box.innerHTML = '<div class="lookbadge">🖼 <span>' + txt + '</span>' +
+      '<button type="button" data-look="' + idx + '">피팅 컷 보기</button></div>';
+  }
+
+  /* ── 안다르 · 코스트코 찾기 ───────────── */
+  function andarURL(q) { return 'https://www.andar.co.kr/product/search.html?keyword=' + encodeURIComponent(q); }
+  function costcoURL(q) { return 'https://www.costco.co.kr/search?text=' + encodeURIComponent(q); }
+  function naverURL(q) { return 'https://search.shopping.naver.com/search/all?query=' + encodeURIComponent(q); }
+
+  function missingBottomColors(t) {
+    var order = ['BEIGE', 'CHARCOAL', 'NAVY', 'KHAKI', 'BLACK', 'LIGHTGREY'];
+    var have = {};
+    allBots().forEach(function (b) { have[b.colorKey] = 1; });
+    return order.filter(function (c) {
+      return (COMPAT[t.colorKey] || []).indexOf(c) >= 0 && !have[c];
+    }).slice(0, 2);
+  }
+
+  function findHTML(t, b) {
+    var miss = missingBottomColors(t);
+    var botColors = miss.length
+      ? miss.map(function (c) { return COLOR_KO[c]; }).join('·')
+      : COLOR_KO[t.colorKey];
+    var shoeWord = (t.tuck || t.kind === 'shirt') ? '더비 구두' : '로퍼';
+    var qbA = '안다르 남성 숏 슬랙스 ' + botColors;
+    var qbN = '안다르 남성 팬츠 32인치 숏 ' + botColors;
+    var qtA = '안다르 남성 니트 ' + COLOR_KO[t.colorKey];
+    var qsN = '남성 ' + shoeWord + ' 브라운';
+    var sub = miss.length
+      ? '지금 상의 <b>' + esc(t.name) + '</b>에 맞는 <b>' + esc(botColors) + '</b> 하의가 옷장에 없습니다.'
+      : '옷장에 없는 새 색·새 기장을 찾아봅니다.';
+
+    function link(href, shop, hint, full) {
+      return '<a href="' + href + '" target="_blank" rel="noopener" title="' + esc(full) + '">' +
+        '<b>' + esc(shop) + '</b><span>' + esc(hint) + '</span></a>';
+    }
+    function row(label, cells) {
+      return '<div class="find-row"><span class="lb">' + label + '</span><div class="btns">' + cells.join('') + '</div></div>';
+    }
+
+    return '<div class="find-h">🛍️ 옷장에 딱 맞는 짝이 없다면<span class="tag">안다르 · 코스트코</span></div>' +
+      '<p>' + sub + ' 내 치수 <b>상의 M(100)</b> · <b>하의 32~33 숏 총장 95cm</b>로 검색어를 맞췄습니다.</p>' +
+      row('하의', [
+        link(andarURL(qbA), '안다르', '숏 슬랙스 95', qbA),
+        link(costcoURL('남성 팬츠'), '코스트코', '남성 팬츠', '남성 팬츠'),
+        link(naverURL(qbN), '네이버', '가격 비교', qbN)
+      ]) +
+      row('상의', [
+        link(andarURL(qtA), '안다르', '남성 니트', qtA),
+        link(costcoURL('남성 니트'), '코스트코', '남성 니트', '남성 니트'),
+        link(naverURL('코스트코 남성 니트 M 100'), '네이버', '가격 비교', '코스트코 남성 니트 M 100')
+      ]) +
+      row('신발', [
+        link(andarURL('안다르 남성 스니커즈'), '안다르', '스니커즈', '안다르 남성 스니커즈'),
+        link(costcoURL('남성 신발'), '코스트코', '남성 신발', '남성 신발'),
+        link(naverURL(qsN), '네이버', shoeWord, qsN)
+      ]) +
+      '<p class="fine">검색 결과의 실측(총장·허리·어깨)을 확인하세요. 안다르 32인치 숏은 총장 95cm, 코스트코 남성은 M(100)이 기준입니다.</p>';
+  }
+
+  function renderFind(t, b, sh) {
+    var bestB = pairRate(t, bestBottomFor(t, sel.bot));
+    var bestS = shoeRate(t, b, bestShoeFor(t, b, sel.shoe));
+    var need = bestB.score < 82 || bestS.score < 78;
+    var open = findOpen === null ? need : findOpen;
+    var box = $('#findBox'), btn = $('#findToggle');
+    box.hidden = !open;
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    btn.textContent = open ? '🛍️ 안다르 · 코스트코 검색 접기' : '🛍️ 안다르 · 코스트코에서 찾기';
+    if (open) box.innerHTML = findHTML(t, b);
+  }
+
   function renderSim() {
-    var t = findTop(sel.top), b = findBot(sel.bot);
-    sel.top = t.id; sel.bot = b.id;
+    var t = findTop(sel.top), b = findBot(sel.bot), sh = findShoe(sel.shoe);
+    sel.top = t.id; sel.bot = b.id; sel.shoe = sh.id;
     save(SEL_KEY, sel);
 
-    $('#simFig').innerHTML = figure(t, b);
+    $('#simFig').innerHTML = figure(t, b, sh);
 
-    var r = rate(t, b), L = label(r.score);
+    var pr = pairRate(t, b), sr = shoeRate(t, b, sh);
+    var total = Math.round(pr.score * 0.66 + sr.score * 0.34);
+    if (!pr.ok) total = Math.min(total, 68);
+    var L = label(total);
     var box = $('#simScoreBox');
-    box.className = 'score ' + L.c;
-    $('#simScore').innerHTML = r.score + '<small>점</small>';
-    $('#simLabel').textContent = L.t;
-    $('#simPick').innerHTML = esc(t.name) + '<em>+ ' + esc(b.name) + '</em>';
+    box.className = 'score ' + (pr.ok ? L.c : 'low');
+    $('#simScore').innerHTML = total + '<small>점</small>';
+    $('#simLabel').textContent = pr.ok ? L.t : '조화 주의';
+    $('#simPick').innerHTML = esc(t.name) + '<em>+ ' + esc(b.name) + ' · ' + esc(sh.name) + '</em>';
 
-    var meta = simMetaHTML(t, b);
-    var metaBox = $('#simMeta');
-    metaBox.innerHTML = meta;
-    metaBox.hidden = !meta;
+    $('#simMeta').innerHTML = simMetaHTML(t, b, sh);
 
     var key = t.colorKey + '|' + b.colorKey;
-    var why = PAIR[key] || (r.ok
-      ? COLOR_KO[t.colorKey] + '와 ' + COLOR_KO[b.colorKey] + '는 잘 맞는 배합입니다.'
+    var why = PAIR[key] || (pr.ok
+      ? (pr.same
+        ? COLOR_KO[t.colorKey] + ' 톤온톤 — 같은 색을 질감만 달리해 이은 조합입니다.'
+        : COLOR_KO[t.colorKey] + '와 ' + COLOR_KO[b.colorKey] + '는 잘 맞는 배합입니다.')
       : COLOR_KO[t.colorKey] + '와 ' + COLOR_KO[b.colorKey] + '는 부딪히는 배합입니다. ' +
         '가까운 톤(차콜·브라운)이나 무채색 하의로 바꾸면 안정됩니다.');
     if (t.pattern === 'check' && !/체크/.test(why)) why = '체크 셔츠' + why;
 
     var notes = [
-      { cls: r.ok ? 'ok' : (r.clash ? 'warn' : ''), html: why },
+      { cls: pr.ok ? 'ok' : (pr.clash ? 'warn' : ''), html: why },
       { cls: '', html: toneLine(t, b) },
       { cls: '', html: tuckLine(t) },
-      { cls: '', html: shoeLine(t, b) }
+      { cls: sr.score >= 80 ? 'ok' : 'warn', html: shoeLine(t, b, sh) }
     ];
     $('#simNotes').innerHTML = notes.map(function (n) {
       return '<li' + (n.cls ? ' class="' + n.cls + '"' : '') + '>' + n.html + '</li>';
     }).join('');
 
+    $('#simAutoWhy').innerHTML = lastAuto ? '<p class="autoset-why">✨ ' + lastAuto + '</p>' : '';
+
+    renderLook(t, b, sh);
+    renderFind(t, b, sh);
     paintChips();
   }
 
   function chipHTML(it) {
-    var on = (it.type === 'bottom' ? sel.bot : sel.top) === it.id;
+    var key = selKeyFor(it.type);
+    var on = sel[key] === it.id;
     var dot = it.hex || COLOR_HEX[it.colorKey] || '#ccc';
     var face = it.photo
       ? '<img class="th" src="' + esc(it.photo) + '" alt="" loading="lazy" decoding="async">'
       : '<span class="dot" style="background:' + dot + '"></span>';
-    var sz = it.size ? '<span class="sz">· ' + esc(it.size) + '</span>' : '';
-    var tip = it.name + (it.size ? ' · ' + it.size : '');
-    return '<button type="button" class="chip' + (on ? ' on' : '') + (it.mine ? ' mine' : '') + '" data-pick="' + esc(it.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '" title="' + esc(tip) + '">' +
+    var szTxt = it.size || it.sub || '';
+    var sz = szTxt ? '<span class="sz">· ' + esc(szTxt) + '</span>' : '';
+    var tip = it.name + (szTxt ? ' · ' + szTxt : '') + (it.note ? ' — ' + it.note : '');
+    var just = justIds.indexOf(it.id) >= 0 ? ' just' : '';
+    return '<button type="button" class="chip' + (on ? ' on' : '') + (it.mine ? ' mine' : '') + just + '" data-pick="' + esc(it.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '" title="' + esc(tip) + '">' +
       face + '<span class="cn">' + esc(it.name) + '</span>' + sz + '</button>';
   }
 
   function paintChips() {
     $('#topChips').innerHTML = allTops().map(function (x) { x.type = 'top'; return chipHTML(x); }).join('');
     $('#botChips').innerHTML = allBots().map(function (x) { x.type = 'bottom'; return chipHTML(x); }).join('');
+    $('#shoeChips').innerHTML = allShoes().map(function (x) { x.type = 'shoes'; return chipHTML(x); }).join('');
     paintMyList();
   }
 
   function paintMyList() {
     var box = $('#myList');
+    var TY = { top: '상의', bottom: '하의', shoes: '신발' };
     if (!customs.length) {
       box.innerHTML = '<li class="empty">아직 추가한 옷이 없습니다.</li>';
       return;
@@ -1040,7 +1390,7 @@ table.sz td.mine{background:#FFFCF8}
       return '<li>' + face +
         '<span class="nm">' + esc(c.name) + '</span>' +
         (c.size ? '<span class="szm">' + esc(c.size) + '</span>' : '') +
-        '<span class="ty">' + (c.type === 'top' ? '상의' : '하의') + '</span>' +
+        '<span class="ty">' + (TY[c.type] || '옷') + '</span>' +
         '<button type="button" class="del" data-del="' + esc(c.id) + '" aria-label="' + esc(c.name) + ' 지우기">✕</button></li>';
     }).join('');
   }
@@ -1058,7 +1408,15 @@ table.sz td.mine{background:#FFFCF8}
     var pick = e.target.closest ? e.target.closest('[data-pick]') : null;
     if (pick) {
       var id = pick.getAttribute('data-pick');
-      if (findTop(id).id === id) sel.top = id; else sel.bot = id;
+      var f = findItem(id);
+      if (!f) return;
+      if (f.type === 'shoes') {
+        sel.shoe = id;
+        lastAuto = '';                 /* 신발 직접 고르면 상의·하의는 그대로 둔다 */
+      } else {
+        if (f.type === 'top') sel.top = id; else sel.bot = id;
+        if (autoOn) autoSet(f.type); else lastAuto = '';
+      }
       renderSim();
       return;
     }
@@ -1067,20 +1425,58 @@ table.sz td.mine{background:#FFFCF8}
       var did = del.getAttribute('data-del');
       customs = customs.filter(function (c) { return c.id !== did; });
       save(CUS_KEY, customs);
-      if (!findTop(sel.top) || findTop(sel.top).id !== sel.top) sel.top = TOPS[0].id;
-      if (!findBot(sel.bot) || findBot(sel.bot).id !== sel.bot) sel.bot = BOTS[0].id;
+      if (findTop(sel.top).id !== sel.top) sel.top = TOPS[0].id;
+      if (findBot(sel.bot).id !== sel.bot) sel.bot = BOTS[0].id;
+      if (findShoe(sel.shoe).id !== sel.shoe) sel.shoe = SHOES[0].id;
+      lastAuto = '';
       renderSim();
       toast('옷장에서 지웠어요');
+      return;
     }
+    var look = e.target.closest ? e.target.closest('[data-look]') : null;
+    if (look) {
+      var li = parseInt(look.getAttribute('data-look'), 10) || 0;
+      renderGallery(li);
+      var g = document.getElementById('gallery');
+      if (g && g.scrollIntoView) g.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+
+  /* 자동 세팅 켜기·끄기와 1탭 세팅 */
+  $('#autoToggle').addEventListener('click', function () {
+    autoOn = !autoOn;
+    save(AUTO_KEY, autoOn);
+    this.setAttribute('aria-pressed', autoOn ? 'true' : 'false');
+    toast(autoOn ? '이제 옷을 고르면 나머지를 자동으로 맞춰요' : '자동 세팅을 껐어요 — 직접 고르세요');
+  });
+  $('#autoTopBtn').addEventListener('click', function () {
+    autoSet('top'); renderSim();
+    toast('상의에 맞춰 하의·신발을 세팅했어요');
+  });
+  $('#autoBotBtn').addEventListener('click', function () {
+    autoSet('bottom'); renderSim();
+    toast('하의에 맞춰 상의·신발을 세팅했어요');
+  });
+  $('#findToggle').addEventListener('click', function () {
+    var open = !$('#findBox').hidden;
+    findOpen = !open;
+    renderSim();
   });
 
   /* 내 옷 추가 */
   var ciType = $('#ciType');
   function syncAddForm() {
-    var top = ciType.value === 'top';
-    $('#ciPat').closest('.fld').querySelectorAll('div')[0].style.display = top ? '' : 'none';
-    $('#ciPatLbl').textContent = top ? '· 상의' : '';
-    $('#ciTuck').closest('div').style.display = top ? '' : 'none';
+    var v = ciType.value;
+    var isTop = v === 'top', isShoe = v === 'shoes';
+    var patRow = $('#ciPat').closest('.fld');
+    patRow.style.display = isTop ? '' : 'none';
+    $('#ciPatLbl').textContent = isTop ? '· 상의' : '';
+    patRow.querySelectorAll('div')[1].style.display = isTop ? '' : 'none';
+    $('#shoeKindFld').hidden = !isShoe;
+    $('#ciSize').placeholder = isShoe
+      ? '예: 265mm · 정사이즈 / 270mm · 발볼 조금 넓음'
+      : (v === 'bottom' ? '예: 32 숏 · 총장 95cm' : '예: M(100) · 총장 69cm');
+    $('#ciName').placeholder = isShoe ? '예: 브라운 스웨이드 로퍼' : '예: 올리브 린넨 셔츠';
   }
   ciType.addEventListener('change', syncAddForm);
   syncAddForm();
@@ -1184,8 +1580,9 @@ table.sz td.mine{background:#FFFCF8}
       type: type,
       colorKey: colorKey,
       hex: COLOR_HEX[colorKey] || '#CCCCCC',
-      pattern: type === 'top' ? $('#ciPat').value : 'chino',
-      kind: type === 'top' ? ($('#ciTuck').value === '1' ? 'shirt' : 'polo') : 'bottom',
+      pattern: type === 'top' ? $('#ciPat').value : (type === 'shoes' ? 'plain' : 'chino'),
+      kind: type === 'top' ? ($('#ciTuck').value === '1' ? 'shirt' : 'polo')
+           : (type === 'shoes' ? $('#ciShoeKind').value : 'bottom'),
       tuck: type === 'top' ? $('#ciTuck').value === '1' : false,
       mine: true
     };
@@ -1200,7 +1597,8 @@ table.sz td.mine{background:#FFFCF8}
       if (ok) toast('저장 공간이 부족해 사진 없이 담았어요');
     }
     if (!ok) toast('이 브라우저에 저장하지 못했어요');
-    if (type === 'top') sel.top = item.id; else sel.bot = item.id;
+    sel[selKeyFor(type)] = item.id;
+    if (autoOn && type !== 'shoes') autoSet(type); else lastAuto = '';
     $('#ciName').value = '';
     $('#ciSize').value = '';
     clearPhoto();
@@ -1208,6 +1606,7 @@ table.sz td.mine{background:#FFFCF8}
     toast(name + ' — 옷장에 넣었어요');
   });
 
+  $('#autoToggle').setAttribute('aria-pressed', autoOn ? 'true' : 'false');
   renderSim();
 })();
 </script>
