@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-11",
- "collectedAt": "2026-12-11T05:54:27+09:00",
+ "updated": "2026-12-12",
+ "collectedAt": "2026-12-12T06:26:50+09:00",
  "pipeline": "firecrawl_apt.py — Firecrawl(키리스) 검색·렌더링 + 공개 RSS",
  "denied": [
   "api-m.richgo.ai",
@@ -19,98 +19,14 @@
    "title": "“이 월급으론 집값 감당 못해”…중산층 주택구매력 ‘역대 최저’",
    "url": "https://www.mk.co.kr/news/economy/12230734",
    "source": "매일경제",
-   "date": "2026-12-11",
+   "date": "2026-12-12",
    "via": "firecrawl"
-  },
-  {
-   "title": "37억 하던 아파트가 31억에 팔렸다…집주인들 '속앓이'",
-   "url": "https://www.hankyung.com/article/2026121026061",
-   "source": "한국경제",
-   "date": "2026-12-10",
-   "via": "rss"
-  },
-  {
-   "title": "과천·분당·용인 집값도 떨어졌다",
-   "url": "https://www.hankyung.com/article/2026121028431",
-   "source": "한국경제",
-   "date": "2026-12-10",
-   "via": "rss"
-  },
-  {
-   "title": "같은 단지 같은 크기인데… 윗집은 수억 비싼 이유",
-   "url": "https://www.hankyung.com/article/202612062622i",
-   "source": "한국경제",
-   "date": "2026-12-10",
-   "via": "rss"
-  },
-  {
-   "title": "민간 미분양 매입가격, 착공 빠르면 높여준다",
-   "url": "https://www.hankyung.com/article/2026121026041",
-   "source": "한국경제",
-   "date": "2026-12-10",
-   "via": "rss"
-  },
-  {
-   "title": "재개발 '공공전환' 유도…인센티브 확대할 듯",
-   "url": "https://www.hankyung.com/article/2026121025991",
-   "source": "한국경제",
-   "date": "2026-12-10",
-   "via": "rss"
-  },
-  {
-   "title": "은마 상가 \"관리처분 총회 미뤄달라\"",
-   "url": "https://www.hankyung.com/article/2026121026001",
-   "source": "한국경제",
-   "date": "2026-12-10",
-   "via": "rss"
-  },
-  {
-   "title": "주거 플랫폼 '홈닉' 도입…3년 새 25개 건설사로",
-   "url": "https://www.hankyung.com/article/2026121026031",
-   "source": "한국경제",
-   "date": "2026-12-10",
-   "via": "rss"
-  },
-  {
-   "title": "롯데건설이 연말 음악회 여는 까닭은",
-   "url": "https://www.hankyung.com/article/2026121026021",
-   "source": "한국경제",
-   "date": "2026-12-10",
-   "via": "rss"
-  },
-  {
-   "title": "[모십니다] 숙박시설 투자·운영까지…한경 실전 세미나",
-   "url": "https://www.hankyung.com/article/2026121026011",
-   "source": "한국경제",
-   "date": "2026-12-10",
-   "via": "rss"
-  },
-  {
-   "title": "LH, 연말 나눔 활동…2억5000만원 김장김치·아동 선물 200세트",
-   "url": "https://www.hankyung.com/article/202612102213i",
-   "source": "한국경제",
-   "date": "2026-12-10",
-   "via": "rss"
-  },
-  {
-   "title": "서울 집값 꺾였다는데…'전셋값은 한두 푼이냐' 쏟아진 한숨",
-   "url": "https://www.hankyung.com/article/2026121013026",
-   "source": "한국경제",
-   "date": "2026-12-10",
-   "via": "rss"
-  },
-  {
-   "title": "'대전도안 라온프라이빗' 264가구 이달 분양…도안신도시·관저지구 '더블 생활권'",
-   "url": "https://www.hankyung.com/article/202612101688i",
-   "source": "한국경제",
-   "date": "2026-12-10",
-   "via": "rss"
   },
   {
    "title": "‘목동 선두주자’ 목동6단지, 사업시행인가 임박",
    "url": "https://www.arunews.com/news/articleView.html?idxno=69816",
    "source": "아파트뉴스",
-   "date": "2026-11-27",
+   "date": "2026-11-28",
    "via": "firecrawl-search",
    "query": "목동 재건축 6단지 사업시행인가"
   },
@@ -118,7 +34,7 @@
    "title": "목동 5·12·14단지, 통합심의 통과로 6곳 '심의 졸업'…14개 단지 추진 현황 톺아보기",
    "url": "https://www.dailyhousing.kr/news/articleView.html?idxno=1058",
    "source": "dailyhousing",
-   "date": "2026-11-27",
+   "date": "2026-11-28",
    "via": "firecrawl-search",
    "query": "목동 재건축 6단지 사업시행인가"
   },
@@ -126,7 +42,7 @@
    "title": "목동 재건축, 연말 인허가 속도전…6단지 이어 후속 단지도 본격화",
    "url": "https://www.ajunews.com/view/20261119144010157",
    "source": "아주경제",
-   "date": "2026-11-20",
+   "date": "2026-11-21",
    "via": "firecrawl-search",
    "query": "목동 재건축 6단지 사업시행인가"
   },
@@ -134,7 +50,15 @@
    "title": "목동6단지 재건축, 사업시행계획안 통과···이주 시점 선점 ‘속도전’",
    "url": "https://www.sisajournal-e.com/news/articleView.html?idxno=424471",
    "source": "시사저널e",
-   "date": "2026-11-11",
+   "date": "2026-11-12",
+   "via": "firecrawl-search",
+   "query": "목동 재건축 6단지 사업시행인가"
+  },
+  {
+   "title": "목동6단지, 비례율 10%p 급락에도 ‘전 평형 환급’…사업시행인가 속도전",
+   "url": "https://www.dpnews.co.kr/news/articleView.html?idxno=2690",
+   "source": "dpnews",
+   "date": "2026-11-12",
    "via": "firecrawl-search",
    "query": "목동 재건축 6단지 사업시행인가"
   },
@@ -142,15 +66,7 @@
    "title": "[단독]‘목동 재건축 마중물’ 목동6단지, 사업시행계획 수립... 총회 성공적 개최",
    "url": "https://www.housingtimes.co.kr/news/articleView.html?idxno=2602",
    "source": "housingtimes",
-   "date": "2026-11-11",
-   "via": "firecrawl-search",
-   "query": "목동 재건축 6단지 사업시행인가"
-  },
-  {
-   "title": "목동 이주 시계 빨라지나… 6단지, 1년 앞당겨 2027년 검토",
-   "url": "https://www.fnnews.com/news/202610131821588330",
-   "source": "파이낸셜뉴스",
-   "date": "2026-10-13",
+   "date": "2026-11-12",
    "via": "firecrawl-search",
    "query": "목동 재건축 6단지 사업시행인가"
   },
@@ -159,6 +75,46 @@
    "url": "https://www.mt.co.kr/estate/2026/09/05/2026090414063396070",
    "source": "머니투데이",
    "date": "2026-09-05",
+   "via": "firecrawl-search",
+   "query": "목동신시가지6단지"
+  },
+  {
+   "title": "\"재건축 얘기만 20년째, 이번엔 진짜?\"…격변 앞둔 목동 [이슬기의 새집다오]",
+   "url": "https://www.hankyung.com/article/2026090437546",
+   "source": "한국경제",
+   "date": "2026-09-04",
+   "via": "firecrawl-search",
+   "query": "목동신시가지6단지"
+  },
+  {
+   "title": "DL이앤씨, 목동6단지에 파격적 금융조건 제시…\"조합원 부담 낮춘다\"",
+   "url": "https://www.newstomato.com/readnews.aspx?no=1304111",
+   "source": "newstomato",
+   "date": "2026-06-16",
+   "via": "firecrawl-search",
+   "query": "목동신시가지6단지"
+  },
+  {
+   "title": "목동6단지 재건축, DL이앤씨 단독 응찰 ‘유찰’…수의계약 가능성↑",
+   "url": "https://contents.premium.naver.com/hodune/hodunegogo/contents/260411113153509ys",
+   "source": "contents",
+   "date": "2026-04-11",
+   "via": "firecrawl-search",
+   "query": "목동신시가지6단지"
+  },
+  {
+   "title": "[단독] DL이앤씨, '30조 잭팟 목동 1호' 목동6단지 무혈입성 수순",
+   "url": "https://realty.chosun.com/site/data/html_dir/2026/04/10/2026041002497.html",
+   "source": "realty",
+   "date": "2026-04-10",
+   "via": "firecrawl-search",
+   "query": "목동신시가지6단지"
+  },
+  {
+   "title": "목동 재건축 시공사 선정 시작…6단지 첫 공고",
+   "url": "https://www.g-enews.com/article/Real-Estate/2026/02/20260219130954988514e0091f6_1",
+   "source": "g-enews",
+   "date": "2026-02-19",
    "via": "firecrawl-search",
    "query": "목동신시가지6단지"
   }
