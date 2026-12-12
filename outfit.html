@@ -1671,20 +1671,30 @@ body.noscroll{overflow:hidden}
   }
 
   function pickPlans(list, anchor) {
-    var picked = [];
-    for (var i = 0; i < list.length && picked.length < 3; i++) {
-      var c = list[i];
-      var dup = picked.some(function (p) {
-        return p.t.id === c.t.id && p.b.id === c.b.id &&
-          (p.o ? p.o.id : '') === (c.o ? c.o.id : '') && p.sh.id === c.sh.id;
-      });
-      if (dup) continue;
-      if (picked.length) {
-        var tag = styleTag(c.t, c.b, c.o, c.sh);
-        var sameTag = picked.some(function (p) { return styleTag(p.t, p.b, p.o, p.sh) === tag; });
-        if (sameTag && planDiff(picked[0], c, anchor) < 2) continue;
+    if (!list.length) return [];
+    var picked = [list[0]];
+    while (picked.length < 3) {
+      var best = null, bestVal = -1e9;
+      for (var i = 0; i < list.length && i < 90; i++) {
+        var c = list[i];
+        var dup = picked.some(function (p) {
+          return p.t.id === c.t.id && p.b.id === c.b.id &&
+            (p.o ? p.o.id : '') === (c.o ? c.o.id : '') && p.sh.id === c.sh.id;
+        });
+        if (dup) continue;
+        /* 이미 고른 안과 겹치는 옷이 많을수록 깎아, 분위기가 다른 안을 고른다 */
+        var same = 0;
+        picked.forEach(function (p) {
+          if (p.t.id === c.t.id) same++;
+          if (p.b.id === c.b.id) same++;
+          if ((p.o ? p.o.id : '') === (c.o ? c.o.id : '')) same++;
+          if (p.sh.id === c.sh.id) same++;
+        });
+        var val = c.sc - same * 6 - (planDiff(picked[0], c, anchor) < 2 ? 8 : 0);
+        if (val > bestVal) { bestVal = val; best = c; }
       }
-      picked.push(c);
+      if (!best) break;
+      picked.push(best);
     }
     return picked;
   }
