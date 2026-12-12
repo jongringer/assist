@@ -715,9 +715,11 @@ body.noscroll{overflow:hidden}
 .sg-shops a span{display:block;margin-top:2px;font-size:10px;font-weight:700;color:var(--muted);letter-spacing:0}
 .sg-shops a:active{transform:scale(.98)}
 .sg-tip{margin-top:12px;border:1px solid #EBDFC9;border-radius:12px;background:#FBF5E9;padding:11px 12px;font-size:13px;font-weight:700;line-height:1.6;color:#6B5B45;letter-spacing:-.01em}
-@media (max-width:400px){
-  .sg-top{grid-template-columns:104px 1fr;gap:10px}
-  .sg-head h3{font-size:17px}
+@media (max-width:520px){
+  .sg-top{grid-template-columns:1fr;gap:9px}
+  .sg-new img{aspect-ratio:16/10;object-fit:contain;background:#fff}
+  .sg-new .sg-badge{left:8px;top:8px;font-size:10px;padding:3px 8px}
+  .sg-head h3{font-size:18.5px;margin-top:3px}
 }
 @media (min-width:620px){
   .mast .dek{font-size:19px}
@@ -1160,6 +1162,12 @@ body.noscroll{overflow:hidden}
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
+  /* 마지막 글자의 받침 유무로 '과/와' */
+  function josaGwa(s) {
+    var t = String(s || ''), c = t.charCodeAt(t.length - 1);
+    if (c < 0xAC00 || c > 0xD7A3) return '과';
+    return ((c - 0xAC00) % 28) ? '과' : '와';
+  }
 
   /* ── 룩 갤러리 ───────────────────────── */
   var LOOKS = [
@@ -1377,14 +1385,14 @@ body.noscroll{overflow:hidden}
       return tone + ' 위빙 벨트 — ' + esc(sh.name) + '처럼 편한 신발에는 엮은 결이 자연스럽고 버클도 부담이 없습니다.';
     }
     if (mat === 'leather' && matchShoe) {
-      return tone + ' 가죽 벨트 — ' + esc(sh.name) + '와 같은 ' + tone + ' 톤으로 허리와 신발이 이어져 가장 단정합니다' +
+      return tone + ' 가죽 벨트 — ' + esc(sh.name) + josaGwa(sh.name) + ' 같은 ' + tone + ' 톤으로 허리와 신발이 이어져 가장 단정합니다' +
         (formOf(sh) === 2 ? ' (포멀한 차림에 맞는 선택)' : '') + '.';
     }
     if (mat === 'leather') {
       return tone + ' 가죽 벨트 — ' + (bottomKind === '데님' ? '데님' : bottomKind) + '에 무게를 주고, 버클을 작게 잡아 단정합니다.';
     }
     if (matchShoe) {
-      return tone + ' 위빙 벨트 — ' + esc(sh.name) + '와 톤이 맞고, ' + bottomKind + '에 엮은 결이 편하게 얹힙니다.';
+      return tone + ' 위빙 벨트 — ' + esc(sh.name) + josaGwa(sh.name) + ' 톤이 맞고, ' + bottomKind + '에 엮은 결이 편하게 얹힙니다.';
     }
     return tone + ' 위빙 벨트 — 허리에 힘을 뺀 캐주얼한 마무리로 ' + bottomKind + '와 자연스럽게 이어집니다.';
   }
