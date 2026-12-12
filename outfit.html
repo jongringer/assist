@@ -605,6 +605,10 @@ body.noscroll{overflow:hidden}
 .plan .pt{display:block;margin-top:1px;font-size:10.5px;font-weight:800;color:#7A4522}
 .plan .pn{display:block;margin-top:4px;font-size:10.5px;font-weight:600;line-height:1.45;color:var(--muted);overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
 
+
+.look-overlay{position:absolute;inset:0;pointer-events:none}
+.look-overlay svg{width:100%;height:100%;display:block}
+
 /* ── 나의 옷장 ─────────────────────────── */
 .wtabs{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px;margin-bottom:12px}
 .wtab{
@@ -698,6 +702,7 @@ body.noscroll{overflow:hidden}
         <div class="sim-stage" id="simStage">
           <div class="look-stage" id="lookStage">
             <img id="look1Img" src="outfit-img/look-1-check-black.jpg" alt="룩 1 — 내 전신 사진. 부위를 눌러 그 자리 옷을 고릅니다." width="1100" height="1124" fetchpriority="high" decoding="async">
+            <div class="look-overlay" id="lookOverlay" aria-hidden="true"></div>
             <button type="button" class="hs hs-acc" data-part="acc" aria-label="얼굴·목 — 악세사리 고르기"><span>얼굴·목</span></button>
             <button type="button" class="hs hs-top" data-part="top" aria-label="상의 고르기"><span>상의</span></button>
             <button type="button" class="hs hs-bot" data-part="bottom" aria-label="하의 고르기"><span>하의</span></button>
@@ -1888,6 +1893,154 @@ body.noscroll{overflow:hidden}
     if (open) box.innerHTML = findHTML(t, b);
   }
 
+  /* ── 실사 룩 1 위에 옷을 갈아입힌다 ─────────────
+     사진(1100×1124)의 몸 좌표에 맞춘 투명 SVG 레이어.
+     상의·하의·외투·신발·안경·목도리·벨트를 색·무늬·형태대로 다시 그린다. */
+  function clothPattern(id, it, size) {
+    if (it.pattern !== 'check') return '';
+    var ink = it.ink || 'rgba(0,0,0,.28)';
+    var ink2 = it.ink2 || 'rgba(255,255,255,.3)';
+    var u = size || 34;
+    return '<pattern id="' + id + '" width="' + u + '" height="' + u + '" patternUnits="userSpaceOnUse">' +
+      '<rect width="' + u + '" height="' + u + '" fill="' + it.hex + '"/>' +
+      '<rect width="' + u + '" height="' + (u * 0.3) + '" fill="' + ink + '"/>' +
+      '<rect width="' + (u * 0.3) + '" height="' + u + '" fill="' + ink + '"/>' +
+      '<rect width="' + u + '" height="' + (u * 0.16) + '" y="' + (u * 0.55) + '" fill="' + ink2 + '"/>' +
+      '<rect width="' + (u * 0.16) + '" height="' + u + '" x="' + (u * 0.55) + '" fill="' + ink2 + '"/>' +
+      '</pattern>';
+  }
+
+  function photoLayer(t, b, o, sh, acList) {
+    var acc = {};
+    (acList || []).forEach(function (a) { acc[a.id] = a; });
+    var fillT = t.pattern === 'check' ? 'url(#pwTop)' : (t.pattern === 'boucle' ? 'url(#pwKnit)' : t.hex);
+    var fillB = b.pattern === 'denim' ? 'url(#pwDenim)' : b.hex;
+    var fillO = o ? (o.hex || '#3D4334') : '';
+    var s = '<svg viewBox="0 0 1100 1124" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">';
+    s += '<defs>' + clothPattern('pwTop', t) +
+      clothPattern('pwO', o || { pattern: 'plain', hex: '#000' }) +
+      '<pattern id="pwKnit" width="14" height="14" patternUnits="userSpaceOnUse">' +
+        '<rect width="14" height="14" fill="' + t.hex + '"/>' +
+        '<path d="M0,7 h14 M7,0 v14" stroke="' + (t.ink || 'rgba(0,0,0,.22)') + '" stroke-width="1.6" opacity=".7"/>' +
+      '</pattern>' +
+      '<pattern id="pwDenim" width="18" height="18" patternUnits="userSpaceOnUse">' +
+        '<rect width="18" height="18" fill="' + b.hex + '"/>' +
+        '<path d="M0,4 h18 M0,13 h18" stroke="rgba(255,255,255,.07)" stroke-width="2"/>' +
+        '<path d="M4,0 v18 M13,0 v18" stroke="rgba(0,0,0,.14)" stroke-width="1.4"/>' +
+      '</pattern>' +
+      '<linearGradient id="shadeLR" x1="0" y1="0" x2="1" y2="0">' +
+        '<stop offset="0" stop-color="#fff" stop-opacity=".30"/><stop offset=".38" stop-color="#fff" stop-opacity="0"/>' +
+        '<stop offset=".72" stop-color="#000" stop-opacity=".10"/><stop offset="1" stop-color="#000" stop-opacity=".30"/></linearGradient>' +
+      '<linearGradient id="shadeV" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0" stop-color="#fff" stop-opacity=".14"/><stop offset=".5" stop-color="#000" stop-opacity="0"/>' +
+        '<stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>' +
+      '<filter id="fabTex"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7"/>' +
+        '<feColorMatrix type="saturate" values="0"/></filter>' +
+      '<filter id="softShade"><feGaussianBlur stdDeviation="7"/></filter>' +
+      '</defs>';
+
+    /* ── 바지 ─────────────────────────────── */
+    var pants = 'M516,505 L686,505 L697,650 L686,880 L668,1000 L624,1000 L612,700 L601,614 L590,700 L577,1000 L531,1000 L512,880 L503,650 Z';
+    s += '<path d="' + pants + '" fill="' + fillB + '" stroke="rgba(20,20,24,.35)" stroke-width="2"/>';
+    s += '<path d="' + pants + '" fill="url(#shadeLR)" opacity=".9"/>';
+    s += '<path d="' + pants + '" fill="url(#shadeV)" opacity=".8"/>';
+    s += '<path d="M600,616 v380" stroke="rgba(0,0,0,.28)" stroke-width="3"/>';
+    s += '<path d="M560,700 q-6,150 -4,290 M640,700 q6,150 4,290" stroke="rgba(255,255,255,.10)" stroke-width="3" fill="none"/>';
+    if (b.pattern !== 'denim') s += '<path d="M545,560 q-8,220 -6,330 M655,560 q8,220 6,330" stroke="rgba(255,255,255,.10)" stroke-width="3" fill="none"/>';
+    /* ── 신발 ─────────────────────────────── */
+    var sk = (sh && sh.kind) || 'derby';
+    var shoeHex = (sh && sh.hex) || '#3B2822';
+    s += '<g>' +
+      '<path d="M520,1000 q-14,20 -2,46 q10,22 46,24 l44,-2 q18,-2 16,-24 l-4,-44 z" fill="' + shoeHex + '" stroke="rgba(0,0,0,.32)" stroke-width="2"/>' +
+      '<path d="M614,1000 q-14,20 -2,46 q10,22 46,24 l44,-2 q18,-2 16,-24 l-4,-44 z" fill="' + shoeHex + '" stroke="rgba(0,0,0,.32)" stroke-width="2"/>' +
+      '<path d="M518,1044 q60,16 108,4 M612,1044 q60,16 108,4" stroke="' + (sk === 'sneaker' ? '#F6F4EE' : 'rgba(255,255,255,.22)') + '" stroke-width="' + (sk === 'sneaker' ? 7 : 3) + '" fill="none"/>' +
+      '<path d="M540,1006 q28,10 58,2 M634,1006 q28,10 58,2" stroke="rgba(255,255,255,.26)" stroke-width="2" fill="none"/>' +
+      '</g>';
+    /* ── 상의 소매 ────────────────────────── */
+    var shortSleeve = t.warm === 0 && t.id === 't-polo-tee';
+    var sleeveL = shortSleeve
+      ? 'M524,228 L498,262 L482,352 L516,366 L534,296 Z'
+      : 'M524,228 L498,258 L474,430 L463,610 L499,616 L512,452 L530,300 Z';
+    var sleeveR = shortSleeve
+      ? 'M676,228 L702,262 L718,352 L684,366 L666,296 Z'
+      : 'M676,228 L702,258 L726,430 L737,610 L701,616 L688,452 L670,300 Z';
+    s += '<path d="' + sleeveL + '" fill="' + fillT + '" stroke="rgba(20,20,24,.3)" stroke-width="2"/>';
+    s += '<path d="' + sleeveR + '" fill="' + fillT + '" stroke="rgba(20,20,24,.3)" stroke-width="2"/>';
+    s += '<path d="' + sleeveL + '" fill="url(#shadeLR)"/><path d="' + sleeveR + '" fill="url(#shadeLR)"/>';
+    /* ── 상의 몸판 ────────────────────────── */
+    var hemY = t.tuck ? 512 : 540;
+    var body = 'M600,206 C572,206 540,212 522,226 L505,246 L497,380 L499,' + hemY + ' L701,' + hemY + ' L703,380 L695,246 L678,226 C660,212 628,206 600,206 Z';
+    s += '<path d="' + body + '" fill="' + fillT + '" stroke="rgba(20,20,24,.3)" stroke-width="2"/>';
+    s += '<path d="' + body + '" fill="url(#shadeLR)"/>';
+    s += '<path d="' + body + '" fill="url(#shadeV)" opacity=".85"/>';
+    /* 접힘·주름 */
+    s += '<path d="M540,300 q-14,90 -12,180 M660,300 q14,90 12,180" stroke="rgba(0,0,0,.10)" stroke-width="4" fill="none"/>';
+    s += '<path d="M566,260 q-6,120 -4,230 M634,260 q6,120 4,230" stroke="rgba(255,255,255,.10)" stroke-width="3" fill="none"/>';
+    /* 칼라·여밈 */
+    if (t.kind === 'shirt') {
+      s += '<path d="M600,214 L578,208 L588,246 Z" fill="' + (t.pattern === 'check' ? fillT : t.hex) + '" stroke="rgba(0,0,0,.22)" stroke-width="1.5"/>';
+      s += '<path d="M600,214 L622,208 L612,246 Z" fill="' + (t.pattern === 'check' ? fillT : t.hex) + '" stroke="rgba(0,0,0,.22)" stroke-width="1.5"/>';
+      s += '<path d="M600,246 v' + (hemY - 250) + '" stroke="rgba(0,0,0,.26)" stroke-width="2"/>';
+      for (var by = 280; by < hemY - 20; by += 56) s += '<circle cx="600" cy="' + by + '" r="3.4" fill="rgba(255,255,255,.65)"/>';
+    } else {
+      s += '<path d="M578,212 q22,26 44,0 l-3,16 q-19,16 -38,0 z" fill="' + (t.pattern === 'check' ? fillT : t.hex) + '" stroke="rgba(0,0,0,.22)" stroke-width="1.5"/>';
+      s += '<rect x="588" y="228" width="24" height="8" rx="3" fill="rgba(0,0,0,.14)"/>';
+    }
+    /* 기본 이너 — 목선 아래 흰 티 */
+    if (innerOn && t.id !== 't-polo-tee') {
+      s += '<path d="M578,214 q22,44 44,0 l4,26 q-26,26 -52,0 z" fill="#F7F5EF" stroke="rgba(0,0,0,.14)" stroke-width="1.5"/>';
+      s += '<path d="M582,240 q18,26 36,0" stroke="rgba(0,0,0,.10)" stroke-width="2" fill="none"/>';
+    }
+    /* ── 외투 ─────────────────────────────── */
+    if (o) {
+      var ol = o.hex || '#3D4334';
+      /* 소매 */
+      s += '<path d="M522,226 L492,260 L466,436 L454,624 L500,632 L514,450 L532,300 Z" fill="' + ol + '" stroke="rgba(15,15,18,.4)" stroke-width="2"/>';
+      s += '<path d="M678,226 L708,260 L734,436 L746,624 L700,632 L686,450 L668,300 Z" fill="' + ol + '" stroke="rgba(15,15,18,.4)" stroke-width="2"/>';
+      /* 앞판 두 장 */
+      s += '<path d="M600,204 C570,204 538,212 520,228 L502,248 L494,380 L492,610 L568,610 L572,400 L574,250 Z" fill="' + ol + '" stroke="rgba(15,15,18,.4)" stroke-width="2"/>';
+      s += '<path d="M600,204 C630,204 662,212 680,228 L698,248 L706,380 L708,610 L632,610 L628,400 L626,250 Z" fill="' + ol + '" stroke="rgba(15,15,18,.4)" stroke-width="2"/>';
+      s += '<path d="M520,228 L600,204 L680,228 L676,244 L600,222 L524,244 Z" fill="' + ol + '" stroke="rgba(15,15,18,.4)" stroke-width="2"/>';
+      s += '<path d="M600,204 C570,204 538,212 520,228 L502,248 L494,380 L492,610 L568,610 L572,400 L574,250 Z" fill="url(#shadeLR)"/>';
+      s += '<path d="M600,204 C630,204 662,212 680,228 L698,248 L706,380 L708,610 L632,610 L628,400 L626,250 Z" fill="url(#shadeLR)"/>';
+      if (o.kind === 'jacket') {
+        s += '<path d="M574,232 L548,214 L560,300 L576,290 Z" fill="rgba(255,255,255,.10)" stroke="rgba(0,0,0,.28)" stroke-width="1.5"/>';
+        s += '<path d="M626,232 L652,214 L640,300 L624,290 Z" fill="rgba(255,255,255,.10)" stroke="rgba(0,0,0,.28)" stroke-width="1.5"/>';
+        s += '<path d="M520,470 h56 M624,470 h56" stroke="rgba(0,0,0,.22)" stroke-width="3"/>';
+        s += '<circle cx="600" cy="330" r="4" fill="rgba(255,255,255,.4)"/><circle cx="600" cy="404" r="4" fill="rgba(255,255,255,.4)"/>';
+      } else if (o.kind === 'hood') {
+        s += '<path d="M556,206 q44,-46 88,0 q10,34 -44,30 q-54,4 -44,-30 Z" fill="' + ol + '" stroke="rgba(15,15,18,.35)" stroke-width="2"/>';
+        s += '<path d="M574,240 L574,600 M626,240 L626,600" stroke="rgba(255,255,255,.28)" stroke-width="3"/>';
+        s += '<path d="M586,250 q-4,40 2,74 M614,250 q4,40 -2,74" stroke="rgba(255,255,255,.6)" stroke-width="3" fill="none"/>';
+      } else {
+        s += '<path d="M574,238 L574,606 M626,238 L626,606" stroke="rgba(255,255,255,.34)" stroke-width="4"/>';
+        s += '<path d="M600,300 q-30,120 -26,300 M600,300 q30,120 26,300" stroke="rgba(255,255,255,.16)" stroke-width="3" fill="none"/>';
+      }
+      s += '<path d="M494,600 L568,606 M632,606 L708,600" stroke="rgba(0,0,0,.25)" stroke-width="4"/>';
+    }
+    /* ── 벨트 (악세사리) ───────────────────── */
+    if (acc['ac-belt-black'] || acc['ac-belt-brown'] || acc['ac-belt-leather-black'] || acc['ac-belt-leather-brown']) {
+      var beltItem = acc['ac-belt-leather-black'] || acc['ac-belt-leather-brown'] || acc['ac-belt-black'] || acc['ac-belt-brown'];
+      s += '<rect x="505" y="498" width="190" height="22" rx="4" fill="' + beltItem.hex + '" stroke="rgba(0,0,0,.35)" stroke-width="1.5"/>';
+      s += '<rect x="584" y="496" width="34" height="26" rx="3" fill="none" stroke="#C9C4BA" stroke-width="4"/>';
+    }
+    /* ── 목도리 ───────────────────────────── */
+    if (acc['ac-scarf']) {
+      var sc = acc['ac-scarf'];
+      s += '<path d="M552,206 q48,34 96,0 q6,26 -6,44 q-44,22 -84,0 q-12,-18 -6,-44 Z" fill="' + sc.hex + '" stroke="rgba(0,0,0,.25)" stroke-width="1.5"/>';
+      s += '<path d="M560,232 q40,18 80,0 M566,246 q34,14 68,0" stroke="rgba(255,255,255,.35)" stroke-width="3" fill="none"/>';
+      s += '<path d="M626,244 l14,66 l-20,4 l-8,-66 Z" fill="' + sc.hex + '" stroke="rgba(0,0,0,.25)" stroke-width="1.5"/>';
+    }
+    /* ── 안경 ─────────────────────────────── */
+    if (acc['ac-glasses']) {
+      s += '<g fill="rgba(255,255,255,.10)" stroke="#20201F" stroke-width="3">' +
+        '<rect x="565" y="86" width="30" height="22" rx="7"/><rect x="605" y="86" width="30" height="22" rx="7"/>' +
+        '<path d="M595,96 h10" fill="none"/><path d="M565,90 l-14,-4" fill="none"/><path d="M635,90 l14,-4" fill="none"/></g>';
+    }
+    s += '</svg>';
+    return s;
+  }
+
   function renderSim() {
     var t = findTop(sel.top), b = findBot(sel.bot), sh = findShoe(sel.shoe);
     var o = findOuter(sel.outer);
@@ -1898,6 +2051,8 @@ body.noscroll{overflow:hidden}
     save(SEL_KEY, sel);
 
     $('#simFig').innerHTML = figure(t, b, sh, o, acList);
+    var ov = $('#lookOverlay');
+    if (ov) ov.innerHTML = photoLayer(t, b, o, sh, acList);
 
     var pr = pairRate(t, b), sr = shoeRate(t, b, sh), orr = outerRate(t, b, o);
     var total = outfitScore(t, b, o, sh);
