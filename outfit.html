@@ -1836,31 +1836,36 @@ table.sz td.mine{background:#FFFCF8}
     var shade = hsl.l < 0.28 ? '다크 ' : (hsl.l > 0.74 ? '라이트 ' : '');
 
     /* 8) 무늬 — 수평·수직 격자 주기와 텍스처 분산 */
-    var colG = new Float32Array(bw + 1), rowG2 = new Float32Array(bh + 1);
+    /* 무늬는 가운데(옷의 몸판)만 본다 — 가장자리 배경·바닥 무늬에 속지 않게 */
+    var px0 = minX + Math.round(bw * 0.18), px1 = maxX - Math.round(bw * 0.18);
+    var py0 = minY + Math.round(bh * 0.26), py1 = minY + Math.round(bh * 0.66);
+    if (px1 - px0 < 8 || py1 - py0 < 8) { px0 = minX; px1 = maxX; py0 = minY; py1 = maxY; }
+    var colG = new Float32Array(Math.max(2, px1 - px0 + 1)), rowG2 = new Float32Array(Math.max(2, py1 - py0 + 1));
     var gSum = 0, mN = 0, mean = 0, sd = 0;
-    for (y = minY + 1; y < maxY; y++) {
-      for (x = minX + 1; x < maxX; x++) {
+    for (y = py0 + 1; y < py1; y++) {
+      for (x = px0 + 1; x < px1; x++) {
         var ii = y * w + x;
         if (!mask[ii]) continue;
         var gx1v = Math.abs(lum[ii + 1] - lum[ii - 1]), gy1v = Math.abs(lum[ii + w] - lum[ii - w]);
-        colG[x - minX] += gx1v; rowG2[y - minY] += gy1v;
+        colG[x - px0] += gx1v; rowG2[y - py0] += gy1v;
         gSum += gx1v + gy1v; mN++; mean += lum[ii];
       }
     }
     mean = mN ? mean / mN : 0;
-    for (y = minY + 1; y < maxY; y++) for (x = minX + 1; x < maxX; x++) {
+    for (y = py0 + 1; y < py1; y++) for (x = px0 + 1; x < px1; x++) {
       if (!mask[y * w + x]) continue;
       var dv = lum[y * w + x] - mean;
       sd += dv * dv;
     }
     sd = mN ? Math.sqrt(sd / mN) : 0;
     var gMean = mN ? gSum / mN : 0;
-    var perX = periodicity(normProfile(colG, bw + 1)), perY = periodicity(normProfile(rowG2, bh + 1));
+    var perX = periodicity(normProfile(colG, colG.length)), perY = periodicity(normProfile(rowG2, rowG2.length));
     var relE = gMean / (sd + 6);
     var pattern = 'plain';
-    if (perX > 0.45 && perY > 0.4 && relE > 0.42 && sd > 24) pattern = 'check';
-    else if ((perX > 0.62 || perY > 0.62) && relE > 0.85 && sd > 24) pattern = 'check';
-    else if (relE > 0.95 && sd > 18) pattern = 'boucle';
+    var maxPer = Math.max(perX, perY);
+    if (maxPer > 0.55 && relE > 0.62 && sd > 22) pattern = 'check';
+    else if (perX > 0.5 && perY > 0.45 && relE > 0.72 && sd > 26) pattern = 'check';
+    else if (relE > 1.1 && sd > 20) pattern = 'boucle';
 
     /* 9) 이름 */
     var kind = 'polo', tuck = false, name, patWord;
@@ -1962,7 +1967,6 @@ table.sz td.mine{background:#FFFCF8}
     }
     return best;
   }
-
   /* ── 분석 결과를 폼·옷장에 반영 ────────── */
   var ciAuto = $('#ciAuto'), ciAn = $('#ciAn'), ciAnText = $('#ciAnText');
   var PHOTO_AUTO_KEY = 'pickleOutfit.photoauto.v1';
