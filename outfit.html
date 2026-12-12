@@ -583,6 +583,22 @@ body.noscroll{overflow:hidden}
 .hs-bot span{left:2%;top:2%}
 .hs-shoe span{left:50%;transform:translateX(-50%);top:0}
 
+
+/* 추천 1·2·3안 */
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.plans:empty{display:none}
+.plan{
+  display:block;text-align:left;padding:8px 8px 9px;border:1.5px solid var(--line);border-radius:12px;
+  background:#fff;cursor:pointer;min-width:0;
+}
+.plan.on{border-color:var(--ink);box-shadow:0 0 0 2px rgba(24,24,27,.05);background:var(--subtle)}
+.plan .pk{display:block;font-size:12px;font-weight:800;color:var(--accent);letter-spacing:-.02em}
+.plan .pk em{display:inline-block;margin-left:4px;font-style:normal;font-size:9.5px;font-weight:800;color:#fff;background:var(--ink);border-radius:5px;padding:1px 5px;vertical-align:1px}
+.plan .ps{display:block;margin-top:2px;font-size:17px;font-weight:800;letter-spacing:-.03em;color:var(--ink)}
+.plan .ps i{font-style:normal;font-size:10px;font-weight:700;color:var(--muted);margin-left:1px}
+.plan .pt{display:block;margin-top:1px;font-size:10.5px;font-weight:800;color:#7A4522}
+.plan .pn{display:block;margin-top:4px;font-size:10.5px;font-weight:600;line-height:1.45;color:var(--muted);overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+
 /* ── 나의 옷장 ─────────────────────────── */
 .wtabs{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px;margin-bottom:12px}
 .wtab{
@@ -704,6 +720,7 @@ body.noscroll{overflow:hidden}
           </div>
         </div>
         <div id="simAutoWhy"></div>
+        <div class="plans" id="simPlans" role="group" aria-label="추천 조합 1안·2안·3안"></div>
         <div id="simLook"></div>
         <ul class="notes" id="simNotes"></ul>
         <div class="autobar">
@@ -1604,11 +1621,30 @@ body.noscroll{overflow:hidden}
     return '<b>' + esc(sh.name) + '</b>' + extra + ' — ' + esc(why) + '.' + tail;
   }
 
-  /* ── 하나 고르면 나머지 셋을 맞춘다 ──────── */
-  function autoSet(anchor) {
+  /* ── 하나 고르면 나머지 셋을 맞춘다 — 1·2·3안 ──────── */
+  var curPlans = [], curAnchor = 'top', curPlan = 0;
+
+  function styleTag(t, b, o, sh) {
+    var f = formOf(t) * 0.4 + formOf(b) * 0.35 + (o ? formOf(o) * 0.25 : 0.12);
+    var casualShoe = formOf(sh) === 0;
+    if (f >= 1.45 && !casualShoe) return '출근·격식';
+    if (f <= 0.8 || casualShoe) return '캐주얼';
+    return '스마트캐주얼';
+  }
+
+  function planDiff(a, b, anchor) {
+    var d = 0;
+    if (anchor !== 'top' && a.t.id !== b.t.id) d++;
+    if (anchor !== 'bottom' && a.b.id !== b.b.id) d++;
+    if (anchor !== 'outer' && (a.o ? a.o.id : '') !== (b.o ? b.o.id : '')) d++;
+    if (anchor !== 'shoes' && a.sh.id !== b.sh.id) d++;
+    return d;
+  }
+
+  function enumeratePlans(anchor) {
     var tops = allTops(), bots = allBots(), outers = [null].concat(allOuters()), shoes = allShoes();
     var cur = { top: sel.top, bot: sel.bot, outer: sel.outer || '', shoe: sel.shoe };
-    var best = null, i, j, k, m;
+    var out = [], i, j, k, m;
     for (i = 0; i < tops.length; i++) {
       var t = tops[i];
       if (anchor === 'top' && t.id !== cur.top) continue;
@@ -1619,32 +1655,90 @@ body.noscroll{overflow:hidden}
         for (k = 0; k < outers.length; k++) {
           var o = outers[k];
           if (anchor === 'outer' && (o ? o.id : '') !== cur.outer) continue;
-          var or = outerRate(t, b, o);
+          var orr = outerRate(t, b, o);
           for (m = 0; m < shoes.length; m++) {
             var sh = shoes[m];
             if (anchor === 'shoes' && sh.id !== cur.shoe) continue;
-            var sc = Math.round(pr.score * 0.42 + or.score * 0.24 + shoeRate(t, b, sh).score * 0.34);
+            var sc = Math.round(pr.score * 0.42 + orr.score * 0.24 + shoeRate(t, b, sh).score * 0.34);
             if (!pr.ok) sc = Math.min(sc, 68);
-            var keep = (t.id === cur.top ? 1 : 0) + (b.id === cur.bot ? 1 : 0) +
-              ((o ? o.id : '') === cur.outer ? 1 : 0) + (sh.id === cur.shoe ? 1 : 0);
-            if (!best || sc > best.sc || (sc === best.sc && keep > best.keep)) {
-              best = { sc: sc, t: t, b: b, o: o, sh: sh, keep: keep };
-            }
+            out.push({ t: t, b: b, o: o, sh: sh, sc: sc });
           }
         }
       }
     }
-    if (!best) return { t: findTop(sel.top), b: findBot(sel.bot), o: findOuter(sel.outer), sh: findShoe(sel.shoe) };
+    out.sort(function (a, b) { return b.sc - a.sc; });
+    return out;
+  }
+
+  function pickPlans(list, anchor) {
+    var picked = [];
+    for (var i = 0; i < list.length && picked.length < 3; i++) {
+      var c = list[i];
+      var dup = picked.some(function (p) {
+        return p.t.id === c.t.id && p.b.id === c.b.id &&
+          (p.o ? p.o.id : '') === (c.o ? c.o.id : '') && p.sh.id === c.sh.id;
+      });
+      if (dup) continue;
+      if (picked.length) {
+        var tag = styleTag(c.t, c.b, c.o, c.sh);
+        var sameTag = picked.some(function (p) { return styleTag(p.t, p.b, p.o, p.sh) === tag; });
+        if (sameTag && planDiff(picked[0], c, anchor) < 2) continue;
+      }
+      picked.push(c);
+    }
+    return picked;
+  }
+
+  function applyPlan(p) {
+    sel.top = p.t.id; sel.bot = p.b.id;
+    sel.outer = p.o ? p.o.id : ''; sel.shoe = p.sh.id;
+  }
+
+  function autoSet(anchor) {
+    curAnchor = anchor || 'top';
     var before = [sel.top, sel.bot, sel.outer || '', sel.shoe];
-    sel.top = best.t.id; sel.bot = best.b.id; sel.outer = best.o ? best.o.id : ''; sel.shoe = best.sh.id;
+    var plans = pickPlans(enumeratePlans(curAnchor), curAnchor);
+
+    if (!plans.length) {
+      return { t: findTop(sel.top), b: findBot(sel.bot), o: findOuter(sel.outer), sh: findShoe(sel.shoe) };
+    }
+
+    curPlans = plans;
+    curPlan = 0;
+    applyPlan(plans[0]);
+
     var after = [sel.top, sel.bot, sel.outer, sel.shoe];
     var changed = [];
-    for (i = 0; i < 4; i++) if (before[i] !== after[i] && after[i]) changed.push(after[i]);
+    for (var i = 0; i < 4; i++) if (before[i] !== after[i] && after[i]) changed.push(after[i]);
     justIds = changed;
     if (justTimer) clearTimeout(justTimer);
     justTimer = setTimeout(function () { justIds = []; paintChips(); }, 2000);
-    lastAuto = autoReason(anchor, best.t, best.b, best.o, best.sh, best.sc);
-    return { t: best.t, b: best.b, o: best.o, sh: best.sh };
+    lastAuto = autoReason(curAnchor, plans[0].t, plans[0].b, plans[0].o, plans[0].sh, plans[0].sc);
+    return { t: plans[0].t, b: plans[0].b, o: plans[0].o, sh: plans[0].sh };
+  }
+
+  function planNames(p) {
+    var names = [];
+    if (curAnchor !== 'top') names.push(p.t.name);
+    if (curAnchor !== 'bottom') names.push(p.b.name);
+    if (curAnchor !== 'outer') names.push(p.o ? p.o.name : '외투 없이');
+    if (curAnchor !== 'shoes') names.push(p.sh.name);
+    return names;
+  }
+
+  function renderPlans() {
+    var box = $('#simPlans');
+    if (!box) return;
+    if (!curPlans.length) { box.innerHTML = ''; return; }
+    box.innerHTML = curPlans.map(function (p, i) {
+      var tag = styleTag(p.t, p.b, p.o, p.sh);
+      return '<button type="button" class="plan' + (i === curPlan ? ' on' : '') + '" data-plan="' + i + '">' +
+        '<span class="pk">' + (i + 1) + '안' + (i === 0 ? '<em>착의 중</em>' : '') + '</span>' +
+        '<span class="ps">' + p.sc + '<i>점</i></span>' +
+        '<span class="pt">' + esc(tag) + '</span>' +
+        '<span class="pn">' + planNames(p).map(esc).join(' · ') + '</span>' +
+        '</button>';
+    }).join('');
   }
 
   function autoReason(anchor, t, b, o, sh, total) {
@@ -1655,7 +1749,7 @@ body.noscroll{overflow:hidden}
     var why = o
       ? '격식과 계절을 맞춰 <b>' + esc(o.name) + '</b>까지 걸쳤습니다'
       : '가벼운 차림이 나아 <b>외투 없이</b> 정리했습니다';
-    return '<b>' + esc(picked.name) + '</b> 기준으로 ' + rest + '을 다시 골랐습니다 — ' + why + ' (합계 ' + total + '점)';
+    return '<b>' + esc(picked.name) + '</b> 기준으로 ' + rest + '을 다시 골랐습니다 — ' + why + ' (1안 ' + total + '점)';
   }
 
   /* 같은 조합의 피팅 컷이 있으면 알려 준다 */
@@ -1796,6 +1890,7 @@ body.noscroll{overflow:hidden}
 
     renderLook(t, b, sh);
     renderFind(t, b, sh);
+    renderPlans();
     paintChips();
   }
 
@@ -2246,6 +2341,18 @@ body.noscroll{overflow:hidden}
     var wt = e.target.closest('[data-wtab]');
     if (wt) { closetTab = wt.getAttribute('data-wtab'); paintCloset(); return; }
     if (e.target.closest('[data-close]')) { closeSheet(); return; }
+    var planEl = e.target.closest('[data-plan]');
+    if (planEl) {
+      e.preventDefault();
+      var pi = parseInt(planEl.getAttribute('data-plan'), 10) || 0;
+      if (curPlans[pi]) {
+        curPlan = pi;
+        applyPlan(curPlans[pi]);
+        renderSim();
+        toast((pi + 1) + '안으로 갈아입었어요 — ' + curPlans[pi].sc + '점');
+      }
+      return;
+    }
     var wearEl = e.target.closest('[data-wear]');
     if (wearEl) {
       e.preventDefault();
@@ -2910,6 +3017,7 @@ body.noscroll{overflow:hidden}
 
   $('#autoToggle').setAttribute('aria-pressed', autoOn ? 'true' : 'false');
   paintCloset();
+  if (autoOn) autoSet('top');
   renderSim();
 })();
 </script>
