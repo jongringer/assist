@@ -2063,7 +2063,7 @@ table.sz td.mine{background:#FFFCF8}
         photo: photoData
       };
       if (addItemToCloset(item)) {
-        ciAnText.innerHTML = line + '<br><b>‘' + esc(res.name) + '’</b> ' + josaRo(res.name) + ' 옷장에 넣고 시뮬레이터에 입혀 뒀어요.' +
+        ciAnText.innerHTML = line + '<br><b>‘' + esc(res.name) + '’</b>' + josaRo(res.name) + ' 옷장에 넣고 시뮬레이터에 입혀 뒀어요.' +
           '<span class="an-k">이름·색을 고치려면 ‘' + esc(res.name) + '’ 칩을 눌러 확인하거나, 목록에서 ✕로 지우고 다시 넣으세요.</span>';
         ciAn.hidden = false;
         $('#ciName').value = '';
@@ -2075,7 +2075,7 @@ table.sz td.mine{background:#FFFCF8}
         ciAnText.innerHTML = line + '<br>옷장에 넣지 못했어요. 이름을 확인하고 <b>옷장에 추가</b>를 눌러 주세요.';
       }
     } else {
-      ciAnText.innerHTML = line + '<br><b>‘' + esc(res.name) + '’</b> ' + josaRo(res.name) + ' 채웠어요 — 고칠 부분을 고친 뒤 <b>옷장에 추가</b>를 누르세요.';
+      ciAnText.innerHTML = line + '<br><b>‘' + esc(res.name) + '’</b>' + josaRo(res.name) + ' 채웠어요 — 고칠 부분을 고친 뒤 <b>옷장에 추가</b>를 누르세요.';
       ciAn.hidden = false;
       toast('‘' + res.name + '’로 채웠어요 — 확인하고 옷장에 추가하세요');
     }
