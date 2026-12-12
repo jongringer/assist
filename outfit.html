@@ -1611,13 +1611,14 @@ body.noscroll{overflow:hidden}
     var cold = hi <= 10 || now <= 8;
     var hot = hi >= 21;
     var v = 0;
+    var summerBot = (b.id === 'b-summer-beige' || b.id === 'b-jean-light');
     if (cold) {
-      if (warmOf(b) === 0) v -= 22;
-      if (warmOf(t) === 0) v -= 10;
-      if (warmOf(b) === 2) v += 9;
-      if (warmOf(t) === 2) v += 6;
-      if (!o) v -= 6;
-      if (o && (o.kind === 'jacket' || o.kind === 'fleece')) v += 7;
+      /* 겨울 사용자는 여름바지 2벌만 뒤로 빼고, 나머지는 기본 이너 위 레이어드로 본다 */
+      if (summerBot) v -= 20;
+      if (warmOf(b) === 2) v += 4;
+      if (o) v += 4;
+      if (o && (o.kind === 'jacket' || o.kind === 'fleece')) v += 3;
+      if (!o) v -= 9;
     } else if (hot) {
       if (o) v -= 14;
       if (warmOf(b) === 0) v += 10;
