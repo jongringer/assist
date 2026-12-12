@@ -544,6 +544,16 @@ table.sz td.mine{background:#FFFCF8}
 .sim-slots{grid-template-columns:repeat(3,1fr)}
 
 
+
+.slot.acc.on::after{
+  content:'✓';position:absolute;right:5px;top:5px;width:18px;height:18px;border-radius:9px;
+  background:var(--ink);color:#fff;font-size:11px;font-weight:800;line-height:18px;text-align:center;
+}
+.wcard.on .wimg::after{
+  content:'✓';position:absolute;right:6px;top:6px;width:20px;height:20px;border-radius:10px;
+  background:var(--ink);color:#fff;font-size:12px;font-weight:800;line-height:20px;text-align:center;
+}
+
 /* 카드 숨김·순서 바꾸기 */
 .whide{
   position:absolute;right:6px;top:6px;font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;
@@ -1191,7 +1201,7 @@ body.noscroll{overflow:hidden}
   var SEL_KEY = 'pickleOutfit.sel.v2';
   var CUS_KEY = 'pickleOutfit.custom.v2';
   var AUTO_KEY = 'pickleOutfit.autoset.v1';
-  var sel = { top: 't-beige', bot: 'b-black', outer: '', shoe: 'sh-dark-derby', acc: '' };
+  var sel = { top: 't-beige', bot: 'b-black', outer: '', shoe: 'sh-dark-derby', accs: [] };
   var customs = [];
   var autoOn = true;          /* 고르면 나머지 자동 세팅 */
   var findOpen = null;        /* null이면 상황에 따라, true/false면 사용자가 정한 대로 */
@@ -1212,7 +1222,8 @@ body.noscroll{overflow:hidden}
   if (saved && saved.bot) sel.bot = saved.bot;
   if (saved && saved.shoe) sel.shoe = saved.shoe;   /* 예전 저장값에는 신발이 없다 — 기본 구두 */
   if (saved && typeof saved.outer === 'string') sel.outer = saved.outer;
-  if (saved && typeof saved.acc === 'string') sel.acc = saved.acc;
+  if (saved && Object.prototype.toString.call(saved.accs) === '[object Array]') sel.accs = saved.accs.slice();
+  else if (saved && typeof saved.acc === 'string' && saved.acc) sel.accs = [saved.acc];
   if (loadJSON(AUTO_KEY, null) === false) autoOn = false;
   var cs = loadJSON(CUS_KEY, []);
   if (Object.prototype.toString.call(cs) === '[object Array]') {
@@ -1342,7 +1353,10 @@ body.noscroll{overflow:hidden}
     return o;
   }
 
-  function figure(t, b, sh, o, ac) {
+  function figure(t, b, sh, o, acList) {
+    var accIds = (acList || []).map(function (a) { return a.id; });
+    var scarf = null, glasses = null;
+    (acList || []).forEach(function (a) { if (a.id === 'ac-scarf') scarf = a; if (a.id === 'ac-glasses') glasses = a; });
     t = customTop(t);
     var fill = t.pattern && t.pattern !== 'plain' ? 'url(#pt)' : t.hex;
     var edge = 'rgba(24,24,27,.16)';
@@ -1362,14 +1376,14 @@ body.noscroll{overflow:hidden}
     s += '<path d="M99,44 h6 M115,44 h6" stroke="#7A6350" stroke-width="1.8" stroke-linecap="round"/>';
     s += '<path d="M104,56 q6,3 12,0" stroke="#A07E63" stroke-width="1.6" fill="none" stroke-linecap="round"/>';
     /* 목도리 */
-    if (ac && ac.id === 'ac-scarf') {
-      s += '<path d="M88,72 Q110,64 132,72 L132,85 Q110,77 88,85 Z" fill="' + (ac.hex || '#93A0B4') + '" stroke="rgba(24,24,27,.12)" stroke-width="1"/>';
+    if (scarf) {
+      s += '<path d="M88,72 Q110,64 132,72 L132,85 Q110,77 88,85 Z" fill="' + (scarf.hex || '#93A0B4') + '" stroke="rgba(24,24,27,.12)" stroke-width="1"/>';
       s += '<path d="M95,78 q7,-4 14,0 M103,83 q7,-4 15,0" stroke="rgba(255,255,255,.45)" stroke-width="1.3" fill="none"/>';
-      s += '<path d="M119,82 L126,112 L117,112 Z" fill="' + (ac.hex || '#93A0B4') + '"/>';
+      s += '<path d="M119,82 L126,112 L117,112 Z" fill="' + (scarf.hex || '#93A0B4') + '"/>';
       s += '<path d="M118,108 h9" stroke="rgba(24,24,27,.18)" stroke-width="1"/>';
     }
     /* 안경 */
-    if (ac && ac.id === 'ac-glasses') {
+    if (glasses) {
       s += '<g fill="rgba(255,255,255,.12)" stroke="#1C1C1E" stroke-width="1.3">' +
         '<rect x="95" y="38.5" width="11" height="8" rx="2.4"/><rect x="114" y="38.5" width="11" height="8" rx="2.4"/>' +
         '<path d="M106,41.5 h8" fill="none"/><path d="M95,40.5 l-5,-1.8" fill="none"/><path d="M125,40.5 l5,-1.8" fill="none"/></g>';
@@ -1556,11 +1570,11 @@ body.noscroll{overflow:hidden}
     return { score: s, ok: s >= 76, notes: [] };
   }
 
-  function simMetaHTML(t, b, o, sh, ac) {
+  function simMetaHTML(t, b, o, sh, acList) {
     var rows = [['상의', t, 'top'], ['하의', b, 'bottom']];
     if (o) rows.push(['외투', o, 'outer']);
     rows.push(['신발', sh, 'shoes']);
-    if (ac) rows.push(['악세사리', ac, 'acc']);
+    (acList || []).forEach(function (a) { rows.push(['악세사리', a, 'acc']); });
     return rows.map(function (r) {
       var it = r[1];
       var face = it.photo
@@ -1585,10 +1599,14 @@ body.noscroll{overflow:hidden}
     if (o.kind === 'fleece') return '<b>' + esc(o.name) + '</b>은 가볍게 걸치고 지퍼는 목 아래까지만 올립니다.';
     return '<b>' + esc(o.name) + '</b>을 위에 — 단추를 잠그지 않고 셔츠 깃·소매만 보이게 엽니다.';
   }
-  function accLine(a) {
-    if (!a) return '';
-    if (a.id === 'ac-scarf') return '<b>목도리</b>는 한 번만 감아 목선을 밝게 — 재킷 안쪽에 넣어 정리합니다.';
-    return '<b>안경</b>은 데일리 그대로 — 얼굴선이 또렷해집니다.';
+  function accLine(list) {
+    var names = (list || []).map(function (a) {
+      if (a.id === 'ac-scarf') return '목도리는 한 번만 감아 목선을 밝게';
+      if (a.id === 'ac-glasses') return '안경은 데일리 그대로 얼굴선을 또렷하게';
+      if (/belt/.test(a.id)) return a.name + '은 허리선을 잡아 줌';
+      return a.name;
+    });
+    return names.length ? '<b>악세사리</b> — ' + names.join(', ') + '.' : '';
   }
 
   function label(score) {
@@ -1851,13 +1869,14 @@ body.noscroll{overflow:hidden}
 
   function renderSim() {
     var t = findTop(sel.top), b = findBot(sel.bot), sh = findShoe(sel.shoe);
-    var o = findOuter(sel.outer), ac = findAcc(sel.acc);
+    var o = findOuter(sel.outer);
+    var acList = sel.accs.map(findAcc).filter(function (x) { return !!x; });
     sel.top = t.id; sel.bot = b.id; sel.shoe = sh.id;
     sel.outer = o ? o.id : '';
-    sel.acc = ac ? ac.id : '';
+    sel.accs = acList.map(function (x) { return x.id; });
     save(SEL_KEY, sel);
 
-    $('#simFig').innerHTML = figure(t, b, sh, o, ac);
+    $('#simFig').innerHTML = figure(t, b, sh, o, acList);
 
     var pr = pairRate(t, b), sr = shoeRate(t, b, sh), orr = outerRate(t, b, o);
     var total = outfitScore(t, b, o, sh);
@@ -1868,7 +1887,7 @@ body.noscroll{overflow:hidden}
     $('#simLabel').textContent = pr.ok ? L.t : '조화 주의';
     $('#simPick').innerHTML = esc(t.name) + '<em>+ ' + esc(b.name) + (o ? ' · ' + esc(o.name) : '') + ' · ' + esc(sh.name) + '</em>';
 
-    $('#simMeta').innerHTML = simMetaHTML(t, b, o, sh, ac);
+    $('#simMeta').innerHTML = simMetaHTML(t, b, o, sh, acList);
 
     var key = t.colorKey + '|' + b.colorKey;
     var why = PAIR[key] || (pr.ok
@@ -1886,7 +1905,7 @@ body.noscroll{overflow:hidden}
     ];
     if (o) notes.push({ cls: orr.ok ? 'ok' : 'warn', html: outerLine(o) });
     notes.push({ cls: sr.score >= 80 ? 'ok' : 'warn', html: shoeLine(t, b, sh) });
-    if (ac) notes.push({ cls: '', html: accLine(ac) });
+    if (acList.length) notes.push({ cls: '', html: accLine(acList) });
 
     $('#simNotes').innerHTML = notes.map(function (n) {
       return '<li' + (n.cls ? ' class="' + n.cls + '"' : '') + '>' + n.html + '</li>';
@@ -1895,8 +1914,8 @@ body.noscroll{overflow:hidden}
     $('#simAutoWhy').innerHTML = lastAuto ? '<p class="autoset-why">✨ ' + lastAuto + '</p>' : '';
 
     var gB = $('#accGlassesBtn'), sB = $('#accScarfBtn');
-    if (gB) gB.setAttribute('aria-pressed', sel.acc === 'ac-glasses' ? 'true' : 'false');
-    if (sB) sB.setAttribute('aria-pressed', sel.acc === 'ac-scarf' ? 'true' : 'false');
+    if (gB) gB.setAttribute('aria-pressed', sel.accs.indexOf('ac-glasses') >= 0 ? 'true' : 'false');
+    if (sB) sB.setAttribute('aria-pressed', sel.accs.indexOf('ac-scarf') >= 0 ? 'true' : 'false');
 
     renderLook(t, b, sh);
     renderFind(t, b, sh);
@@ -1961,7 +1980,7 @@ body.noscroll{overflow:hidden}
       ['신발', findShoe(sel.shoe), 'shoes']
     ];
     var accRows = allAccs().map(function (a) {
-      var on = sel.acc === a.id;
+      var on = sel.accs.indexOf(a.id) >= 0;
       var face = a.photo
         ? '<img src="' + esc(a.photo) + '" alt="" loading="lazy" decoding="async">'
         : '<span class="sw" style="background:' + (a.hex || '#ccc') + '"></span>';
@@ -1987,7 +2006,7 @@ body.noscroll{overflow:hidden}
 
   function closetCardHTML(it, key) {
     var dot = it.hex || COLOR_HEX[it.colorKey] || '#ccc';
-    var on = key === 'acc' ? sel.acc === it.id : sel[selKeyFor(key)] === it.id;
+    var on = key === 'acc' ? sel.accs.indexOf(it.id) >= 0 : sel[selKeyFor(key)] === it.id;
     var face = it.photo
       ? '<img src="' + esc(it.photo) + '" alt="' + esc(it.name) + '" loading="lazy" decoding="async">'
       : '<span class="wswatch" style="background:' + dot + '"></span>';
@@ -2129,14 +2148,14 @@ body.noscroll{overflow:hidden}
     if (grid) {
       $$('.wcard', grid).forEach(function (el) {
         var key = el.getAttribute('data-wtype'), id = el.getAttribute('data-wear');
-        el.classList.toggle('on', key === 'acc' ? sel.acc === id : sel[selKeyFor(key)] === id);
+        el.classList.toggle('on', key === 'acc' ? sel.accs.indexOf(id) >= 0 : sel[selKeyFor(key)] === id);
       });
     }
     var list = $('#sheetList');
     if (list && !$('#pickSheet').hidden) {
       $$('.wcard', list).forEach(function (el) {
         var key = el.getAttribute('data-wtype'), id = el.getAttribute('data-wear');
-        el.classList.toggle('on', key === 'acc' ? sel.acc === id : (id === '__none' ? !sel.outer : sel[selKeyFor(key)] === id));
+        el.classList.toggle('on', key === 'acc' ? sel.accs.indexOf(id) >= 0 : (id === '__none' ? !sel.outer : sel[selKeyFor(key)] === id));
       });
     }
   }
@@ -2169,7 +2188,7 @@ body.noscroll{overflow:hidden}
       var face = it.photo
         ? '<img src="' + esc(it.photo) + '" alt="' + esc(it.name) + '" loading="lazy" decoding="async">'
         : '<span class="wswatch" style="background:' + dot + '"></span>';
-      var on = sheetKey === 'acc' ? sel.acc === it.id : sel[selKeyFor(sheetKey)] === it.id;
+      var on = sheetKey === 'acc' ? sel.accs.indexOf(it.id) >= 0 : sel[selKeyFor(sheetKey)] === it.id;
       return '<button type="button" class="wcard' + (on ? ' on' : '') + '" data-wear="' + esc(it.id) + '" data-wtype="' + sheetKey + '">' +
         '<span class="wimg">' + face + ownTag(it) + '</span>' +
         '<span class="wname">' + esc(it.name) + '</span>' +
@@ -2187,10 +2206,13 @@ body.noscroll{overflow:hidden}
       return;
     }
     if (key === 'acc') {
-      sel.acc = sel.acc === id ? '' : id;
+      var i = sel.accs.indexOf(id);
+      if (i >= 0) sel.accs.splice(i, 1);
+      else sel.accs.push(id);
       lastAuto = '';
-      renderSim(); closeSheet();
-      toast(sel.acc ? '악세사리를 걸었어요' : '악세사리를 뺐어요');
+      renderSim();
+      if (!document.getElementById('pickSheet').hidden) paintSheet();
+      toast(i >= 0 ? '악세사리를 뺐어요' : '악세사리를 더했어요');
       return;
     }
     var f = findItem(id);
@@ -2242,7 +2264,7 @@ body.noscroll{overflow:hidden}
       if (findBot(sel.bot).id !== sel.bot) sel.bot = BOTS[0].id;
       if (findShoe(sel.shoe).id !== sel.shoe) sel.shoe = SHOES[0].id;
       if (sel.outer && !findOuter(sel.outer)) sel.outer = '';
-      if (sel.acc && !findAcc(sel.acc)) sel.acc = '';
+      sel.accs = sel.accs.filter(function (x) { return !!findAcc(x); });
       lastAuto = '';
       renderSim();
       toast('옷장에서 지웠어요');
@@ -2308,8 +2330,10 @@ body.noscroll{overflow:hidden}
       setHidden(hid, true);
       var left = itemsOf(hkey);
       var sk = selKeyFor(hkey);
-      if (sel[sk] === hid) {
-        if (hkey === 'outer' || hkey === 'acc') sel[sk] = '';
+      if (hkey === 'acc') {
+        sel.accs = sel.accs.filter(function (x) { return x !== hid; });
+      } else if (sel[sk] === hid) {
+        if (hkey === 'outer') sel[sk] = '';
         else if (left.length) sel[sk] = left[0].id;
       }
       paintCloset(); renderSim();
@@ -2331,10 +2355,11 @@ body.noscroll{overflow:hidden}
       customs = customs.filter(function (c) { return c.id !== did; });
       save(CUS_KEY, customs);
       setHidden(did, false);
-      if (sel.top === did || sel.bot === did || sel.outer === did || sel.shoe === did || sel.acc === did) {
+      sel.accs = sel.accs.filter(function (x) { return x !== did; });
+      if (sel.top === did || sel.bot === did || sel.outer === did || sel.shoe === did) {
         sel = { top: sel.top === did ? TOPS[0].id : sel.top, bot: sel.bot === did ? BOTS[0].id : sel.bot,
           outer: sel.outer === did ? '' : sel.outer, shoe: sel.shoe === did ? SHOES[0].id : sel.shoe,
-          acc: sel.acc === did ? '' : sel.acc };
+          accs: sel.accs };
       }
       paintCloset(); renderSim();
       toast('내가 추가한 옷을 지웠어요');
