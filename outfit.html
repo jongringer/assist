@@ -423,13 +423,26 @@ table.sz td.mine{background:#FFFCF8}
 }
 .fld .hint{margin:7px 2px 0;font-size:12px;line-height:1.5;font-weight:600;color:var(--muted)}
 .ci-auto{
-  display:flex;align-items:flex-start;gap:11px;margin:2px 0 10px;padding:12px 13px;
+  position:relative;display:flex;align-items:flex-start;gap:12px;margin:2px 0 10px;padding:12px 13px;
   border:1.5px solid var(--line);border-radius:11px;background:var(--surface);cursor:pointer;
   font-size:14.5px;font-weight:800;color:var(--ink-2);letter-spacing:-.02em;line-height:1.4;
+  min-height:46px;
 }
-.ci-auto input{
-  width:22px;height:22px;flex:none;margin:0;accent-color:var(--accent);cursor:pointer;
+.fld .ci-auto input{
+  position:absolute;left:0;top:0;width:100%;height:100%;margin:0;padding:0;border:0;
+  opacity:0;-webkit-appearance:none;appearance:none;cursor:pointer;
 }
+.ci-auto .sw{
+  flex:none;width:46px;height:27px;margin-top:1px;border-radius:999px;background:#D2D4CC;
+  position:relative;transition:background .16s var(--ease);
+}
+.ci-auto .sw::after{
+  content:'';position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;
+  background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.28);transition:transform .16s var(--ease);
+}
+.ci-auto input:checked ~ .sw{background:var(--accent)}
+.ci-auto input:checked ~ .sw::after{transform:translateX(19px)}
+.ci-auto input:focus-visible ~ .sw{outline:2px solid var(--accent);outline-offset:2px}
 .ci-auto em{display:block;margin-top:2px;font-style:normal;font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:-.01em}
 .ci-auto:has(input:checked),.ci-auto.on{border-color:rgba(154,91,44,.42);background:var(--accent-soft)}
 .ci-an{
@@ -663,6 +676,7 @@ table.sz td.mine{background:#FFFCF8}
           <div>
             <label class="ci-auto" for="ciAuto">
               <input type="checkbox" id="ciAuto" checked>
+              <span class="sw" aria-hidden="true"></span>
               <span>사진 올리면 바로 옷장에 넣기
                 <em>사진에서 종류·색·무늬를 읽어 이름까지 붙여 옷장에 넣고, 시뮬레이터에 입혀 둡니다</em>
               </span>
@@ -2043,9 +2057,10 @@ table.sz td.mine{background:#FFFCF8}
     $('#ciShoeKind').value = res.shoeKind;
     $('#ciName').value = res.name;
 
+    var shownPat = res.type === 'shoes' ? 'plain' : res.pattern;
     var patWord = res.type === 'bottom'
       ? (patternOf('bottom', res) === 'denim' ? '데님' : (patternOf('bottom', res) === 'check' ? '체크' : '치노'))
-      : PAT_KO[res.pattern];
+      : PAT_KO[shownPat];
     var line = '<b>' + TYPE_KO[res.type] + '</b> · ' + COLOR_KO[res.colorKey] + ' · ' + patWord +
       ' <span style="font-weight:700;color:#A2714C">확신 ' + res.conf + '%</span>';
 
