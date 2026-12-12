@@ -2501,7 +2501,11 @@ body.noscroll{overflow:hidden}
 
   /* 캐릭터 부위·슬롯·옷장 카드 — 누르면 그 종류 고르기 */
   $$('.stage-tabs .st').forEach(function (b) {
-    b.addEventListener('click', function () { setStage(b.getAttribute('data-stage'), true); });
+    b.addEventListener('click', function () {
+      if (b.classList.contains('on')) return;
+      setStage(b.getAttribute('data-stage'), true);
+      renderSim();
+    });
   });
   $('#tryonPicks').innerHTML = '<span class="tp-lb">실사 피팅 컷</span>' + TRYON_PICKS.map(function (p) {
     return '<button type="button" class="tp" data-tryon="' + esc(p[1]) + '" aria-pressed="false">' + esc(p[0]) + '</button>';
