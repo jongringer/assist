@@ -1653,7 +1653,12 @@ body.noscroll{overflow:hidden}
     var pr = pairRate(t, b), or = outerRate(t, b, o), sr = shoeRate(t, b, sh);
     var total = pr.score * 0.42 + or.score * 0.24 + sr.score * 0.34 + wxAdjust(t, b, o);
     if (!pr.ok) total = Math.min(total, 68);
-    return Math.round(total);
+    return Math.round(total) + photoBonus(t, b, o, sh);
+  }
+  /* AI 실사 피팅 컷이 있는 조합을 1안 쪽으로 살짝 밀어 준다.
+     1안을 눌렀을 때 색상 도식이 아니라 본인 전신 실사 컷이 뜨게 하려는 가산점(3점). */
+  function photoBonus(t, b, o, sh) {
+    return COMBO_TRYON[comboKey(t, b, o, sh)] ? 3 : 0;
   }
 
   function outerLine(o) {
@@ -1740,8 +1745,7 @@ body.noscroll{overflow:hidden}
           for (m = 0; m < shoes.length; m++) {
             var sh = shoes[m];
             if (anchor === 'shoes' && sh.id !== cur.shoe) continue;
-            var sc = Math.round(pr.score * 0.42 + orr.score * 0.24 + shoeRate(t, b, sh).score * 0.34 + wxAdjust(t, b, o));
-            if (!pr.ok) sc = Math.min(sc, 68);
+            var sc = outfitScore(t, b, o, sh);
             out.push({ t: t, b: b, o: o, sh: sh, sc: sc });
           }
         }
@@ -1842,10 +1846,11 @@ body.noscroll{overflow:hidden}
     box.innerHTML = curPlans.map(function (p, i) {
       var tag = styleTag(p.t, p.b, p.o, p.sh);
       var on = sameAsSel(p);
+      var fit = photoFit(p.t, p.b, p.o, p.sh);
       return '<button type="button" class="plan' + (on ? ' on' : '') + '" data-plan="' + i + '">' +
         '<span class="pk">' + (i + 1) + '안' + (on ? '<em>착의 중</em>' : '') + '</span>' +
         '<span class="ps">' + p.sc + '<i>점</i></span>' +
-        '<span class="pt">' + esc(tag) + '</span>' +
+        '<span class="pt">' + esc(tag) + (fit ? (fit.ai ? ' 🧵' : ' 🖼') : '') + '</span>' +
         '<span class="pn">' + planNames(p).map(esc).join(' · ') + '</span>' +
         '</button>';
     }).join('');
