@@ -1747,7 +1747,13 @@ body.noscroll{overflow:hidden}
         }
       }
     }
-    out.sort(function (a, b) { return b.sc - a.sc; });
+    out.sort(function (a, b) {
+      if (b.sc !== a.sc) return b.sc - a.sc;
+      /* 같은 점수면 AI 실사 피팅 컷이 있는 조합을 앞에 둔다 (1안이 곧바로 실사로 뜨게) */
+      var pa = COMBO_TRYON[comboKey(a.t, a.b, a.o, a.sh)] ? 1 : 0;
+      var pb = COMBO_TRYON[comboKey(b.t, b.b, b.o, b.sh)] ? 1 : 0;
+      return pb - pa;
+    });
     return out;
   }
 
@@ -1951,7 +1957,37 @@ body.noscroll{overflow:hidden}
     't-olzen-white|b-black|o-brentwood-hb|sh-dark-derby': { src: 'outfit-img/tryon-brentwood-black.jpg', name: '브렌트우드 헤링본 재킷 · 화이트 셔츠 · 블랙 슬랙스' },
     't-hazzys-denim|b-stone-slacks||sh-dark-derby': { src: 'outfit-img/tryon-denim-beige.jpg', name: '헤지스 데님 셔츠 · 카키 베이지 슬랙스' },
     't-polo-tee|b-jean-indigo|o-olzen-fleece|sh-nb-gray': { src: 'outfit-img/tryon-fleece-nb.jpg', name: '올젠 아이보리 플리스 · 인디고 데님 · 뉴발란스' },
-    't-navy-zip|b-charcoal-warm||sh-dark-derby': { src: 'outfit-img/tryon-navy-charcoal.jpg', name: '네이비 하프집업 니트 · 차콜 기모 슬랙스' }
+    't-navy-zip|b-charcoal-warm||sh-dark-derby': { src: 'outfit-img/tryon-navy-charcoal.jpg', name: '네이비 하프집업 니트 · 차콜 기모 슬랙스' },
+    't-polo-tee|b-black-slacks|o-brentwood-hb|sh-rockport-wing': { src: 'outfit-img/tryon-tee-brentwood-wing.jpg', name: '헤링본 재킷 · 흰 반팔티 · 블랙 슬랙스' },
+    't-beige|b-black-slacks|o-brentwood-hb|sh-dark-derby': { src: 'outfit-img/tryon-check-brentwood-derby.jpg', name: '헤링본 재킷 · 베이지 체크 셔츠 · 블랙 슬랙스' },
+    't-hazzys-denim|b-charcoal-warm|o-brentwood-hb|sh-rockport-wing': { src: 'outfit-img/tryon-denim-brentwood-wing.jpg', name: '헤링본 재킷 · 데님 셔츠 · 차콜 기모 슬랙스' },
+    't-navy-zip|b-charcoal-warm|o-brentwood-hb|sh-rockport-wing': { src: 'outfit-img/tryon-navy-brentwood-wing.jpg', name: '헤링본 재킷 · 네이비 하프집업 · 차콜 슬랙스' },
+    't-brentwood|b-black-slacks|o-brentwood-hb|sh-dark-derby': { src: 'outfit-img/tryon-brentwood-jkt-derby.jpg', name: '헤링본 재킷 · 잔체크 셔츠 · 블랙 슬랙스' },
+    't-polo-white|b-black-slacks|o-brentwood-hb|sh-rockport-wing': { src: 'outfit-img/tryon-sweat-brentwood-wing.jpg', name: '헤링본 재킷 · 흰 맨투맨 · 블랙 슬랙스' },
+    't-hazzys-block|b-charcoal-warm|o-brentwood-hb|sh-rockport-wing': { src: 'outfit-img/tryon-block-brentwood-wing.jpg', name: '헤링본 재킷 · 배색 하프집업 · 차콜 슬랙스' },
+    't-polo-sky|b-charcoal-warm|o-brentwood-hb|sh-dark-derby': { src: 'outfit-img/tryon-sky-brentwood-derby.jpg', name: '헤링본 재킷 · 스카이블루 셔츠 · 차콜 슬랙스' },
+    't-renoma|b-black-slacks|o-brentwood-hb|sh-dark-derby': { src: 'outfit-img/tryon-renoma-brentwood-derby.jpg', name: '헤링본 재킷 · 레노마 셔츠 · 블랙 슬랙스' },
+    't-olzen-white|b-black-slacks|o-brentwood-hb|sh-dark-derby': { src: 'outfit-img/tryon-white-brentwood-derby.jpg', name: '헤링본 재킷 · 흰 셔츠 · 블랙 슬랙스' },
+    't-grey|b-black-belt|o-olzen-fleece|sh-rockport-wing': { src: 'outfit-img/tryon-grey-fleece-wing.jpg', name: '플리스 · 그레이 니트 · 블랙 팬츠' },
+    't-orig-knit|b-black-slacks|o-brentwood-hb|sh-rockport-wing': { src: 'outfit-img/tryon-knit-brentwood-wing.jpg', name: '헤링본 재킷 · 회색 니트 · 블랙 슬랙스' },
+    't-brown|b-black-slacks|o-olive-jkt|sh-rockport-wing': { src: 'outfit-img/tryon-brown-olive-wing.jpg', name: '올리브 재킷 · 브라운 니트 폴로 · 블랙 슬랙스' },
+    't-beige|b-black-slacks|o-olive-jkt|sh-dark-derby': { src: 'outfit-img/tryon-check-olive-derby.jpg', name: '올리브 재킷 · 베이지 체크 셔츠 · 블랙 슬랙스' },
+    't-polo-white|b-black-belt|o-olzen-fleece|sh-humtto-black': { src: 'outfit-img/tryon-sweat-fleece-humtto.jpg', name: '플리스 · 흰 맨투맨 · 블랙 팬츠 · 트레킹화' },
+    't-polo-tee|b-black-belt|o-ucla-hood|sh-rockport-wing': { src: 'outfit-img/tryon-tee-hood-wing.jpg', name: 'UCLA 후드 · 흰 반팔티 · 블랙 팬츠' },
+    't-polo-white|b-jean-mid||sh-nb-gray': { src: 'outfit-img/tryon-sweat-mid-nb.jpg', name: '흰 맨투맨 · 중청 데님 · 뉴발란스' },
+    't-hazzys-block|b-charcoal-warm||sh-rockport-wing': { src: 'outfit-img/tryon-block-charcoal-wing.jpg', name: '배색 하프집업 · 차콜 기모 슬랙스' },
+    't-polo-sky|b-gray-slacks||sh-dark-derby': { src: 'outfit-img/tryon-sky-gray-derby.jpg', name: '스카이블루 셔츠 · 그레이 울 슬랙스' },
+    't-renoma|b-black-slacks||sh-dark-derby': { src: 'outfit-img/tryon-renoma-black-derby.jpg', name: '레노마 셔츠 · 블랙 슬랙스' },
+    't-olzen-white|b-olive-chino||sh-dark-derby': { src: 'outfit-img/tryon-white-olive-derby.jpg', name: '흰 셔츠 · 올리브 카키 치노' },
+    't-beige|b-black-belt||sh-rockport-wing': { src: 'outfit-img/tryon-check-belt-wing.jpg', name: '베이지 체크 셔츠 · 블랙 벨트 팬츠' },
+    't-polo-tee|b-jean-indigo|o-ucla-hood|sh-nb-gray': { src: 'outfit-img/tryon-tee-hood-nb.jpg', name: 'UCLA 후드 · 흰 반팔티 · 진청 데님' },
+    't-grey|b-jean-mid|o-ucla-hood|sh-lemouton': { src: 'outfit-img/tryon-grey-hood-lemouton.jpg', name: 'UCLA 후드 · 그레이 니트 · 중청 데님' },
+    't-grey|b-charcoal-warm|o-olzen-fleece|sh-humtto-black': { src: 'outfit-img/tryon-grey-fleece-humtto.jpg', name: '플리스 · 그레이 니트 · 차콜 슬랙스' },
+    't-beige|b-stone-slacks|o-brentwood-hb|sh-dark-derby': { src: 'outfit-img/tryon-check-brentwood-stone.jpg', name: '헤링본 재킷 · 베이지 체크 · 카키베이지 슬랙스' },
+    't-beige|b-jean-indigo|o-olive-jkt|sh-rockport-wing': { src: 'outfit-img/tryon-check-olive-indigo.jpg', name: '올리브 재킷 · 베이지 체크 · 진청 데님' },
+    't-polo-tee|b-summer-beige||sh-rockport-white': { src: 'outfit-img/tryon-tee-summer-white.jpg', name: '흰 반팔티 · 베이지 여름바지 · 흰 단화' },
+    't-polo-tee|b-jean-light||sh-lemouton': { src: 'outfit-img/tryon-tee-light-lemouton.jpg', name: '흰 반팔티 · 연청 데님 · 르무통' },
+    't-brentwood|b-black-slacks||sh-dark-derby': { src: 'outfit-img/tryon-brentwood-slacks.jpg', name: '잔체크 셔츠 · 블랙 슬랙스 · 브라운 더비' }
   };
   /* 실제 착용 사진이 있는 조합(룩 1~3) */
   var COMBO_LOOK = {
@@ -1961,7 +1997,37 @@ body.noscroll{overflow:hidden}
   };
   /* 실사 피팅 컷 둘러보기 — 누르면 그 차림으로 맞춘다 */
   var TRYON_PICKS = [
-    ['화이트 티 · 중청', 't-polo-tee|b-jean-mid||sh-dark-derby'],
+    ['흰티·헤링본', 't-polo-tee|b-black-slacks|o-brentwood-hb|sh-rockport-wing'],
+    ['베이지체크·헤링본', 't-beige|b-black-slacks|o-brentwood-hb|sh-dark-derby'],
+    ['데님셔츠·헤링본', 't-hazzys-denim|b-charcoal-warm|o-brentwood-hb|sh-rockport-wing'],
+    ['네이비니트·헤링본', 't-navy-zip|b-charcoal-warm|o-brentwood-hb|sh-rockport-wing'],
+    ['잔체크·헤링본', 't-brentwood|b-black-slacks|o-brentwood-hb|sh-dark-derby'],
+    ['맨투맨·헤링본', 't-polo-white|b-black-slacks|o-brentwood-hb|sh-rockport-wing'],
+    ['배색집업·헤링본', 't-hazzys-block|b-charcoal-warm|o-brentwood-hb|sh-rockport-wing'],
+    ['스카이셔츠·헤링본', 't-polo-sky|b-charcoal-warm|o-brentwood-hb|sh-dark-derby'],
+    ['레노마·헤링본', 't-renoma|b-black-slacks|o-brentwood-hb|sh-dark-derby'],
+    ['흰셔츠·헤링본', 't-olzen-white|b-black-slacks|o-brentwood-hb|sh-dark-derby'],
+    ['그레이니트·플리스', 't-grey|b-black-belt|o-olzen-fleece|sh-rockport-wing'],
+    ['회색니트·헤링본', 't-orig-knit|b-black-slacks|o-brentwood-hb|sh-rockport-wing'],
+    ['브라운니트·울재킷', 't-brown|b-black-slacks|o-olive-jkt|sh-rockport-wing'],
+    ['베이지체크·울재킷', 't-beige|b-black-slacks|o-olive-jkt|sh-dark-derby'],
+    ['맨투맨·플리스·트레킹', 't-polo-white|b-black-belt|o-olzen-fleece|sh-humtto-black'],
+    ['흰티·UCLA후드', 't-polo-tee|b-black-belt|o-ucla-hood|sh-rockport-wing'],
+    ['맨투맨·중청·뉴발', 't-polo-white|b-jean-mid||sh-nb-gray'],
+    ['배색집업·차콜', 't-hazzys-block|b-charcoal-warm||sh-rockport-wing'],
+    ['스카이셔츠·그레이', 't-polo-sky|b-gray-slacks||sh-dark-derby'],
+    ['레노마·검정', 't-renoma|b-black-slacks||sh-dark-derby'],
+    ['흰셔츠·올리브치노', 't-olzen-white|b-olive-chino||sh-dark-derby'],
+    ['베이지체크·벨트팬츠', 't-beige|b-black-belt||sh-rockport-wing'],
+    ['흰티·후드·진청', 't-polo-tee|b-jean-indigo|o-ucla-hood|sh-nb-gray'],
+    ['그레이니트·후드', 't-grey|b-jean-mid|o-ucla-hood|sh-lemouton'],
+    ['그레이니트·플리스·트레킹', 't-grey|b-charcoal-warm|o-olzen-fleece|sh-humtto-black'],
+    ['베이지체크·카키베이지', 't-beige|b-stone-slacks|o-brentwood-hb|sh-dark-derby'],
+    ['베이지체크·진청', 't-beige|b-jean-indigo|o-olive-jkt|sh-rockport-wing'],
+    ['흰티·여름바지', 't-polo-tee|b-summer-beige||sh-rockport-white'],
+    ['흰티·연청·르무통', 't-polo-tee|b-jean-light||sh-lemouton'],
+    ['잔체크·블랙슬랙스', 't-brentwood|b-black-slacks||sh-dark-derby'],
+    ['흰티·중청', 't-polo-tee|b-jean-mid||sh-dark-derby'],
     ['올리브 재킷', 't-olzen-white|b-olive-chino|o-olive-jkt|sh-dark-derby'],
     ['브렌트우드 재킷', 't-olzen-white|b-black|o-brentwood-hb|sh-dark-derby'],
     ['데님 · 베이지', 't-hazzys-denim|b-stone-slacks||sh-dark-derby'],
