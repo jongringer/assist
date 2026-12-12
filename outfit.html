@@ -714,6 +714,7 @@ body.noscroll{overflow:hidden}
           <button class="outbtn" type="button" id="outerBtn">🧥 외투 고르기</button>
           <button class="outbtn sm" type="button" id="accGlassesBtn" aria-pressed="false">👓 안경</button>
           <button class="outbtn sm" type="button" id="accScarfBtn" aria-pressed="false">🧣 목도리</button>
+          <button class="outbtn sm" type="button" id="innerToggle" aria-pressed="true">👕 기본 이너</button>
         </div>
         <p class="sim-hint">얼굴·목 → 악세사리 · 몸통 → 상의 · 다리 → 하의 · 발 → 신발</p>
       </div>
@@ -1100,7 +1101,7 @@ body.noscroll{overflow:hidden}
      form: 격식 0 캐주얼 · 1 스마트캐주얼 · 2 격식 / warm: 0 여름 · 1 사계절 · 2 겨울 */
   var WD = 'outfit-img/wardrobe/';
   var TOPS = [
-    { id: 't-polo-tee', name: '폴로 화이트 반팔티 M', colorKey: 'WHITE', hex: '#F4F2EC', pattern: 'plain', kind: 'polo', tuck: false, form: 1, warm: 0, photo: WD + 't-polo-tee.jpg', real: WD + 'real/t-polo-tee.jpg', note: '기본 룩 · 여름 반팔' },
+    { id: 't-polo-tee', name: '폴로 화이트 반팔티 M', colorKey: 'WHITE', hex: '#F4F2EC', pattern: 'plain', kind: 'polo', tuck: false, form: 1, warm: 0, photo: WD + 't-polo-tee.jpg', real: WD + 'real/t-polo-tee.jpg', note: '기본 이너 · 겨울엔 셔츠·니트 안에' },
     { id: 't-beige', name: '카운테스 마라 체크 셔츠 M', colorKey: 'BEIGE', hex: '#DCC7A3', ink: 'rgba(138,99,56,.5)', ink2: 'rgba(186,144,96,.42)', pattern: 'check', kind: 'shirt', tuck: true, form: 2, warm: 1, photo: WD + 't-beige.jpg', real: WD + 'real/t-beige.jpg', note: '베이지 잔체크 · 넣어 입기' },
     { id: 't-hazzys-denim', name: '헤지스 데님 셔츠 100', colorKey: 'NAVY', hex: '#5B7FA6', pattern: 'plain', kind: 'shirt', tuck: true, form: 1, warm: 1, photo: WD + 't-hazzys-denim.jpg', real: WD + 'real/t-hazzys-denim.jpg', note: '데님 셔츠 · 넣어 입기' },
     { id: 't-navy-zip', name: '네이비 하프집업 니트', colorKey: 'NAVY', hex: '#253248', ink: 'rgba(180,192,210,.24)', ink2: 'rgba(24,32,48,.5)', pattern: 'boucle', kind: 'polo', tuck: false, form: 1, warm: 2, photo: WD + 't-navy-zip.jpg', real: WD + 'real/t-navy-zip.jpg', note: '하프집업 니트 · 겨울' },
@@ -1200,6 +1201,8 @@ body.noscroll{overflow:hidden}
   };
 
   var SEL_KEY = 'pickleOutfit.sel.v3';
+  var INNER_KEY = 'pickleOutfit.inner.v1';
+  var innerOn = loadJSON(INNER_KEY, null) !== false;
   var CUS_KEY = 'pickleOutfit.custom.v2';
   var AUTO_KEY = 'pickleOutfit.autoset.v1';
   var sel = { top: 't-polo-tee', bot: 'b-jean-mid', outer: '', shoe: 'sh-dark-derby', accs: [] };
@@ -1445,6 +1448,10 @@ body.noscroll{overflow:hidden}
       s += '<path d="M98,81 q12,10 24,0 l-2,9 q-10,6 -20,0 z" fill="' + fill + '" stroke="' + edge + '" stroke-width="1.1"/>';
       s += '<rect x="104" y="86" width="12" height="26" rx="2" fill="rgba(0,0,0,.08)" stroke="rgba(0,0,0,.14)" stroke-width="1"/>';
       s += '<circle cx="110" cy="94" r="1.5" fill="rgba(255,255,255,.55)"/><circle cx="110" cy="105" r="1.5" fill="rgba(255,255,255,.55)"/>';
+    }
+    /* 기본 이너 — 셔츠·니트 목선 아래로 흰 티가 받쳐진다 */
+    if (innerOn && t.id !== 't-polo-tee' && (t.kind === 'shirt' || t.tuck || t.pattern === 'boucle')) {
+      s += '<path d="M97,84 q13,12 26,0 l-3,7 q-10,8 -20,0 z" fill="#FAF9F5" stroke="rgba(24,24,27,.18)" stroke-width="1"/>';
     }
     /* 외투 — 열어 입은 앞판 + 넓은 소매 */
     if (o) {
@@ -1904,6 +1911,9 @@ body.noscroll{overflow:hidden}
       { cls: '', html: toneLine(t, b) },
       { cls: '', html: tuckLine(t) }
     ];
+    if (innerOn && t.id !== 't-polo-tee' && (t.kind === 'shirt' || t.tuck || t.pattern === 'boucle')) {
+      notes.push({ cls: '', html: '<b>흰 반팔 티</b>를 기본 이너로 받쳤습니다 — 셔츠는 앞단추를 한두 개 열어 목선에 흰 티가 살짝 보이게, 니트·맨투맨은 목선 아래로 받쳐 입습니다.' });
+    }
     if (o) notes.push({ cls: orr.ok ? 'ok' : 'warn', html: outerLine(o) });
     notes.push({ cls: sr.score >= 80 ? 'ok' : 'warn', html: shoeLine(t, b, sh) });
     if (acList.length) notes.push({ cls: '', html: accLine(acList) });
@@ -1915,6 +1925,8 @@ body.noscroll{overflow:hidden}
     $('#simAutoWhy').innerHTML = lastAuto ? '<p class="autoset-why">✨ ' + lastAuto + '</p>' : '';
 
     var gB = $('#accGlassesBtn'), sB = $('#accScarfBtn');
+    var iB = $('#innerToggle');
+    if (iB) iB.setAttribute('aria-pressed', innerOn ? 'true' : 'false');
     if (gB) gB.setAttribute('aria-pressed', sel.accs.indexOf('ac-glasses') >= 0 ? 'true' : 'false');
     if (sB) sB.setAttribute('aria-pressed', sel.accs.indexOf('ac-scarf') >= 0 ? 'true' : 'false');
 
@@ -2320,6 +2332,12 @@ body.noscroll{overflow:hidden}
   $('#outerBtn').addEventListener('click', function () { openSheet('outer'); });
   $('#accGlassesBtn').addEventListener('click', function () { wear('ac-glasses', 'acc'); });
   $('#accScarfBtn').addEventListener('click', function () { wear('ac-scarf', 'acc'); });
+  $('#innerToggle').addEventListener('click', function () {
+    innerOn = !innerOn;
+    save(INNER_KEY, innerOn);
+    renderSim();
+    toast(innerOn ? '흰 반팔 티를 기본 이너로 받칩니다' : '기본 이너를 뺐어요');
+  });
 
   document.addEventListener('click', function (e) {
     if (!e.target.closest) return;
