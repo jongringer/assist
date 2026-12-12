@@ -599,6 +599,31 @@ body.noscroll{overflow:hidden}
 .hs-shoe span{left:50%;transform:translateX(-50%);top:0}
 
 
+/* ── 벨트 자동 추천 ───────────────────── */
+.beltcard{margin-top:10px;border:1px solid #EBDFC9;border-radius:14px;background:linear-gradient(180deg,#FFFDF8 0%,#FBF5E9 100%);box-shadow:var(--shadow);padding:13px 13px 12px}
+.belt-h{display:flex;align-items:center;gap:7px}
+.belt-h b{font-size:14.5px;font-weight:800;letter-spacing:-.03em;color:#4A3A26}
+.belt-h .btag{margin-left:auto;font-size:10.5px;font-weight:800;color:#7A4522;background:rgba(154,91,44,.13);border-radius:999px;padding:3px 8px;white-space:nowrap}
+.belt-main{display:flex;gap:11px;align-items:center;margin-top:9px}
+.belt-img{flex:none;width:74px;height:74px;border-radius:12px;object-fit:contain;background:#fff;border:1px solid #EFE6D6}
+.belt-txt{min-width:0;flex:1}
+.belt-name{display:block;font-size:17.5px;font-weight:800;letter-spacing:-.035em;line-height:1.25;color:var(--ink)}
+.belt-why{display:block;margin-top:3px;font-size:13px;font-weight:700;line-height:1.5;color:#6B5B45;letter-spacing:-.015em}
+.belt-apply{display:block;width:100%;min-height:46px;margin-top:10px;border-radius:11px;border:0;background:var(--ink);color:#fff;font-size:15px;font-weight:800;letter-spacing:-.02em}
+.belt-apply:active{transform:scale(.99)}
+.belt-apply.on{background:#EFE6D6;color:#7A4522}
+.belt-alt{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.belt-alt button{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:0 10px;border-radius:999px;border:1.2px solid #EAE0CE;background:#fff;font-size:12px;font-weight:800;color:var(--ink-2);letter-spacing:-.02em}
+.belt-alt button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.belt-alt i{font-style:normal;font-family:var(--font-mono);font-size:10px;font-weight:600;color:#9C8A6E}
+.belt-buy{margin-top:10px;padding-top:9px;border-top:1px dashed #E7DAC2}
+.belt-buy .bh{display:block;font-size:12.5px;font-weight:800;color:#7A4522;letter-spacing:-.02em}
+.belt-buy p{margin:3px 0 8px;font-size:12.5px;font-weight:700;line-height:1.5;color:#6B5B45}
+.belt-links{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.belt-links a{display:block;padding:7px 4px;border-radius:9px;border:1px solid #EAE0CE;background:#fff;text-align:center;font-size:12px;font-weight:800;color:var(--ink);letter-spacing:-.02em}
+.belt-links a span{display:block;margin-top:1px;font-size:9.5px;font-weight:700;color:#9C8A6E;letter-spacing:0}
+.plan .pb{display:block;margin-top:3px;font-size:10px;font-weight:800;color:#7A4522;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
 /* 추천 1·2·3안 */
 .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
 .plans:empty{display:none}
@@ -670,6 +695,30 @@ body.noscroll{overflow:hidden}
 .sheet-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}
 .sheet-list{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;overflow:auto;padding-bottom:4px}
 
+/* ── 04 옷장 밖 추천 조합 ─────────────── */
+.sgs{display:grid;gap:12px;margin-top:14px}
+.sgcard{border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:var(--shadow);overflow:hidden}
+.sg-top{display:grid;grid-template-columns:122px 1fr;gap:12px;align-items:start;padding:12px 12px 0}
+.sg-new{position:relative;border-radius:12px;overflow:hidden;background:#FCFBF7;border:1px solid #EFEBE0}
+.sg-new img{width:100%;aspect-ratio:1;object-fit:contain;display:block}
+.sg-new .sg-badge{position:absolute;left:5px;top:5px;font-size:9.5px;font-weight:800;color:#fff;background:var(--accent);border-radius:6px;padding:2px 6px;letter-spacing:-.01em}
+.sg-head{min-width:0}
+.sg-no{display:inline-block;font-family:var(--font-mono);font-size:10px;font-weight:600;letter-spacing:.08em;color:var(--accent)}
+.sg-head h3{margin:4px 0 0;font-size:18px;font-weight:800;letter-spacing:-.035em;line-height:1.32}
+.sg-why{margin:6px 0 0;font-size:14px;line-height:1.62;font-weight:600;color:var(--ink-2);letter-spacing:-.01em}
+.sg-why b{color:var(--ink);font-weight:800}
+.sg-own{display:flex;flex-wrap:wrap;gap:5px;margin:11px 0 0;padding:0 12px;list-style:none}
+.sg-own li{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:3px 9px 3px 3px;border-radius:10px;background:var(--subtle);font-size:12.5px;font-weight:700;color:var(--ink-2);letter-spacing:-.02em}
+.sg-own img{width:32px;height:32px;border-radius:7px;object-fit:contain;background:#fff;flex:none}
+.sg-shops{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:11px 12px 13px}
+.sg-shops a{display:block;padding:9px 4px;border-radius:10px;border:1.5px solid var(--line);background:#fff;text-align:center;font-size:13px;font-weight:800;color:var(--ink);letter-spacing:-.02em}
+.sg-shops a span{display:block;margin-top:2px;font-size:10px;font-weight:700;color:var(--muted);letter-spacing:0}
+.sg-shops a:active{transform:scale(.98)}
+.sg-tip{margin-top:12px;border:1px solid #EBDFC9;border-radius:12px;background:#FBF5E9;padding:11px 12px;font-size:13px;font-weight:700;line-height:1.6;color:#6B5B45;letter-spacing:-.01em}
+@media (max-width:400px){
+  .sg-top{grid-template-columns:104px 1fr;gap:10px}
+  .sg-head h3{font-size:17px}
+}
 @media (min-width:620px){
   .mast .dek{font-size:19px}
   .gtabs{grid-template-columns:repeat(4,1fr)}
@@ -752,6 +801,7 @@ body.noscroll{overflow:hidden}
         </div>
         <div id="simAutoWhy"></div>
         <div class="plans" id="simPlans" role="group" aria-label="추천 조합 1안·2안·3안"></div>
+        <div id="beltPick"></div>
         <div id="simLook"></div>
         <ul class="notes" id="simNotes"></ul>
         <div class="autobar">
@@ -934,9 +984,103 @@ body.noscroll{overflow:hidden}
     <p class="note">내 사진을 기준으로 옷만 바꿔 합성한 참고 컷입니다. 실제 옷의 색·질감은 조금 다를 수 있어요.</p>
   </section>
 
-  <!-- ── 04 내 치수 · 사이즈 ─────────────── -->
+  <!-- ── 04 옷장 밖 추천 조합 ───────────── -->
+  <section id="beyond">
+    <div class="sec-head"><span class="idx">04</span><h2>옷장 밖 추천 조합</h2><span class="en">Beyond My Closet</span></div>
+    <p class="note">갖고 계신 옷에 <b>딱 한 가지</b>만 더하면 분위기가 확 달라지는 조합입니다. 새 아이템은 제 치수(<b>상의 M(100) · 바지 32~33 숏 95cm</b>)에 맞춰 안다르·코스트코·무신사 검색어를 맞췄어요.</p>
+    <div class="sgs">
+
+      <article class="sgcard">
+        <div class="sg-top">
+          <div class="sg-new"><img src="outfit-img/suggest/new-navy-knit.jpg" alt="네이비 라운드 울 니트" loading="lazy" decoding="async"><span class="sg-badge">새 아이템</span></div>
+          <div class="sg-head">
+            <span class="sg-no">추천 01</span>
+            <h3>네이비 라운드 울·캐시미어 니트</h3>
+            <p class="sg-why">그레이·브라운·네이비 <b>카라</b> 니트는 있어도 깔끔한 <b>라운드 네이비</b>가 없습니다. 크림 체크 셔츠를 안에 받치면 목·손목의 밝은 체크가 살아나고, 카키 치노와 다크 브라운 더비까지 어스 톤으로 이어져 출근룩 중 가장 단정합니다.</p>
+          </div>
+        </div>
+        <ul class="sg-own">
+          <li><img src="outfit-img/wardrobe/t-beige.jpg" alt="" loading="lazy"><span>카운테스 마라 체크 셔츠</span></li>
+          <li><img src="outfit-img/wardrobe/b-olive-chino.jpg" alt="" loading="lazy"><span>올리브 카키 치노</span></li>
+          <li><img src="outfit-img/wardrobe/sh-dark-derby.jpg" alt="" loading="lazy"><span>락포트 다크 브라운 더비</span></li>
+        </ul>
+        <div class="sg-shops">
+          <a href="https://www.andar.co.kr/product/search.html?keyword=%EC%95%88%EB%8B%A4%EB%A5%B4%20%EB%82%A8%EC%84%B1%20%EB%8B%88%ED%8A%B8" target="_blank" rel="noopener">안다르<span>남성 니트</span></a>
+          <a href="https://www.costco.co.kr/search?text=%EC%BB%A4%ED%81%B4%EB%9E%9C%EB%93%9C%20%EB%82%A8%EC%84%B1%20%EC%BA%90%EC%8B%9C%EB%AF%B8%EC%96%B4%20%EB%8B%88%ED%8A%B8" target="_blank" rel="noopener">코스트코<span>커클랜드 캐시미어</span></a>
+          <a href="https://www.musinsa.com/search/goods?keyword=%EB%84%A4%EC%9D%B4%EB%B9%84%20%EB%9D%BC%EC%9A%B4%EB%93%9C%20%EB%8B%88%ED%8A%B8" target="_blank" rel="noopener">무신사<span>네이비 라운드 니트</span></a>
+        </div>
+      </article>
+
+      <article class="sgcard">
+        <div class="sg-top">
+          <div class="sg-new"><img src="outfit-img/suggest/new-cream-cord.jpg" alt="크림 코듀로이 팬츠" loading="lazy" decoding="async"><span class="sg-badge">새 아이템</span></div>
+          <div class="sg-head">
+            <span class="sg-no">추천 02</span>
+            <h3>크림·아이보리 기모·코듀로이 팬츠</h3>
+            <p class="sg-why">하의가 블랙·차콜·그레이·청바지·카키에 몰려 있어, 밝은 크림 한 벌이 들어오면 겨울 차림이 확 밝아집니다. 브렌트우드 헤링본 재킷과 브라운 니트 사이에서 얼굴이 환해지고, 스웨이드 로퍼와도 톤이 부드럽게 이어집니다. <b>32~33 숏 · 총장 95cm</b>면 수선 없이 딱 맞습니다.</p>
+          </div>
+        </div>
+        <ul class="sg-own">
+          <li><img src="outfit-img/wardrobe/o-brentwood-hb.jpg" alt="" loading="lazy"><span>브렌트우드 헤링본 재킷</span></li>
+          <li><img src="outfit-img/wardrobe/t-brown.jpg" alt="" loading="lazy"><span>에피그램 브라운 니트</span></li>
+          <li><img src="outfit-img/wardrobe/sh-rockport-wing.jpg" alt="" loading="lazy"><span>브라운 스웨이드 로퍼·윙팁</span></li>
+        </ul>
+        <div class="sg-shops">
+          <a href="https://www.andar.co.kr/product/search.html?keyword=%EC%95%88%EB%8B%A4%EB%A5%B4%20%EB%82%A8%EC%84%B1%20%EA%B8%B0%EB%AA%A8%20%EC%8A%AC%EB%9E%99%EC%8A%A4%20%EC%88%8F" target="_blank" rel="noopener">안다르<span>기모 슬랙스 숏</span></a>
+          <a href="https://www.costco.co.kr/search?text=%EB%82%A8%EC%84%B1%20%EA%B8%B0%EB%AA%A8%20%ED%8C%AC%EC%B8%A0" target="_blank" rel="noopener">코스트코<span>남성 기모 팬츠</span></a>
+          <a href="https://www.musinsa.com/search/goods?keyword=%EB%82%A8%EC%84%B1%20%EC%BD%94%EB%93%80%EB%A1%9C%EC%9D%B4%20%ED%8C%AC%EC%B8%A0" target="_blank" rel="noopener">무신사<span>코듀로이 팬츠</span></a>
+        </div>
+      </article>
+
+      <article class="sgcard">
+        <div class="sg-top">
+          <div class="sg-new"><img src="outfit-img/suggest/new-suede-belt.jpg" alt="브라운 스웨이드 벨트" loading="lazy" decoding="async"><span class="sg-badge">새 아이템</span></div>
+          <div class="sg-head">
+            <span class="sg-no">추천 03</span>
+            <h3>브라운 스웨이드 벨트</h3>
+            <p class="sg-why">스웨이드 로퍼·윙팁은 있는데 <b>스웨이드 벨트</b>가 없습니다. 진청 리바이스에 다크 올리브 반코트를 걸치고 같은 브라운 스웨이드 벨트로 허리를 잡으면, 신발과 허리가 한 소재로 이어져 다리가 길어 보입니다. 광택 가죽 벨트보다 캐주얼한 날에 잘 맞습니다.</p>
+          </div>
+        </div>
+        <ul class="sg-own">
+          <li><img src="outfit-img/wardrobe/sh-rockport-wing.jpg" alt="" loading="lazy"><span>브라운 스웨이드 로퍼·윙팁</span></li>
+          <li><img src="outfit-img/wardrobe/b-jean-indigo.jpg" alt="" loading="lazy"><span>리바이스 진청 데님</span></li>
+          <li><img src="outfit-img/wardrobe/o-olive-jkt.jpg" alt="" loading="lazy"><span>다크 올리브 울 반코트</span></li>
+        </ul>
+        <div class="sg-shops">
+          <a href="https://www.andar.co.kr/product/search.html?keyword=%EC%95%88%EB%8B%A4%EB%A5%B4%20%EB%82%A8%EC%84%B1%20%EC%9B%A8%EB%B9%99%20%EB%B2%A8%ED%8A%B8" target="_blank" rel="noopener">안다르<span>남성 웨빙 벨트</span></a>
+          <a href="https://www.costco.co.kr/search?text=%EB%82%A8%EC%84%B1%20%EA%B0%80%EC%A3%BD%20%EB%B2%A8%ED%8A%B8" target="_blank" rel="noopener">코스트코<span>남성 가죽 벨트</span></a>
+          <a href="https://www.musinsa.com/search/goods?keyword=%EB%B8%8C%EB%9D%BC%EC%9A%B4%20%EC%8A%A4%EC%9B%A8%EC%9D%B4%EB%93%9C%20%EB%B2%A8%ED%8A%B8" target="_blank" rel="noopener">무신사<span>스웨이드 벨트</span></a>
+        </div>
+      </article>
+
+      <article class="sgcard">
+        <div class="sg-top">
+          <div class="sg-new"><img src="outfit-img/suggest/new-quilt-vest.jpg" alt="네이비 경량 퀄팅 패딩 베스트" loading="lazy" decoding="async"><span class="sg-badge">새 아이템</span></div>
+          <div class="sg-head">
+            <span class="sg-no">추천 04</span>
+            <h3>네이비·차콜 경량 퀄팅 패딩 베스트</h3>
+            <p class="sg-why">헤링본 재킷·올리브 반코트 안에 얇게 껴입을 조끼가 없습니다. 체크 셔츠 위에 퀄팅 베스트를 받치고 재킷을 걸치면 <b>보온은 잡고 소매는 가볍게</b> — 실내에서 재킷만 벗어도 차림이 남습니다. 플리스 위에 입어도 부해 보이지 않는 두께가 좋습니다.</p>
+          </div>
+        </div>
+        <ul class="sg-own">
+          <li><img src="outfit-img/wardrobe/t-beige.jpg" alt="" loading="lazy"><span>카운테스 마라 체크 셔츠</span></li>
+          <li><img src="outfit-img/wardrobe/o-brentwood-hb.jpg" alt="" loading="lazy"><span>브렌트우드 헤링본 재킷</span></li>
+          <li><img src="outfit-img/wardrobe/o-olzen-fleece.jpg" alt="" loading="lazy"><span>올젠 아이보리 플리스</span></li>
+        </ul>
+        <div class="sg-shops">
+          <a href="https://www.andar.co.kr/product/search.html?keyword=%EC%95%88%EB%8B%A4%EB%A5%B4%20%EB%82%A8%EC%84%B1%20%ED%8C%A8%EB%94%A9%20%EB%B2%A0%EC%8A%A4%ED%8A%B8" target="_blank" rel="noopener">안다르<span>남성 패딩 베스트</span></a>
+          <a href="https://www.costco.co.kr/search?text=%EB%82%A8%EC%84%B1%20%ED%8C%A8%EB%94%A9%20%EB%B2%A0%EC%8A%A4%ED%8A%B8" target="_blank" rel="noopener">코스트코<span>남성 패딩 베스트</span></a>
+          <a href="https://www.musinsa.com/search/goods?keyword=%EB%82%A8%EC%84%B1%20%EA%B2%BD%EB%9F%89%20%ED%8C%A8%EB%94%A9%20%EC%A1%B0%EB%81%BC" target="_blank" rel="noopener">무신사<span>경량 패딩 조끼</span></a>
+        </div>
+      </article>
+
+    </div>
+    <p class="sg-tip">💡 <b>한 가지만 고르라면</b> — 겨울 출근이 가장 자주라면 <b>네이비 라운드 니트</b>가 활용도 1위, 하의가 늘 어둡다 싶으면 <b>크림 팬츠</b>가 체감 변화가 제일 큽니다. 산 뒤에는 <b>내 옷 추가</b>로 사진을 올리면 옷장과 시뮬레이터에 바로 들어갑니다.</p>
+  </section>
+
+  <!-- ── 05 내 치수 · 사이즈 ─────────────── -->
   <section id="size">
-    <div class="sec-head"><span class="idx">04</span><h2>내 치수 · 딱 맞는 사이즈</h2><span class="en">My Size</span></div>
+    <div class="sec-head"><span class="idx">05</span><h2>내 치수 · 딱 맞는 사이즈</h2><span class="en">My Size</span></div>
 
     <div class="stats">
       <div class="stat"><span class="k">키</span><span class="v num">168<span class="u">cm</span></span><span class="s">표준 체형</span></div>
@@ -985,7 +1129,7 @@ body.noscroll{overflow:hidden}
 
   <div class="foot">
     <p>치수는 <b>outfit.md</b>(2026-12-10 저장)의 실측값을 그대로 씁니다. 조화 점수는 옷장 규칙(베이지·브라운·차콜의 배합, 셔츠·폴로 착장법, 신발의 격식)을 따른 참고값입니다.</p>
-    <p>추천룩은 <b>안다르 · 코스트코</b> 검색으로 바로 열립니다. 이 페이지에서 고른 옷·신발과 추가한 옷은 <b>이 기기에만</b> 저장됩니다. · <a href="./">피클 비서실로 돌아가기</a></p>
+    <p>추천룩·벨트·새 아이템은 <b>안다르 · 코스트코 · 무신사</b> 검색으로 바로 열립니다. 이 페이지에서 고른 옷·신발과 추가한 옷은 <b>이 기기에만</b> 저장됩니다. · <a href="./">피클 비서실로 돌아가기</a></p>
   </div>
 
 </div>
@@ -1179,6 +1323,91 @@ body.noscroll{overflow:hidden}
     { id: 'ac-belt-leather-brown', name: '다크 브라운 가죽 벨트', colorKey: 'BROWN', hex: '#4A3128', note: '라운드 버클 · 데님·치노', photo: WD + 'ac-belt-leather-brown.jpg' }
   ];
   var SHOE_KIND = { derby: '더비 구두', loafer: '로퍼', sneaker: '스니커즈', boot: '부츠' };
+
+  /* ── 벨트 자동 추천 ─────────────────────
+     보유 벨트 4종 중 신발 색·격식과 바지 격식·색으로 1개를 골라 준다.
+     벨트는 신발과 같은 색·소재로 맞추는 것이 기본 규칙이다. */
+  var BELT_IDS = ['ac-belt-leather-brown', 'ac-belt-leather-black', 'ac-belt-brown', 'ac-belt-black'];
+  function beltMat(it) { return /leather/.test(it.id) ? 'leather' : 'weave'; }
+  function beltShortName(it) {
+    if (!it) return '';
+    return (it.colorKey === 'BLACK' ? '블랙' : '브라운') + ' ' + (beltMat(it) === 'leather' ? '가죽' : '위빙');
+  }
+  function shoeFamily(sh) {
+    var c = sh.colorKey;
+    if (c === 'BLACK' || c === 'CHARCOAL') return 'BLACK';
+    if (c === 'BROWN' || c === 'BEIGE' || c === 'KHAKI') return 'BROWN';
+    return 'ANY';                                /* 흰단화·그레이·네이비는 둘 다 무난 */
+  }
+  function botBelts(sh, b) {
+    if (b.colorKey === 'BLACK' || b.colorKey === 'CHARCOAL') return 'BLACK';
+    return 'BROWN';                              /* 베이지·카키·데님·그레이는 브라운 */
+  }
+  function beltRank(t, b, o, sh) {
+    var formality = formOf(sh) * 0.45 + formOf(b) * 0.4 + formOf(t) * 0.15;
+    var fam = shoeFamily(sh), bfam = botBelts(sh, b);
+    var out = [];
+    allAccs().forEach(function (it) {
+      if (!/belt/.test(it.id)) return;
+      var mat = beltMat(it), s = 46;
+      if (fam === 'ANY') s += (it.colorKey === 'BLACK' || it.colorKey === 'BROWN') ? 12 : 0;
+      else s += it.colorKey === fam ? 30 : -2;
+      s += it.colorKey === bfam ? 16 : 3;
+      if (mat === 'leather') s += formality >= 1.5 ? 26 : (formality >= 1.0 ? 14 : 3);
+      else s += formality <= 0.85 ? 24 : (formality <= 1.35 ? 10 : -5);
+      if (mat === 'leather' && it.colorKey === 'BLACK' && b.colorKey === 'BLACK') s += 4;
+      s = Math.max(35, Math.min(99, Math.round(s)));
+      out.push({ it: it, score: s });
+    });
+    out.sort(function (a, b2) {
+      if (b2.score !== a.score) return b2.score - a.score;
+      return BELT_IDS.indexOf(a.it.id) - BELT_IDS.indexOf(b2.it.id);
+    });
+    return out;
+  }
+  function beltWhy(t, b, o, sh, belt) {
+    if (!belt) return '';
+    var mat = beltMat(belt), sk = sh.kind || 'derby';
+    var brown = belt.colorKey !== 'BLACK';
+    if (sk === 'sneaker') {
+      return (brown ? '브라운' : '블랙') + ' 위빙 벨트 — ' + esc(sh.name) + '의 캐주얼한 기운에 허리를 가볍게 맞춥니다.';
+    }
+    if (mat === 'leather' && formOf(sh) === 2) {
+      if (b.colorKey === 'BLACK') return '가죽 정장 벨트 — 블랙 슬랙스·' + (brown ? '브라운' : '블랙') + ' 구두와 한 결로 이어져 가장 단정합니다.';
+      return (brown ? '다크 브라운' : '블랙') + ' 가죽 벨트 — 포멀한 ' + esc(sh.name) + '에 맞춰 허리선을 잡아 줍니다.';
+    }
+    if (mat === 'weave' && formOf(sh) <= 1) {
+      return (brown ? '브라운' : '블랙') + ' 위빙 벨트 — ' + (b.colorKey === 'NAVY' ? '데님·치노' : '편한 바지') + '에 엮은 결이 자연스럽고 버클도 부담이 없습니다.';
+    }
+    return (brown ? '브라운' : '블랙') + ' ' + (mat === 'leather' ? '가죽' : '위빙') + ' 벨트 — ' +
+      (brown ? '따뜻한 어스 톤' : '차분한 다크 톤') + '의 바지·신발과 같은 계열로 이어집니다.';
+  }
+  /* 옷장에 없는 벨트가 더 잘 어울릴 때 — 사는 쪽 제안 */
+  function beltMissing(sh) {
+    var sk = sh.kind || 'derby';
+    if (sk === 'sneaker') {
+      return {
+        name: '스트레치·나일론 위빙 벨트',
+        why: esc(sh.name) + ' 같은 운동화 차림에는 가죽보다 <b>스트레치(늘어나는) 위빙 벨트</b>가 훨씬 편하고 자연스럽습니다 — 구멍 없이 당겨서 조절합니다.',
+        q: ['남성 스트레치 웨빙 벨트', '남성 웨빙 벨트', '남성 스트레치 벨트']
+      };
+    }
+    if (sh.id === 'sh-rockport-wing' || sk === 'loafer') {
+      return {
+        name: '브라운 스웨이드 벨트',
+        why: '스웨이드 로퍼·윙팁에는 같은 <b>브라운 스웨이드 벨트</b>가 정답입니다 — 광택 가죽보다 결이 맞아 한 벌처럼 보입니다.',
+        q: ['남성 스웨이드 벨트', '남성 스웨이드 벨트', '브라운 스웨이드 벨트']
+      };
+    }
+    if (sk === 'boot') {
+      return {
+        name: '두꺼운 브라운 워크 벨트',
+        why: '부츠에는 두께 있는 <b>워크·스터드 벨트</b>가 무게를 맞춥니다.',
+        q: ['남성 워크 벨트', '남성 가죽 벨트', '남성 워크 벨트']
+      };
+    }
+    return null;
+  }
 
   /* 옷장 규칙 — 잘 맞는 배합 (outfit.md 엔진 기준 + 없는 색은 확장) */
   var COMPAT = {
@@ -1458,11 +1687,18 @@ body.noscroll{overflow:hidden}
       s += '<path d="M83,217 L137,217 L138,226 L82,226 Z" fill="rgba(0,0,0,.12)"/>';
       s += '<path d="M82,217 L138,217" stroke="rgba(0,0,0,.16)" stroke-width="1.2"/>';
     }
-    /* 벨트 */
-    if (t.tuck) {
-      var belt = (b.colorKey === 'BEIGE' || b.colorKey === 'KHAKI') ? '#4B2E1C' : '#2B2522';
-      s += '<rect x="80" y="198" width="60" height="14" rx="2" fill="' + belt + '"/>';
-      s += '<rect x="104" y="198.5" width="12" height="13" rx="2" fill="none" stroke="rgba(226,199,138,.85)" stroke-width="1.5"/>';
+    /* 벨트 — 고른 벨트가 있으면 그 색·버클로(색상 도식에 반영), 없으면 바지 색에 맞춘 기본 */
+    var beltIt = null;
+    accIds.forEach(function (id) { if (/belt/.test(id)) beltIt = findAcc(id); });
+    if (t.tuck || beltIt) {
+      var beltHex = beltIt ? (beltIt.hex || '#2B2522')
+        : ((b.colorKey === 'BEIGE' || b.colorKey === 'KHAKI') ? '#4B2E1C' : '#2B2522');
+      var bY = t.tuck ? 198 : 222;
+      var bH = t.tuck ? 14 : 7;
+      var bW = t.tuck ? 60 : 54;
+      s += '<rect x="' + (110 - bW / 2) + '" y="' + bY + '" width="' + bW + '" height="' + bH + '" rx="2" fill="' + beltHex + '"/>';
+      var bBuckle = beltIt && beltMat(beltIt) === 'leather' ? 'rgba(212,214,212,.9)' : 'rgba(226,199,138,.85)';
+      s += '<rect x="104" y="' + (bY + 0.5) + '" width="12" height="' + (bH - 1) + '" rx="2" fill="none" stroke="' + bBuckle + '" stroke-width="1.5"/>';
     }
     /* 칼라 */
     if (t.kind === 'shirt') {
@@ -1851,13 +2087,57 @@ body.noscroll{overflow:hidden}
       var tag = styleTag(p.t, p.b, p.o, p.sh);
       var on = sameAsSel(p);
       var fit = photoFit(p.t, p.b, p.o, p.sh);
+      var bp = beltRank(p.t, p.b, p.o, p.sh)[0];
       return '<button type="button" class="plan' + (on ? ' on' : '') + '" data-plan="' + i + '">' +
         '<span class="pk">' + (i + 1) + '안' + (on ? '<em>착의 중</em>' : '') + '</span>' +
         '<span class="ps">' + p.sc + '<i>점</i></span>' +
         '<span class="pt">' + esc(tag) + (fit ? (fit.ai ? ' 🧵' : ' 🖼') : '') + '</span>' +
         '<span class="pn">' + planNames(p).map(esc).join(' · ') + '</span>' +
+        '<span class="pb">🪡 ' + esc(beltShortName(bp && bp.it)) + '</span>' +
         '</button>';
     }).join('');
+  }
+
+  /* ── 벨트 추천 카드 ───────────────────── */
+  function renderBelt(t, b, o, sh) {
+    var box = $('#beltPick');
+    if (!box) return;
+    var rank = beltRank(t, b, o, sh);
+    if (!rank.length) { box.innerHTML = ''; return; }
+    var best = rank[0], it = best.it;
+    var worn = sel.accs.map(findAcc).filter(function (x) { return !!x && /belt/.test(x.id); })[0];
+    var on = !!worn && worn.id === it.id;
+    var miss = beltMissing(sh);
+
+    var alt = rank.map(function (r) {
+      var isOn = !!worn && worn.id === r.it.id;
+      return '<button type="button" data-belt="' + esc(r.it.id) + '"' + (isOn ? ' class="on"' : '') +
+        ' aria-pressed="' + (isOn ? 'true' : 'false') + '">' + esc(beltShortName(r.it)) +
+        '<i>' + r.score + '</i></button>';
+    }).join('');
+
+    var buy = '';
+    if (miss) {
+      buy = '<div class="belt-buy">' +
+        '<span class="bh">✨ 없는 벨트가 더 어울립니다 — ' + esc(miss.name) + '</span>' +
+        '<p>' + miss.why + '</p>' +
+        '<div class="belt-links">' +
+        '<a href="' + andarURL(miss.q[0]) + '" target="_blank" rel="noopener">안다르<span>검색</span></a>' +
+        '<a href="' + costcoURL(miss.q[1]) + '" target="_blank" rel="noopener">코스트코<span>검색</span></a>' +
+        '<a href="' + musinsaURL(miss.q[2]) + '" target="_blank" rel="noopener">무신사<span>검색</span></a>' +
+        '</div></div>';
+    }
+
+    box.innerHTML = '<div class="beltcard">' +
+      '<div class="belt-h"><b>🪡 어울리는 벨트</b><span class="btag">보유 4종 중 추천</span></div>' +
+      '<div class="belt-main">' +
+      '<img class="belt-img" src="' + esc(it.photo) + '" alt="' + esc(it.name) + '" loading="lazy" decoding="async">' +
+      '<div class="belt-txt"><b class="belt-name">' + esc(it.name) + '</b>' +
+      '<span class="belt-why">' + beltWhy(t, b, o, sh, it) + '</span></div>' +
+      '</div>' +
+      '<button type="button" class="belt-apply' + (on ? ' on' : '') + '" data-belt="' + esc(it.id) + '">' +
+      (on ? '✓ 착용 중 — 색상 도식에 반영됨' : '이 벨트 적용') + '</button>' +
+      '<div class="belt-alt">' + alt + '</div>' + buy + '</div>';
   }
 
   function autoReason(anchor, t, b, o, sh, total) {
@@ -1893,6 +2173,7 @@ body.noscroll{overflow:hidden}
   /* ── 안다르 · 코스트코 찾기 ───────────── */
   function andarURL(q) { return 'https://www.andar.co.kr/product/search.html?keyword=' + encodeURIComponent(q); }
   function costcoURL(q) { return 'https://www.costco.co.kr/search?text=' + encodeURIComponent(q); }
+  function musinsaURL(q) { return 'https://www.musinsa.com/search/goods?keyword=' + encodeURIComponent(q); }
   function naverURL(q) { return 'https://search.shopping.naver.com/search/all?query=' + encodeURIComponent(q); }
 
   function missingBottomColors(t) {
@@ -2261,6 +2542,7 @@ body.noscroll{overflow:hidden}
     renderLook(t, b, sh);
     renderFind(t, b, sh);
     renderPlans();
+    renderBelt(t, b, o, sh);
     paintChips();
   }
 
@@ -2803,6 +3085,26 @@ body.noscroll{overflow:hidden}
     findOpen = !open;
     renderSim();
   });
+
+  /* 벨트 추천 — 원탭 적용 (다른 벨트는 벗고 하나만) */
+  function applyBelt(id) {
+    var it = findAcc(id);
+    if (!it) return;
+    sel.accs = sel.accs.filter(function (x) { return !/belt/.test(x); });
+    sel.accs.push(id);
+    renderSim();
+    toast(it.name + ' — 색상 도식에 반영했어요');
+  }
+  var beltBox = $('#beltPick');
+  if (beltBox) {
+    beltBox.addEventListener('click', function (e) {
+      var el = e.target;
+      while (el && el !== beltBox && !el.getAttribute('data-belt')) el = el.parentNode;
+      if (!el || el === beltBox) return;
+      e.preventDefault();
+      applyBelt(el.getAttribute('data-belt'));
+    });
+  }
 
   /* 내 옷 추가 */
   var ciType = $('#ciType');
