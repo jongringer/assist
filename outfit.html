@@ -1762,14 +1762,27 @@ body.noscroll{overflow:hidden}
     return names;
   }
 
+  function sameAsSel(p) {
+    return p.t.id === sel.top && p.b.id === sel.bot &&
+      (p.o ? p.o.id : '') === (sel.outer || '') && p.sh.id === sel.shoe;
+  }
+
+  function primePlans() {
+    curAnchor = 'top';
+    curPlans = pickPlans(enumeratePlans('top'), 'top');
+    curPlan = -1;
+    lastAuto = '';
+  }
+
   function renderPlans() {
     var box = $('#simPlans');
     if (!box) return;
     if (!curPlans.length) { box.innerHTML = ''; return; }
     box.innerHTML = curPlans.map(function (p, i) {
       var tag = styleTag(p.t, p.b, p.o, p.sh);
-      return '<button type="button" class="plan' + (i === curPlan ? ' on' : '') + '" data-plan="' + i + '">' +
-        '<span class="pk">' + (i + 1) + '안' + (i === 0 ? '<em>착의 중</em>' : '') + '</span>' +
+      var on = sameAsSel(p);
+      return '<button type="button" class="plan' + (on ? ' on' : '') + '" data-plan="' + i + '">' +
+        '<span class="pk">' + (i + 1) + '안' + (on ? '<em>착의 중</em>' : '') + '</span>' +
         '<span class="ps">' + p.sc + '<i>점</i></span>' +
         '<span class="pt">' + esc(tag) + '</span>' +
         '<span class="pn">' + planNames(p).map(esc).join(' · ') + '</span>' +
@@ -3071,7 +3084,7 @@ body.noscroll{overflow:hidden}
 
   $('#autoToggle').setAttribute('aria-pressed', autoOn ? 'true' : 'false');
   paintCloset();
-  if (autoOn) autoSet('top');
+  primePlans();
   renderSim();
 })();
 </script>
