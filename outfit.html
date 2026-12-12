@@ -547,6 +547,42 @@ table.sz td.mine{background:#FFFCF8}
 .slot.acc i{color:#7A4522}
 .sim-slots{grid-template-columns:repeat(3,1fr)}
 
+
+/* 카드 숨김·순서 바꾸기 */
+.whide{
+  position:absolute;right:6px;top:6px;font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;
+  background:rgba(24,24,27,.72);color:#fff;cursor:pointer;
+}
+.wgrid.dragmode{touch-action:none}
+.wcard.dragging{
+  opacity:.72;transform:scale(.97);pointer-events:none;z-index:6;
+  box-shadow:0 10px 26px rgba(24,24,27,.22);border-color:var(--ink);
+}
+body.noscroll{overflow:hidden}
+.wfoot{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}
+.wmini{
+  min-height:38px;padding:0 13px;border-radius:10px;border:1.5px solid var(--line);background:#fff;
+  font-size:12.5px;font-weight:800;color:var(--ink-2);cursor:pointer;
+}
+.wmini b{color:var(--accent)}
+.wmini.ghost{color:var(--muted);font-weight:700}
+.hidden-box{margin-top:10px;border:1px solid var(--line);border-radius:12px;background:var(--subtle);padding:8px}
+.hidden-box[hidden]{display:none}
+.hidden-box .hempty{margin:6px 8px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.hrow{display:flex;align-items:center;gap:9px;padding:7px 6px;border-top:1px solid var(--line)}
+.hrow:first-child{border-top:0}
+.himg{flex:none;width:42px;height:42px;border-radius:9px;overflow:hidden;background:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.himg img{width:100%;height:100%;object-fit:contain;display:block}
+.himg .wswatch{display:block;width:100%;height:100%}
+.hname{flex:1;min-width:0;font-size:13px;font-weight:700;color:var(--ink);line-height:1.35}
+.hname em{display:block;font-style:normal;font-size:11px;font-weight:700;color:var(--muted)}
+.hbtn{flex:none;min-height:34px;padding:0 11px;border-radius:9px;border:1.5px solid var(--line);background:#fff;font-size:12px;font-weight:800;color:var(--ink-2);cursor:pointer}
+.hbtn.del{color:#B91C1C;border-color:rgba(185,28,28,.35)}
+.hs-acc span{left:auto;right:2%;top:4%}
+.hs-top span{left:auto;right:2%;top:2%}
+.hs-bot span{left:2%;top:2%}
+.hs-shoe span{left:50%;transform:translateX(-50%);top:0}
+
 /* ── 나의 옷장 ─────────────────────────── */
 .wtabs{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px;margin-bottom:12px}
 .wtab{
@@ -817,9 +853,14 @@ table.sz td.mine{background:#FFFCF8}
   <!-- ── 02 나의 옷장 ───────────────────── -->
   <section id="closet">
     <div class="sec-head"><span class="idx">02</span><h2>나의 옷장</h2><span class="en">My Wardrobe</span></div>
-    <p class="note">사진으로 등록한 실제 옷입니다. 카드를 누르면 그 옷이 기준이 되어 나머지 세 가지를 다시 맞춥니다. <b>보유</b>는 갖고 계신 옷, <b>추천</b>은 아직 구매 전인 후보입니다.</p>
+    <p class="note">사진으로 등록한 실제 옷입니다. 카드를 누르면 그 옷이 기준이 되어 나머지 세 가지를 다시 맞춥니다. <b>보유</b>는 갖고 계신 옷, <b>추천</b>은 아직 구매 전인 후보입니다. 카드를 <b>꾹 누른 채로 끌면</b> 같은 칸 안에서 순서를 바꿀 수 있어요.</p>
     <div class="wtabs" id="wtabs" role="tablist" aria-label="옷장 종류"></div>
     <div class="wgrid" id="wgrid"></div>
+    <div class="wfoot">
+      <button type="button" class="wmini" id="hiddenToggle" aria-expanded="false">숨긴 옷 <b id="hiddenCount">0</b></button>
+      <button type="button" class="wmini ghost" id="restoreDefaults">기본 옷 다시 불러오기</button>
+    </div>
+    <div class="hidden-box" id="hiddenBox" hidden></div>
   </section>
 
   <!-- ── 03 나만의 모델 AI 피팅 ───────────── -->
@@ -1162,11 +1203,16 @@ table.sz td.mine{background:#FFFCF8}
   }
 
   function byType(tp) { return customs.filter(function (c) { return c.type === tp; }); }
-  function allTops() { return TOPS.concat(byType('top')); }
-  function allBots() { return BOTS.concat(byType('bottom')); }
-  function allOuters() { return OUTERS.concat(byType('outer')); }
-  function allShoes() { return SHOES.concat(byType('shoes')); }
-  function allAccs() { return ACCS.concat(byType('acc')); }
+  /* 숨긴 옷은 칩·자동 추천에서도 빠진다 (모두 숨기면 마지막 하나는 남긴다) */
+  function visibleOf(list) {
+    var v = list.filter(function (it) { return !isHidden(it.id); });
+    return v.length ? v : list.slice(0, 1);
+  }
+  function allTops() { return visibleOf(TOPS.concat(byType('top'))); }
+  function allBots() { return visibleOf(BOTS.concat(byType('bottom'))); }
+  function allOuters() { return visibleOf(OUTERS.concat(byType('outer'))); }
+  function allShoes() { return visibleOf(SHOES.concat(byType('shoes'))); }
+  function allAccs() { return visibleOf(ACCS.concat(byType('acc'))); }
   function firstOf(a, id) {
     for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i];
     return a[0];
@@ -1197,8 +1243,50 @@ table.sz td.mine{background:#FFFCF8}
   function selKeyFor(type) {
     return type === 'bottom' ? 'bot' : (type === 'outer' ? 'outer' : (type === 'shoes' ? 'shoe' : (type === 'acc' ? 'acc' : 'top')));
   }
+  var ORDER_KEY = 'pickleOutfit.order.v1';
+  var HIDDEN_KEY = 'pickleOutfit.hidden.v1';
+  var orderMap = loadJSON(ORDER_KEY, {});
+  if (!orderMap || typeof orderMap !== 'object') orderMap = {};
+  var hiddenIds = loadJSON(HIDDEN_KEY, []);
+  if (Object.prototype.toString.call(hiddenIds) !== '[object Array]') hiddenIds = [];
+
+  function isHidden(id) { return hiddenIds.indexOf(id) >= 0; }
+  function setHidden(id, hide) {
+    hiddenIds = hiddenIds.filter(function (x) { return x !== id; });
+    if (hide) hiddenIds.push(id);
+    save(HIDDEN_KEY, hiddenIds);
+  }
+
+  function rawItems(key) {
+    return key === 'bottom' ? BOTS.concat(byType('bottom'))
+      : key === 'outer' ? OUTERS.concat(byType('outer'))
+      : key === 'shoes' ? SHOES.concat(byType('shoes'))
+      : key === 'acc' ? ACCS.concat(byType('acc'))
+      : TOPS.concat(byType('top'));
+  }
+
+  function ordered(list, key) {
+    var ids = orderMap[key];
+    if (!ids || ids.length < 2) return list;
+    var rank = {};
+    var i;
+    for (i = 0; i < ids.length; i++) rank[ids[i]] = i;
+    return list.slice().sort(function (a, b) {
+      var ra = rank[a.id], rb = rank[b.id];
+      if (ra == null && rb == null) return 0;
+      if (ra == null) return 1;
+      if (rb == null) return -1;
+      return ra - rb;
+    });
+  }
+
   function itemsOf(key) {
-    return key === 'bottom' ? allBots() : key === 'outer' ? allOuters() : key === 'shoes' ? allShoes() : key === 'acc' ? allAccs() : allTops();
+    return ordered(rawItems(key).filter(function (it) { return !isHidden(it.id); }), key);
+  }
+
+  function saveOrder(key, ids) {
+    orderMap[key] = ids;
+    save(ORDER_KEY, orderMap);
   }
   function keyKO(key) {
     return key === 'bottom' ? '하의' : key === 'outer' ? '외투' : key === 'shoes' ? '신발' : key === 'acc' ? '악세사리' : '상의';
@@ -1799,7 +1887,7 @@ table.sz td.mine{background:#FFFCF8}
       ? '<img src="' + esc(it.photo) + '" alt="' + esc(it.name) + '" loading="lazy" decoding="async">'
       : '<span class="wswatch" style="background:' + dot + '"></span>';
     return '<button type="button" class="wcard' + (on ? ' on' : '') + '" data-wear="' + esc(it.id) + '" data-wtype="' + key + '">' +
-      '<span class="wimg">' + face + ownTag(it) + '</span>' +
+      '<span class="wimg">' + face + ownTag(it) + '<span class="whide" data-hide="' + esc(it.id) + '" data-hkey="' + key + '" role="button" aria-label="' + esc(it.name) + ' 숨기기">숨김</span></span>' +
       '<span class="wname">' + esc(it.name) + '</span>' +
       '<span class="wmeta"><i style="background:' + dot + '"></i>' + esc(COLOR_KO[it.colorKey] || '') +
         (it.note ? ' · ' + esc(it.note) : '') + '</span>' +
@@ -1815,7 +1903,121 @@ table.sz td.mine{background:#FFFCF8}
         keyKO(k) + '<span>' + itemsOf(k).length + '</span></button>';
     }).join('');
     grid.innerHTML = itemsOf(closetTab).map(function (it) { return closetCardHTML(it, closetTab); }).join('');
+    paintHidden();
   }
+
+  function paintHidden() {
+    var box = $('#hiddenBox'), cnt = $('#hiddenCount'), btn = $('#hiddenToggle');
+    if (!box) return;
+    var rows = [];
+    CLOSET_KEYS.forEach(function (k) {
+      rawItems(k).filter(function (it) { return isHidden(it.id); }).forEach(function (it) { rows.push({ it: it, k: k }); });
+    });
+    if (cnt) cnt.textContent = rows.length;
+    if (btn) btn.setAttribute('aria-expanded', box.hidden ? 'false' : 'true');
+    if (!rows.length) {
+      box.innerHTML = '<p class="hempty">숨긴 옷이 없습니다.</p>';
+      return;
+    }
+    box.innerHTML = rows.map(function (r) {
+      var it = r.it;
+      var dot = it.hex || COLOR_HEX[it.colorKey] || '#ccc';
+      var face = it.photo ? '<img src="' + esc(it.photo) + '" alt="" loading="lazy" decoding="async">'
+        : '<span class="wswatch" style="background:' + dot + '"></span>';
+      return '<div class="hrow"><span class="himg">' + face + '</span>' +
+        '<span class="hname">' + esc(it.name) + '<em>' + keyKO(r.k) + '</em></span>' +
+        '<button type="button" class="hbtn" data-unhide="' + esc(it.id) + '">꺼내기</button>' +
+        (it.mine ? '<button type="button" class="hbtn del" data-drop="' + esc(it.id) + '">완전 삭제</button>' : '') +
+        '</div>';
+    }).join('');
+  }
+
+  /* 꾹 눌러(320ms) 끌어 순서 바꾸기 — 터치·마우스 공통 */
+  var dragState = null, pressTimer = null, suppressClick = false;
+
+  function cardIds() {
+    return $$('#wgrid .wcard').map(function (el) { return el.getAttribute('data-wear'); });
+  }
+
+  function endDrag() {
+    if (!dragState) return;
+    var card = dragState.card, key = dragState.key;
+    card.classList.remove('dragging');
+    $('#wgrid').classList.remove('dragmode');
+    document.body.classList.remove('noscroll');
+    dragState = null;
+    saveOrder(key, cardIds());
+    suppressClick = true;
+    setTimeout(function () { suppressClick = false; }, 450);
+    toast('순서를 저장했어요');
+  }
+
+  function startPress(e) {
+    var card = e.target.closest ? e.target.closest('#wgrid .wcard') : null;
+    if (!card) return;
+    if (e.target.closest('[data-hide]')) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    var startX = e.clientX, startY = e.clientY;
+    pressTimer = setTimeout(function () {
+      pressTimer = null;
+      dragState = { card: card, key: closetTab };
+      card.classList.add('dragging');
+      $('#wgrid').classList.add('dragmode');
+      document.body.classList.add('noscroll');
+      if (navigator.vibrate) { try { navigator.vibrate(12); } catch (err) {} }
+    }, 320);
+
+    function onMove(ev) {
+      if (!dragState) {
+        if (Math.abs(ev.clientX - startX) > 8 || Math.abs(ev.clientY - startY) > 8) {
+          if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
+          off();
+        }
+        return;
+      }
+      if (ev.cancelable) ev.preventDefault();
+      var el = document.elementFromPoint(ev.clientX, ev.clientY);
+      var over = el && el.closest ? el.closest('.wcard') : null;
+      if (!over || over === dragState.card) return;
+      var grid = $('#wgrid');
+      if (over.parentNode !== grid) return;
+      var r = over.getBoundingClientRect();
+      var after = ev.clientY > r.top + r.height / 2;
+      if (after) grid.insertBefore(dragState.card, over.nextSibling);
+      else grid.insertBefore(dragState.card, over);
+    }
+    function onUp() {
+      if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
+      off();
+      endDrag();
+    }
+    function off() {
+      document.removeEventListener('pointermove', onMove);
+      document.removeEventListener('pointerup', onUp);
+      document.removeEventListener('pointercancel', onUp);
+    }
+    document.addEventListener('pointermove', onMove, { passive: false });
+    document.addEventListener('pointerup', onUp);
+    document.addEventListener('pointercancel', onUp);
+  }
+
+  if ($('#wgrid')) {
+    $('#wgrid').addEventListener('pointerdown', startPress);
+    $('#wgrid').addEventListener('contextmenu', function (e) { if (dragState) e.preventDefault(); });
+  }
+
+  $('#hiddenToggle').addEventListener('click', function () {
+    var box = $('#hiddenBox');
+    box.hidden = !box.hidden;
+    this.setAttribute('aria-expanded', box.hidden ? 'false' : 'true');
+  });
+
+  $('#restoreDefaults').addEventListener('click', function () {
+    hiddenIds = [];
+    save(HIDDEN_KEY, hiddenIds);
+    paintCloset(); renderSim();
+    toast('숨긴 기본 옷을 모두 되돌렸어요');
+  });
 
   function syncOnClasses() {
     var grid = $('#wgrid');
@@ -1993,6 +2195,46 @@ table.sz td.mine{background:#FFFCF8}
 
   document.addEventListener('click', function (e) {
     if (!e.target.closest) return;
+    var hideBtn = e.target.closest('[data-hide]');
+    if (hideBtn) {
+      e.preventDefault();
+      var hid = hideBtn.getAttribute('data-hide');
+      var hkey = hideBtn.getAttribute('data-hkey');
+      setHidden(hid, true);
+      var left = itemsOf(hkey);
+      var sk = selKeyFor(hkey);
+      if (sel[sk] === hid) {
+        if (hkey === 'outer' || hkey === 'acc') sel[sk] = '';
+        else if (left.length) sel[sk] = left[0].id;
+      }
+      paintCloset(); renderSim();
+      toast('옷장에서 숨겼어요 — 아래 ‘숨긴 옷’에서 꺼낼 수 있어요');
+      return;
+    }
+    var un = e.target.closest('[data-unhide]');
+    if (un) {
+      e.preventDefault();
+      setHidden(un.getAttribute('data-unhide'), false);
+      paintCloset(); renderSim();
+      toast('옷장으로 꺼냈어요');
+      return;
+    }
+    var drop = e.target.closest('[data-drop]');
+    if (drop) {
+      e.preventDefault();
+      var did = drop.getAttribute('data-drop');
+      customs = customs.filter(function (c) { return c.id !== did; });
+      save(CUS_KEY, customs);
+      setHidden(did, false);
+      if (sel.top === did || sel.bot === did || sel.outer === did || sel.shoe === did || sel.acc === did) {
+        sel = { top: sel.top === did ? TOPS[0].id : sel.top, bot: sel.bot === did ? BOTS[0].id : sel.bot,
+          outer: sel.outer === did ? '' : sel.outer, shoe: sel.shoe === did ? SHOES[0].id : sel.shoe,
+          acc: sel.acc === did ? '' : sel.acc };
+      }
+      paintCloset(); renderSim();
+      toast('내가 추가한 옷을 지웠어요');
+      return;
+    }
     var real = e.target.closest('[data-real]');
     if (real) { e.preventDefault(); openLight(real.getAttribute('data-real')); return; }
     var part = e.target.closest('[data-part]');
@@ -2007,6 +2249,7 @@ table.sz td.mine{background:#FFFCF8}
     var wearEl = e.target.closest('[data-wear]');
     if (wearEl) {
       e.preventDefault();
+      if (suppressClick) return;
       var fromCloset = !!wearEl.closest('#wgrid');
       wear(wearEl.getAttribute('data-wear'), wearEl.getAttribute('data-wtype'));
       if (fromCloset) {
