@@ -1636,7 +1636,7 @@ body.noscroll{overflow:hidden}
     var fill = t.pattern && t.pattern !== 'plain' ? 'url(#pt)' : t.hex;
     var edge = 'rgba(24,24,27,.16)';
     var s = '<svg viewBox="0 0 220 460" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">';
-    s += '<defs>' + defs(t) + '<clipPath id="hd"><ellipse cx="110" cy="44" rx="19" ry="22"/></clipPath></defs>';
+    s += '<defs>' + defs(t) + '<clipPath id="hd"><ellipse cx="110" cy="46" rx="27" ry="27"/></clipPath></defs>';
     /* 바닥 그림자 */
     s += '<ellipse cx="110" cy="424" rx="44" ry="6" fill="rgba(24,24,27,.06)"/>';
     /* 외투 후드 — 머리 뒤로 넘긴 모양 */
@@ -1644,15 +1644,15 @@ body.noscroll{overflow:hidden}
       s += '<path d="M82,72 Q110,34 138,72 Q150,98 110,90 Q70,98 82,72 Z" fill="' + (o.hex || '#B6B8BC') + '" stroke="rgba(24,24,27,.12)" stroke-width="1"/>';
     }
     /* 목 */
-    s += '<path d="M104,58 h12 v26 h-12 z" fill="#DDBB9A"/>';
+    s += '<path d="M100,64 h20 v22 h-20 z" fill="#DDBB9A"/>';
     /* 머리 — 룩 1 사진의 얼굴 */
-    s += '<ellipse cx="110" cy="44" rx="19" ry="22" fill="#EBCDAF"/>';
-    s += '<path d="M91,30 Q110,18 129,30 L129,40 Q110,30 91,40 Z" fill="#8A8D93"/>';
-    s += '<path d="M99,44 h6 M115,44 h6" stroke="#7A6350" stroke-width="1.8" stroke-linecap="round"/>';
-    s += '<path d="M104,56 q6,3 12,0" stroke="#A07E63" stroke-width="1.6" fill="none" stroke-linecap="round"/>';
+    s += '<ellipse cx="83" cy="50" rx="4.5" ry="6.5" fill="#E6C4A4"/><ellipse cx="137" cy="50" rx="4.5" ry="6.5" fill="#E6C4A4"/><ellipse cx="110" cy="46" rx="27" ry="27" fill="#EBCDAF"/><ellipse cx="93" cy="57" rx="5.5" ry="3.2" fill="rgba(240,160,140,.35)"/><ellipse cx="127" cy="57" rx="5.5" ry="3.2" fill="rgba(240,160,140,.35)"/>';
+    s += '<path d="M83,34 Q110,14 137,34 L137,48 Q110,32 83,48 Z" fill="#8A8D93"/>';
+    s += '<path d="M95,48 h7 M118,48 h7" stroke="#7A6350" stroke-width="1.8" stroke-linecap="round"/>';
+    s += '<path d="M102,62 q8,4 16,0" stroke="#A07E63" stroke-width="1.6" fill="none" stroke-linecap="round"/>';
     /* 목도리 */
     if (scarf) {
-      s += '<path d="M88,72 Q110,64 132,72 L132,85 Q110,77 88,85 Z" fill="' + (scarf.hex || '#93A0B4') + '" stroke="rgba(24,24,27,.12)" stroke-width="1"/>';
+      s += '<path d="M84,74 Q110,65 136,74 L136,88 Q110,79 84,88 Z" fill="' + (scarf.hex || '#93A0B4') + '" stroke="rgba(24,24,27,.12)" stroke-width="1"/>';
       s += '<path d="M95,78 q7,-4 14,0 M103,83 q7,-4 15,0" stroke="rgba(255,255,255,.45)" stroke-width="1.3" fill="none"/>';
       s += '<path d="M119,82 L126,112 L117,112 Z" fill="' + (scarf.hex || '#93A0B4') + '"/>';
       s += '<path d="M118,108 h9" stroke="rgba(24,24,27,.18)" stroke-width="1"/>';
@@ -1660,48 +1660,48 @@ body.noscroll{overflow:hidden}
     /* 안경 */
     if (glasses) {
       s += '<g fill="rgba(255,255,255,.12)" stroke="#1C1C1E" stroke-width="1.3">' +
-        '<rect x="95" y="38.5" width="11" height="8" rx="2.4"/><rect x="114" y="38.5" width="11" height="8" rx="2.4"/>' +
-        '<path d="M106,41.5 h8" fill="none"/><path d="M95,40.5 l-5,-1.8" fill="none"/><path d="M125,40.5 l5,-1.8" fill="none"/></g>';
+        '<rect x="92" y="40.5" width="13" height="8" rx="2.4"/><rect x="115" y="40.5" width="13" height="8" rx="2.4"/>' +
+        '<path d="M105,43.5 h10" fill="none"/><path d="M92,42.5 l-6,-1.8" fill="none"/><path d="M128,42.5 l6,-1.8" fill="none"/></g>';
     }
     /* 손 */
-    s += '<ellipse cx="61" cy="212" rx="5" ry="7" fill="#E6C4A4"/>';
-    s += '<ellipse cx="159" cy="212" rx="5" ry="7" fill="#E6C4A4"/>';
+    s += '<ellipse cx="53" cy="212" rx="6" ry="8" fill="#E6C4A4"/>';
+    s += '<ellipse cx="167" cy="212" rx="6" ry="8" fill="#E6C4A4"/>';
     /* 바지 */
     s += '<g stroke="' + edge + '" stroke-width="1">';
-    s += '<path d="M83,198 h54 l2,30 h-58 z" fill="' + b.hex + '"/>';
-    s += '<path d="M83,228 L110,244 L107,392 L92,392 Z" fill="' + b.hex + '"/>';
-    s += '<path d="M137,228 L110,244 L113,392 L128,392 Z" fill="' + b.hex + '"/>';
-    s += '<path d="M83,228 L137,228 L110,244 Z" fill="' + b.hex + '"/>';
+    s += '<path d="M78,198 h64 l2,30 h-68 z" fill="' + b.hex + '"/>';
+    s += '<path d="M78,228 L110,246 L106,392 L88,392 Z" fill="' + b.hex + '"/>';
+    s += '<path d="M142,228 L110,246 L114,392 L132,392 Z" fill="' + b.hex + '"/>';
+    s += '<path d="M78,228 L142,228 L110,246 Z" fill="' + b.hex + '"/>';
     s += '</g>';
     if (b.pattern === 'denim') {
-      s += '<path d="M94,286 q-2,48 -2,102 M126,286 q2,48 2,102" stroke="rgba(255,255,255,.13)" stroke-width="1.5" fill="none"/>';
+      s += '<path d="M90,286 q-2,48 -2,102 M130,286 q2,48 2,102" stroke="rgba(255,255,255,.13)" stroke-width="1.5" fill="none"/>';
       s += '<path d="M110,232 v22" stroke="rgba(0,0,0,.22)" stroke-width="1.3"/>';
-      s += '<path d="M92,386 h16 M114,386 h16" stroke="rgba(0,0,0,.24)" stroke-width="1.5"/>';
+      s += '<path d="M88,386 h18 M114,386 h18" stroke="rgba(0,0,0,.24)" stroke-width="1.5"/>';
     } else {
       s += '<path d="M110,232 v22" stroke="rgba(0,0,0,.13)" stroke-width="1.3"/>';
-      s += '<path d="M92,386 h16 M114,386 h16" stroke="rgba(0,0,0,.14)" stroke-width="1.3"/>';
+      s += '<path d="M88,386 h18 M114,386 h18" stroke="rgba(0,0,0,.14)" stroke-width="1.3"/>';
     }
     /* 신발 */
     var shoeHex = (sh && sh.hex) ? sh.hex : '#3B2822';
     var sk = (sh && sh.kind) || 'derby';
     var shoeRy = sk === 'boot' ? 9 : (sk === 'loafer' ? 7.4 : 7.8);
     if (sk === 'boot') {
-      s += '<rect x="89" y="389" width="18" height="13" rx="3" fill="' + shoeHex + '"/>';
-      s += '<rect x="113" y="389" width="18" height="13" rx="3" fill="' + shoeHex + '"/>';
+      s += '<rect x="86" y="389" width="22" height="13" rx="3" fill="' + shoeHex + '"/>';
+      s += '<rect x="112" y="389" width="22" height="13" rx="3" fill="' + shoeHex + '"/>';
     }
-    s += '<ellipse cx="98" cy="402" rx="12" ry="' + shoeRy + '" fill="' + shoeHex + '"/>';
-    s += '<ellipse cx="122" cy="402" rx="12" ry="' + shoeRy + '" fill="' + shoeHex + '"/>';
-    s += '<path d="M87,407 h22 M111,407 h22" stroke="' + (sk === 'sneaker' ? '#F4F2EC' : 'rgba(255,255,255,.22)') + '" stroke-width="' + (sk === 'sneaker' ? 2.2 : 1.2) + '"/>';
+    s += '<ellipse cx="97" cy="402" rx="14" ry="' + shoeRy + '" fill="' + shoeHex + '"/>';
+    s += '<ellipse cx="123" cy="402" rx="14" ry="' + shoeRy + '" fill="' + shoeHex + '"/>';
+    s += '<path d="M84,407 h26 M110,407 h26" stroke="' + (sk === 'sneaker' ? '#F4F2EC' : 'rgba(255,255,255,.22)') + '" stroke-width="' + (sk === 'sneaker' ? 2.2 : 1.2) + '"/>';
     /* 소매 — 몸판보다 먼저 */
-    s += '<path d="M76,94 L62,142 L55,200 L68,206 L77,146 L86,98 Z" fill="' + fill + '" stroke="' + edge + '" stroke-width="1.2"/>';
-    s += '<path d="M144,94 L158,142 L165,200 L152,206 L143,146 L134,98 Z" fill="' + fill + '" stroke="' + edge + '" stroke-width="1.2"/>';
+    s += '<path d="M72,94 L54,144 L46,202 L62,208 L72,148 L84,98 Z" fill="' + fill + '" stroke="' + edge + '" stroke-width="1.2"/>';
+    s += '<path d="M148,94 L166,144 L174,202 L158,208 L148,148 L136,98 Z" fill="' + fill + '" stroke="' + edge + '" stroke-width="1.2"/>';
     /* 상의 몸판 */
     if (t.tuck) {
-      s += '<path d="M100,82 L120,82 L146,100 L144,146 L138,212 L82,212 L76,146 L74,100 Z" fill="' + fill + '" stroke="' + edge + '" stroke-width="1.2"/>';
+      s += '<path d="M99,82 L121,82 L150,100 C156,166 150,196 143,212 L77,212 C70,196 64,166 70,100 Z" fill="' + fill + '" stroke="' + edge + '" stroke-width="1.2"/>';
     } else {
-      s += '<path d="M100,82 L120,82 L146,100 L144,148 L138,226 L82,226 L76,148 L74,100 Z" fill="' + fill + '" stroke="' + edge + '" stroke-width="1.2"/>';
-      s += '<path d="M83,217 L137,217 L138,226 L82,226 Z" fill="rgba(0,0,0,.12)"/>';
-      s += '<path d="M82,217 L138,217" stroke="rgba(0,0,0,.16)" stroke-width="1.2"/>';
+      s += '<path d="M99,82 L121,82 L150,100 C157,170 151,204 144,226 L76,226 C69,204 63,170 70,100 Z" fill="' + fill + '" stroke="' + edge + '" stroke-width="1.2"/>';
+      s += '<path d="M78,217 L142,217 L144,226 L76,226 Z" fill="rgba(0,0,0,.12)"/>';
+      s += '<path d="M76,217 L144,217" stroke="rgba(0,0,0,.16)" stroke-width="1.2"/>';
     }
     /* 벨트 — 고른 벨트가 있으면 그 색·버클로(색상 도식에 반영), 없으면 바지 색에 맞춘 기본 */
     var beltIt = null;
@@ -1711,7 +1711,7 @@ body.noscroll{overflow:hidden}
         : ((b.colorKey === 'BEIGE' || b.colorKey === 'KHAKI') ? '#4B2E1C' : '#2B2522');
       var bY = t.tuck ? 198 : 222;
       var bH = t.tuck ? 14 : 7;
-      var bW = t.tuck ? 60 : 54;
+      var bW = t.tuck ? 68 : 64;
       s += '<rect x="' + (110 - bW / 2) + '" y="' + bY + '" width="' + bW + '" height="' + bH + '" rx="2" fill="' + beltHex + '"/>';
       var bBuckle = beltIt && beltMat(beltIt) === 'leather' ? 'rgba(212,214,212,.9)' : 'rgba(226,199,138,.85)';
       s += '<rect x="104" y="' + (bY + 0.5) + '" width="12" height="' + (bH - 1) + '" rx="2" fill="none" stroke="' + bBuckle + '" stroke-width="1.5"/>';
@@ -1735,11 +1735,11 @@ body.noscroll{overflow:hidden}
     if (o) {
       var ofill = o.hex || '#3D4334';
       var oed = 'rgba(24,24,27,.18)';
-      s += '<path d="M83,92 L58,148 L46,206 L62,212 L78,150 L92,96 Z" fill="' + ofill + '" stroke="' + oed + '" stroke-width="1.2"/>';
-      s += '<path d="M137,92 L162,148 L174,206 L158,212 L142,150 L128,96 Z" fill="' + ofill + '" stroke="' + oed + '" stroke-width="1.2"/>';
+      s += '<path d="M80,92 L50,150 L38,208 L56,214 L72,152 L90,96 Z" fill="' + ofill + '" stroke="' + oed + '" stroke-width="1.2"/>';
+      s += '<path d="M140,92 L170,150 L182,208 L164,214 L148,152 L130,96 Z" fill="' + ofill + '" stroke="' + oed + '" stroke-width="1.2"/>';
       var ohem = o.kind === 'coat' ? 318 : 238;
-      s += '<path d="M100,82 L84,88 L72,108 L64,168 L60,' + ohem + ' L96,' + ohem + ' L99,148 L99,90 Z" fill="' + ofill + '" stroke="' + oed + '" stroke-width="1.2"/>';
-      s += '<path d="M120,82 L136,88 L148,108 L156,168 L160,' + ohem + ' L124,' + ohem + ' L121,148 L121,90 Z" fill="' + ofill + '" stroke="' + oed + '" stroke-width="1.2"/>';
+      s += '<path d="M100,82 L80,88 L66,108 L57,168 L53,' + ohem + ' L97,' + ohem + ' L99,148 L99,90 Z" fill="' + ofill + '" stroke="' + oed + '" stroke-width="1.2"/>';
+      s += '<path d="M120,82 L140,88 L154,108 L163,168 L167,' + ohem + ' L123,' + ohem + ' L121,148 L121,90 Z" fill="' + ofill + '" stroke="' + oed + '" stroke-width="1.2"/>';
       s += '<path d="M100,82 Q110,72 120,82 L118,92 Q110,84 102,92 Z" fill="' + ofill + '" stroke="rgba(0,0,0,.2)" stroke-width="1"/>';
       if (o.kind === 'jacket' || o.kind === 'coat') {
         s += '<path d="M101,88 L93,79 L99,104 Z" fill="rgba(255,255,255,.09)" stroke="rgba(0,0,0,.16)" stroke-width=".9"/>';
@@ -1749,14 +1749,14 @@ body.noscroll{overflow:hidden}
         s += '<path d="M99,90 L99,236 M121,90 L121,236" stroke="rgba(255,255,255,.22)" stroke-width="1.6"/>';
         if (o.kind === 'hood') s += '<path d="M104,92 q-1,14 1,26 M116,92 q1,14 -1,26" stroke="rgba(255,255,255,.5)" stroke-width="1.3" fill="none"/>';
       }
-      s += '<path d="M60,' + (ohem - 8) + ' L96,' + (ohem - 8) + ' L96,' + ohem + ' L60,' + ohem + ' Z" fill="rgba(0,0,0,.1)"/>';
-      s += '<path d="M124,' + (ohem - 8) + ' L160,' + (ohem - 8) + ' L160,' + ohem + ' L124,' + ohem + ' Z" fill="rgba(0,0,0,.1)"/>';
+      s += '<path d="M53,' + (ohem - 8) + ' L97,' + (ohem - 8) + ' L97,' + ohem + ' L53,' + ohem + ' Z" fill="rgba(0,0,0,.1)"/>';
+      s += '<path d="M123,' + (ohem - 8) + ' L167,' + (ohem - 8) + ' L167,' + ohem + ' L123,' + ohem + ' Z" fill="rgba(0,0,0,.1)"/>';
     }
     /* 터치 영역 — 발 → 다리 → 몸통 → 얼굴 순으로 위에 그린다 */
-    s += '<rect data-part="shoes" x="84" y="386" width="52" height="30" fill="transparent"/>';
-    s += '<rect data-part="bottom" x="78" y="232" width="64" height="156" fill="transparent"/>';
-    s += '<rect data-part="top" x="54" y="96" width="112" height="138" fill="transparent"/>';
-    s += '<rect data-part="acc" x="88" y="18" width="44" height="74" fill="transparent"/>';
+    s += '<rect data-part="shoes" x="80" y="386" width="60" height="30" fill="transparent"/>';
+    s += '<rect data-part="bottom" x="72" y="232" width="76" height="156" fill="transparent"/>';
+    s += '<rect data-part="top" x="44" y="96" width="132" height="138" fill="transparent"/>';
+    s += '<rect data-part="acc" x="84" y="16" width="52" height="74" fill="transparent"/>';
     s += '</svg>';
     return s;
   }
