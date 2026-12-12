@@ -1300,7 +1300,7 @@ body.noscroll{overflow:hidden}
     { id: 'b-stone-slacks', name: '카키 베이지 슬랙스', colorKey: 'BEIGE', hex: '#A39B84', pattern: 'chino', form: 2, warm: 1, photo: WD + 'b-stone-slacks.jpg', real: WD + 'real/b-stone-slacks.jpg', note: '매끈한 슬랙스 · 사계절' },
     { id: 'b-black-belt', name: '블랙 벨트 기모 팬츠', colorKey: 'BLACK', hex: '#272930', pattern: 'chino', form: 1, warm: 2, photo: WD + 'b-black-belt.jpg', real: WD + 'real/b-black-belt.jpg', note: '벨트 · 기모' },
     { id: 'b-olive-chino', name: '올리브 카키 치노', colorKey: 'KHAKI', hex: '#646656', pattern: 'chino', form: 1, warm: 1, photo: WD + 'b-olive-chino.jpg', real: WD + 'real/b-olive-chino.jpg', note: '치노 · 사계절' },
-    { id: 'b-summer-beige', name: '라이트 베이지 여름바지', colorKey: 'BEIGE', hex: '#D8D4C5', pattern: 'chino', form: 1, warm: 0, photo: WD + 'b-summer-beige.jpg', real: WD + 'real/b-summer-beige.jpg', note: '여름용 · 가벼운 린넨' },
+    { id: 'b-summer-beige', name: '라이트 베이지 바지', colorKey: 'BEIGE', hex: '#D8D4C5', pattern: 'chino', form: 1, warm: 1, photo: WD + 'b-summer-beige.jpg', real: WD + 'real/b-summer-beige.jpg', note: '여름바지 아님 · 사계절' },
     { id: 'b-jean-indigo', name: '리바이스 진청 인디고 데님', colorKey: 'NAVY', hex: '#2A364B', pattern: 'denim', form: 1, warm: 1, photo: WD + 'b-jean-indigo.jpg', real: WD + 'real/b-jean-indigo.jpg', note: '진청 · 사계절' },
     { id: 'b-jean-mid', name: '리바이스 중청 워싱 데님', colorKey: 'NAVY', hex: '#4B688B', pattern: 'denim', form: 0, warm: 1, photo: WD + 'b-jean-mid.jpg', real: WD + 'real/b-jean-mid.jpg', note: '중청 워싱' },
     { id: 'b-jean-light', name: '리바이스 연청 데님 (여름)', colorKey: 'NAVY', hex: '#6B8CAE', pattern: 'denim', form: 0, warm: 0, photo: WD + 'b-jean-light.jpg', real: WD + 'real/b-jean-light.jpg', note: '옅은 색 · 여름용' },
@@ -1882,9 +1882,9 @@ body.noscroll{overflow:hidden}
     var cold = hi <= 10 || now <= 8;
     var hot = hi >= 21;
     var v = 0;
-    var summerBot = (b.id === 'b-summer-beige' || b.id === 'b-jean-light');
+    var summerBot = (b.id === 'b-jean-light');
     if (cold) {
-      /* 겨울 사용자는 여름바지 2벌만 뒤로 빼고, 나머지는 기본 이너 위 레이어드로 본다 */
+      /* 겨울 사용자는 여름바지 1벌만 뒤로 빼고, 나머지는 기본 이너 위 레이어드로 본다 */
       if (summerBot) v -= 20;
       if (warmOf(b) === 2) v += 4;
       if (o) v += 4;
@@ -2293,7 +2293,7 @@ body.noscroll{overflow:hidden}
     't-grey|b-charcoal-warm|o-olzen-fleece|sh-humtto-black': { src: 'outfit-img/tryon-grey-fleece-humtto.jpg', name: '플리스 · 그레이 니트 · 차콜 슬랙스' },
     't-beige|b-stone-slacks|o-brentwood-hb|sh-dark-derby': { src: 'outfit-img/tryon-check-brentwood-stone.jpg', name: '헤링본 재킷 · 베이지 체크 · 카키베이지 슬랙스' },
     't-beige|b-jean-indigo|o-olive-jkt|sh-rockport-wing': { src: 'outfit-img/tryon-check-olive-indigo.jpg', name: '다크 올리브 울 반코트 · 베이지 체크 · 진청 데님' },
-    't-polo-tee|b-summer-beige||sh-rockport-white': { src: 'outfit-img/tryon-tee-summer-white.jpg', name: '흰 반팔티 · 베이지 여름바지 · 흰 단화' },
+    't-polo-tee|b-summer-beige||sh-rockport-white': { src: 'outfit-img/tryon-tee-summer-white.jpg', name: '흰 반팔티 · 라이트 베이지 바지 · 흰 단화' },
     't-polo-tee|b-jean-light||sh-lemouton': { src: 'outfit-img/tryon-tee-light-lemouton.jpg', name: '흰 반팔티 · 연청 데님 · 르무통' },
     't-brentwood|b-black-slacks||sh-dark-derby': { src: 'outfit-img/tryon-brentwood-slacks.jpg', name: '잔체크 셔츠 · 블랙 슬랙스 · 브라운 더비' },
     't-renoma|b-jean-mid|o-olzen-fleece|c-mxieak21': { src: 'outfit-img/tryon-renoma-mid-fleece-loafer.jpg', name: '플리스 · 레노마 · 스웨이드로퍼' },
@@ -2428,7 +2428,7 @@ body.noscroll{overflow:hidden}
     ['그레이니트·플리스·트레킹', 't-grey|b-charcoal-warm|o-olzen-fleece|sh-humtto-black'],
     ['베이지체크·카키베이지', 't-beige|b-stone-slacks|o-brentwood-hb|sh-dark-derby'],
     ['베이지체크·진청', 't-beige|b-jean-indigo|o-olive-jkt|sh-rockport-wing'],
-    ['흰티·여름바지', 't-polo-tee|b-summer-beige||sh-rockport-white'],
+    ['흰티·베이지바지', 't-polo-tee|b-summer-beige||sh-rockport-white'],
     ['흰티·연청·르무통', 't-polo-tee|b-jean-light||sh-lemouton'],
     ['잔체크·블랙슬랙스', 't-brentwood|b-black-slacks||sh-dark-derby'],
     ['흰티·중청', 't-polo-tee|b-jean-mid||sh-dark-derby'],
