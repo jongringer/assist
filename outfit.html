@@ -1288,8 +1288,8 @@ table.sz td.mine{background:#FFFCF8}
     var idx = exact >= 0 ? exact : partial;
     if (idx < 0) { box.innerHTML = ''; return; }
     var txt = exact >= 0
-      ? '<b>룩 ' + idx + '</b>과 똑같은 조합입니다 — 이미 피팅 컷이 있어요.'
-      : '상의·하의가 <b>룩 ' + idx + '</b>과 같습니다 — 신발만 다릅니다.';
+      ? '<b>룩 ' + idx + '</b>' + josaWa(idx) + ' 똑같은 조합입니다 — 이미 피팅 컷이 있어요.'
+      : '상의·하의가 <b>룩 ' + idx + '</b>' + josaWa(idx) + ' 같습니다 — 신발만 다릅니다.';
     box.innerHTML = '<div class="lookbadge">🖼 <span>' + txt + '</span>' +
       '<button type="button" data-look="' + idx + '">피팅 컷 보기</button></div>';
   }
@@ -1974,6 +1974,12 @@ table.sz td.mine{background:#FFFCF8}
   function paintAutoLabel() { ciAuto.closest('.ci-auto').classList.toggle('on', ciAuto.checked); }
   ciAuto.addEventListener('change', function () { save(PHOTO_AUTO_KEY, ciAuto.checked); paintAutoLabel(); });
   paintAutoLabel();
+
+  /* 숫자 뒤의 와/과 — 1(일)·3(삼)·6(육)·7(칠)·8(팔)은 받침이 있다 */
+  function josaWa(n) {
+    var m = { 0: '와', 1: '과', 2: '와', 3: '과', 4: '와', 5: '와', 6: '과', 7: '과', 8: '과', 9: '과' };
+    return m[Math.abs(n) % 10] || '과';
+  }
 
   function josaRo(w) {
     var c = String(w).charCodeAt(String(w).length - 1);
