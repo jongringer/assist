@@ -554,6 +554,7 @@ table.sz td.mine{background:#FFFCF8}
   background:var(--ink);color:#fff;font-size:12px;font-weight:800;line-height:20px;text-align:center;
 }
 
+.wgroup{grid-column:1 / -1;margin:6px 0 -2px;font-size:11.5px;font-weight:800;color:var(--muted);letter-spacing:.02em}
 /* 카드 숨김·순서 바꾸기 */
 .whide{
   position:absolute;right:6px;top:6px;font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;
@@ -2207,7 +2208,18 @@ body.noscroll{overflow:hidden}
       return '<button type="button" class="wtab' + (k === closetTab ? ' on' : '') + '" role="tab" data-wtab="' + k + '" aria-selected="' + (k === closetTab ? 'true' : 'false') + '">' +
         keyKO(k) + '<span>' + itemsOf(k).length + '</span></button>';
     }).join('');
-    grid.innerHTML = itemsOf(closetTab).map(function (it) { return closetCardHTML(it, closetTab); }).join('');
+    if (closetTab === 'acc') {
+      var accList = itemsOf('acc');
+      var html = '', started = false;
+      accList.forEach(function (it) {
+        var isBelt = /belt/.test(it.id);
+        if (isBelt && !started) { html += '<div class="wgroup">벨트</div>'; started = true; }
+        html += closetCardHTML(it, 'acc');
+      });
+      grid.innerHTML = html;
+    } else {
+      grid.innerHTML = itemsOf(closetTab).map(function (it) { return closetCardHTML(it, closetTab); }).join('');
+    }
     paintHidden();
   }
 
