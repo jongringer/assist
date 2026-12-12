@@ -1369,18 +1369,24 @@ body.noscroll{overflow:hidden}
     if (!belt) return '';
     var mat = beltMat(belt), sk = sh.kind || 'derby';
     var brown = belt.colorKey !== 'BLACK';
+    var fam = shoeFamily(sh);
+    var matchShoe = fam === 'ANY' || fam === belt.colorKey;
+    var tone = brown ? '브라운' : '블랙';
+    var bottomKind = (b.colorKey === 'NAVY' && b.pattern === 'denim') ? '데님' : (b.form >= 2 ? '슬랙스' : (b.colorKey === 'KHAKI' || b.pattern === 'chino' ? '치노' : '바지'));
     if (sk === 'sneaker') {
-      return (brown ? '브라운' : '블랙') + ' 위빙 벨트 — ' + esc(sh.name) + '의 캐주얼한 기운에 허리를 가볍게 맞춥니다.';
+      return tone + ' 위빙 벨트 — ' + esc(sh.name) + '처럼 편한 신발에는 엮은 결이 자연스럽고 버클도 부담이 없습니다.';
     }
-    if (mat === 'leather' && formOf(sh) === 2) {
-      if (b.colorKey === 'BLACK') return '가죽 정장 벨트 — 블랙 슬랙스·' + (brown ? '브라운' : '블랙') + ' 구두와 한 결로 이어져 가장 단정합니다.';
-      return (brown ? '다크 브라운' : '블랙') + ' 가죽 벨트 — 포멀한 ' + esc(sh.name) + '에 맞춰 허리선을 잡아 줍니다.';
+    if (mat === 'leather' && matchShoe) {
+      return tone + ' 가죽 벨트 — ' + esc(sh.name) + '와 같은 ' + tone + ' 톤으로 허리와 신발이 이어져 가장 단정합니다' +
+        (formOf(sh) === 2 ? ' (포멀한 차림에 맞는 선택)' : '') + '.';
     }
-    if (mat === 'weave' && formOf(sh) <= 1) {
-      return (brown ? '브라운' : '블랙') + ' 위빙 벨트 — ' + (b.colorKey === 'NAVY' ? '데님·치노' : '편한 바지') + '에 엮은 결이 자연스럽고 버클도 부담이 없습니다.';
+    if (mat === 'leather') {
+      return tone + ' 가죽 벨트 — ' + (bottomKind === '데님' ? '데님' : bottomKind) + '에 무게를 주고, 버클을 작게 잡아 단정합니다.';
     }
-    return (brown ? '브라운' : '블랙') + ' ' + (mat === 'leather' ? '가죽' : '위빙') + ' 벨트 — ' +
-      (brown ? '따뜻한 어스 톤' : '차분한 다크 톤') + '의 바지·신발과 같은 계열로 이어집니다.';
+    if (matchShoe) {
+      return tone + ' 위빙 벨트 — ' + esc(sh.name) + '와 톤이 맞고, ' + bottomKind + '에 엮은 결이 편하게 얹힙니다.';
+    }
+    return tone + ' 위빙 벨트 — 허리에 힘을 뺀 캐주얼한 마무리로 ' + bottomKind + '와 자연스럽게 이어집니다.';
   }
   /* 옷장에 없는 벨트가 더 잘 어울릴 때 — 사는 쪽 제안 */
   function beltMissing(sh) {
