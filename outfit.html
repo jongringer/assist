@@ -613,7 +613,7 @@ body.noscroll{overflow:hidden}
 .belt-apply:active{transform:scale(.99)}
 .belt-apply.on{background:#EFE6D6;color:#7A4522}
 .belt-alt{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
-.belt-alt button{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:0 10px;border-radius:999px;border:1.2px solid #EAE0CE;background:#fff;font-size:12px;font-weight:800;color:var(--ink-2);letter-spacing:-.02em}
+.belt-alt button{display:inline-flex;align-items:center;gap:5px;min-height:38px;padding:0 11px;border-radius:999px;border:1.2px solid #EAE0CE;background:#fff;font-size:12.5px;font-weight:800;color:var(--ink-2);letter-spacing:-.02em}
 .belt-alt button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .belt-alt i{font-style:normal;font-family:var(--font-mono);font-size:10px;font-weight:600;color:#9C8A6E}
 .belt-buy{margin-top:10px;padding-top:9px;border-top:1px dashed #E7DAC2}
@@ -1383,19 +1383,19 @@ body.noscroll{overflow:hidden}
     var tone = brown ? '브라운' : '블랙';
     var bottomKind = (b.colorKey === 'NAVY' && b.pattern === 'denim') ? '데님' : (b.form >= 2 ? '슬랙스' : (b.colorKey === 'KHAKI' || b.pattern === 'chino' ? '치노' : '바지'));
     if (sk === 'sneaker') {
-      return tone + ' 위빙 벨트 — ' + esc(sh.name) + '처럼 편한 신발에는 엮은 결이 자연스럽고 버클도 부담이 없습니다.';
+      return esc(sh.name) + '처럼 편한 신발에는 엮은 결이 자연스럽고 버클도 부담이 없습니다.';
     }
     if (mat === 'leather' && matchShoe) {
-      return tone + ' 가죽 벨트 — ' + esc(sh.name) + josaGwa(sh.name) + ' 같은 ' + tone + ' 톤으로 허리와 신발이 이어져 가장 단정합니다' +
+      return esc(sh.name) + josaGwa(sh.name) + ' 같은 ' + tone + ' 톤 — 허리와 신발이 한 색으로 이어져 가장 단정합니다' +
         (formOf(sh) === 2 ? ' (포멀한 차림에 맞는 선택)' : '') + '.';
     }
     if (mat === 'leather') {
-      return tone + ' 가죽 벨트 — ' + (bottomKind === '데님' ? '데님' : bottomKind) + '에 무게를 주고, 버클을 작게 잡아 단정합니다.';
+      return (bottomKind === '데님' ? '데님' : bottomKind) + '에 무게를 주고, 버클을 작게 잡아 단정합니다.';
     }
     if (matchShoe) {
-      return tone + ' 위빙 벨트 — ' + esc(sh.name) + josaGwa(sh.name) + ' 톤이 맞고, ' + bottomKind + '에 엮은 결이 편하게 얹힙니다.';
+      return esc(sh.name) + josaGwa(sh.name) + ' 톤이 맞고, ' + bottomKind + '에 엮은 결이 편하게 얹힙니다.';
     }
-    return tone + ' 위빙 벨트 — 허리에 힘을 뺀 캐주얼한 마무리로 ' + bottomKind + '와 자연스럽게 이어집니다.';
+    return '허리에 힘을 뺀 캐주얼한 마무리로 ' + bottomKind + '와 자연스럽게 이어집니다.';
   }
   /* 옷장에 없는 벨트가 더 잘 어울릴 때 — 사는 쪽 제안 */
   function beltMissing(sh) {
@@ -2153,7 +2153,7 @@ body.noscroll{overflow:hidden}
       '<button type="button" class="belt-apply' + (on ? ' on' : '') + '" data-belt="' + esc(it.id) + '">' +
       (on ? '✓ 착용 중 — 색상 도식에 반영됨' : '이 벨트 적용') + '</button>' +
       '<div class="belt-alt">' + alt + '</div>' +
-      (t.tuck ? '' : '<p class="belt-note">폴로·니트를 밖으로 내놓은 날은 벨트가 거의 가려집니다 — 셔츠를 넣어 입는 날에 특히 중요합니다.</p>') +
+      (t.tuck ? '' : '<p class="belt-note">밖으로 내놓은 폴로·니트는 벨트가 가려집니다 — 셔츠를 넣는 날 더 중요합니다.</p>') +
       buy + '</div>';
   }
 
