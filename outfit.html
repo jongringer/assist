@@ -1126,7 +1126,7 @@ body.noscroll{overflow:hidden}
   var WD = 'outfit-img/wardrobe/';
   var TOPS = [
     { id: 't-polo-tee', name: '폴로 화이트 반팔티 M', colorKey: 'WHITE', hex: '#F4F2EC', pattern: 'plain', kind: 'polo', tuck: false, form: 1, warm: 0, photo: WD + 't-polo-tee.jpg', real: WD + 'real/t-polo-tee.jpg', note: '기본 이너 · 겨울엔 셔츠·니트 안에' },
-    { id: 't-beige', name: '카운테스 마라 체크 셔츠 M', colorKey: 'BEIGE', hex: '#DCC7A3', ink: 'rgba(138,99,56,.5)', ink2: 'rgba(186,144,96,.42)', pattern: 'check', kind: 'shirt', tuck: true, form: 2, warm: 1, photo: WD + 't-beige.jpg', real: WD + 'real/t-beige.jpg', note: '베이지 잔체크 · 넣어 입기' },
+    { id: 't-beige', name: '카운테스 마라 체크 셔츠 M', colorKey: 'BEIGE', hex: '#EAE4D8', ink: 'rgba(126,112,92,.4)', ink2: 'rgba(170,152,126,.32)', pattern: 'check', checkScale: 0.55, kind: 'shirt', tuck: true, form: 2, warm: 1, photo: WD + 't-beige.jpg', real: WD + 'real/t-beige.jpg', note: '그레이베이지 잔무늬 체크 · 넣어 입기' },
     { id: 't-hazzys-denim', name: '헤지스 데님 셔츠 100', colorKey: 'NAVY', hex: '#5B7FA6', pattern: 'plain', kind: 'shirt', tuck: true, form: 1, warm: 1, photo: WD + 't-hazzys-denim.jpg', real: WD + 'real/t-hazzys-denim.jpg', note: '데님 셔츠 · 넣어 입기' },
     { id: 't-navy-zip', name: '네이비 하프집업 니트', colorKey: 'NAVY', hex: '#253248', ink: 'rgba(180,192,210,.24)', ink2: 'rgba(24,32,48,.5)', pattern: 'boucle', kind: 'polo', tuck: false, form: 1, warm: 2, photo: WD + 't-navy-zip.jpg', real: WD + 'real/t-navy-zip.jpg', note: '하프집업 니트 · 겨울' },
     { id: 't-brentwood', name: '브렌트우드 잔체크 셔츠 100', colorKey: 'LIGHTGREY', hex: '#C4C6C4', ink: 'rgba(120,124,120,.32)', ink2: 'rgba(236,237,233,.5)', pattern: 'check', kind: 'shirt', tuck: true, form: 2, warm: 1, photo: WD + 't-brentwood.jpg', real: WD + 'real/t-brentwood.jpg', note: '잔체크 · 넣어 입기' },
@@ -1351,7 +1351,9 @@ body.noscroll{overflow:hidden}
   /* ── 옷 그림 (SVG) ───────────────────── */
   function defs(t) {
     if (t.pattern === 'check') {
-      return '<pattern id="pt" width="26" height="26" patternUnits="userSpaceOnUse">' +
+      var sc = t.checkScale || 1;
+      var pt = sc === 1 ? '' : ' patternTransform="scale(' + sc + ')"';
+      return '<pattern id="pt" width="26" height="26" patternUnits="userSpaceOnUse"' + pt + '>' +
         '<rect width="26" height="26" fill="' + t.hex + '"/>' +
         '<rect width="26" height="7" y="0" fill="' + t.ink + '"/>' +
         '<rect width="7" height="26" x="0" fill="' + t.ink + '"/>' +
