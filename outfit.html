@@ -1927,29 +1927,33 @@ body.noscroll{overflow:hidden}
   function photoLayer(t, b, o, sh, acList) {
     var acc = {};
     (acList || []).forEach(function (a) { acc[a.id] = a; });
-    function pic(it, x, y, w, h) {
+    function mask(id, x, y, w, h, blur) {
+      return '<mask id="' + id + '" maskUnits="userSpaceOnUse" x="0" y="0" width="1100" height="1124">' +
+        '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + Math.min(w, h) * 0.28 +
+        '" fill="#fff" filter="url(#mb)"/></mask>';
+    }
+    function pic(it, x, y, w, h, maskId) {
       if (!it || !it.photo) return '';
+      var attr = maskId ? ' mask="url(#' + maskId + ')"' : '';
       return '<image href="' + esc(it.photo) + '" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h +
-        '" preserveAspectRatio="xMidYMid meet" style="mix-blend-mode:multiply"/>';
+        '" preserveAspectRatio="xMidYMid meet"' + attr + '/>' +
+        '<image href="' + esc(it.photo) + '" x="' + x + '" y="' + y + '" width="' + w + '" height="' + (h) +
+        '" preserveAspectRatio="xMidYMid meet"' + attr + ' style="mix-blend-mode:multiply" opacity=".5"/>';
     }
     var svg = '<svg viewBox="0 0 1100 1124" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">';
-    /* 몸에 닿는 부분의 은은한 그림자 — 실물 컷이 사진 위에 앉도록 */
-    svg += '<defs><filter id="gs" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="10"/></filter></defs>';
-    /* 1) 하의 — 청바지·슬랙스 실물 컷 */
-    svg += pic(b, 486, 470, 228, 560);
-    /* 2) 신발 */
-    svg += pic(sh, 478, 966, 256, 120);
-    /* 3) 상의 — 반팔티·셔츠·니트 실물 컷 */
-    svg += pic(t, 462, 192, 276, 400);
-    /* 4) 외투 — 열어 입은 실물 컷 */
-    if (o) svg += pic(o, 438, 176, 324, 456);
-    /* 5) 벨트 */
+    svg += '<defs><filter id="mb" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="9"/></filter>' +
+      mask('mBot', 492, 500, 216, 512, 9) + mask('mShoe', 486, 980, 240, 96, 6) +
+      mask('mTop', 470, 196, 262, 372, 9) + mask('mOut', 440, 180, 320, 446, 10) +
+      mask('mBelt', 496, 486, 208, 44, 4) + mask('mScarf', 540, 188, 132, 92, 8) + mask('mGlass', 540, 70, 124, 48, 4) +
+      '</defs>';
+    svg += pic(b, 486, 476, 232, 556, 'mBot');
+    svg += pic(sh, 480, 972, 252, 116, 'mShoe');
+    svg += pic(t, 466, 194, 272, 396, 'mTop');
+    if (o) svg += pic(o, 440, 178, 322, 454, 'mOut');
     var belt = acc['ac-belt-leather-black'] || acc['ac-belt-leather-brown'] || acc['ac-belt-black'] || acc['ac-belt-brown'];
-    if (belt) svg += pic(belt, 492, 478, 216, 56);
-    /* 6) 목도리 */
-    if (acc['ac-scarf']) svg += pic(acc['ac-scarf'], 536, 180, 140, 104);
-    /* 7) 안경 */
-    if (acc['ac-glasses']) svg += pic(acc['ac-glasses'], 534, 66, 134, 56);
+    if (belt) svg += pic(belt, 494, 482, 212, 50, 'mBelt');
+    if (acc['ac-scarf']) svg += pic(acc['ac-scarf'], 538, 184, 136, 100, 'mScarf');
+    if (acc['ac-glasses']) svg += pic(acc['ac-glasses'], 538, 68, 128, 52, 'mGlass');
     svg += '</svg>';
     return svg;
   }
