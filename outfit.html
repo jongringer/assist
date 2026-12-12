@@ -422,7 +422,7 @@ table.sz td.mine{background:#FFFCF8}
   display:grid;place-items:center;box-shadow:0 2px 6px rgba(15,23,42,.1);
 }
 .fld .hint{margin:7px 2px 0;font-size:12px;line-height:1.5;font-weight:600;color:var(--muted)}
-.ci-auto{
+.fld .ci-auto{
   position:relative;display:flex;align-items:flex-start;gap:12px;margin:2px 0 10px;padding:12px 13px;
   border:1.5px solid var(--line);border-radius:11px;background:var(--surface);cursor:pointer;
   font-size:14.5px;font-weight:800;color:var(--ink-2);letter-spacing:-.02em;line-height:1.4;
@@ -432,19 +432,19 @@ table.sz td.mine{background:#FFFCF8}
   position:absolute;left:0;top:0;width:100%;height:100%;margin:0;padding:0;border:0;
   opacity:0;-webkit-appearance:none;appearance:none;cursor:pointer;
 }
-.ci-auto .sw{
-  flex:none;width:46px;height:27px;margin-top:1px;border-radius:999px;background:#D2D4CC;
+.fld .ci-auto .sw{
+  display:block;flex:none;width:46px;height:27px;margin-top:1px;border-radius:999px;background:#D2D4CC;
   position:relative;transition:background .16s var(--ease);
 }
-.ci-auto .sw::after{
+.fld .ci-auto .sw::after{
   content:'';position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;
   background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.28);transition:transform .16s var(--ease);
 }
-.ci-auto input:checked ~ .sw{background:var(--accent)}
-.ci-auto input:checked ~ .sw::after{transform:translateX(19px)}
-.ci-auto input:focus-visible ~ .sw{outline:2px solid var(--accent);outline-offset:2px}
-.ci-auto em{display:block;margin-top:2px;font-style:normal;font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:-.01em}
-.ci-auto:has(input:checked),.ci-auto.on{border-color:rgba(154,91,44,.42);background:var(--accent-soft)}
+.fld .ci-auto input:checked ~ .sw{background:var(--accent)}
+.fld .ci-auto input:checked ~ .sw::after{transform:translateX(19px)}
+.fld .ci-auto input:focus-visible ~ .sw{outline:2px solid var(--accent);outline-offset:2px}
+.fld .ci-auto em{display:block;margin-top:2px;font-style:normal;font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:-.01em}
+.fld .ci-auto:has(input:checked),.fld .ci-auto.on{border-color:rgba(154,91,44,.42);background:var(--accent-soft)}
 .ci-an{
   margin:9px 0 4px;padding:10px 12px;border-radius:11px;border:1px solid rgba(154,91,44,.2);
   background:var(--accent-soft);font-size:12.5px;line-height:1.55;font-weight:700;color:#7A4522;
