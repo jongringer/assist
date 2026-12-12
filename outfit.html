@@ -1100,6 +1100,7 @@ body.noscroll{overflow:hidden}
      form: 격식 0 캐주얼 · 1 스마트캐주얼 · 2 격식 / warm: 0 여름 · 1 사계절 · 2 겨울 */
   var WD = 'outfit-img/wardrobe/';
   var TOPS = [
+    { id: 't-polo-tee', name: '폴로 화이트 반팔티 M', colorKey: 'WHITE', hex: '#F4F2EC', pattern: 'plain', kind: 'polo', tuck: false, form: 1, warm: 0, photo: WD + 't-polo-tee.jpg', real: WD + 'real/t-polo-tee.jpg', note: '기본 룩 · 여름 반팔' },
     { id: 't-beige', name: '카운테스 마라 체크 셔츠 M', colorKey: 'BEIGE', hex: '#DCC7A3', ink: 'rgba(138,99,56,.5)', ink2: 'rgba(186,144,96,.42)', pattern: 'check', kind: 'shirt', tuck: true, form: 2, warm: 1, photo: WD + 't-beige.jpg', real: WD + 'real/t-beige.jpg', note: '베이지 잔체크 · 넣어 입기' },
     { id: 't-hazzys-denim', name: '헤지스 데님 셔츠 100', colorKey: 'NAVY', hex: '#5B7FA6', pattern: 'plain', kind: 'shirt', tuck: true, form: 1, warm: 1, photo: WD + 't-hazzys-denim.jpg', real: WD + 'real/t-hazzys-denim.jpg', note: '데님 셔츠 · 넣어 입기' },
     { id: 't-navy-zip', name: '네이비 하프집업 니트', colorKey: 'NAVY', hex: '#253248', ink: 'rgba(180,192,210,.24)', ink2: 'rgba(24,32,48,.5)', pattern: 'boucle', kind: 'polo', tuck: false, form: 1, warm: 2, photo: WD + 't-navy-zip.jpg', real: WD + 'real/t-navy-zip.jpg', note: '하프집업 니트 · 겨울' },
@@ -1198,10 +1199,10 @@ body.noscroll{overflow:hidden}
     'NAVY|BLACK': '네이비와 블랙은 원래 부딪히는 배합입니다. 체크 셔츠에 블랙진이면 무난하지만, 목·손목을 밝게 정리하면 훨씬 낫습니다.'
   };
 
-  var SEL_KEY = 'pickleOutfit.sel.v2';
+  var SEL_KEY = 'pickleOutfit.sel.v3';
   var CUS_KEY = 'pickleOutfit.custom.v2';
   var AUTO_KEY = 'pickleOutfit.autoset.v1';
-  var sel = { top: 't-beige', bot: 'b-black', outer: '', shoe: 'sh-dark-derby', accs: [] };
+  var sel = { top: 't-polo-tee', bot: 'b-jean-mid', outer: '', shoe: 'sh-dark-derby', accs: [] };
   var customs = [];
   var autoOn = true;          /* 고르면 나머지 자동 세팅 */
   var findOpen = null;        /* null이면 상황에 따라, true/false면 사용자가 정한 대로 */
