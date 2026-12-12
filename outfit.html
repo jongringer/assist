@@ -130,7 +130,7 @@ section{margin-top:38px;scroll-margin-top:calc(var(--bar) + 14px)}
 
 /* ── 01 갤러리 ────────────────────────── */
 .gtabs{
-  display:grid;grid-template-columns:repeat(4,1fr);gap:6px;
+  display:grid;grid-template-columns:repeat(5,1fr);gap:6px;
   background:var(--subtle);border-radius:12px;padding:5px;margin-bottom:14px;
 }
 .gtab{
@@ -175,7 +175,7 @@ section{margin-top:38px;scroll-margin-top:calc(var(--bar) + 14px)}
 .dl dd{margin:0;font-size:15.5px;line-height:1.68;color:var(--ink-2)}
 .dl dd b{color:var(--ink);font-weight:700}
 
-.thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.thumbs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
 .thumbs button{
   border:2px solid transparent;background:var(--surface);border-radius:11px;padding:3px;
   transition:border-color .16s var(--ease),transform .16s var(--ease);
@@ -422,6 +422,23 @@ table.sz td.mine{background:#FFFCF8}
   display:grid;place-items:center;box-shadow:0 2px 6px rgba(15,23,42,.1);
 }
 .fld .hint{margin:7px 2px 0;font-size:12px;line-height:1.5;font-weight:600;color:var(--muted)}
+.ci-auto{
+  display:flex;align-items:flex-start;gap:11px;margin:2px 0 10px;padding:12px 13px;
+  border:1.5px solid var(--line);border-radius:11px;background:var(--surface);cursor:pointer;
+  font-size:14.5px;font-weight:800;color:var(--ink-2);letter-spacing:-.02em;line-height:1.4;
+}
+.ci-auto input{
+  width:22px;height:22px;flex:none;margin:0;accent-color:var(--accent);cursor:pointer;
+}
+.ci-auto em{display:block;margin-top:2px;font-style:normal;font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:-.01em}
+.ci-auto:has(input:checked),.ci-auto.on{border-color:rgba(154,91,44,.42);background:var(--accent-soft)}
+.ci-an{
+  margin:9px 0 4px;padding:10px 12px;border-radius:11px;border:1px solid rgba(154,91,44,.2);
+  background:var(--accent-soft);font-size:12.5px;line-height:1.55;font-weight:700;color:#7A4522;
+}
+.ci-an .an-t{display:block;margin-bottom:3px;font-size:10.5px;font-weight:800;letter-spacing:.06em;color:#A2714C}
+.ci-an b{color:#5C3418;font-weight:800}
+.ci-an .an-k{display:inline-block;margin-top:5px;font-size:11px;font-weight:800;color:#A2714C}
 
 /* 칩·시뮬에 붙는 사진·사이즈 */
 .chip{max-width:100%}
@@ -465,7 +482,7 @@ table.sz td.mine{background:#FFFCF8}
 
 @media (min-width:620px){
   .mast .dek{font-size:19px}
-  .gtabs{grid-template-columns:repeat(4,1fr)}
+  .gtabs{grid-template-columns:repeat(5,1fr)}
   .sim{display:grid;grid-template-columns:236px 1fr;gap:20px;align-items:start}
   .sim-fig{padding:0}
   .sim-fig svg{width:236px}
@@ -512,6 +529,7 @@ table.sz td.mine{background:#FFFCF8}
       <button class="gtab" type="button" role="tab" data-g="1" aria-selected="false">룩 1</button>
       <button class="gtab" type="button" role="tab" data-g="2" aria-selected="false">룩 2</button>
       <button class="gtab" type="button" role="tab" data-g="3" aria-selected="false">룩 3</button>
+      <button class="gtab" type="button" role="tab" data-g="4" aria-selected="false">룩 4</button>
     </div>
 
     <figure class="shot">
@@ -643,6 +661,16 @@ table.sz td.mine{background:#FFFCF8}
         </div>
         <div class="fld one">
           <div>
+            <label class="ci-auto" for="ciAuto">
+              <input type="checkbox" id="ciAuto" checked>
+              <span>사진 올리면 바로 옷장에 넣기
+                <em>사진에서 종류·색·무늬를 읽어 이름까지 붙여 옷장에 넣고, 시뮬레이터에 입혀 둡니다</em>
+              </span>
+            </label>
+          </div>
+        </div>
+        <div class="fld one">
+          <div>
             <label for="ciPhoto">사진</label>
             <div class="photorow">
               <span class="ph-pickwrap">
@@ -657,7 +685,11 @@ table.sz td.mine{background:#FFFCF8}
                 <button type="button" id="ciPhotoClear" aria-label="올린 사진 빼기">✕</button>
               </div>
             </div>
-            <p class="hint" id="ciPhotoHint">사진을 올리면 360px로 줄여 이 기기에만 저장하고, 옷·신발 색을 사진에 맞춰 골라 둡니다.</p>
+            <p class="hint" id="ciPhotoHint">사진을 올리면 종류·색·무늬를 읽어 이름까지 붙입니다. 360px로 줄여 이 기기에만 저장해요.</p>
+            <div class="ci-an" id="ciAn" hidden>
+              <span class="an-t">🤖 사진 분석</span>
+              <span id="ciAnText"></span>
+            </div>
           </div>
         </div>
         <div class="fld">
@@ -781,6 +813,19 @@ table.sz td.mine{background:#FFFCF8}
         ['색', '<b>어두운 브라운 위에 밝은 베이지</b>, 따뜻한 톤온톤. 좋아한다고 하신 배색 그대로입니다.'],
         ['준비', '브라운 폴로는 아직 구매 전, 베이지 팬츠는 새로 맞출 조합입니다.']
       ]
+    },
+    {
+      name: '룩 4 · 올리브 + 카키', size: '실제 착장', src: 'outfit-img/look-4-olive-khaki.jpg',
+      alt: '다크 올리브 울 블레이저 재킷에 카키 치노 팬츠, 다크 브라운 가죽 더비를 신은 실제 착장 사진',
+      title: '다크 올리브 재킷 + 카키 치노',
+      items: [['다크 올리브 울 재킷', 1], ['카키 치노 팬츠', 1], ['다크 브라운 가죽 더비', 1]],
+      combo: { top: 't-olive-jkt', bot: 'b-khaki-chino', shoe: 'sh-dark-derby' },
+      rows: [
+        ['사진', '직접 입고 찍은 실제 착장입니다. 옷장에 넣은 세 벌 그대로 — 재킷·치노·더비를 시뮬레이터에서 같은 조합으로 다시 볼 수 있습니다.'],
+        ['핏', '재킷은 엉덩이를 덮는 기장에 어깨선이 자연스럽게 떨어집니다. 치노는 <b>발등 위에서 한 번 접히는</b> 95cm 숏 계열로, 밑단이 뭉치지 않습니다.'],
+        ['색', '<b>다크 올리브와 카키</b>의 어스 톤온톤 — 위는 어둡고 아래는 밝아 무게가 위로 실립니다. 목의 그레이 스카프가 얼굴을 밝혀 줍니다.'],
+        ['신발', '광택 있는 <b>다크 브라운 더비</b>가 재킷·치노의 정갈함을 이어 줍니다. 검정보다 부드럽고 밝은 브라운보다 진합니다.']
+      ]
     }
   ];
 
@@ -843,20 +888,26 @@ table.sz td.mine{background:#FFFCF8}
     { id: 't-burg', name: '버건디 체크 셔츠', colorKey: 'BURGUNDY', hex: '#7B2F35', ink: 'rgba(227,204,190,.32)', ink2: 'rgba(168,87,87,.4)', pattern: 'check', kind: 'shirt', tuck: true },
     { id: 't-grey', name: '라이트 그레이 폴로', colorKey: 'LIGHTGREY', hex: '#C8C9C4', ink: 'rgba(120,122,118,.36)', ink2: 'rgba(236,237,233,.5)', pattern: 'boucle', kind: 'polo', tuck: false },
     { id: 't-brown', name: '브라운 폴로', colorKey: 'BROWN', hex: '#5B3B2A', ink: 'rgba(52,34,24,.5)', ink2: 'rgba(128,86,58,.45)', pattern: 'boucle', kind: 'polo', tuck: false },
-    { id: 't-charcoal', name: '차콜 폴로', colorKey: 'CHARCOAL', hex: '#3B3C41', ink: 'rgba(32,33,37,.55)', ink2: 'rgba(96,98,104,.4)', pattern: 'boucle', kind: 'polo', tuck: false }
+    { id: 't-charcoal', name: '차콜 폴로', colorKey: 'CHARCOAL', hex: '#3B3C41', ink: 'rgba(32,33,37,.55)', ink2: 'rgba(96,98,104,.4)', pattern: 'boucle', kind: 'polo', tuck: false },
+    { id: 't-olive-jkt', name: '다크 올리브 울 재킷', colorKey: 'KHAKI', hex: '#3D4334', pattern: 'plain', kind: 'shirt', tuck: false }
   ];
   var BOTS = [
     { id: 'b-black', name: '안다르 블랙진 32숏', colorKey: 'BLACK', hex: '#242830', pattern: 'denim' },
     { id: 'b-blue', name: '블루진', colorKey: 'NAVY', hex: '#3F587B', pattern: 'denim' },
     { id: 'b-beige', name: '라이트 베이지', colorKey: 'BEIGE', hex: '#D8C9AC', pattern: 'chino' },
     { id: 'b-olive', name: '올리브 슬림', colorKey: 'KHAKI', hex: '#5A6042', pattern: 'chino' },
-    { id: 'b-gray', name: '다크 그레이', colorKey: 'CHARCOAL', hex: '#4B4E55', pattern: 'chino' }
+    { id: 'b-gray', name: '다크 그레이', colorKey: 'CHARCOAL', hex: '#4B4E55', pattern: 'chino' },
+    { id: 'b-khaki-chino', name: '카키 치노 팬츠', colorKey: 'KHAKI', hex: '#8C8560', pattern: 'chino' }
   ];
   /* 신발 — 사용자가 고정한 기본 구두. 사진을 올리면 이 목록에 더해진다 */
   var SHOES = [
     {
       id: 'sh-derby', name: '브라운 가죽 더비', sub: '기본 구두', colorKey: 'BROWN', hex: '#5B3B2A',
       kind: 'derby', note: '포멀·스마트캐주얼 전천후'
+    },
+    {
+      id: 'sh-dark-derby', name: '다크 브라운 가죽 더비', sub: '보유 구두', colorKey: 'BROWN', hex: '#3B2822',
+      kind: 'derby', note: '광택 있는 짙은 브라운 — 재킷·치노에 정갈함'
     }
   ];
   var SHOE_KIND = { derby: '더비 구두', loafer: '로퍼', sneaker: '스니커즈', boot: '부츠' };
@@ -898,6 +949,7 @@ table.sz td.mine{background:#FFFCF8}
     'BROWN|BLACK': '브라운과 블랙 — 차분하고 단정합니다.',
     'BROWN|KHAKI': '브라운과 올리브, 자연스러운 어스 톤입니다.',
     'BROWN|CHARCOAL': '브라운과 다크 그레이, 무난한 무게감입니다.',
+    'KHAKI|KHAKI': '다크 올리브 재킷과 카키 치노의 어스 톤온톤 — 위를 어둡게, 아래를 밝게 두어 다리가 길어 보이고, 짙은 브라운 더비가 마무리합니다.',
     'CHARCOAL|BLACK': '다크 톤끼리 이어지는 단정한 조합입니다.',
     'CHARCOAL|BEIGE': '차콜 위에 베이지 — 위는 무게 있고 아래는 가볍습니다.',
     'CHARCOAL|NAVY': '차콜과 네이비는 잘 맞는 배합입니다.',
@@ -1126,6 +1178,7 @@ table.sz td.mine{background:#FFFCF8}
   }
 
   function tuckLine(t) {
+    if (t.kind === 'shirt' && !t.tuck) return '재킷은 <b>밖으로 내놓아</b> 엉덩이를 덮는 기장으로 — 안에 받쳐 입은 옷의 깃·목선만 보이게 합니다.';
     if (t.kind === 'shirt' || t.tuck) return '셔츠는 <b>바지 안에 넣습니다</b> — 총장 76cm가 허리선에서 끝나 다리 비율이 살아납니다.';
     return '폴로는 <b>밖으로 내놓습니다</b> — 총장 69cm가 엉덩이 위에서 끝나 짧아 보이지 않습니다.';
   }
@@ -1494,32 +1547,522 @@ table.sz td.mine{background:#FFFCF8}
     $('#ciPhotoBtnLabel').textContent = '사진 올리기';
   }
 
-  /* 사진 가운데 부분의 평균색으로 팔레트 색을 고른다 */
-  function pickColor(ctx, w, h) {
-    try {
-      var x0 = Math.max(0, Math.round(w * 0.28)), y0 = Math.max(0, Math.round(h * 0.26));
-      var sw = Math.min(w - x0, Math.max(1, Math.round(w * 0.44)));
-      var sh = Math.min(h - y0, Math.max(1, Math.round(h * 0.44)));
-      var d = ctx.getImageData(x0, y0, sw, sh).data;
-      var r = 0, g = 0, b = 0, n = 0;
-      for (var i = 0; i < d.length; i += 4) {
-        var R = d[i], G = d[i + 1], B = d[i + 2];
-        var lum = 0.299 * R + 0.587 * G + 0.114 * B;
-        if (lum > 247 || lum < 9) continue;   /* 하얀 배경·검은 그림자 제외 */
-        r += R; g += G; b += B; n++;
+  /* ── 사진에서 옷 읽기 (클라이언트 Canvas 분석) ─────────
+     analyzeClothingImage(rgba, w, h, 파일이름) →
+     { type, shoeKind, colorKey, hex, shade, pattern, kind, tuck, name, conf, features }
+     · 테두리 띠의 최빈색을 배경으로 잡고, 거기서 충분히 다른 픽셀을 물건으로 본다.
+       배경과 옷 색이 비슷해 물건이 안 잡히면 기준을 낮춰 한 번 더 본다.
+     · 남은 덩어리의 종횡비·상하 폭·하단 갈라짐으로 상의/하의/신발을 가른다
+     · 신발은 하단 흰 고무솔·윗폭·높이로 더비/로퍼/스니커즈/부츠를 가른다
+     · 가운데 최빈색으로 색을, 격자 주기·텍스처 분산으로 무늬를 읽는다 */
+  function analyzeClothingImage(px, w, h, fname) {
+    var N = w * h, i, j, x, y, p, R, G, B, dx, dy, xx, yy;
+    var lum = new Float32Array(N);
+    for (i = 0, p = 0; i < N; i++, p += 4) lum[i] = 0.299 * px[p] + 0.587 * px[p + 1] + 0.114 * px[p + 2];
+
+    function cdist(r1, g1, b1, r2, g2, b2) {
+      var dr = r1 - r2, dg = g1 - g2, db = b1 - b2;
+      return Math.sqrt((2 * dr * dr + 4 * dg * dg + 3 * db * db) / 9);
+    }
+
+    /* 1) 테두리 띠의 색 분포 — 가장 넓은 색이 배경 */
+    var band = Math.max(2, Math.round(Math.min(w, h) * 0.06));
+    var bins = {}, bl = [], borderTotal = 0;
+    for (y = 0; y < h; y++) {
+      for (x = 0; x < w; x++) {
+        if (!(y < band || y >= h - band || x < band || x >= w - band)) continue;
+        p = (y * w + x) * 4;
+        var key = ((px[p] >> 3) << 10) | ((px[p + 1] >> 3) << 5) | (px[p + 2] >> 3);
+        var bn = bins[key];
+        if (!bn) { bn = bins[key] = { n: 0, r: 0, g: 0, b: 0 }; bl.push(bn); }
+        bn.n++; bn.r += px[p]; bn.g += px[p + 1]; bn.b += px[p + 2];
+        borderTotal++;
       }
-      if (!n) return '';
-      r /= n; g /= n; b /= n;
-      var best = '', bd = Infinity;
-      Object.keys(COLOR_HEX).forEach(function (k) {
-        var hx = COLOR_HEX[k];
-        var pr = parseInt(hx.substr(1, 2), 16), pg = parseInt(hx.substr(3, 2), 16), pb = parseInt(hx.substr(5, 2), 16);
-        var dr = r - pr, dg = g - pg, db = b - pb;
-        var dist = 2 * dr * dr + 4 * dg * dg + 3 * db * db;
-        if (dist < bd) { bd = dist; best = k; }
-      });
-      return best;
-    } catch (e) { return ''; }
+    }
+    bl.sort(function (a, b) { return b.n - a.n; });
+    var bgc = [];
+    for (i = 0; i < bl.length && bgc.length < 4; i++) {
+      if (i > 0 && bl[i].n < borderTotal * 0.16) continue;
+      bgc.push([bl[i].r / bl[i].n, bl[i].g / bl[i].n, bl[i].b / bl[i].n]);
+    }
+    if (!bgc.length && bl.length) bgc.push([bl[0].r / bl[0].n, bl[0].g / bl[0].n, bl[0].b / bl[0].n]);
+
+    /* 2) 전경 = 배경색 어디와도 충분히 다른 픽셀. 안 잡히면 기준을 낮춰 다시 */
+    var mask = new Uint8Array(N), fgFrac = 0, TH = 40;
+    function buildMask(TH) {
+      var cnt = 0;
+      for (var q = 0, pq = 0; q < N; q++, pq += 4) {
+        var minD = 1e9;
+        for (var t = 0; t < bgc.length; t++) {
+          var d = cdist(px[pq], px[pq + 1], px[pq + 2], bgc[t][0], bgc[t][1], bgc[t][2]);
+          if (d < minD) minD = d;
+        }
+        if (minD > TH) { mask[q] = 1; cnt++; } else mask[q] = 0;
+      }
+      return cnt / N;
+    }
+    fgFrac = buildMask(TH);
+    if (fgFrac < 0.05) fgFrac = buildMask(18);
+    if (fgFrac < 0.03) fgFrac = buildMask(12);
+    if (fgFrac > 0.93) { mask.fill(1); fgFrac = 1; }
+
+    /* 3) 연결 성분 — 가장 큰 덩어리와 견줄 만한 덩어리만 */
+    var lab = new Int32Array(N).fill(-1), stack = new Int32Array(N), comps = [];
+    for (i = 0; i < N; i++) {
+      if (!mask[i] || lab[i] >= 0) continue;
+      var id = comps.length, area = 0, minx = w, maxx = -1, miny = h, maxy = -1, sp = 0;
+      var sr = 0, sg = 0, sb2 = 0;
+      stack[sp++] = i; lab[i] = id;
+      while (sp) {
+        var cq = stack[--sp], qx = cq % w, qy = (cq - qx) / w;
+        area++;
+        p = cq * 4; sr += px[p]; sg += px[p + 1]; sb2 += px[p + 2];
+        if (qx < minx) minx = qx; if (qx > maxx) maxx = qx;
+        if (qy < miny) miny = qy; if (qy > maxy) maxy = qy;
+        if (qx > 0 && mask[cq - 1] && lab[cq - 1] < 0) { lab[cq - 1] = id; stack[sp++] = cq - 1; }
+        if (qx < w - 1 && mask[cq + 1] && lab[cq + 1] < 0) { lab[cq + 1] = id; stack[sp++] = cq + 1; }
+        if (qy > 0 && mask[cq - w] && lab[cq - w] < 0) { lab[cq - w] = id; stack[sp++] = cq - w; }
+        if (qy < h - 1 && mask[cq + w] && lab[cq + w] < 0) { lab[cq + w] = id; stack[sp++] = cq + w; }
+      }
+      comps.push({ id: id, area: area, x0: minx, x1: maxx, y0: miny, y1: maxy, r: sr / area, g: sg / area, b: sb2 / area });
+    }
+    if (!comps.length) {
+      mask.fill(1);
+      comps.push({ id: -1, area: N, x0: 0, x1: w - 1, y0: 0, y1: h - 1, r: 160, g: 160, b: 160 });
+    }
+    comps.sort(function (a, b) { return b.area - a.area; });
+    var areaMax = comps[0].area;
+    var keep = [], kc;
+    for (i = 0; i < comps.length; i++) {
+      kc = comps[i];
+      if (kc.area < Math.max(areaMax * 0.15, N * 0.004)) continue;
+      /* 테두리에 닿은 덩어리가 배경색과 비슷하면 배경 잔재 */
+      var touch = kc.x0 <= 1 || kc.y0 <= 1 || kc.x1 >= w - 2 || kc.y1 >= h - 2;
+      if (touch) {
+        var near = 1e9;
+        for (j = 0; j < bgc.length; j++) {
+          var dj = cdist(kc.r, kc.g, kc.b, bgc[j][0], bgc[j][1], bgc[j][2]);
+          if (dj < near) near = dj;
+        }
+        if (near < 34) continue;
+      }
+      keep.push(kc);
+    }
+    if (!keep.length) keep.push(comps[0]);
+    mask.fill(0);
+    var minX = w, maxX = -1, minY = h, maxY = -1;
+    for (i = 0; i < keep.length; i++) {
+      var kn = keep[i];
+      for (y = kn.y0; y <= kn.y1; y++) for (x = kn.x0; x <= kn.x1; x++) if (lab[y * w + x] === kn.id) mask[y * w + x] = 1;
+      if (kn.x0 < minX) minX = kn.x0; if (kn.x1 > maxX) maxX = kn.x1;
+      if (kn.y0 < minY) minY = kn.y0; if (kn.y1 > maxY) maxY = kn.y1;
+    }
+    if (maxX < 0) { minX = 0; minY = 0; maxX = w - 1; maxY = h - 1; mask.fill(1); }
+
+    /* 4) 모양 — 줄별 폭, 가운데 갈라짐, 하단 흰 고무솔 */
+    var bw = Math.max(1, maxX - minX + 1), bh = Math.max(1, maxY - minY + 1);
+    var aspect = bh / bw;
+    var rowW = new Float32Array(h), rowGap = new Float32Array(h), fgCount = 0;
+    for (y = minY; y <= maxY; y++) {
+      var first = -1, last = -1, cnt = 0, gapMax = 0, run = 0;
+      for (x = minX; x <= maxX; x++) {
+        if (mask[y * w + x]) {
+          cnt++;
+          if (first < 0) first = x;
+          last = x;
+          run = 0;
+        } else if (first >= 0) {
+          run++;
+          if (run > gapMax) gapMax = run;
+        }
+      }
+      rowW[y] = cnt; rowGap[y] = gapMax; fgCount += cnt;
+    }
+    var q25 = Math.max(1, Math.round(bh * 0.25)), topW = 0, botW = 0, nT = 0, nB = 0, maxW = 1;
+    for (y = minY; y < minY + q25; y++) { topW += rowW[y]; nT++; }
+    for (y = Math.max(minY, maxY - q25 + 1); y <= maxY; y++) { botW += rowW[y]; nB++; }
+    topW = nT ? topW / nT : bw; botW = nB ? botW / nB : bw;
+    for (y = minY; y <= maxY; y++) if (rowW[y] > maxW) maxW = rowW[y];
+    var gapLim = Math.max(2, bw * 0.08);
+    var legTotal = 0, splitLow = 0, midTotal = 0, splitMid = 0;
+    for (y = minY + Math.round(bh * 0.45); y <= maxY; y++) { legTotal++; if (rowGap[y] > gapLim) splitLow++; }
+    for (y = minY + Math.round(bh * 0.25); y <= minY + Math.round(bh * 0.72); y++) { midTotal++; if (rowGap[y] > gapLim) splitMid++; }
+    var legsSplit = legTotal ? splitLow / legTotal : 0;
+    var midSplit = midTotal ? splitMid / midTotal : 0;
+    var fillRatio = fgCount / Math.max(1, bw * bh);
+
+    var sb = Math.max(1, Math.round(bh * 0.18)), soleN = 0, soleWhite = 0;
+    for (y = Math.max(minY, maxY - sb + 1); y <= maxY; y++) {
+      for (x = minX; x <= maxX; x++) {
+        if (!mask[y * w + x]) continue;
+        soleN++;
+        p = (y * w + x) * 4;
+        var mx = Math.max(px[p], px[p + 1], px[p + 2]), mn = Math.min(px[p], px[p + 1], px[p + 2]);
+        if (lum[y * w + x] > 132 && mx - mn < 38 && mx > 108) soleWhite++;
+      }
+    }
+    var soleRatio = soleN ? soleWhite / soleN : 0, soleRows = 0;
+    for (y = maxY; y >= minY; y--) {
+      var wN = 0, tN = 0;
+      for (x = minX; x <= maxX; x++) {
+        if (!mask[y * w + x]) continue;
+        tN++;
+        p = (y * w + x) * 4;
+        var mx2 = Math.max(px[p], px[p + 1], px[p + 2]), mn2 = Math.min(px[p], px[p + 1], px[p + 2]);
+        if (lum[y * w + x] > 132 && mx2 - mn2 < 38 && mx2 > 108) wN++;
+      }
+      if (tN && wN / tN > 0.3) soleRows++; else break;
+    }
+    var soleH = bh ? soleRows / bh : 0;
+
+    /* 사람이 입고 찍은 착장 사진인가 — 위쪽 한 곳에 얼굴(살색)이 몰려 있으면 그렇게 본다 */
+    function skinAt(y0, y1, collect) {
+      var cnt = 0, tot = 0, xs = [];
+      for (var sy = Math.max(minY, Math.round(y0)); sy <= Math.min(maxY, Math.round(y1)); sy += 2) {
+        for (var sx = minX; sx <= maxX; sx += 2) {
+          tot++;
+          var s4 = (sy * w + sx) * 4, r4 = px[s4], g4 = px[s4 + 1], b4 = px[s4 + 2];
+          if (!(r4 > g4 && g4 > b4)) continue;
+          if (Math.max(r4, g4, b4) - Math.min(r4, g4, b4) < 18) continue;
+          var sl = rgb2hsl(r4, g4, b4);
+          if (sl.h >= 8 && sl.h <= 32 && sl.s > 0.18 && sl.s < 0.62 && sl.l > 0.3 && sl.l < 0.8) { cnt++; if (collect) xs.push(sx); }
+        }
+      }
+      return { frac: tot ? cnt / tot : 0, xs: xs };
+    }
+    var sTop = skinAt(minY, minY + bh * 0.2, true);
+    var skinMid = skinAt(minY + bh * 0.42, minY + bh * 0.7, false).frac;
+    var skinTop = sTop.frac, headCluster = 0;
+    if (sTop.xs.length >= 6) {
+      var winW = Math.max(6, Math.round(bw * 0.26)), bestWin = 0, wStart;
+      for (wStart = minX; wStart <= maxX - winW; wStart += 2) {
+        var inWin = 0;
+        for (i = 0; i < sTop.xs.length; i++) if (sTop.xs[i] >= wStart && sTop.xs[i] < wStart + winW) inWin++;
+        if (inWin > bestWin) bestWin = inWin;
+      }
+      headCluster = bestWin / sTop.xs.length;
+    }
+    var isPerson = skinTop > 0.006 && headCluster > 0.62 && skinMid < skinTop * 1.4;
+
+    /* 5) 종류 — 모양 점수 + 파일이름 힌트 */
+    var T = { top: 0, bottom: 0, shoes: 0 };
+    if (aspect <= 0.72) T.shoes += 3.4;
+    else if (aspect <= 0.9) T.shoes += 1.2;
+    if (aspect >= 1.9) T.bottom += 2.6;
+    else if (aspect >= 1.32) T.bottom += 1.5;
+    if (legsSplit >= 0.4) T.bottom += 2.2;
+    else if (legsSplit >= 0.18) T.bottom += 0.8;
+    if (midSplit >= 0.5 && aspect < 1.15) T.shoes += 1.5;
+    if (aspect >= 0.86 && aspect <= 1.85) T.top += 1.6;
+    if (botW > topW * 1.2) T.bottom += 0.9;
+    if (topW > botW * 1.15) T.top += 0.7;
+    if (soleRatio > 0.06 && aspect < 1.0) T.shoes += 1.1;
+    if (aspect < 1.05 && legsSplit < 0.2) T.top += 0.5;
+    if (isPerson && aspect > 1.2) { T.top += 3.4; T.bottom -= 1.6; }
+
+    var hintType = '', fn = String(fname || '').toLowerCase();
+    if (/셔츠|상의|니트|맨투맨|폴로|티셔츠|자켓|재킷|코트|블레이저|점퍼|패딩|shirt|top|tee|knit|polo|jacket|coat|blazer|sweater|hoodie/.test(fn)) hintType = 'top';
+    else if (/바지|팬츠|하의|청바지|슬랙스|치노|데님|숏|pants|slack|chino|jeans|denim|trouser/.test(fn)) hintType = 'bottom';
+    else if (/신발|구두|로퍼|더비|스니커|부츠|shoe|derby|loafer|sneaker|boot/.test(fn)) hintType = 'shoes';
+    if (hintType) T[hintType] += 1.5;
+
+    var type = 'top', s1 = -1e9, s2 = -1e9, kk;
+    for (kk in T) {
+      if (T[kk] > s1) { s2 = s1; s1 = T[kk]; type = kk; }
+      else if (T[kk] > s2) s2 = T[kk];
+    }
+    if (hintType && T[hintType] >= s1 - 0.01) type = hintType;
+
+    /* 6) 신발 종류 — 하단 흰 고무솔(스니커즈), 윗폭이 좁고 높은가(부츠), 낮고 평평한가(로퍼) */
+    var shoeKind = 'derby', topNarrow = topW / Math.max(1, maxW);
+    if (type === 'shoes') {
+      if (soleRatio > 0.3 && soleH > 0.08) shoeKind = 'sneaker';
+      else if (aspect >= 0.66) shoeKind = 'boot';
+      else if (aspect <= 0.4) shoeKind = 'loafer';
+    }
+
+    /* 7) 색 — 물건 가운데의 최빈색. 그늘·광택 같은 극단 밝기는 뺀다 */
+    var hist = {}, hl = [], lumSamp = [];
+    for (y = minY; y <= maxY; y += 2) for (x = minX; x <= maxX; x += 2) if (mask[y * w + x]) lumSamp.push(lum[y * w + x]);
+    lumSamp.sort(function (a, b) { return a - b; });
+    var loL = lumSamp.length ? lumSamp[Math.floor(lumSamp.length * 0.1)] : 0;
+    var hiL = lumSamp.length ? lumSamp[Math.floor(lumSamp.length * 0.94)] : 255;
+    var ix0 = minX + Math.round(bw * 0.12), ix1 = maxX - Math.round(bw * 0.12);
+    var iy0 = minY + Math.round(bh * 0.18), iy1 = maxY - Math.round(bh * 0.12);
+    if (ix1 <= ix0) { ix0 = minX; ix1 = maxX; }
+    if (iy1 <= iy0) { iy0 = minY; iy1 = maxY; }
+    for (y = iy0; y <= iy1; y++) {
+      for (x = ix0; x <= ix1; x++) {
+        if (!mask[y * w + x]) continue;
+        p = (y * w + x) * 4;
+        if (lum[y * w + x] < Math.max(8, loL) || lum[y * w + x] > Math.min(252, hiL)) continue;
+        /* 배경색과 같은 픽셀은 옷 색으로 세지 않는다 */
+        var bgish = 0;
+        for (j = 0; j < bgc.length; j++) {
+          if (cdist(px[p], px[p + 1], px[p + 2], bgc[j][0], bgc[j][1], bgc[j][2]) < 24) { bgish = 1; break; }
+        }
+        if (bgish) continue;
+        var hk = ((px[p] >> 4) << 8) | ((px[p + 1] >> 4) << 4) | (px[p + 2] >> 4);
+        var he = hist[hk];
+        if (!he) { he = hist[hk] = { n: 0, r: 0, g: 0, b: 0 }; hl.push(he); }
+        he.n++; he.r += px[p]; he.g += px[p + 1]; he.b += px[p + 2];
+      }
+    }
+    if (!hl.length) {
+      for (y = minY; y <= maxY; y++) for (x = minX; x <= maxX; x++) {
+        if (!mask[y * w + x]) continue;
+        p = (y * w + x) * 4;
+        var hk2 = ((px[p] >> 4) << 8) | ((px[p + 1] >> 4) << 4) | (px[p + 2] >> 4);
+        var he2 = hist[hk2];
+        if (!he2) { he2 = hist[hk2] = { n: 0, r: 0, g: 0, b: 0 }; hl.push(he2); }
+        he2.n++; he2.r += px[p]; he2.g += px[p + 1]; he2.b += px[p + 2];
+      }
+    }
+    hl.sort(function (a, b) { return b.n - a.n; });
+    var domR = 180, domG = 180, domB = 180;
+    if (hl.length) {
+      var b0r = hl[0].r / hl[0].n, b0g = hl[0].g / hl[0].n, b0b = hl[0].b / hl[0].n;
+      var sR = 0, sG = 0, sB = 0, sN = 0;
+      for (i = 0; i < hl.length && i < 18; i++) {
+        var hr = hl[i].r / hl[i].n, hg = hl[i].g / hl[i].n, hb = hl[i].b / hl[i].n;
+        if (cdist(hr, hg, hb, b0r, b0g, b0b) > 26) continue;
+        sR += hr * hl[i].n; sG += hg * hl[i].n; sB += hb * hl[i].n; sN += hl[i].n;
+      }
+      if (sN) { domR = sR / sN; domG = sG / sN; domB = sB / sN; }
+      else { domR = b0r; domG = b0g; domB = b0b; }
+    }
+    var hsl = rgb2hsl(domR, domG, domB);
+    var colorKey = pickColorKey(hsl);
+    var shade = hsl.l < 0.28 ? '다크 ' : (hsl.l > 0.74 ? '라이트 ' : '');
+
+    /* 8) 무늬 — 수평·수직 격자 주기와 텍스처 분산 */
+    var colG = new Float32Array(bw + 1), rowG2 = new Float32Array(bh + 1);
+    var gSum = 0, mN = 0, mean = 0, sd = 0;
+    for (y = minY + 1; y < maxY; y++) {
+      for (x = minX + 1; x < maxX; x++) {
+        var ii = y * w + x;
+        if (!mask[ii]) continue;
+        var gx1v = Math.abs(lum[ii + 1] - lum[ii - 1]), gy1v = Math.abs(lum[ii + w] - lum[ii - w]);
+        colG[x - minX] += gx1v; rowG2[y - minY] += gy1v;
+        gSum += gx1v + gy1v; mN++; mean += lum[ii];
+      }
+    }
+    mean = mN ? mean / mN : 0;
+    for (y = minY + 1; y < maxY; y++) for (x = minX + 1; x < maxX; x++) {
+      if (!mask[y * w + x]) continue;
+      var dv = lum[y * w + x] - mean;
+      sd += dv * dv;
+    }
+    sd = mN ? Math.sqrt(sd / mN) : 0;
+    var gMean = mN ? gSum / mN : 0;
+    var perX = periodicity(normProfile(colG, bw + 1)), perY = periodicity(normProfile(rowG2, bh + 1));
+    var relE = gMean / (sd + 6);
+    var pattern = 'plain';
+    if (perX > 0.45 && perY > 0.4 && relE > 0.42 && sd > 24) pattern = 'check';
+    else if ((perX > 0.62 || perY > 0.62) && relE > 0.85 && sd > 24) pattern = 'check';
+    else if (relE > 0.95 && sd > 18) pattern = 'boucle';
+
+    /* 9) 이름 */
+    var kind = 'polo', tuck = false, name, patWord;
+    var colorWord = colorKey === 'KHAKI' ? (type === 'bottom' ? '카키' : '올리브') : COLOR_KO[colorKey];
+    if (type === 'shoes') {
+      name = shade + colorWord + ' ' + (SHOE_KIND[shoeKind] || '구두');
+    } else if (type === 'bottom') {
+      patWord = pattern === 'check' ? '체크 팬츠'
+        : (colorKey === 'NAVY' && hsl.s > 0.2 ? '데님 팬츠' : '치노 팬츠');
+      name = shade + colorWord + ' ' + patWord;
+    } else {
+      kind = pattern === 'check' ? 'shirt' : 'polo';
+      tuck = pattern === 'check';
+      patWord = pattern === 'check' ? '체크 셔츠' : (pattern === 'boucle' ? '부클 니트' : '민무늬 상의');
+      name = shade + colorWord + ' ' + patWord;
+    }
+    name = name.replace(/\s+/g, ' ').trim().slice(0, 24);
+
+    var gapScore = Math.max(0, s1 - s2);
+    var conf = Math.max(42, Math.min(96, Math.round(50 + gapScore * 10 + fillRatio * 16)));
+
+    return {
+      type: type, shoeKind: shoeKind, colorKey: colorKey,
+      hex: '#' + hex2(domR) + hex2(domG) + hex2(domB),
+      shade: shade, pattern: pattern, kind: kind, tuck: tuck, name: name, conf: conf,
+      features: {
+        aspect: +aspect.toFixed(2), topW: Math.round(topW), botW: Math.round(botW), maxW: Math.round(maxW),
+        topNarrow: +topNarrow.toFixed(2),
+        legsSplit: +legsSplit.toFixed(2), midSplit: +midSplit.toFixed(2),
+        soleRatio: +soleRatio.toFixed(2), soleH: +soleH.toFixed(2), fill: +fillRatio.toFixed(2), fg: +fgFrac.toFixed(2),
+        skinTop: +skinTop.toFixed(3), headCluster: +headCluster.toFixed(2), skinMid: +skinMid.toFixed(3), perX: +perX.toFixed(2), perY: +perY.toFixed(2), relE: +relE.toFixed(2), sd: Math.round(sd),
+        hue: Math.round(hsl.h), sat: +hsl.s.toFixed(2), light: +hsl.l.toFixed(2)
+      }
+    };
+  }
+
+  function hex2(v) {
+    var s = Math.max(0, Math.min(255, Math.round(v))).toString(16);
+    return s.length < 2 ? '0' + s : s;
+  }
+
+  function rgb2hsl(r, g, b) {
+    r /= 255; g /= 255; b /= 255;
+    var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, h = 0, s = 0;
+    if (mx !== mn) {
+      var d = mx - mn;
+      s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+      if (mx === r) h = ((g - b) / d) % 6;
+      else if (mx === g) h = (b - r) / d + 2;
+      else h = (r - g) / d + 4;
+      h *= 60;
+      if (h < 0) h += 360;
+    }
+    return { h: h, s: s, l: l };
+  }
+
+  /* 색 이름 — 색상·채도·밝기 규칙으로 팔레트에 붙인다 */
+  function pickColorKey(hsl) {
+    var h = hsl.h, s = hsl.s, l = hsl.l;
+    if (l <= 0.2 && s < 0.32) return 'BLACK';
+    if (s < 0.09) {
+      if (l > 0.8) return 'WHITE';
+      if (l > 0.55) return 'LIGHTGREY';
+      if (l > 0.3) return 'CHARCOAL';
+      return 'BLACK';
+    }
+    if (h >= 45 && h < 155) return 'KHAKI';
+    if (h >= 15 && h < 45) return l > 0.57 ? 'BEIGE' : 'BROWN';
+    if (h >= 155 && h < 260) return l < 0.45 ? 'NAVY' : 'LIGHTGREY';
+    if (h >= 330 || h < 15) {
+      if (h >= 330 && s > 0.24 && l > 0.2 && l < 0.55) return 'BURGUNDY';
+      return l > 0.55 ? 'BEIGE' : 'BROWN';
+    }
+    return l < 0.4 ? 'NAVY' : 'LIGHTGREY';
+  }
+
+  function normProfile(arr, len) {
+    var m = 0, i;
+    for (i = 0; i < len; i++) m += arr[i];
+    m /= Math.max(1, len);
+    var o = new Float32Array(len), norm = 0;
+    for (i = 0; i < len; i++) { o[i] = arr[i] - m; norm += o[i] * o[i]; }
+    norm = Math.sqrt(norm) || 1;
+    for (i = 0; i < len; i++) o[i] /= norm;
+    return o;
+  }
+
+  /* 자기상관 최대값 — 격자처럼 규칙적으로 반복하면 1에 가깝다 */
+  function periodicity(prof) {
+    var n = prof.length, best = 0, lag, i, s1, s2;
+    if (n < 12) return 0;
+    for (lag = 4; lag <= Math.min(30, Math.floor(n / 2)); lag++) {
+      s1 = 0; s2 = 0;
+      for (i = 0; i + lag < n; i++) { s1 += prof[i] * prof[i + lag]; s2 += prof[i] * prof[i]; }
+      if (s2 > 1e-6) {
+        var v = s1 / s2;
+        if (v > best) best = v;
+      }
+    }
+    return best;
+  }
+
+  /* ── 분석 결과를 폼·옷장에 반영 ────────── */
+  var ciAuto = $('#ciAuto'), ciAn = $('#ciAn'), ciAnText = $('#ciAnText');
+  var PHOTO_AUTO_KEY = 'pickleOutfit.photoauto.v1';
+  if (loadJSON(PHOTO_AUTO_KEY, null) === false) ciAuto.checked = false;
+  function paintAutoLabel() { ciAuto.closest('.ci-auto').classList.toggle('on', ciAuto.checked); }
+  ciAuto.addEventListener('change', function () { save(PHOTO_AUTO_KEY, ciAuto.checked); paintAutoLabel(); });
+  paintAutoLabel();
+
+  var TYPE_KO = { top: '상의', bottom: '하의', shoes: '신발' };
+  var PAT_KO = { plain: '민무늬', check: '체크', boucle: '부클·니트' };
+
+  function patternOf(type, res) {
+    if (type === 'bottom') return res.pattern === 'check' ? 'check' : ((res.colorKey === 'NAVY' && res.features && res.features.sat > 0.2) ? 'denim' : 'chino');
+    if (type === 'shoes') return 'plain';
+    return res.pattern;
+  }
+
+  function addItemToCloset(item) {
+    customs.push(item);
+    var ok = save(CUS_KEY, customs);
+    if (!ok && item.photo) {
+      delete item.photo;
+      photoData = '';
+      ok = save(CUS_KEY, customs);
+      if (ok) toast('저장 공간이 부족해 사진 없이 담았어요');
+    }
+    if (!ok) { toast('이 브라우저에 저장하지 못했어요'); return false; }
+    sel[selKeyFor(item.type)] = item.id;
+    if (autoOn && item.type !== 'shoes') autoSet(item.type); else lastAuto = '';
+    renderSim();
+    return true;
+  }
+
+  function analyzePhoto(cv, cw, ch, fname) {
+    try {
+      var AN = 280, sc2 = Math.min(1, AN / Math.max(cw, ch));
+      var aw = Math.max(8, Math.round(cw * sc2)), ah = Math.max(8, Math.round(ch * sc2));
+      var c2 = document.createElement('canvas');
+      c2.width = aw; c2.height = ah;
+      var x2 = c2.getContext('2d');
+      if (!x2) return null;
+      x2.fillStyle = '#FFFFFF';
+      x2.fillRect(0, 0, aw, ah);
+      x2.drawImage(cv, 0, 0, aw, ah);
+      var img = x2.getImageData(0, 0, aw, ah);
+      return analyzeClothingImage(img.data, aw, ah, fname || '');
+    } catch (e) { return null; }
+  }
+
+  function applyAnalysis(res) {
+    if (!res) {
+      ciAn.hidden = true;
+      toast('사진을 올렸어요 — 종류·색을 골라 주세요');
+      return;
+    }
+    /* 폼 채우기 */
+    ciType.value = res.type;
+    syncAddForm();
+    if ($('#ciColor').querySelector('option[value="' + res.colorKey + '"]')) $('#ciColor').value = res.colorKey;
+    $('#ciPat').value = res.pattern === 'boucle' ? 'boucle' : (res.pattern === 'check' ? 'check' : 'plain');
+    $('#ciTuck').value = res.tuck ? '1' : '0';
+    $('#ciShoeKind').value = res.shoeKind;
+    $('#ciName').value = res.name;
+
+    var patWord = res.type === 'bottom'
+      ? (patternOf('bottom', res) === 'denim' ? '데님' : (patternOf('bottom', res) === 'check' ? '체크' : '치노'))
+      : PAT_KO[res.pattern];
+    var line = '<b>' + TYPE_KO[res.type] + '</b> · ' + COLOR_KO[res.colorKey] + ' · ' + patWord +
+      ' <span style="font-weight:700;color:#A2714C">확신 ' + res.conf + '%</span>';
+
+    if (ciAuto.checked) {
+      var item = {
+        id: 'c-' + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36),
+        name: res.name,
+        type: res.type,
+        colorKey: res.colorKey,
+        hex: res.hex,
+        pattern: patternOf(res.type, res),
+        kind: res.type === 'top' ? res.kind : (res.type === 'shoes' ? res.shoeKind : 'bottom'),
+        tuck: res.type === 'top' ? !!res.tuck : false,
+        mine: true,
+        photo: photoData
+      };
+      if (addItemToCloset(item)) {
+        ciAnText.innerHTML = line + '<br><b>‘' + esc(res.name) + '’</b>으로 옷장에 넣고 시뮬레이터에 입혀 뒀어요.' +
+          '<span class="an-k">이름·색을 고치려면 ‘' + esc(res.name) + '’ 칩을 눌러 확인하거나, 목록에서 ✕로 지우고 다시 넣으세요.</span>';
+        ciAn.hidden = false;
+        $('#ciName').value = '';
+        $('#ciSize').value = '';
+        clearPhoto();
+        toast('‘' + res.name + '’ — 사진에서 읽어 옷장에 넣었어요');
+      } else {
+        ciAn.hidden = false;
+        ciAnText.innerHTML = line + '<br>옷장에 넣지 못했어요. 이름을 확인하고 <b>옷장에 추가</b>를 눌러 주세요.';
+      }
+    } else {
+      ciAnText.innerHTML = line + '<br><b>‘' + esc(res.name) + '’</b>로 채웠어요 — 고칠 부분을 고친 뒤 <b>옷장에 추가</b>를 누르세요.';
+      ciAn.hidden = false;
+      toast('‘' + res.name + '’로 채웠어요 — 확인하고 옷장에 추가하세요');
+    }
   }
 
   ciPhoto.addEventListener('change', function () {
@@ -1550,13 +2093,8 @@ table.sz td.mine{background:#FFFCF8}
       ciPhotoPrev.hidden = false;
       $('#ciPhotoBtn').classList.add('on');
       $('#ciPhotoBtnLabel').textContent = '사진 바꾸기';
-      var pk = pickColor(ctx, cw, ch);
-      if (pk) {
-        $('#ciColor').value = pk;
-        toast('사진 색에 맞춰 ‘' + COLOR_KO[pk] + '’를 골랐어요');
-      } else {
-        toast('사진을 올렸어요.');
-      }
+      /* 사진에서 옷 읽기 */
+      applyAnalysis(analyzePhoto(cv, cw, ch, f.name));
     };
     im.onerror = function () { URL.revokeObjectURL(url); ciPhoto.value = ''; toast('사진을 열 수 없어요'); };
     im.src = url;
@@ -1588,21 +2126,11 @@ table.sz td.mine{background:#FFFCF8}
     };
     if (sizeTxt) item.size = sizeTxt;
     if (photoData) item.photo = photoData;
-    customs.push(item);
-    var ok = save(CUS_KEY, customs);
-    if (!ok && item.photo) {
-      delete item.photo;
-      photoData = '';
-      ok = save(CUS_KEY, customs);
-      if (ok) toast('저장 공간이 부족해 사진 없이 담았어요');
-    }
-    if (!ok) toast('이 브라우저에 저장하지 못했어요');
-    sel[selKeyFor(type)] = item.id;
-    if (autoOn && type !== 'shoes') autoSet(type); else lastAuto = '';
+    if (!addItemToCloset(item)) return;
     $('#ciName').value = '';
     $('#ciSize').value = '';
     clearPhoto();
-    renderSim();
+    ciAn.hidden = true;
     toast(name + ' — 옷장에 넣었어요');
   });
 
