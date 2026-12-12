@@ -2472,10 +2472,14 @@ body.noscroll{overflow:hidden}
   }
   function photoFit(t, b, o, sh) {
     var k = comboKey(t, b, o, sh);
-    if (COMBO_TRYON[k]) return { src: COMBO_TRYON[k].src, name: COMBO_TRYON[k].name, ai: true };
-    if (COMBO_LOOK[k]) return { src: COMBO_LOOK[k].src, name: COMBO_LOOK[k].name, ai: false };
-    /* 외투·신발을 직접 바꿔도 실사 이미지가 따라오도록, 가장 가까운 피팅 컷을 찾는다.
-       바꾼 외투·신발이 들어간 컷을 우선하고, 그다음 상하의가 같은 컷을 쓴다. */
+    /* 목도리를 직접 두르면 목도리 두른 실사 컷을, 벗으면 목도리 없는 컷을 우선한다 */
+    var scarfOn = !!(sel && sel.accs && sel.accs.indexOf('ac-scarf') >= 0);
+    function hasScarf(entry) { return entry && entry.name.indexOf('목도리') >= 0; }
+    if (COMBO_TRYON[k] && hasScarf(COMBO_TRYON[k]) === scarfOn) {
+      return { src: COMBO_TRYON[k].src, name: COMBO_TRYON[k].name, ai: true };
+    }
+    if (!scarfOn && COMBO_LOOK[k]) return { src: COMBO_LOOK[k].src, name: COMBO_LOOK[k].name, ai: false };
+    /* 외투·신발·목도리를 직접 바꿔도 실사 이미지가 따라오도록, 가장 가까운 피팅 컷을 찾는다 */
     var oid = o ? o.id : '';
     var tiers = [
       function (p) { return p[0] === t.id && p[1] === b.id && p[2] === oid; },
@@ -2487,11 +2491,17 @@ body.noscroll{overflow:hidden}
       function (p) { return p[0] === t.id && p[2] === oid; }
     ];
     var keys = Object.keys(COMBO_TRYON);
-    for (var i = 0; i < tiers.length; i++) {
-      for (var j = 0; j < keys.length; j++) {
-        if (tiers[i](keys[j].split('|'))) {
-          return { src: COMBO_TRYON[keys[j]].src, name: COMBO_TRYON[keys[j]].name + ' · 비슷한 코디', ai: true };
+    for (var pass = 0; pass < 2; pass++) {
+      for (var i = 0; i < tiers.length; i++) {
+        for (var j = 0; j < keys.length; j++) {
+          if (pass === 0 && hasScarf(COMBO_TRYON[keys[j]]) !== scarfOn) continue;
+          if (tiers[i](keys[j].split('|'))) {
+            return { src: COMBO_TRYON[keys[j]].src, name: COMBO_TRYON[keys[j]].name + ' · 비슷한 코디', ai: true };
+          }
         }
+      }
+      if (pass === 0 && COMBO_TRYON[k]) {
+        return { src: COMBO_TRYON[k].src, name: COMBO_TRYON[k].name, ai: true };
       }
     }
     return null;
