@@ -541,6 +541,13 @@ table.sz td.mine{background:#FFFCF8}
 }
 .stage-tabs .st.on{border-color:var(--ink);color:var(--ink);background:var(--subtle)}
 .slot.acc i{color:#7A4522}
+/* 악세사리 폴더 한 칸 — 안경·목도리·벨트를 2×2 모음으로 */
+.slot.acc-folder .accf{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:2px;width:100%;aspect-ratio:1;box-sizing:border-box;padding:2px;border-radius:8px;background:#FAF7F0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.05)}
+.slot.acc-folder .accf-i{display:block;overflow:hidden;border-radius:5px;background:#fff;opacity:.62;transition:opacity .15s var(--ease)}
+.slot.acc-folder.on .accf-i{opacity:1}
+.slot.acc-folder .accf-i img{width:100%;height:100%;aspect-ratio:auto;object-fit:contain;border-radius:5px}
+.slot.acc-folder .accf-i .sw{width:100%;height:100%;aspect-ratio:auto;border-radius:5px}
+.slot.acc-folder .accf-n{position:absolute;right:2px;bottom:2px;padding:0 4px;border-radius:6px;background:rgba(24,24,27,.72);color:#fff;font-size:9px;font-style:normal;font-weight:800;line-height:15px;letter-spacing:0}
 .sim-slots{grid-template-columns:repeat(3,1fr)}
 
 
@@ -607,8 +614,14 @@ body.noscroll{overflow:hidden}
 .plan .pn{display:block;margin-top:4px;font-size:10.5px;font-weight:600;line-height:1.45;color:var(--muted);overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
 
 
-.look-overlay{position:absolute;inset:0;pointer-events:none}
-.look-overlay svg{width:100%;height:100%;display:block}
+.stage-note{margin:6px 0 0;padding:7px 10px;border-radius:9px;background:#F4EFE3;color:#6B5B45;font-size:11.5px;font-weight:700;line-height:1.45;letter-spacing:-.01em}
+.stage-note.ok{background:var(--accent-soft);color:#7A4522}
+.stage-note b{font-weight:800}
+.stage-note button{margin:0 0 0 4px;padding:0 1px;border:0;background:none;color:#8A4E1E;font:inherit;font-weight:800;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.tryon-picks{display:flex;gap:5px;align-items:center;margin-top:6px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+.tryon-picks .tp-lb{flex:none;font-size:10.5px;font-weight:800;color:var(--muted);letter-spacing:-.01em;padding-right:2px}
+.tryon-picks .tp{flex:none;min-height:30px;padding:0 9px;border-radius:8px;border:1.2px solid var(--line);background:#fff;color:#5C5347;font-size:11px;font-weight:800;letter-spacing:-.02em;cursor:pointer;white-space:nowrap}
+.tryon-picks .tp.on{border-color:var(--ink);color:var(--ink);background:var(--subtle)}
 
 .wx-badge{display:inline-block;margin:0 0 10px;padding:5px 10px;border-radius:9px;background:var(--accent-soft);color:#7A4522;font-size:11.5px;font-weight:800;letter-spacing:-.01em}
 /* ── 나의 옷장 ─────────────────────────── */
@@ -704,7 +717,6 @@ body.noscroll{overflow:hidden}
         <div class="sim-stage" id="simStage">
           <div class="look-stage" id="lookStage">
             <img id="look1Img" src="outfit-img/look-1-check-black.jpg" alt="룩 1 — 내 전신 사진. 부위를 눌러 그 자리 옷을 고릅니다." width="1100" height="1124" fetchpriority="high" decoding="async">
-            <div class="look-overlay" id="lookOverlay" aria-hidden="true"></div>
             <button type="button" class="hs hs-acc" data-part="acc" aria-label="얼굴·목 — 악세사리 고르기"><span>얼굴·목</span></button>
             <button type="button" class="hs hs-top" data-part="top" aria-label="상의 고르기"><span>상의</span></button>
             <button type="button" class="hs hs-bot" data-part="bottom" aria-label="하의 고르기"><span>하의</span></button>
@@ -713,9 +725,11 @@ body.noscroll{overflow:hidden}
           <div class="sim-fig" id="simFig" role="img" aria-label="색상 도식 — 얼굴·목은 악세사리, 몸통은 상의, 다리는 하의, 발은 신발" hidden></div>
         </div>
         <div class="stage-tabs" role="tablist" aria-label="모델 보기">
-          <button type="button" class="st on" data-stage="photo" role="tab" aria-selected="true">실사 룩 1</button>
+          <button type="button" class="st on" data-stage="photo" role="tab" aria-selected="true">실사 사진</button>
           <button type="button" class="st" data-stage="svg" role="tab" aria-selected="false">색상 도식</button>
         </div>
+        <p class="stage-note" id="stageNote" aria-live="polite"></p>
+        <div class="tryon-picks" id="tryonPicks" role="group" aria-label="실사 피팅 컷 차림"></div>
         <div class="sim-slots" id="simSlots"></div>
         <div class="sim-quick">
           <button class="outbtn" type="button" id="outerBtn">🧥 외투 고르기</button>
@@ -1927,68 +1941,80 @@ body.noscroll{overflow:hidden}
     if (open) box.innerHTML = findHTML(t, b);
   }
 
-  /* ── 실사 룩 1 위에 옷을 갈아입힌다 ─────────────
-     사진(1100×1124)의 몸 좌표에 맞춘 투명 SVG 레이어.
-     상의·하의·외투·신발·안경·목도리·벨트를 색·무늬·형태대로 다시 그린다. */
-  function clothPattern(id, it, size) {
-    if (it.pattern !== 'check') return '';
-    var ink = it.ink || 'rgba(0,0,0,.28)';
-    var ink2 = it.ink2 || 'rgba(255,255,255,.3)';
-    var u = size || 34;
-    return '<pattern id="' + id + '" width="' + u + '" height="' + u + '" patternUnits="userSpaceOnUse">' +
-      '<rect width="' + u + '" height="' + u + '" fill="' + it.hex + '"/>' +
-      '<rect width="' + u + '" height="' + (u * 0.3) + '" fill="' + ink + '"/>' +
-      '<rect width="' + (u * 0.3) + '" height="' + u + '" fill="' + ink + '"/>' +
-      '<rect width="' + u + '" height="' + (u * 0.16) + '" y="' + (u * 0.55) + '" fill="' + ink2 + '"/>' +
-      '<rect width="' + (u * 0.16) + '" height="' + u + '" x="' + (u * 0.55) + '" fill="' + ink2 + '"/>' +
-      '</pattern>';
-  }
-
-  /* 실제로 입혀 본 AI 피팅 컷 — 이 조합이면 실사 사진을 그대로 보여 준다 */
+  /* 실제로 입어 본 사진 — 이 조합일 때만 사진을 보여 준다.
+     사진 위에 상품 컷을 얹지 않는다(흰 네모 박스 금지). 맞는 컷이 없으면 색상 도식으로 그린다. */
   var COMBO_TRYON = {
-    't-polo-tee|b-jean-mid||sh-dark-derby': 'outfit-img/tryon-default.jpg',
-    't-olzen-white|b-olive-chino|o-olive-jkt|sh-dark-derby': 'outfit-img/tryon-olive-khaki.jpg',
-    't-olzen-white|b-black|o-brentwood-hb|sh-dark-derby': 'outfit-img/tryon-brentwood-black.jpg',
-    't-hazzys-denim|b-stone-slacks||sh-dark-derby': 'outfit-img/tryon-denim-beige.jpg',
-    't-polo-tee|b-jean-indigo|o-olzen-fleece|sh-nb-gray': 'outfit-img/tryon-fleece-nb.jpg',
-    't-navy-zip|b-charcoal-warm||sh-dark-derby': 'outfit-img/tryon-navy-charcoal.jpg'
+    't-polo-tee|b-jean-mid||sh-dark-derby': { src: 'outfit-img/tryon-default.jpg', name: '화이트 반팔티 · 중청 데님' },
+    't-olzen-white|b-olive-chino|o-olive-jkt|sh-dark-derby': { src: 'outfit-img/tryon-olive-khaki.jpg', name: '올리브 울 재킷 · 화이트 셔츠 · 카키 치노' },
+    't-olzen-white|b-black|o-brentwood-hb|sh-dark-derby': { src: 'outfit-img/tryon-brentwood-black.jpg', name: '브렌트우드 헤링본 재킷 · 화이트 셔츠 · 블랙 슬랙스' },
+    't-hazzys-denim|b-stone-slacks||sh-dark-derby': { src: 'outfit-img/tryon-denim-beige.jpg', name: '헤지스 데님 셔츠 · 카키 베이지 슬랙스' },
+    't-polo-tee|b-jean-indigo|o-olzen-fleece|sh-nb-gray': { src: 'outfit-img/tryon-fleece-nb.jpg', name: '올젠 아이보리 플리스 · 인디고 데님 · 뉴발란스' },
+    't-navy-zip|b-charcoal-warm||sh-dark-derby': { src: 'outfit-img/tryon-navy-charcoal.jpg', name: '네이비 하프집업 니트 · 차콜 기모 슬랙스' }
   };
+  /* 실제 착용 사진이 있는 조합(룩 1~3) */
+  var COMBO_LOOK = {
+    't-beige|b-black||sh-dark-derby': { src: 'outfit-img/look-1-check-black.jpg', name: '베이지 체크 셔츠 · 블랙진' },
+    't-grey|b-black||sh-dark-derby': { src: 'outfit-img/look-2-grey-black.jpg', name: '라이트 그레이 폴로 · 블랙진' },
+    't-brown|b-beige||sh-dark-derby': { src: 'outfit-img/look-3-brown-beige.jpg', name: '브라운 폴로 · 베이지 팬츠' }
+  };
+  /* 실사 피팅 컷 둘러보기 — 누르면 그 차림으로 맞춘다 */
+  var TRYON_PICKS = [
+    ['화이트 티 · 중청', 't-polo-tee|b-jean-mid||sh-dark-derby'],
+    ['올리브 재킷', 't-olzen-white|b-olive-chino|o-olive-jkt|sh-dark-derby'],
+    ['브렌트우드 재킷', 't-olzen-white|b-black|o-brentwood-hb|sh-dark-derby'],
+    ['데님 · 베이지', 't-hazzys-denim|b-stone-slacks||sh-dark-derby'],
+    ['올젠 플리스', 't-polo-tee|b-jean-indigo|o-olzen-fleece|sh-nb-gray'],
+    ['네이비 니트', 't-navy-zip|b-charcoal-warm||sh-dark-derby']
+  ];
   function comboKey(t, b, o, sh) {
     return t.id + '|' + b.id + '|' + (o ? o.id : '') + '|' + sh.id;
   }
+  function photoFit(t, b, o, sh) {
+    var k = comboKey(t, b, o, sh);
+    if (COMBO_TRYON[k]) return { src: COMBO_TRYON[k].src, name: COMBO_TRYON[k].name, ai: true };
+    if (COMBO_LOOK[k]) return { src: COMBO_LOOK[k].src, name: COMBO_LOOK[k].name, ai: false };
+    return null;
+  }
 
-  function photoLayer(t, b, o, sh, acList) {
-    var acc = {};
-    (acList || []).forEach(function (a) { acc[a.id] = a; });
-    function mask(id, x, y, w, h, blur) {
-      return '<mask id="' + id + '" maskUnits="userSpaceOnUse" x="0" y="0" width="1100" height="1124">' +
-        '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + Math.min(w, h) * 0.28 +
-        '" fill="#fff" filter="url(#mb)"/></mask>';
+  /* 실사 / 색상 도식 — 피팅 컷이 없는 조합은 색상 도식으로 자동 전환.
+     사용자가 탭을 직접 누르면 그 선택을 존중하되, 사진에는 아무것도 얹지 않는다. */
+  var stagePinned = false;
+  function setStage(which, pin) {
+    var onPhoto = which === 'photo';
+    var ls = $('#lookStage'), fig = $('#simFig');
+    if (ls) ls.hidden = !onPhoto;
+    if (fig) fig.hidden = onPhoto;
+    $$('.stage-tabs .st').forEach(function (x) {
+      var on = x.getAttribute('data-stage') === which;
+      x.classList.toggle('on', on);
+      x.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    if (pin) stagePinned = true;
+  }
+  function paintStageNote(t, b, o, sh, fit) {
+    var note = $('#stageNote');
+    if (!note) return;
+    var ls = $('#lookStage');
+    var onPhoto = !!(ls && !ls.hidden);
+    var html, ok = !!fit;
+    if (fit && onPhoto) {
+      html = (fit.ai ? '🧵 <b>AI 실사 피팅</b>' : '🖼 <b>실사 사진</b>') + ' — ' + esc(fit.name) + ' 차림 그대로입니다.';
+    } else if (fit) {
+      html = '🧵 이 조합은 <b>실사 피팅 컷</b>이 있습니다. <button type="button" data-stage-go="photo">사진으로 보기</button>';
+    } else if (onPhoto) {
+      html = '🖼 <b>룩 1 원본 사진</b>입니다 — 이 조합의 피팅 컷은 없습니다. <button type="button" data-stage-go="svg">색상 도식으로 보기</button>';
+      ok = false;
+    } else {
+      html = '🎨 이 조합의 실사 피팅 컷이 없어 <b>색상 도식</b>으로 그렸습니다.';
     }
-    function pic(it, x, y, w, h, maskId) {
-      if (!it || !it.photo) return '';
-      var attr = maskId ? ' mask="url(#' + maskId + ')"' : '';
-      return '<image href="' + esc(it.photo) + '" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h +
-        '" preserveAspectRatio="xMidYMid meet"' + attr + '/>' +
-        '<image href="' + esc(it.photo) + '" x="' + x + '" y="' + y + '" width="' + w + '" height="' + (h) +
-        '" preserveAspectRatio="xMidYMid meet"' + attr + ' style="mix-blend-mode:multiply" opacity=".5"/>';
-    }
-    var svg = '<svg viewBox="0 0 1100 1124" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">';
-    svg += '<defs><filter id="mb" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="9"/></filter>' +
-      mask('mBot', 492, 500, 216, 512, 9) + mask('mShoe', 486, 980, 240, 96, 6) +
-      mask('mTop', 470, 196, 262, 372, 9) + mask('mOut', 440, 180, 320, 446, 10) +
-      mask('mBelt', 496, 486, 208, 44, 4) + mask('mScarf', 540, 188, 132, 92, 8) + mask('mGlass', 540, 70, 124, 48, 4) +
-      '</defs>';
-    svg += pic(b, 486, 476, 232, 556, 'mBot');
-    svg += pic(sh, 480, 972, 252, 116, 'mShoe');
-    svg += pic(t, 466, 194, 272, 396, 'mTop');
-    if (o) svg += pic(o, 440, 178, 322, 454, 'mOut');
-    var belt = acc['ac-belt-leather-black'] || acc['ac-belt-leather-brown'] || acc['ac-belt-black'] || acc['ac-belt-brown'];
-    if (belt) svg += pic(belt, 494, 482, 212, 50, 'mBelt');
-    if (acc['ac-scarf']) svg += pic(acc['ac-scarf'], 538, 184, 136, 100, 'mScarf');
-    if (acc['ac-glasses']) svg += pic(acc['ac-glasses'], 538, 68, 128, 52, 'mGlass');
-    svg += '</svg>';
-    return svg;
+    note.innerHTML = html;
+    note.className = 'stage-note' + (ok ? ' ok' : '');
+    var k = comboKey(t, b, o, sh);
+    $$('#tryonPicks [data-tryon]').forEach(function (btn) {
+      var on = btn.getAttribute('data-tryon') === k;
+      btn.classList.toggle('on', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
   }
 
   function renderSim() {
@@ -2001,15 +2027,15 @@ body.noscroll{overflow:hidden}
     save(SEL_KEY, sel);
 
     $('#simFig').innerHTML = figure(t, b, sh, o, acList);
-    var ov = $('#lookOverlay');
+    var fit = photoFit(t, b, o, sh);
+    if (!stagePinned) setStage(fit ? 'photo' : 'svg');
     var lm = $('#look1Img');
-    var tryon = COMBO_TRYON[comboKey(t, b, o, sh)];
     if (lm) {
-      var want = tryon || 'outfit-img/look-1-check-black.jpg';
+      var want = fit ? fit.src : 'outfit-img/look-1-check-black.jpg';
       if (lm.getAttribute('src') !== want) lm.setAttribute('src', want);
-      lm.alt = tryon ? '실제로 입혀 본 착장' : '룩 1 — 내 전신 사진. 부위를 눌러 그 자리 옷을 고릅니다.';
+      lm.alt = fit ? fit.name + ' 차림으로 입어 본 사진' : '룩 1 — 내 전신 사진. 부위를 눌러 그 자리 옷을 고릅니다.';
     }
-    if (ov) ov.innerHTML = tryon ? '' : photoLayer(t, b, o, sh, acList);
+    paintStageNote(t, b, o, sh, fit);
 
     var pr = pairRate(t, b), sr = shoeRate(t, b, sh), orr = outerRate(t, b, o);
     var total = outfitScore(t, b, o, sh);
@@ -2111,7 +2137,7 @@ body.noscroll{overflow:hidden}
     }).join('');
   }
 
-  /* 시뮬레이터 옆 슬롯 4칸 — 지금 입은 옷 사진 */
+  /* 시뮬레이터 옆 슬롯 — 지금 입은 옷 사진 (악세사리는 폴더 한 칸) */
   function paintSlots() {
     var box = $('#simSlots');
     if (!box) return;
@@ -2121,15 +2147,7 @@ body.noscroll{overflow:hidden}
       ['외투', findOuter(sel.outer), 'outer'],
       ['신발', findShoe(sel.shoe), 'shoes']
     ];
-    var accRows = allAccs().map(function (a) {
-      var on = sel.accs.indexOf(a.id) >= 0;
-      var face = a.photo
-        ? '<img src="' + esc(a.photo) + '" alt="" loading="lazy" decoding="async">'
-        : '<span class="sw" style="background:' + (a.hex || '#ccc') + '"></span>';
-      return '<button type="button" class="slot acc' + (on ? ' on' : '') + '" data-wear="' + esc(a.id) + '" data-wtype="acc">' + face +
-        '<i>악세사리</i><b>' + esc(a.name) + '</b></button>';
-    }).join('');
-    box.innerHTML = rows.map(function (r) {
+    var html = rows.map(function (r) {
       var it = r[1], key = r[2];
       var dot = it ? (it.hex || COLOR_HEX[it.colorKey] || '#ccc') : '#EDE9DE';
       var face = it && it.photo
@@ -2137,7 +2155,30 @@ body.noscroll{overflow:hidden}
         : '<span class="sw" style="background:' + dot + '"></span>';
       return '<button type="button" class="slot' + (it ? ' on' : '') + '" data-open="' + key + '">' + face +
         '<i>' + r[0] + '</i><b>' + esc(it ? it.name : '고르기') + '</b></button>';
-    }).join('') + accRows;
+    }).join('');
+
+    /* 안경·목도리·벨트 6개는 낱개로 펼치지 않고 폴더 한 칸으로 묶는다 */
+    var accs = allAccs();
+    var chosen = sel.accs.map(findAcc).filter(function (x) { return !!x; });
+    var rest = accs.filter(function (a) { return sel.accs.indexOf(a.id) < 0; });
+    var mini = chosen.concat(rest).slice(0, 4);
+    var miniHTML = mini.map(function (a) {
+      var dot = a.hex || COLOR_HEX[a.colorKey] || '#ccc';
+      var face = a.photo
+        ? '<img src="' + esc(a.photo) + '" alt="" loading="lazy" decoding="async">'
+        : '<span class="sw" style="background:' + dot + '"></span>';
+      return '<span class="accf-i">' + face + '</span>';
+    }).join('');
+    var left = accs.length - mini.length;
+    if (left > 0) miniHTML += '<em class="accf-n">+' + left + '</em>';
+    var summary = chosen.length
+      ? '선택 ' + chosen.length + '개 · ' + chosen[0].name
+      : '터치해서 고르기 · ' + accs.length + '개';
+    html += '<button type="button" class="slot acc-folder' + (chosen.length ? ' on' : '') + '" data-open="acc"' +
+      ' aria-label="악세사리 ' + accs.length + '개 — 체크해서 골라 입기">' +
+      '<span class="accf">' + miniHTML + '</span>' +
+      '<i>악세사리</i><b>' + esc(summary) + '</b></button>';
+    box.innerHTML = html;
   }
 
   /* ── 나의 옷장 ───────────────────────── */
@@ -2458,17 +2499,11 @@ body.noscroll{overflow:hidden}
 
   /* 캐릭터 부위·슬롯·옷장 카드 — 누르면 그 종류 고르기 */
   $$('.stage-tabs .st').forEach(function (b) {
-    b.addEventListener('click', function () {
-      var photo = b.getAttribute('data-stage') === 'photo';
-      $('#lookStage').hidden = !photo;
-      $('#simFig').hidden = photo;
-      $$('.stage-tabs .st').forEach(function (x) {
-        var on = x === b;
-        x.classList.toggle('on', on);
-        x.setAttribute('aria-selected', on ? 'true' : 'false');
-      });
-    });
+    b.addEventListener('click', function () { setStage(b.getAttribute('data-stage'), true); });
   });
+  $('#tryonPicks').innerHTML = '<span class="tp-lb">실사 피팅 컷</span>' + TRYON_PICKS.map(function (p) {
+    return '<button type="button" class="tp" data-tryon="' + esc(p[1]) + '" aria-pressed="false">' + esc(p[0]) + '</button>';
+  }).join('');
   $('#outerBtn').addEventListener('click', function () { openSheet('outer'); });
   $('#accGlassesBtn').addEventListener('click', function () { wear('ac-glasses', 'acc'); });
   $('#accScarfBtn').addEventListener('click', function () { wear('ac-scarf', 'acc'); });
@@ -2481,6 +2516,24 @@ body.noscroll{overflow:hidden}
 
   document.addEventListener('click', function (e) {
     if (!e.target.closest) return;
+    var goStage = e.target.closest('[data-stage-go]');
+    if (goStage) {
+      e.preventDefault();
+      setStage(goStage.getAttribute('data-stage-go'), true);
+      renderSim();
+      return;
+    }
+    var tp = e.target.closest('#tryonPicks [data-tryon]');
+    if (tp) {
+      e.preventDefault();
+      var ids = tp.getAttribute('data-tryon').split('|');
+      sel.top = ids[0]; sel.bot = ids[1]; sel.outer = ids[2] || ''; sel.shoe = ids[3];
+      lastAuto = '';
+      setStage('photo', true);
+      renderSim();
+      toast('실사 피팅 컷 차림으로 맞췄어요');
+      return;
+    }
     var hideBtn = e.target.closest('[data-hide]');
     if (hideBtn) {
       e.preventDefault();
