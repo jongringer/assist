@@ -844,6 +844,7 @@ body.noscroll{overflow:hidden}
         <li>바지는 <b>총장 95cm 숏</b>, 허리는 일반 33인치·안다르 32숏.</li>
         <li><b>신발은 사진과 사이즈로</b> — 265·270mm를 올려 두면 코디에 함께 들어갑니다.</li>
         <li>가죽 톤은 <b>상하 색에 맞춰</b> — 베이지·브라운이 있으면 브라운, 모두 어두우면 블랙.</li>
+        <li><b>벨트는 자동 추천</b> — 고른 신발·바지에 맞춰 보유 벨트 4종 중 하나를 골라 드리고, 없으면 살 것도 제안합니다.</li>
         <li><b>하나만 고르면 나머지는 자동</b> — 상의면 하의·신발, 하의면 상의·신발을 가장 높은 점수로 맞춥니다.</li>
       </ul>
     </div>
@@ -2874,7 +2875,11 @@ body.noscroll{overflow:hidden}
     if (key === 'acc') {
       var i = sel.accs.indexOf(id);
       if (i >= 0) sel.accs.splice(i, 1);
-      else sel.accs.push(id);
+      else {
+        /* 벨트는 허리에 하나만 — 다른 벨트를 빼고 새로 채운다 */
+        if (/belt/.test(id)) sel.accs = sel.accs.filter(function (x) { return !/belt/.test(x); });
+        sel.accs.push(id);
+      }
       lastAuto = '';
       renderSim();
       if (!document.getElementById('pickSheet').hidden) paintSheet();
