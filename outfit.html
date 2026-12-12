@@ -1156,7 +1156,7 @@ body.noscroll{overflow:hidden}
   /* 외투 — 상의 위에 겹쳐 입는 겹옷 */
   var OUTERS = [
     { id: 'o-brentwood-hb', name: '브렌트우드 헤링본 울 재킷 M', colorKey: 'BROWN', hex: '#595446', pattern: 'plain', kind: 'jacket', form: 2, warm: 2, photo: WD + 'o-brentwood-hb.jpg', real: WD + 'real/o-brentwood-hb.jpg', note: '헤링본 · 엘보패치 · 누빔 안감' },
-    { id: 'o-olive-jkt', name: '다크 올리브 울 재킷', colorKey: 'KHAKI', hex: '#3D4334', pattern: 'plain', kind: 'jacket', form: 2, warm: 2, photo: WD + 'o-olive-jkt.jpg', note: '울 재킷 · 가을·겨울' },
+    { id: 'o-olive-jkt', name: '다크 올리브 울 반코트', colorKey: 'KHAKI', hex: '#3D4334', pattern: 'plain', kind: 'coat', form: 2, warm: 2, photo: WD + 'o-olive-jkt.jpg', note: '무릎 근처 기장 · 아웃포켓 · 울' },
     { id: 'o-olzen-fleece', name: '올젠 아이보리 플리스 집업 105', colorKey: 'WHITE', hex: '#EAE4D7', pattern: 'plain', kind: 'fleece', form: 0, warm: 2, photo: WD + 'o-olzen-fleece.jpg', real: WD + 'real/o-olzen-fleece.jpg', note: '보아 플리스 · 겨울 캐주얼' },
     { id: 'o-ucla-hood', name: 'UCLA 그레이 후드집업', colorKey: 'LIGHTGREY', hex: '#B6B8BC', pattern: 'plain', kind: 'hood', form: 0, warm: 1, photo: WD + 'o-ucla-hood.jpg', real: WD + 'real/o-ucla-hood.jpg', note: '후드집업 · 캐주얼' }
   ];
@@ -1217,7 +1217,7 @@ body.noscroll{overflow:hidden}
     'BROWN|BLACK': '브라운과 블랙 — 차분하고 단정합니다.',
     'BROWN|KHAKI': '브라운과 올리브, 자연스러운 어스 톤입니다.',
     'BROWN|CHARCOAL': '브라운과 다크 그레이, 무난한 무게감입니다.',
-    'KHAKI|KHAKI': '다크 올리브 재킷과 카키 치노의 어스 톤온톤 — 위를 어둡게, 아래를 밝게 두어 다리가 길어 보이고, 짙은 브라운 더비가 마무리합니다.',
+    'KHAKI|KHAKI': '다크 올리브 울 반코트와 카키 치노의 어스 톤온톤 — 무릎까지 오는 기장이 세로선을 만들어 주고, 위를 어둡게·아래를 밝게 두어 다리가 길어 보입니다. 짙은 브라운 더비가 마무리합니다.',
     'CHARCOAL|BLACK': '다크 톤끼리 이어지는 단정한 조합입니다.',
     'CHARCOAL|BEIGE': '차콜 위에 베이지 — 위는 무게 있고 아래는 가볍습니다.',
     'CHARCOAL|NAVY': '차콜과 네이비는 잘 맞는 배합입니다.',
@@ -1483,10 +1483,11 @@ body.noscroll{overflow:hidden}
       var oed = 'rgba(24,24,27,.18)';
       s += '<path d="M83,92 L58,148 L46,206 L62,212 L78,150 L92,96 Z" fill="' + ofill + '" stroke="' + oed + '" stroke-width="1.2"/>';
       s += '<path d="M137,92 L162,148 L174,206 L158,212 L142,150 L128,96 Z" fill="' + ofill + '" stroke="' + oed + '" stroke-width="1.2"/>';
-      s += '<path d="M100,82 L84,88 L72,108 L64,168 L60,238 L96,238 L99,148 L99,90 Z" fill="' + ofill + '" stroke="' + oed + '" stroke-width="1.2"/>';
-      s += '<path d="M120,82 L136,88 L148,108 L156,168 L160,238 L124,238 L121,148 L121,90 Z" fill="' + ofill + '" stroke="' + oed + '" stroke-width="1.2"/>';
+      var ohem = o.kind === 'coat' ? 318 : 238;
+      s += '<path d="M100,82 L84,88 L72,108 L64,168 L60,' + ohem + ' L96,' + ohem + ' L99,148 L99,90 Z" fill="' + ofill + '" stroke="' + oed + '" stroke-width="1.2"/>';
+      s += '<path d="M120,82 L136,88 L148,108 L156,168 L160,' + ohem + ' L124,' + ohem + ' L121,148 L121,90 Z" fill="' + ofill + '" stroke="' + oed + '" stroke-width="1.2"/>';
       s += '<path d="M100,82 Q110,72 120,82 L118,92 Q110,84 102,92 Z" fill="' + ofill + '" stroke="rgba(0,0,0,.2)" stroke-width="1"/>';
-      if (o.kind === 'jacket') {
+      if (o.kind === 'jacket' || o.kind === 'coat') {
         s += '<path d="M101,88 L93,79 L99,104 Z" fill="rgba(255,255,255,.09)" stroke="rgba(0,0,0,.16)" stroke-width=".9"/>';
         s += '<path d="M119,88 L127,79 L121,104 Z" fill="rgba(255,255,255,.09)" stroke="rgba(0,0,0,.16)" stroke-width=".9"/>';
         s += '<circle cx="110" cy="132" r="1.9" fill="rgba(255,255,255,.4)"/><circle cx="110" cy="162" r="1.9" fill="rgba(255,255,255,.4)"/>';
@@ -1494,8 +1495,8 @@ body.noscroll{overflow:hidden}
         s += '<path d="M99,90 L99,236 M121,90 L121,236" stroke="rgba(255,255,255,.22)" stroke-width="1.6"/>';
         if (o.kind === 'hood') s += '<path d="M104,92 q-1,14 1,26 M116,92 q1,14 -1,26" stroke="rgba(255,255,255,.5)" stroke-width="1.3" fill="none"/>';
       }
-      s += '<path d="M60,230 L96,230 L96,238 L60,238 Z" fill="rgba(0,0,0,.1)"/>';
-      s += '<path d="M124,230 L160,230 L160,238 L124,238 Z" fill="rgba(0,0,0,.1)"/>';
+      s += '<path d="M60,' + (ohem - 8) + ' L96,' + (ohem - 8) + ' L96,' + ohem + ' L60,' + ohem + ' Z" fill="rgba(0,0,0,.1)"/>';
+      s += '<path d="M124,' + (ohem - 8) + ' L160,' + (ohem - 8) + ' L160,' + ohem + ' L124,' + ohem + ' Z" fill="rgba(0,0,0,.1)"/>';
     }
     /* 터치 영역 — 발 → 다리 → 몸통 → 얼굴 순으로 위에 그린다 */
     s += '<rect data-part="shoes" x="84" y="386" width="52" height="30" fill="transparent"/>';
@@ -1526,7 +1527,7 @@ body.noscroll{overflow:hidden}
     if (it.kind === 'sneaker') return 0;
     if (it.kind === 'loafer') return 1;
     if (it.kind === 'derby') return 2;
-    if (it.kind === 'jacket') return 2;
+    if (it.kind === 'jacket' || it.kind === 'coat') return 2;
     if (it.kind === 'hood' || it.kind === 'fleece') return 0;
     return it.tuck ? 2 : 1;
   }
@@ -1633,7 +1634,7 @@ body.noscroll{overflow:hidden}
       if (summerBot) v -= 20;
       if (warmOf(b) === 2) v += 4;
       if (o) v += 4;
-      if (o && (o.kind === 'jacket' || o.kind === 'fleece')) v += 3;
+      if (o && (o.kind === 'jacket' || o.kind === 'coat' || o.kind === 'fleece')) v += 3;
       if (!o) v -= 9;
     } else if (hot) {
       if (o) v -= 14;
@@ -1644,7 +1645,7 @@ body.noscroll{overflow:hidden}
     } else {
       if (warmOf(b) === 0) v -= 5;
       if (warmOf(t) === 2) v += 2;
-      if (o && o.kind === 'jacket') v += 3;
+      if (o && (o.kind === 'jacket' || o.kind === 'coat')) v += 3;
     }
     return v;
   }
@@ -1665,6 +1666,7 @@ body.noscroll{overflow:hidden}
     if (!o) return '';
     if (o.kind === 'hood') return '<b>' + esc(o.name) + '</b>은 지퍼를 열어 안의 맨투맨·셔츠를 보이게 — 후드는 뒤로 넘깁니다.';
     if (o.kind === 'fleece') return '<b>' + esc(o.name) + '</b>은 가볍게 걸치고 지퍼는 목 아래까지만 올립니다.';
+    if (o.kind === 'coat') return '<b>' + esc(o.name) + '</b>은 무릎까지 오는 기장 — 단추를 열고 걸쳐 셔츠·상의 앞선과 바지 허리선이 이어져 보이게 합니다.';
     return '<b>' + esc(o.name) + '</b>을 위에 — 단추를 잠그지 않고 셔츠 깃·소매만 보이게 엽니다.';
   }
   function accLine(list) {
@@ -1958,7 +1960,7 @@ body.noscroll{overflow:hidden}
      사진 위에 상품 컷을 얹지 않는다(흰 네모 박스 금지). 맞는 컷이 없으면 색상 도식으로 그린다. */
   var COMBO_TRYON = {
     't-polo-tee|b-jean-mid||sh-dark-derby': { src: 'outfit-img/tryon-default.jpg', name: '화이트 반팔티 · 중청 데님' },
-    't-olzen-white|b-olive-chino|o-olive-jkt|sh-dark-derby': { src: 'outfit-img/tryon-olive-khaki.jpg', name: '올리브 울 재킷 · 화이트 셔츠 · 카키 치노' },
+    't-olzen-white|b-olive-chino|o-olive-jkt|sh-dark-derby': { src: 'outfit-img/tryon-olive-khaki.jpg', name: '다크 올리브 울 반코트 · 화이트 셔츠 · 카키 치노' },
     't-olzen-white|b-black|o-brentwood-hb|sh-dark-derby': { src: 'outfit-img/tryon-brentwood-black.jpg', name: '브렌트우드 헤링본 재킷 · 화이트 셔츠 · 블랙 슬랙스' },
     't-hazzys-denim|b-stone-slacks||sh-dark-derby': { src: 'outfit-img/tryon-denim-beige.jpg', name: '헤지스 데님 셔츠 · 카키 베이지 슬랙스' },
     't-polo-tee|b-jean-indigo|o-olzen-fleece|sh-nb-gray': { src: 'outfit-img/tryon-fleece-nb.jpg', name: '올젠 아이보리 플리스 · 인디고 데님 · 뉴발란스' },
@@ -1975,8 +1977,8 @@ body.noscroll{overflow:hidden}
     't-olzen-white|b-black-slacks|o-brentwood-hb|sh-dark-derby': { src: 'outfit-img/tryon-white-brentwood-derby.jpg', name: '헤링본 재킷 · 흰 셔츠 · 블랙 슬랙스' },
     't-grey|b-black-belt|o-olzen-fleece|sh-rockport-wing': { src: 'outfit-img/tryon-grey-fleece-wing.jpg', name: '플리스 · 그레이 니트 · 블랙 팬츠' },
     't-orig-knit|b-black-slacks|o-brentwood-hb|sh-rockport-wing': { src: 'outfit-img/tryon-knit-brentwood-wing.jpg', name: '헤링본 재킷 · 회색 니트 · 블랙 슬랙스' },
-    't-brown|b-black-slacks|o-olive-jkt|sh-rockport-wing': { src: 'outfit-img/tryon-brown-olive-wing.jpg', name: '올리브 재킷 · 브라운 니트 폴로 · 블랙 슬랙스' },
-    't-beige|b-black-slacks|o-olive-jkt|sh-dark-derby': { src: 'outfit-img/tryon-check-olive-derby.jpg', name: '올리브 재킷 · 베이지 체크 셔츠 · 블랙 슬랙스' },
+    't-brown|b-black-slacks|o-olive-jkt|sh-rockport-wing': { src: 'outfit-img/tryon-brown-olive-wing.jpg', name: '다크 올리브 울 반코트 · 브라운 니트 폴로 · 블랙 슬랙스' },
+    't-beige|b-black-slacks|o-olive-jkt|sh-dark-derby': { src: 'outfit-img/tryon-check-olive-derby.jpg', name: '다크 올리브 울 반코트 · 베이지 체크 셔츠 · 블랙 슬랙스' },
     't-polo-white|b-black-belt|o-olzen-fleece|sh-humtto-black': { src: 'outfit-img/tryon-sweat-fleece-humtto.jpg', name: '플리스 · 흰 맨투맨 · 블랙 팬츠 · 트레킹화' },
     't-polo-tee|b-black-belt|o-ucla-hood|sh-rockport-wing': { src: 'outfit-img/tryon-tee-hood-wing.jpg', name: 'UCLA 후드 · 흰 반팔티 · 블랙 팬츠' },
     't-polo-white|b-jean-mid||sh-nb-gray': { src: 'outfit-img/tryon-sweat-mid-nb.jpg', name: '흰 맨투맨 · 중청 데님 · 뉴발란스' },
@@ -1989,7 +1991,7 @@ body.noscroll{overflow:hidden}
     't-grey|b-jean-mid|o-ucla-hood|sh-lemouton': { src: 'outfit-img/tryon-grey-hood-lemouton.jpg', name: 'UCLA 후드 · 그레이 니트 · 중청 데님' },
     't-grey|b-charcoal-warm|o-olzen-fleece|sh-humtto-black': { src: 'outfit-img/tryon-grey-fleece-humtto.jpg', name: '플리스 · 그레이 니트 · 차콜 슬랙스' },
     't-beige|b-stone-slacks|o-brentwood-hb|sh-dark-derby': { src: 'outfit-img/tryon-check-brentwood-stone.jpg', name: '헤링본 재킷 · 베이지 체크 · 카키베이지 슬랙스' },
-    't-beige|b-jean-indigo|o-olive-jkt|sh-rockport-wing': { src: 'outfit-img/tryon-check-olive-indigo.jpg', name: '올리브 재킷 · 베이지 체크 · 진청 데님' },
+    't-beige|b-jean-indigo|o-olive-jkt|sh-rockport-wing': { src: 'outfit-img/tryon-check-olive-indigo.jpg', name: '다크 올리브 울 반코트 · 베이지 체크 · 진청 데님' },
     't-polo-tee|b-summer-beige||sh-rockport-white': { src: 'outfit-img/tryon-tee-summer-white.jpg', name: '흰 반팔티 · 베이지 여름바지 · 흰 단화' },
     't-polo-tee|b-jean-light||sh-lemouton': { src: 'outfit-img/tryon-tee-light-lemouton.jpg', name: '흰 반팔티 · 연청 데님 · 르무통' },
     't-brentwood|b-black-slacks||sh-dark-derby': { src: 'outfit-img/tryon-brentwood-slacks.jpg', name: '잔체크 셔츠 · 블랙 슬랙스 · 브라운 더비' }
@@ -2014,8 +2016,8 @@ body.noscroll{overflow:hidden}
     ['흰셔츠·헤링본', 't-olzen-white|b-black-slacks|o-brentwood-hb|sh-dark-derby'],
     ['그레이니트·플리스', 't-grey|b-black-belt|o-olzen-fleece|sh-rockport-wing'],
     ['회색니트·헤링본', 't-orig-knit|b-black-slacks|o-brentwood-hb|sh-rockport-wing'],
-    ['브라운니트·울재킷', 't-brown|b-black-slacks|o-olive-jkt|sh-rockport-wing'],
-    ['베이지체크·울재킷', 't-beige|b-black-slacks|o-olive-jkt|sh-dark-derby'],
+    ['브라운니트·반코트', 't-brown|b-black-slacks|o-olive-jkt|sh-rockport-wing'],
+    ['베이지체크·반코트', 't-beige|b-black-slacks|o-olive-jkt|sh-dark-derby'],
     ['맨투맨·플리스·트레킹', 't-polo-white|b-black-belt|o-olzen-fleece|sh-humtto-black'],
     ['흰티·UCLA후드', 't-polo-tee|b-black-belt|o-ucla-hood|sh-rockport-wing'],
     ['맨투맨·중청·뉴발', 't-polo-white|b-jean-mid||sh-nb-gray'],
@@ -2033,7 +2035,7 @@ body.noscroll{overflow:hidden}
     ['흰티·연청·르무통', 't-polo-tee|b-jean-light||sh-lemouton'],
     ['잔체크·블랙슬랙스', 't-brentwood|b-black-slacks||sh-dark-derby'],
     ['흰티·중청', 't-polo-tee|b-jean-mid||sh-dark-derby'],
-    ['올리브 재킷', 't-olzen-white|b-olive-chino|o-olive-jkt|sh-dark-derby'],
+    ['올리브 반코트', 't-olzen-white|b-olive-chino|o-olive-jkt|sh-dark-derby'],
     ['브렌트우드 재킷', 't-olzen-white|b-black|o-brentwood-hb|sh-dark-derby'],
     ['데님 · 베이지', 't-hazzys-denim|b-stone-slacks||sh-dark-derby'],
     ['올젠 플리스', 't-polo-tee|b-jean-indigo|o-olzen-fleece|sh-nb-gray'],
