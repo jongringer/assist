@@ -1911,6 +1911,19 @@ body.noscroll{overflow:hidden}
       '</pattern>';
   }
 
+  /* 실제로 입혀 본 AI 피팅 컷 — 이 조합이면 실사 사진을 그대로 보여 준다 */
+  var COMBO_TRYON = {
+    't-polo-tee|b-jean-mid||sh-dark-derby': 'outfit-img/tryon-default.jpg',
+    't-olzen-white|b-olive-chino|o-olive-jkt|sh-dark-derby': 'outfit-img/tryon-olive-khaki.jpg',
+    't-olzen-white|b-black|o-brentwood-hb|sh-dark-derby': 'outfit-img/tryon-brentwood-black.jpg',
+    't-hazzys-denim|b-stone-slacks||sh-dark-derby': 'outfit-img/tryon-denim-beige.jpg',
+    't-polo-tee|b-jean-indigo|o-olzen-fleece|sh-nb-gray': 'outfit-img/tryon-fleece-nb.jpg',
+    't-navy-zip|b-charcoal-warm||sh-dark-derby': 'outfit-img/tryon-navy-charcoal.jpg'
+  };
+  function comboKey(t, b, o, sh) {
+    return t.id + '|' + b.id + '|' + (o ? o.id : '') + '|' + sh.id;
+  }
+
   function photoLayer(t, b, o, sh, acList) {
     var acc = {};
     (acList || []).forEach(function (a) { acc[a.id] = a; });
@@ -1952,7 +1965,14 @@ body.noscroll{overflow:hidden}
 
     $('#simFig').innerHTML = figure(t, b, sh, o, acList);
     var ov = $('#lookOverlay');
-    if (ov) ov.innerHTML = photoLayer(t, b, o, sh, acList);
+    var lm = $('#look1Img');
+    var tryon = COMBO_TRYON[comboKey(t, b, o, sh)];
+    if (lm) {
+      var want = tryon || 'outfit-img/look-1-check-black.jpg';
+      if (lm.getAttribute('src') !== want) lm.setAttribute('src', want);
+      lm.alt = tryon ? '실제로 입혀 본 착장' : '룩 1 — 내 전신 사진. 부위를 눌러 그 자리 옷을 고릅니다.';
+    }
+    if (ov) ov.innerHTML = tryon ? '' : photoLayer(t, b, o, sh, acList);
 
     var pr = pairRate(t, b), sr = shoeRate(t, b, sh), orr = outerRate(t, b, o);
     var total = outfitScore(t, b, o, sh);
