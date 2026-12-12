@@ -610,6 +610,7 @@ body.noscroll{overflow:hidden}
 .look-overlay{position:absolute;inset:0;pointer-events:none}
 .look-overlay svg{width:100%;height:100%;display:block}
 
+.wx-badge{display:inline-block;margin:0 0 10px;padding:5px 10px;border-radius:9px;background:var(--accent-soft);color:#7A4522;font-size:11.5px;font-weight:800;letter-spacing:-.01em}
 /* ── 나의 옷장 ─────────────────────────── */
 .wtabs{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px;margin-bottom:12px}
 .wtab{
@@ -725,6 +726,7 @@ body.noscroll{overflow:hidden}
         <p class="sim-hint">얼굴·목 → 악세사리 · 몸통 → 상의 · 다리 → 하의 · 발 → 신발</p>
       </div>
       <div class="sim-body">
+        <div class="wx-badge" id="wxBadge" hidden></div>
         <div class="sim-head">
           <div class="score" id="simScoreBox"><b id="simScore">98<small>점</small></b><span id="simLabel">최고의 조화</span></div>
           <div class="sim-side">
@@ -1600,9 +1602,39 @@ body.noscroll{overflow:hidden}
     }).join('');
   }
 
+  var WX = { now: null, hi: null, place: '', text: '' };
+
+  function wxAdjust(t, b, o) {
+    if (WX.hi == null && WX.now == null) return 0;
+    var hi = WX.hi != null ? WX.hi : WX.now;
+    var now = WX.now != null ? WX.now : hi;
+    var cold = hi <= 10 || now <= 8;
+    var hot = hi >= 21;
+    var v = 0;
+    if (cold) {
+      if (warmOf(b) === 0) v -= 22;
+      if (warmOf(t) === 0) v -= 10;
+      if (warmOf(b) === 2) v += 9;
+      if (warmOf(t) === 2) v += 6;
+      if (!o) v -= 6;
+      if (o && (o.kind === 'jacket' || o.kind === 'fleece')) v += 7;
+    } else if (hot) {
+      if (o) v -= 14;
+      if (warmOf(b) === 0) v += 10;
+      if (warmOf(t) === 0) v += 10;
+      if (warmOf(b) === 2) v -= 12;
+      if (warmOf(t) === 2) v -= 8;
+    } else {
+      if (warmOf(b) === 0) v -= 5;
+      if (warmOf(t) === 2) v += 2;
+      if (o && o.kind === 'jacket') v += 3;
+    }
+    return v;
+  }
+
   function outfitScore(t, b, o, sh) {
     var pr = pairRate(t, b), or = outerRate(t, b, o), sr = shoeRate(t, b, sh);
-    var total = pr.score * 0.42 + or.score * 0.24 + sr.score * 0.34;
+    var total = pr.score * 0.42 + or.score * 0.24 + sr.score * 0.34 + wxAdjust(t, b, o);
     if (!pr.ok) total = Math.min(total, 68);
     return Math.round(total);
   }
@@ -1691,7 +1723,7 @@ body.noscroll{overflow:hidden}
           for (m = 0; m < shoes.length; m++) {
             var sh = shoes[m];
             if (anchor === 'shoes' && sh.id !== cur.shoe) continue;
-            var sc = Math.round(pr.score * 0.42 + orr.score * 0.24 + shoeRate(t, b, sh).score * 0.34);
+            var sc = Math.round(pr.score * 0.42 + orr.score * 0.24 + shoeRate(t, b, sh).score * 0.34 + wxAdjust(t, b, o));
             if (!pr.ok) sc = Math.min(sc, 68);
             out.push({ t: t, b: b, o: o, sh: sh, sc: sc });
           }
@@ -2017,6 +2049,10 @@ body.noscroll{overflow:hidden}
     $('#simAutoWhy').innerHTML = lastAuto ? '<p class="autoset-why">✨ ' + lastAuto + '</p>' : '';
 
     var gB = $('#accGlassesBtn'), sB = $('#accScarfBtn');
+    var wb = $('#wxBadge');
+    if (wb) {
+      if (WX.text) { wb.hidden = false; wb.textContent = WX.text; } else { wb.hidden = true; }
+    }
     var iB = $('#innerToggle');
     if (iB) iB.setAttribute('aria-pressed', innerOn ? 'true' : 'false');
     if (gB) gB.setAttribute('aria-pressed', sel.accs.indexOf('ac-glasses') >= 0 ? 'true' : 'false');
@@ -3176,6 +3212,22 @@ body.noscroll{overflow:hidden}
   paintCloset();
   primePlans();
   renderSim();
+
+  /* 비서실 날씨 읽어 추천에 반영 */
+  (function loadWeather() {
+    if (!window.fetch) return;
+    fetch('data.json?ts=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+      var w = d && d.weather;
+      if (!w) return;
+      var num = function (v) { var m = String(v || '').match(/-?\d+/); return m ? parseInt(m[0], 10) : null; };
+      WX.now = num(w.now); WX.hi = num(w.high); WX.place = w.place || '목동';
+      var hi = WX.hi, cold = hi != null && hi <= 10, hot = hi != null && hi >= 21;
+      var crop = cold ? '추운 날씨 — 기모·울·아우터 우선' : (hot ? '더운 날씨 — 반팔·여름바지 우선' : '간절기 — 셔츠·가벼운 재킷');
+      WX.text = '🌤️ ' + WX.place + ' ' + (w.now || '') + (w.high ? ' · 최고 ' + w.high : '') + ' — ' + crop;
+      if (autoOn) { autoSet('top'); }
+      renderSim();
+    }).catch(function () {});
+  })();
 })();
 </script>
 </body>
