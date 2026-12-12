@@ -618,6 +618,7 @@ body.noscroll{overflow:hidden}
 .belt-alt i{font-style:normal;font-family:var(--font-mono);font-size:10px;font-weight:600;color:#9C8A6E}
 .belt-buy{margin-top:10px;padding-top:9px;border-top:1px dashed #E7DAC2}
 .belt-buy .bh{display:block;font-size:12.5px;font-weight:800;color:#7A4522;letter-spacing:-.02em}
+.belt-note{margin:8px 0 0;font-size:11.5px;font-weight:700;line-height:1.5;color:#8A7558;letter-spacing:-.01em}
 .belt-buy p{margin:3px 0 8px;font-size:12.5px;font-weight:700;line-height:1.5;color:#6B5B45}
 .belt-links{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
 .belt-links a{display:block;padding:7px 4px;border-radius:9px;border:1px solid #EAE0CE;background:#fff;text-align:center;font-size:12px;font-weight:800;color:var(--ink);letter-spacing:-.02em}
@@ -2133,7 +2134,7 @@ body.noscroll{overflow:hidden}
     var buy = '';
     if (miss) {
       buy = '<div class="belt-buy">' +
-        '<span class="bh">✨ 없는 벨트가 더 어울립니다 — ' + esc(miss.name) + '</span>' +
+        '<span class="bh">🛍️ 사려면 — ' + esc(miss.name) + '</span>' +
         '<p>' + miss.why + '</p>' +
         '<div class="belt-links">' +
         '<a href="' + andarURL(miss.q[0]) + '" target="_blank" rel="noopener">안다르<span>검색</span></a>' +
@@ -2151,7 +2152,9 @@ body.noscroll{overflow:hidden}
       '</div>' +
       '<button type="button" class="belt-apply' + (on ? ' on' : '') + '" data-belt="' + esc(it.id) + '">' +
       (on ? '✓ 착용 중 — 색상 도식에 반영됨' : '이 벨트 적용') + '</button>' +
-      '<div class="belt-alt">' + alt + '</div>' + buy + '</div>';
+      '<div class="belt-alt">' + alt + '</div>' +
+      (t.tuck ? '' : '<p class="belt-note">폴로·니트를 밖으로 내놓은 날은 벨트가 거의 가려집니다 — 셔츠를 넣어 입는 날에 특히 중요합니다.</p>') +
+      buy + '</div>';
   }
 
   function autoReason(anchor, t, b, o, sh, total) {
