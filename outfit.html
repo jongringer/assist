@@ -130,7 +130,7 @@ section{margin-top:38px;scroll-margin-top:calc(var(--bar) + 14px)}
 
 /* ── 01 갤러리 ────────────────────────── */
 .gtabs{
-  display:grid;grid-template-columns:repeat(5,1fr);gap:6px;
+  display:grid;grid-template-columns:repeat(4,1fr);gap:6px;
   background:var(--subtle);border-radius:12px;padding:5px;margin-bottom:14px;
 }
 .gtab{
@@ -493,9 +493,78 @@ table.sz td.mine{background:#FFFCF8}
 }
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
+
+/* ── 코디 슬롯 · 빠른 버튼 ─────────────── */
+.sim-stage{position:relative}
+.sim-fig svg [data-part]{cursor:pointer;transition:fill .15s var(--ease)}
+.sim-fig svg [data-part]:hover{fill:rgba(154,91,44,.07)}
+.sim-slots{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:10px}
+.slot{
+  position:relative;display:block;padding:5px 5px 6px;border:1.5px solid var(--line);border-radius:12px;
+  background:#fff;text-align:center;cursor:pointer;min-width:0;
+}
+.slot.on{border-color:var(--ink);box-shadow:0 0 0 2px rgba(24,24,27,.06)}
+.slot img,.slot .sw{width:100%;aspect-ratio:1;object-fit:contain;border-radius:8px;background:#fff;display:block}
+.slot .sw{box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.slot i{display:block;margin-top:3px;font-style:normal;font-size:10px;font-weight:800;color:var(--accent);letter-spacing:.02em}
+.slot b{display:block;font-size:11px;font-weight:700;line-height:1.3;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sim-quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.outbtn{
+  display:inline-flex;align-items:center;gap:5px;min-height:42px;padding:0 13px;border-radius:11px;
+  border:1.5px solid var(--line);background:#fff;font-size:13.5px;font-weight:800;color:var(--ink-2);cursor:pointer;
+}
+.outbtn[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:#fff}
+.sim-hint{margin:8px 0 0;font-size:11.5px;font-weight:600;line-height:1.5;color:var(--muted);text-align:center}
+.autoset-grid.four{grid-template-columns:repeat(2,1fr)}
+.autoset-grid.four button{font-size:12.5px;padding:0 8px}
+
+/* ── 나의 옷장 ─────────────────────────── */
+.wtabs{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px;margin-bottom:12px}
+.wtab{
+  flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 15px;border-radius:999px;
+  border:1.5px solid var(--line);background:var(--surface);font-size:14.5px;font-weight:800;color:var(--ink-2);cursor:pointer;
+}
+.wtab.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.wtab span{font-size:11.5px;font-weight:800;padding:1px 6px;border-radius:999px;background:rgba(0,0,0,.07)}
+.wtab.on span{background:rgba(255,255,255,.24)}
+.wgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.wcard{position:relative;display:block;text-align:left;padding:8px 8px 10px;border:1.5px solid var(--line);border-radius:14px;background:#fff;cursor:pointer}
+.wcard.on{border-color:var(--ink);box-shadow:0 0 0 2px rgba(24,24,27,.05)}
+.wimg{position:relative;display:block;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#fff}
+.wimg img{width:100%;height:100%;object-fit:contain;display:block}
+.wimg .wswatch{display:block;width:100%;height:100%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.wtag{position:absolute;left:6px;top:6px;font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;background:rgba(24,24,27,.82);color:#fff}
+.wtag.cand{background:#B45309}
+.wname{display:block;margin-top:7px;font-size:13.5px;font-weight:800;line-height:1.35;letter-spacing:-.02em;color:var(--ink)}
+.wmeta{display:block;margin-top:3px;font-size:11.5px;font-weight:600;color:var(--muted);line-height:1.45}
+.wmeta i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)}
+.wreal{position:absolute;right:8px;bottom:8px;font-size:10.5px;font-weight:800;color:#7A4522;background:rgba(154,91,44,.14);padding:3px 7px;border-radius:7px}
+
+/* ── 실물 사진 · 고르기 시트 ────────────── */
+.wlight{position:fixed;inset:0;z-index:130;background:rgba(18,18,20,.84);display:flex;align-items:center;justify-content:center;padding:20px}
+.wlight[hidden]{display:none}
+.wlight img{max-width:92vw;max-height:78vh;border-radius:12px;background:#fff}
+.wlight button{
+  position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;min-height:40px;padding:0 14px;
+  border-radius:999px;border:0;background:#fff;font-size:13.5px;font-weight:800;color:#1A1A1C;
+}
+.sheet{position:fixed;inset:0;z-index:120}
+.sheet[hidden]{display:none}
+.sheet-bg{position:absolute;inset:0;background:rgba(18,18,20,.42)}
+.sheet-panel{
+  position:absolute;left:0;right:0;bottom:0;max-height:74vh;display:flex;flex-direction:column;
+  background:var(--surface);border-radius:18px 18px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.2);
+  padding:12px 12px calc(14px + env(safe-area-inset-bottom));
+}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 4px 10px}
+.sheet-head b{font-size:16.5px;font-weight:800;letter-spacing:-.03em}
+.sheet-head button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:15px;font-weight:800;cursor:pointer}
+.sheet-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}
+.sheet-list{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;overflow:auto;padding-bottom:4px}
+
 @media (min-width:620px){
   .mast .dek{font-size:19px}
-  .gtabs{grid-template-columns:repeat(5,1fr)}
+  .gtabs{grid-template-columns:repeat(4,1fr)}
   .sim{display:grid;grid-template-columns:236px 1fr;gap:20px;align-items:start}
   .sim-fig{padding:0}
   .sim-fig svg{width:236px}
@@ -533,83 +602,21 @@ table.sz td.mine{background:#FFFCF8}
     </div>
   </header>
 
-  <!-- ── 01 나만의 모델 AI 피팅 ───────────── -->
-  <section id="gallery">
-    <div class="sec-head"><span class="idx">01</span><h2>나만의 모델 AI 피팅</h2><span class="en">Virtual Fitting</span></div>
-
-    <div class="gtabs" id="gtabs" role="tablist" aria-label="피팅 룩 고르기">
-      <button class="gtab on" type="button" role="tab" data-g="0" aria-selected="true">원본</button>
-      <button class="gtab" type="button" role="tab" data-g="1" aria-selected="false">룩 1</button>
-      <button class="gtab" type="button" role="tab" data-g="2" aria-selected="false">룩 2</button>
-      <button class="gtab" type="button" role="tab" data-g="3" aria-selected="false">룩 3</button>
-      <button class="gtab" type="button" role="tab" data-g="4" aria-selected="false">룩 4</button>
-    </div>
-
-    <figure class="shot">
-      <img id="shotImg" src="outfit-img/model-base.jpg" alt="원본 모델 — 회색 니트와 데님" width="1100" height="1124" fetchpriority="high" decoding="async">
-      <figcaption><b id="shotName">원본 모델</b><span id="shotSize">168cm · M</span></figcaption>
-    </figure>
-
-    <div class="card look-card" id="lookCard"></div>
-
-    <div class="thumbs" id="thumbs"></div>
-
-    <p class="note">내 사진을 기준으로 옷만 바꿔 합성한 참고 컷입니다. 실제 옷의 색·질감은 조금 다를 수 있어요.</p>
-  </section>
-
-  <!-- ── 02 내 치수 · 사이즈 ─────────────── -->
-  <section id="size">
-    <div class="sec-head"><span class="idx">02</span><h2>내 치수 · 딱 맞는 사이즈</h2><span class="en">My Size</span></div>
-
-    <div class="stats">
-      <div class="stat"><span class="k">키</span><span class="v num">168<span class="u">cm</span></span><span class="s">표준 체형</span></div>
-      <div class="stat"><span class="k">허리</span><span class="v num">33<span class="u">인치</span></span><span class="s">안다르 32숏</span></div>
-      <div class="stat"><span class="k">상의</span><span class="v num">M<span class="u">(100)</span></span><span class="s">코스트코 기준</span></div>
-    </div>
-
-    <div class="card">
-      <div class="card-h"><b>바지 — 총장 95cm 숏</b><span class="tag">우선</span></div>
-      <p>안다르 32인치 <b>숏</b>이 수선 없이 딱 맞습니다. 같은 32인치 스탠다드는 총장 101cm로 <b>6cm 길어</b> 밑단이 신발 위에 뭉칩니다.</p>
-      <p>허리 85cm · 엉덩이 102.5cm · 밑단 37.5cm · 앞밑위 22.5cm — 허리 33인치에 해당합니다.</p>
-    </div>
-
-    <div class="card">
-      <div class="card-h"><b>윗옷 — 코스트코 M(100)</b></div>
-      <p>셔츠는 <b>바지 안에 넣고</b>, 폴로는 <b>밖으로 내놓고</b> 입습니다. 같은 M이라도 셔츠는 총장 76cm로 길어 넣어야 하고, 폴로는 69cm로 짧아 내놓아야 비율이 맞습니다.</p>
-    </div>
-
-    <h3 class="sub">실측 비교 <span>cm</span></h3>
-    <div class="tbl-wrap">
-      <table class="sz">
-        <thead>
-          <tr>
-            <th></th>
-            <th>안다르 블랙진<span>32숏</span></th>
-            <th>카운테스 마라<span>셔츠 M</span></th>
-            <th>에피그램<span>폴로 M</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><th>총기장</th><td class="mine">95<em>스탠다드 101</em></td><td>76</td><td>69</td></tr>
-          <tr><th>어깨너비</th><td>—</td><td>48.5</td><td>48</td></tr>
-          <tr><th>가슴둘레</th><td>—</td><td>114</td><td>108</td></tr>
-          <tr><th>밑단둘레</th><td class="mine">37.5<em>밑단</em></td><td>110</td><td>97</td></tr>
-          <tr><th>소매기장</th><td>—</td><td>61</td><td>62</td></tr>
-          <tr><th>허리둘레</th><td class="mine">85</td><td>—</td><td>—</td></tr>
-          <tr><th>엉덩이</th><td class="mine">102.5</td><td>—</td><td>—</td></tr>
-          <tr><th>앞밑위</th><td class="mine">22.5</td><td>—</td><td>—</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="note">에피그램 M은 카운테스 마라 M보다 총장 7cm 짧고, 가슴 6cm·밑단 13cm 작습니다. 같은 M이라도 더 짧고 슬림합니다.</p>
-  </section>
-
-  <!-- ── 03 색상·핏 시뮬레이터 ───────────── -->
+  <!-- ── 01 코디 시뮬레이터 ─────────────── -->
   <section id="sim">
-    <div class="sec-head"><span class="idx">03</span><h2>상하 색상 · 핏</h2><span class="en">Simulator</span></div>
+    <div class="sec-head"><span class="idx">01</span><h2>코디 시뮬레이터</h2><span class="en">Simulator</span></div>
 
     <div class="card sim">
-      <div class="sim-fig" id="simFig" aria-hidden="true"></div>
+      <div class="sim-left">
+        <div class="sim-fig" id="simFig" role="img" aria-label="입어 본 모습 — 얼굴·목은 악세사리, 몸통은 상의, 다리는 하의, 발은 신발"></div>
+        <div class="sim-slots" id="simSlots"></div>
+        <div class="sim-quick">
+          <button class="outbtn" type="button" id="outerBtn">🧥 외투 고르기</button>
+          <button class="outbtn sm" type="button" id="accGlassesBtn" aria-pressed="false">👓 안경</button>
+          <button class="outbtn sm" type="button" id="accScarfBtn" aria-pressed="false">🧣 목도리</button>
+        </div>
+        <p class="sim-hint">얼굴·목 → 악세사리 · 몸통 → 상의 · 다리 → 하의 · 발 → 신발</p>
+      </div>
       <div class="sim-body">
         <div class="sim-head">
           <div class="score" id="simScoreBox"><b id="simScore">98<small>점</small></b><span id="simLabel">최고의 조화</span></div>
@@ -626,9 +633,11 @@ table.sz td.mine{background:#FFFCF8}
             <span class="sw" aria-hidden="true"></span>
             <span>고르면 나머지 자동 세팅<em class="t2">상의를 고르면 하의·신발까지 맞춰 드려요</em></span>
           </button>
-          <div class="autoset-grid">
-            <button type="button" id="autoTopBtn">✨ 상의 기준으로 세팅</button>
-            <button type="button" id="autoBotBtn">하의 기준으로 세팅</button>
+          <div class="autoset-grid four">
+            <button type="button" id="autoTopBtn">✨ 상의 기준</button>
+            <button type="button" id="autoBotBtn">하의 기준</button>
+            <button type="button" id="autoOuterBtn">외투 기준</button>
+            <button type="button" id="autoShoeBtn">신발 기준</button>
           </div>
         </div>
       </div>
@@ -640,7 +649,10 @@ table.sz td.mine{background:#FFFCF8}
     <h3 class="sub">2. 하의</h3>
     <div class="chips" id="botChips" role="group" aria-label="하의 고르기"></div>
 
-    <h3 class="sub">3. 신발</h3>
+    <h3 class="sub">3. 외투</h3>
+    <div class="chips" id="outerChips" role="group" aria-label="외투 고르기"></div>
+
+    <h3 class="sub">4. 신발</h3>
     <div class="chips" id="shoeChips" role="group" aria-label="신발 고르기"></div>
 
     <button class="find-toggle" id="findToggle" type="button" aria-expanded="false">🛍️ 안다르 · 코스트코에서 찾기</button>
@@ -709,7 +721,7 @@ table.sz td.mine{background:#FFFCF8}
         <div class="fld">
           <div>
             <label for="ciType">종류</label>
-            <select id="ciType"><option value="top">상의</option><option value="bottom">하의</option><option value="shoes">신발</option></select>
+            <select id="ciType"><option value="top">상의</option><option value="bottom">하의</option><option value="outer">외투</option><option value="shoes">신발</option></select>
           </div>
           <div>
             <label for="ciColor">색</label>
@@ -760,6 +772,86 @@ table.sz td.mine{background:#FFFCF8}
     </details>
   </section>
 
+  <!-- ── 02 나의 옷장 ───────────────────── -->
+  <section id="closet">
+    <div class="sec-head"><span class="idx">02</span><h2>나의 옷장</h2><span class="en">My Wardrobe</span></div>
+    <p class="note">사진으로 등록한 실제 옷입니다. 카드를 누르면 그 옷이 기준이 되어 나머지 세 가지를 다시 맞춥니다. <b>보유</b>는 갖고 계신 옷, <b>추천</b>은 아직 구매 전인 후보입니다.</p>
+    <div class="wtabs" id="wtabs" role="tablist" aria-label="옷장 종류"></div>
+    <div class="wgrid" id="wgrid"></div>
+  </section>
+
+  <!-- ── 03 나만의 모델 AI 피팅 ───────────── -->
+  <section id="gallery">
+    <div class="sec-head"><span class="idx">03</span><h2>나만의 모델 AI 피팅</h2><span class="en">Virtual Fitting</span></div>
+
+    <div class="gtabs" id="gtabs" role="tablist" aria-label="피팅 룩 고르기">
+      <button class="gtab on" type="button" role="tab" data-g="0" aria-selected="true">원본</button>
+      <button class="gtab" type="button" role="tab" data-g="1" aria-selected="false">룩 1</button>
+      <button class="gtab" type="button" role="tab" data-g="2" aria-selected="false">룩 2</button>
+      <button class="gtab" type="button" role="tab" data-g="3" aria-selected="false">룩 3</button>
+    </div>
+
+    <figure class="shot">
+      <img id="shotImg" src="outfit-img/model-base.jpg" alt="원본 모델 — 회색 니트와 데님" width="1100" height="1124" fetchpriority="high" decoding="async">
+      <figcaption><b id="shotName">원본 모델</b><span id="shotSize">168cm · M</span></figcaption>
+    </figure>
+
+    <div class="card look-card" id="lookCard"></div>
+
+    <div class="thumbs" id="thumbs"></div>
+
+    <p class="note">내 사진을 기준으로 옷만 바꿔 합성한 참고 컷입니다. 실제 옷의 색·질감은 조금 다를 수 있어요.</p>
+  </section>
+
+  <!-- ── 04 내 치수 · 사이즈 ─────────────── -->
+  <section id="size">
+    <div class="sec-head"><span class="idx">04</span><h2>내 치수 · 딱 맞는 사이즈</h2><span class="en">My Size</span></div>
+
+    <div class="stats">
+      <div class="stat"><span class="k">키</span><span class="v num">168<span class="u">cm</span></span><span class="s">표준 체형</span></div>
+      <div class="stat"><span class="k">허리</span><span class="v num">33<span class="u">인치</span></span><span class="s">안다르 32숏</span></div>
+      <div class="stat"><span class="k">상의</span><span class="v num">M<span class="u">(100)</span></span><span class="s">코스트코 기준</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><b>바지 — 총장 95cm 숏</b><span class="tag">우선</span></div>
+      <p>안다르 32인치 <b>숏</b>이 수선 없이 딱 맞습니다. 같은 32인치 스탠다드는 총장 101cm로 <b>6cm 길어</b> 밑단이 신발 위에 뭉칩니다.</p>
+      <p>허리 85cm · 엉덩이 102.5cm · 밑단 37.5cm · 앞밑위 22.5cm — 허리 33인치에 해당합니다.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><b>윗옷 — 코스트코 M(100)</b></div>
+      <p>셔츠는 <b>바지 안에 넣고</b>, 폴로는 <b>밖으로 내놓고</b> 입습니다. 같은 M이라도 셔츠는 총장 76cm로 길어 넣어야 하고, 폴로는 69cm로 짧아 내놓아야 비율이 맞습니다.</p>
+    </div>
+
+    <h3 class="sub">실측 비교 <span>cm</span></h3>
+    <div class="tbl-wrap">
+      <table class="sz">
+        <thead>
+          <tr>
+            <th></th>
+            <th>안다르 블랙진<span>32숏</span></th>
+            <th>카운테스 마라<span>셔츠 M</span></th>
+            <th>에피그램<span>폴로 M</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th>총기장</th><td class="mine">95<em>스탠다드 101</em></td><td>76</td><td>69</td></tr>
+          <tr><th>어깨너비</th><td>—</td><td>48.5</td><td>48</td></tr>
+          <tr><th>가슴둘레</th><td>—</td><td>114</td><td>108</td></tr>
+          <tr><th>밑단둘레</th><td class="mine">37.5<em>밑단</em></td><td>110</td><td>97</td></tr>
+          <tr><th>소매기장</th><td>—</td><td>61</td><td>62</td></tr>
+          <tr><th>허리둘레</th><td class="mine">85</td><td>—</td><td>—</td></tr>
+          <tr><th>엉덩이</th><td class="mine">102.5</td><td>—</td><td>—</td></tr>
+          <tr><th>앞밑위</th><td class="mine">22.5</td><td>—</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">에피그램 M은 카운테스 마라 M보다 총장 7cm 짧고, 가슴 6cm·밑단 13cm 작습니다. 같은 M이라도 더 짧고 슬림합니다.</p>
+  </section>
+
+
+
   <div class="foot">
     <p>치수는 <b>outfit.md</b>(2026-12-10 저장)의 실측값을 그대로 씁니다. 조화 점수는 옷장 규칙(베이지·브라운·차콜의 배합, 셔츠·폴로 착장법, 신발의 격식)을 따른 참고값입니다.</p>
     <p>추천룩은 <b>안다르 · 코스트코</b> 검색으로 바로 열립니다. 이 페이지에서 고른 옷·신발과 추가한 옷은 <b>이 기기에만</b> 저장됩니다. · <a href="./">피클 비서실로 돌아가기</a></p>
@@ -768,6 +860,20 @@ table.sz td.mine{background:#FFFCF8}
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="sheet" id="pickSheet" hidden>
+  <div class="sheet-bg" data-close></div>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-head"><b id="sheetTitle">상의 고르기</b><button type="button" data-close aria-label="닫기">✕</button></div>
+    <div class="sheet-tabs" id="sheetTabs"></div>
+    <div class="sheet-list" id="sheetList"></div>
+  </div>
+</div>
+
+<div class="wlight" id="wLight" hidden>
+  <button type="button" id="wLightClose">닫기</button>
+  <img id="wLightImg" alt="실물 사진">
+</div>
 
 <script>
 (function () {
@@ -797,7 +903,7 @@ table.sz td.mine{background:#FFFCF8}
       alt: '베이지 체크 플란넬 셔츠를 바지 안에 넣고 블랙진을 입은 모습',
       title: '베이지 체크 셔츠 + 블랙진',
       items: [['카운테스 마라 베이지 체크 M', 1], ['안다르 블랙진 32숏', 1], ['브라운 가죽 더비', 1]],
-      combo: { top: 't-beige', bot: 'b-black', shoe: 'sh-derby' },
+      combo: { top: 't-beige', bot: 'b-black', shoe: 'sh-dark-derby' },
       rows: [
         ['핏', '셔츠 총장 76cm를 <b>바지 안에 넣어</b> 밑단이 허리선에 붙습니다. 벨트가 허리를 잡아 다리 비율이 살아납니다. 바지는 총장 95cm 숏 — 밑단이 복사뼈에 닿아 접히지 않습니다.'],
         ['색', '베이지·브라운 체크 속 <b>블랙 줄이 블랙진과 이어집니다</b>. 상의는 밝고 하의는 어두워 균형이 맞습니다.'],
@@ -809,7 +915,7 @@ table.sz td.mine{background:#FFFCF8}
       alt: '라이트 그레이 부클 니트 폴로를 밖으로 내놓고 블랙진을 입은 모습',
       title: '라이트 그레이 폴로 + 블랙진',
       items: [['에피그램 라이트 그레이 폴로 M', 1], ['안다르 블랙진 32숏', 1], ['브라운 가죽 더비', 0]],
-      combo: { top: 't-grey', bot: 'b-black', shoe: 'sh-derby' },
+      combo: { top: 't-grey', bot: 'b-black', shoe: 'sh-dark-derby' },
       rows: [
         ['핏', '폴로 총장 69cm를 <b>밖으로 내놓았습니다</b>. 엉덩이 중간에서 끝나 짧아 보이지 않고, 가슴 108cm·밑단 97cm라 몸에 붙지 않고 떨어집니다.'],
         ['색', '라이트 그레이와 블랙의 <b>모노톤</b>. 부클 질감이 무채색에 결을 더합니다.'],
@@ -821,24 +927,11 @@ table.sz td.mine{background:#FFFCF8}
       alt: '다크 브라운 부클 니트 폴로를 밖으로 내놓고 라이트 베이지 바지를 입은 모습',
       title: '브라운 폴로 + 베이지 팬츠',
       items: [['에피그램 다크 브라운 폴로 M', 0], ['베이지 슬림 팬츠 95cm', 0], ['브라운 가죽 더비', 0]],
-      combo: { top: 't-brown', bot: 'b-beige', shoe: 'sh-derby' },
+      combo: { top: 't-brown', bot: 'b-beige', shoe: 'sh-dark-derby' },
       rows: [
         ['핏', '총장 69cm 폴로를 내놓고, 바지는 <b>95cm 숏</b>으로 발등 위에서 끝납니다. 위는 여유, 아래는 슬림 — 편하면서 깔끔합니다.'],
         ['색', '<b>어두운 브라운 위에 밝은 베이지</b>, 따뜻한 톤온톤. 좋아한다고 하신 배색 그대로입니다.'],
         ['준비', '브라운 폴로는 아직 구매 전, 베이지 팬츠는 새로 맞출 조합입니다.']
-      ]
-    },
-    {
-      name: '룩 4 · 올리브 + 카키', size: '실제 착장', src: 'outfit-img/look-4-olive-khaki.jpg',
-      alt: '다크 올리브 울 블레이저 재킷에 카키 치노 팬츠, 다크 브라운 가죽 더비를 신은 실제 착장 사진',
-      title: '다크 올리브 재킷 + 카키 치노',
-      items: [['다크 올리브 울 재킷', 1], ['카키 치노 팬츠', 1], ['다크 브라운 가죽 더비', 1]],
-      combo: { top: 't-olive-jkt', bot: 'b-khaki-chino', shoe: 'sh-dark-derby' },
-      rows: [
-        ['사진', '직접 입고 찍은 실제 착장입니다. 옷장에 넣은 세 벌 그대로 — 재킷·치노·더비를 시뮬레이터에서 같은 조합으로 다시 볼 수 있습니다.'],
-        ['핏', '재킷은 엉덩이를 덮는 기장에 어깨선이 자연스럽게 떨어집니다. 치노는 <b>발등 위에서 한 번 접히는</b> 95cm 숏 계열로, 밑단이 뭉치지 않습니다.'],
-        ['색', '<b>다크 올리브와 카키</b>의 어스 톤온톤 — 위는 어둡고 아래는 밝아 무게가 위로 실립니다. 목의 그레이 스카프가 얼굴을 밝혀 줍니다.'],
-        ['신발', '광택 있는 <b>다크 브라운 더비</b>가 재킷·치노의 정갈함을 이어 줍니다. 검정보다 부드럽고 밝은 브라운보다 진합니다.']
       ]
     }
   ];
@@ -896,33 +989,58 @@ table.sz td.mine{background:#FFFCF8}
     BROWN: '#5B3B2A', CHARCOAL: '#3F4147', BLACK: '#24272D', KHAKI: '#5A6042', WHITE: '#F2F0EA'
   };
 
+  /* ── 옷장 데이터 (2026-12-12 실물 사진 30장에서 등록) ─────────
+     photo: 흰 배경으로 펴 놓은 상품 컷 · real: 실제 사진(작은 썸네일)
+     form: 격식 0 캐주얼 · 1 스마트캐주얼 · 2 격식 / warm: 0 여름 · 1 사계절 · 2 겨울 */
+  var WD = 'outfit-img/wardrobe/';
   var TOPS = [
-    { id: 't-beige', name: '베이지 체크 셔츠', colorKey: 'BEIGE', hex: '#DCC7A3', ink: 'rgba(138,99,56,.5)', ink2: 'rgba(186,144,96,.42)', pattern: 'check', kind: 'shirt', tuck: true },
-    { id: 't-navy', name: '네이비 체크 셔츠', colorKey: 'NAVY', hex: '#2C3850', ink: 'rgba(219,227,238,.34)', ink2: 'rgba(140,154,174,.34)', pattern: 'check', kind: 'shirt', tuck: true },
-    { id: 't-burg', name: '버건디 체크 셔츠', colorKey: 'BURGUNDY', hex: '#7B2F35', ink: 'rgba(227,204,190,.32)', ink2: 'rgba(168,87,87,.4)', pattern: 'check', kind: 'shirt', tuck: true },
-    { id: 't-grey', name: '라이트 그레이 폴로', colorKey: 'LIGHTGREY', hex: '#C8C9C4', ink: 'rgba(120,122,118,.36)', ink2: 'rgba(236,237,233,.5)', pattern: 'boucle', kind: 'polo', tuck: false },
-    { id: 't-brown', name: '브라운 폴로', colorKey: 'BROWN', hex: '#5B3B2A', ink: 'rgba(52,34,24,.5)', ink2: 'rgba(128,86,58,.45)', pattern: 'boucle', kind: 'polo', tuck: false },
-    { id: 't-charcoal', name: '차콜 폴로', colorKey: 'CHARCOAL', hex: '#3B3C41', ink: 'rgba(32,33,37,.55)', ink2: 'rgba(96,98,104,.4)', pattern: 'boucle', kind: 'polo', tuck: false },
-    { id: 't-olive-jkt', name: '다크 올리브 울 재킷', colorKey: 'KHAKI', hex: '#3D4334', pattern: 'plain', kind: 'shirt', tuck: false }
+    { id: 't-beige', name: '카운테스 마라 체크 셔츠 M', colorKey: 'BEIGE', hex: '#DCC7A3', ink: 'rgba(138,99,56,.5)', ink2: 'rgba(186,144,96,.42)', pattern: 'check', kind: 'shirt', tuck: true, form: 2, warm: 1, photo: WD + 't-beige.jpg', real: WD + 'real/t-beige.jpg', note: '베이지 잔체크 · 넣어 입기' },
+    { id: 't-hazzys-denim', name: '헤지스 데님 셔츠 100', colorKey: 'NAVY', hex: '#5B7FA6', pattern: 'plain', kind: 'shirt', tuck: true, form: 1, warm: 1, photo: WD + 't-hazzys-denim.jpg', real: WD + 'real/t-hazzys-denim.jpg', note: '데님 셔츠 · 넣어 입기' },
+    { id: 't-navy-zip', name: '네이비 하프집업 니트', colorKey: 'NAVY', hex: '#253248', ink: 'rgba(180,192,210,.24)', ink2: 'rgba(24,32,48,.5)', pattern: 'boucle', kind: 'polo', tuck: false, form: 1, warm: 2, photo: WD + 't-navy-zip.jpg', real: WD + 'real/t-navy-zip.jpg', note: '하프집업 니트 · 겨울' },
+    { id: 't-brentwood', name: '브렌트우드 잔체크 셔츠 100', colorKey: 'LIGHTGREY', hex: '#C4C6C4', ink: 'rgba(120,124,120,.32)', ink2: 'rgba(236,237,233,.5)', pattern: 'check', kind: 'shirt', tuck: true, form: 2, warm: 1, photo: WD + 't-brentwood.jpg', real: WD + 'real/t-brentwood.jpg', note: '잔체크 · 넣어 입기' },
+    { id: 't-polo-white', name: '폴로 화이트 맨투맨 L', colorKey: 'WHITE', hex: '#F0EEE8', pattern: 'plain', kind: 'polo', tuck: false, form: 1, warm: 1, photo: WD + 't-polo-white.jpg', real: WD + 'real/t-polo-white.jpg', note: '맨투맨 · 밖으로' },
+    { id: 't-hazzys-block', name: '헤지스 배색 하프집업', colorKey: 'NAVY', hex: '#263042', pattern: 'plain', kind: 'polo', tuck: false, form: 1, warm: 2, photo: WD + 't-hazzys-block.jpg', real: WD + 'real/t-hazzys-block.jpg', note: '배색 줄무늬 · 하프집업' },
+    { id: 't-polo-sky', name: '폴로 스카이블루 셔츠 M', colorKey: 'NAVY', hex: '#528AC7', pattern: 'plain', kind: 'shirt', tuck: true, form: 2, warm: 1, photo: WD + 't-polo-sky.jpg', real: WD + 'real/t-polo-sky.jpg', note: '옥스퍼드 셔츠 · 넣어 입기' },
+    { id: 't-renoma', name: '레노마 그레이블루 셔츠', colorKey: 'CHARCOAL', hex: '#6E7887', pattern: 'plain', kind: 'shirt', tuck: true, form: 2, warm: 1, photo: WD + 't-renoma.jpg', real: WD + 'real/t-renoma.jpg', note: '샤쓰 · 넣어 입기' },
+    { id: 't-olzen-white', name: '올젠 화이트 셔츠 100', colorKey: 'WHITE', hex: '#F2F1EC', pattern: 'plain', kind: 'shirt', tuck: true, form: 2, warm: 1, photo: WD + 't-olzen-white.jpg', real: WD + 'real/t-olzen-white.jpg', note: '드레스 셔츠 · 넣어 입기' },
+    { id: 't-grey', name: '에피그램 라이트 그레이 폴로 M', colorKey: 'LIGHTGREY', hex: '#C8C9C4', ink: 'rgba(120,122,118,.36)', ink2: 'rgba(236,237,233,.5)', pattern: 'boucle', kind: 'polo', tuck: false, form: 1, warm: 2, note: '룩 2 · 부클 니트', photo: WD + 't-grey.jpg' },
+    { id: 't-orig-knit', name: '회색 크루넥 니트', colorKey: 'CHARCOAL', hex: '#5C5F63', ink: 'rgba(32,33,37,.4)', ink2: 'rgba(196,198,200,.35)', pattern: 'boucle', kind: 'polo', tuck: false, form: 1, warm: 2, note: '원본 컷 · 기본 니트', photo: WD + 't-orig-knit.jpg' },
+    { id: 't-brown', name: '에피그램 다크 브라운 폴로 M', colorKey: 'BROWN', hex: '#4A2E20', ink: 'rgba(28,18,12,.5)', ink2: 'rgba(120,80,56,.42)', pattern: 'boucle', kind: 'polo', tuck: false, form: 1, warm: 1, cand: true, note: '룩 3 · 추천(구매 전)', photo: WD + 't-brown.jpg' }
   ];
   var BOTS = [
-    { id: 'b-black', name: '안다르 블랙진 32숏', colorKey: 'BLACK', hex: '#242830', pattern: 'denim' },
-    { id: 'b-blue', name: '블루진', colorKey: 'NAVY', hex: '#3F587B', pattern: 'denim' },
-    { id: 'b-beige', name: '라이트 베이지', colorKey: 'BEIGE', hex: '#D8C9AC', pattern: 'chino' },
-    { id: 'b-olive', name: '올리브 슬림', colorKey: 'KHAKI', hex: '#5A6042', pattern: 'chino' },
-    { id: 'b-gray', name: '다크 그레이', colorKey: 'CHARCOAL', hex: '#4B4E55', pattern: 'chino' },
-    { id: 'b-khaki-chino', name: '카키 치노 팬츠', colorKey: 'KHAKI', hex: '#8C8560', pattern: 'chino' }
+    { id: 'b-black-slacks', name: '블랙 슬랙스', colorKey: 'BLACK', hex: '#26282D', pattern: 'chino', form: 2, warm: 2, photo: WD + 'b-black-slacks.jpg', real: WD + 'real/b-black-slacks.jpg', note: '정장 슬랙스 · 겨울까지' },
+    { id: 'b-charcoal-warm', name: '다크 차콜 기모 슬랙스', colorKey: 'CHARCOAL', hex: '#3E4147', pattern: 'chino', form: 2, warm: 2, photo: WD + 'b-charcoal-warm.jpg', real: WD + 'real/b-charcoal-warm.jpg', note: '기모 · 겨울용' },
+    { id: 'b-gray-slacks', name: '그레이 울 슬랙스', colorKey: 'CHARCOAL', hex: '#6E7075', pattern: 'chino', form: 2, warm: 2, photo: WD + 'b-gray-slacks.jpg', real: WD + 'real/b-gray-slacks.jpg', note: '울 슬랙스 · 겨울' },
+    { id: 'b-stone-slacks', name: '카키 베이지 슬랙스', colorKey: 'BEIGE', hex: '#A39B84', pattern: 'chino', form: 2, warm: 1, photo: WD + 'b-stone-slacks.jpg', real: WD + 'real/b-stone-slacks.jpg', note: '매끈한 슬랙스 · 사계절' },
+    { id: 'b-black-belt', name: '블랙 벨트 기모 팬츠', colorKey: 'BLACK', hex: '#272930', pattern: 'chino', form: 1, warm: 2, photo: WD + 'b-black-belt.jpg', real: WD + 'real/b-black-belt.jpg', note: '벨트 · 기모' },
+    { id: 'b-olive-chino', name: '올리브 카키 치노', colorKey: 'KHAKI', hex: '#646656', pattern: 'chino', form: 1, warm: 1, photo: WD + 'b-olive-chino.jpg', real: WD + 'real/b-olive-chino.jpg', note: '치노 · 사계절' },
+    { id: 'b-summer-beige', name: '라이트 베이지 여름바지', colorKey: 'BEIGE', hex: '#D8D4C5', pattern: 'chino', form: 1, warm: 0, photo: WD + 'b-summer-beige.jpg', real: WD + 'real/b-summer-beige.jpg', note: '여름용 · 가벼운 린넨' },
+    { id: 'b-jean-indigo', name: '진청 인디고 데님', colorKey: 'NAVY', hex: '#2A364B', pattern: 'denim', form: 1, warm: 1, photo: WD + 'b-jean-indigo.jpg', real: WD + 'real/b-jean-indigo.jpg', note: '진청 · 사계절' },
+    { id: 'b-jean-mid', name: '중청 워싱 데님', colorKey: 'NAVY', hex: '#4B688B', pattern: 'denim', form: 0, warm: 1, photo: WD + 'b-jean-mid.jpg', real: WD + 'real/b-jean-mid.jpg', note: '중청 워싱' },
+    { id: 'b-jean-light', name: '연청 데님 (여름)', colorKey: 'NAVY', hex: '#6B8CAE', pattern: 'denim', form: 0, warm: 0, photo: WD + 'b-jean-light.jpg', real: WD + 'real/b-jean-light.jpg', note: '옅은 색 · 여름용' },
+    { id: 'b-black', name: '안다르 블랙진 32숏', colorKey: 'BLACK', hex: '#242830', pattern: 'denim', form: 0, warm: 1, note: '블랙진 · 총장 95cm' },
+    { id: 'b-beige', name: '베이지 슬림 팬츠 95cm', colorKey: 'BEIGE', hex: '#D8C9AC', pattern: 'chino', form: 1, warm: 1, cand: true, note: '룩 3 · 추천(95cm 숏)', photo: WD + 'b-beige.jpg' }
   ];
-  /* 신발 — 사용자가 고정한 기본 구두. 사진을 올리면 이 목록에 더해진다 */
+  /* 외투 — 상의 위에 겹쳐 입는 겹옷 */
+  var OUTERS = [
+    { id: 'o-brentwood-hb', name: '브렌트우드 헤링본 울 재킷 M', colorKey: 'BROWN', hex: '#595446', pattern: 'plain', kind: 'jacket', form: 2, warm: 2, photo: WD + 'o-brentwood-hb.jpg', real: WD + 'real/o-brentwood-hb.jpg', note: '헤링본 · 엘보패치 · 누빔 안감' },
+    { id: 'o-olive-jkt', name: '다크 올리브 울 재킷', colorKey: 'KHAKI', hex: '#3D4334', pattern: 'plain', kind: 'jacket', form: 2, warm: 2, photo: WD + 'o-olive-jkt.jpg', note: '울 재킷 · 가을·겨울' },
+    { id: 'o-olzen-fleece', name: '올젠 아이보리 플리스 집업 105', colorKey: 'WHITE', hex: '#EAE4D7', pattern: 'plain', kind: 'fleece', form: 0, warm: 2, photo: WD + 'o-olzen-fleece.jpg', real: WD + 'real/o-olzen-fleece.jpg', note: '보아 플리스 · 겨울 캐주얼' },
+    { id: 'o-ucla-hood', name: 'UCLA 그레이 후드집업', colorKey: 'LIGHTGREY', hex: '#B6B8BC', pattern: 'plain', kind: 'hood', form: 0, warm: 1, photo: WD + 'o-ucla-hood.jpg', real: WD + 'real/o-ucla-hood.jpg', note: '후드집업 · 캐주얼' }
+  ];
+  /* 신발 — 락포트 단화·구두, 운동화, 트레킹화 */
   var SHOES = [
-    {
-      id: 'sh-derby', name: '브라운 가죽 더비', sub: '기본 구두', colorKey: 'BROWN', hex: '#5B3B2A',
-      kind: 'derby', note: '포멀·스마트캐주얼 전천후'
-    },
-    {
-      id: 'sh-dark-derby', name: '다크 브라운 가죽 더비', sub: '보유 구두', colorKey: 'BROWN', hex: '#3B2822',
-      kind: 'derby', note: '광택 있는 짙은 브라운 — 재킷·치노에 정갈함'
-    }
+    { id: 'sh-dark-derby', name: '락포트 다크 브라운 더비', sub: '락포트 구두', colorKey: 'BROWN', hex: '#3B2822', kind: 'derby', form: 2, warm: 1, photo: WD + 'sh-dark-derby.jpg', real: WD + 'real/sh-dark-derby.jpg', note: '광택 있는 짙은 브라운 — 재킷·치노에 정갈함' },
+    { id: 'sh-rockport-white', name: '락포트 화이트 가죽 단화', sub: '락포트 단화', colorKey: 'WHITE', hex: '#EFEFEF', kind: 'sneaker', form: 0, warm: 1, photo: WD + 'sh-rockport-white.jpg', real: WD + 'real/sh-rockport-white.jpg', note: '브라운 가죽 탭 포인트 · 데님·치노에 깔끔' },
+    { id: 'sh-rockport-wing', name: '락포트 브라운 스웨이드 윙팁', sub: '락포트 단화', colorKey: 'BROWN', hex: '#7A5643', kind: 'derby', form: 1, warm: 1, photo: WD + 'sh-rockport-wing.jpg', real: WD + 'real/sh-rockport-wing.jpg', note: '스웨이드 윙팁·화이트 솔 — 치노·데님 모두 잘 어울림' },
+    { id: 'sh-nb-gray', name: '뉴발란스 그레이 운동화', sub: '뉴발란스 운동화', colorKey: 'LIGHTGREY', hex: '#BEBFC2', kind: 'sneaker', form: 0, warm: 1, photo: WD + 'sh-nb-gray.jpg', real: WD + 'real/sh-nb-gray.jpg', note: '그레이 스웨이드·메쉬 — 후드·맨투맨·데님과 베스트' },
+    { id: 'sh-lemouton-khaki', name: '르무통 카키 울 스니커즈', sub: '울소재 르무통', colorKey: 'KHAKI', hex: '#4B5346', kind: 'sneaker', form: 0, warm: 1, photo: WD + 'sh-lemouton-khaki.jpg', real: WD + 'real/sh-lemouton-khaki.jpg', note: '메리노 울 소재 · 가벼운 착화감' },
+    { id: 'sh-humtto-black', name: 'HUMTTO 블랙 보아 트레킹화', sub: 'HUMTTO 트레킹화', colorKey: 'BLACK', hex: '#252629', kind: 'sneaker', form: 0, warm: 2, photo: WD + 'sh-humtto-black.jpg', real: WD + 'real/sh-humtto-black.jpg', note: '다이얼 끈·블랙 — 기모팬츠·캐주얼용' }
+  ];
+  /* 악세사리 — 코디에 곁들이는 소품 (캐릭터에는 그리지 않고 해설에만 넣는다) */
+  var ACCS = [
+    { id: 'ac-scarf', name: '그레이·블루 패턴 목도리', colorKey: 'LIGHTGREY', hex: '#93A0B4', note: '울 머플러 · 겨울 목선을 밝게', photo: WD + 'ac-scarf.jpg' },
+    { id: 'ac-glasses', name: '데일리 블랙 메탈 안경', colorKey: 'BLACK', hex: '#232323', note: '얇은 매트 블랙 메탈 · 53□18 140', photo: WD + 'ac-glasses.jpg' }
   ];
   var SHOE_KIND = { derby: '더비 구두', loafer: '로퍼', sneaker: '스니커즈', boot: '부츠' };
 
@@ -973,7 +1091,7 @@ table.sz td.mine{background:#FFFCF8}
   var SEL_KEY = 'pickleOutfit.sel.v2';
   var CUS_KEY = 'pickleOutfit.custom.v2';
   var AUTO_KEY = 'pickleOutfit.autoset.v1';
-  var sel = { top: 't-beige', bot: 'b-black', shoe: 'sh-derby' };
+  var sel = { top: 't-beige', bot: 'b-black', outer: '', shoe: 'sh-dark-derby', acc: '' };
   var customs = [];
   var autoOn = true;          /* 고르면 나머지 자동 세팅 */
   var findOpen = null;        /* null이면 상황에 따라, true/false면 사용자가 정한 대로 */
@@ -993,29 +1111,56 @@ table.sz td.mine{background:#FFFCF8}
   if (saved && saved.top) sel.top = saved.top;
   if (saved && saved.bot) sel.bot = saved.bot;
   if (saved && saved.shoe) sel.shoe = saved.shoe;   /* 예전 저장값에는 신발이 없다 — 기본 구두 */
+  if (saved && typeof saved.outer === 'string') sel.outer = saved.outer;
+  if (saved && typeof saved.acc === 'string') sel.acc = saved.acc;
   if (loadJSON(AUTO_KEY, null) === false) autoOn = false;
   var cs = loadJSON(CUS_KEY, []);
   if (Object.prototype.toString.call(cs) === '[object Array]') {
     customs = cs.filter(function (c) { return c && c.id && c.name && c.type; });
   }
 
-  function allTops() { return TOPS.concat(customs.filter(function (c) { return c.type === 'top'; })); }
-  function allBots() { return BOTS.concat(customs.filter(function (c) { return c.type === 'bottom'; })); }
-  function allShoes() { return SHOES.concat(customs.filter(function (c) { return c.type === 'shoes'; })); }
+  function byType(tp) { return customs.filter(function (c) { return c.type === tp; }); }
+  function allTops() { return TOPS.concat(byType('top')); }
+  function allBots() { return BOTS.concat(byType('bottom')); }
+  function allOuters() { return OUTERS.concat(byType('outer')); }
+  function allShoes() { return SHOES.concat(byType('shoes')); }
+  function allAccs() { return ACCS.concat(byType('acc')); }
   function firstOf(a, id) {
     for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i];
     return a[0];
   }
   function findTop(id) { return firstOf(allTops(), id); }
   function findBot(id) { return firstOf(allBots(), id); }
+  function findOuter(id) {
+    if (!id) return null;
+    var a = allOuters();
+    for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i];
+    return null;
+  }
+  function findAcc(id) {
+    if (!id) return null;
+    var a = allAccs();
+    for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i];
+    return null;
+  }
   function findShoe(id) { return firstOf(allShoes(), id); }
   function findItem(id) {
     var t = findTop(id); if (t && t.id === id) return { it: t, type: 'top' };
     var b = findBot(id); if (b && b.id === id) return { it: b, type: 'bottom' };
+    var o = findOuter(id); if (o && o.id === id) return { it: o, type: 'outer' };
     var s = findShoe(id); if (s && s.id === id) return { it: s, type: 'shoes' };
+    var a = findAcc(id); if (a && a.id === id) return { it: a, type: 'acc' };
     return null;
   }
-  function selKeyFor(type) { return type === 'bottom' ? 'bot' : (type === 'shoes' ? 'shoe' : 'top'); }
+  function selKeyFor(type) {
+    return type === 'bottom' ? 'bot' : (type === 'outer' ? 'outer' : (type === 'shoes' ? 'shoe' : (type === 'acc' ? 'acc' : 'top')));
+  }
+  function itemsOf(key) {
+    return key === 'bottom' ? allBots() : key === 'outer' ? allOuters() : key === 'shoes' ? allShoes() : key === 'acc' ? allAccs() : allTops();
+  }
+  function keyKO(key) {
+    return key === 'bottom' ? '하의' : key === 'outer' ? '외투' : key === 'shoes' ? '신발' : key === 'acc' ? '악세사리' : '상의';
+  }
 
   /* ── 옷 그림 (SVG) ───────────────────── */
   function defs(t) {
@@ -1050,83 +1195,118 @@ table.sz td.mine{background:#FFFCF8}
     return o;
   }
 
-  function figure(t, b, sh) {
+  function figure(t, b, sh, o, ac) {
     t = customTop(t);
     var fill = t.pattern && t.pattern !== 'plain' ? 'url(#pt)' : t.hex;
     var edge = 'rgba(24,24,27,.16)';
-    var s = '<svg viewBox="0 0 220 460" xmlns="http://www.w3.org/2000/svg">';
-    s += '<defs>' + defs(t) + '<clipPath id="hd"><ellipse cx="110" cy="48" rx="21" ry="23"/></clipPath></defs>';
+    var s = '<svg viewBox="0 0 220 460" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">';
+    s += '<defs>' + defs(t) + '<clipPath id="hd"><ellipse cx="110" cy="44" rx="19" ry="22"/></clipPath></defs>';
     /* 바닥 그림자 */
-    s += '<ellipse cx="110" cy="430" rx="66" ry="8" fill="rgba(24,24,27,.07)"/>';
+    s += '<ellipse cx="110" cy="424" rx="44" ry="6" fill="rgba(24,24,27,.06)"/>';
+    /* 외투 후드 — 머리 뒤로 넘긴 모양 */
+    if (o && o.kind === 'hood') {
+      s += '<path d="M82,72 Q110,34 138,72 Q150,98 110,90 Q70,98 82,72 Z" fill="' + (o.hex || '#B6B8BC') + '" stroke="rgba(24,24,27,.12)" stroke-width="1"/>';
+    }
     /* 목 */
-    s += '<path d="M102,64 h16 v24 h-16 z" fill="#DDBB9A"/>';
-    /* 머리 */
-    s += '<ellipse cx="110" cy="48" rx="21" ry="23" fill="#EBCDAF"/>';
-    s += '<circle cx="88" cy="50" r="4" fill="#E2C0A0"/><circle cx="132" cy="50" r="4" fill="#E2C0A0"/>';
-    /* 머리카락 — 머리 모양 안으로 잘라 그린다 */
-    s += '<g clip-path="url(#hd)"><path d="M86,16 L134,16 L134,41 Q110,34 86,41 Z" fill="#75787E"/></g>';
-    /* 눈·코·입 */
-    s += '<path d="M99,51 h6 M115,51 h6" stroke="#7A6350" stroke-width="1.9" stroke-linecap="round"/>';
-    s += '<path d="M110,53 v5" stroke="#CFA98A" stroke-width="1.5" stroke-linecap="round"/>';
-    s += '<path d="M104,63 q6,4 12,0" stroke="#A07E63" stroke-width="1.7" fill="none" stroke-linecap="round"/>';
+    s += '<path d="M104,58 h12 v26 h-12 z" fill="#DDBB9A"/>';
+    /* 머리 — 룩 1 사진의 얼굴 */
+    s += '<ellipse cx="110" cy="44" rx="19" ry="22" fill="#EBCDAF"/>';
+    s += '<image href="outfit-img/face.jpg" xlink:href="outfit-img/face.jpg" x="90" y="22" width="40" height="44" preserveAspectRatio="xMidYMid slice" clip-path="url(#hd)"/>';
+    /* 목도리 */
+    if (ac && ac.id === 'ac-scarf') {
+      s += '<path d="M88,72 Q110,64 132,72 L132,85 Q110,77 88,85 Z" fill="' + (ac.hex || '#93A0B4') + '" stroke="rgba(24,24,27,.12)" stroke-width="1"/>';
+      s += '<path d="M95,78 q7,-4 14,0 M103,83 q7,-4 15,0" stroke="rgba(255,255,255,.45)" stroke-width="1.3" fill="none"/>';
+      s += '<path d="M119,82 L126,112 L117,112 Z" fill="' + (ac.hex || '#93A0B4') + '"/>';
+      s += '<path d="M118,108 h9" stroke="rgba(24,24,27,.18)" stroke-width="1"/>';
+    }
+    /* 안경 */
+    if (ac && ac.id === 'ac-glasses') {
+      s += '<g fill="rgba(255,255,255,.12)" stroke="#1C1C1E" stroke-width="1.3">' +
+        '<rect x="95" y="38.5" width="11" height="8" rx="2.4"/><rect x="114" y="38.5" width="11" height="8" rx="2.4"/>' +
+        '<path d="M106,41.5 h8" fill="none"/><path d="M95,40.5 l-5,-1.8" fill="none"/><path d="M125,40.5 l5,-1.8" fill="none"/></g>';
+    }
     /* 손 */
-    s += '<ellipse cx="55" cy="216" rx="6" ry="8" fill="#E6C4A4"/>';
-    s += '<ellipse cx="165" cy="216" rx="6" ry="8" fill="#E6C4A4"/>';
+    s += '<ellipse cx="61" cy="212" rx="5" ry="7" fill="#E6C4A4"/>';
+    s += '<ellipse cx="159" cy="212" rx="5" ry="7" fill="#E6C4A4"/>';
     /* 바지 */
     s += '<g stroke="' + edge + '" stroke-width="1">';
-    s += '<path d="M78,200 h64 l2,38 h-68 z" fill="' + b.hex + '"/>';
-    s += '<path d="M78,238 L110,258 L104,406 L86,406 Z" fill="' + b.hex + '"/>';
-    s += '<path d="M142,238 L110,258 L116,406 L134,406 Z" fill="' + b.hex + '"/>';
-    s += '<path d="M78,238 L142,238 L110,258 Z" fill="' + b.hex + '"/>';
+    s += '<path d="M83,198 h54 l2,30 h-58 z" fill="' + b.hex + '"/>';
+    s += '<path d="M83,228 L110,244 L107,392 L92,392 Z" fill="' + b.hex + '"/>';
+    s += '<path d="M137,228 L110,244 L113,392 L128,392 Z" fill="' + b.hex + '"/>';
+    s += '<path d="M83,228 L137,228 L110,244 Z" fill="' + b.hex + '"/>';
     s += '</g>';
-    /* 바지 디테일 */
     if (b.pattern === 'denim') {
-      s += '<path d="M93,300 q-3,50 -2,98 M127,300 q3,50 2,98" stroke="rgba(255,255,255,.13)" stroke-width="1.6" fill="none"/>';
-      s += '<path d="M110,236 v24" stroke="rgba(0,0,0,.22)" stroke-width="1.4"/>';
-      s += '<path d="M86,398 h18 M116,398 h18" stroke="rgba(0,0,0,.26)" stroke-width="1.6"/>';
+      s += '<path d="M94,286 q-2,48 -2,102 M126,286 q2,48 2,102" stroke="rgba(255,255,255,.13)" stroke-width="1.5" fill="none"/>';
+      s += '<path d="M110,232 v22" stroke="rgba(0,0,0,.22)" stroke-width="1.3"/>';
+      s += '<path d="M92,386 h16 M114,386 h16" stroke="rgba(0,0,0,.24)" stroke-width="1.5"/>';
     } else {
-      s += '<path d="M110,236 v24" stroke="rgba(0,0,0,.14)" stroke-width="1.4"/>';
-      s += '<path d="M86,398 h18 M116,398 h18" stroke="rgba(0,0,0,.16)" stroke-width="1.4"/>';
+      s += '<path d="M110,232 v22" stroke="rgba(0,0,0,.13)" stroke-width="1.3"/>';
+      s += '<path d="M92,386 h16 M114,386 h16" stroke="rgba(0,0,0,.14)" stroke-width="1.3"/>';
     }
-    /* 신발 — 고른 신발의 색·종류대로 */
-    var shoeHex = (sh && sh.hex) ? sh.hex : '#5B3B2A';
+    /* 신발 */
+    var shoeHex = (sh && sh.hex) ? sh.hex : '#3B2822';
     var sk = (sh && sh.kind) || 'derby';
-    var shoeRy = sk === 'boot' ? 9.6 : (sk === 'loafer' ? 7.8 : 8.5);
+    var shoeRy = sk === 'boot' ? 9 : (sk === 'loafer' ? 7.4 : 7.8);
     if (sk === 'boot') {
-      s += '<rect x="85" y="401" width="20" height="15" rx="3" fill="' + shoeHex + '"/>';
-      s += '<rect x="115" y="401" width="20" height="15" rx="3" fill="' + shoeHex + '"/>';
+      s += '<rect x="89" y="389" width="18" height="13" rx="3" fill="' + shoeHex + '"/>';
+      s += '<rect x="113" y="389" width="18" height="13" rx="3" fill="' + shoeHex + '"/>';
     }
-    s += '<ellipse cx="95" cy="414" rx="13" ry="' + shoeRy + '" fill="' + shoeHex + '"/>';
-    s += '<ellipse cx="125" cy="414" rx="13" ry="' + shoeRy + '" fill="' + shoeHex + '"/>';
-    s += '<path d="M83,419 h24 M113,419 h24" stroke="' + (sk === 'sneaker' ? '#F4F2EC' : 'rgba(255,255,255,.22)') + '" stroke-width="' + (sk === 'sneaker' ? 2.4 : 1.3) + '"/>';
-    /* 소매 — 몸판보다 먼저 그려 겨드랑이가 겹치게 */
-    s += '<path d="M70,98 L56,142 L48,202 L62,208 L74,146 L86,100 Z" fill="' + fill + '" stroke="' + edge + '" stroke-width="1.2"/>';
-    s += '<path d="M150,98 L164,142 L172,202 L158,208 L146,146 L134,100 Z" fill="' + fill + '" stroke="' + edge + '" stroke-width="1.2"/>';
+    s += '<ellipse cx="98" cy="402" rx="12" ry="' + shoeRy + '" fill="' + shoeHex + '"/>';
+    s += '<ellipse cx="122" cy="402" rx="12" ry="' + shoeRy + '" fill="' + shoeHex + '"/>';
+    s += '<path d="M87,407 h22 M111,407 h22" stroke="' + (sk === 'sneaker' ? '#F4F2EC' : 'rgba(255,255,255,.22)') + '" stroke-width="' + (sk === 'sneaker' ? 2.2 : 1.2) + '"/>';
+    /* 소매 — 몸판보다 먼저 */
+    s += '<path d="M76,94 L62,142 L55,200 L68,206 L77,146 L86,98 Z" fill="' + fill + '" stroke="' + edge + '" stroke-width="1.2"/>';
+    s += '<path d="M144,94 L158,142 L165,200 L152,206 L143,146 L134,98 Z" fill="' + fill + '" stroke="' + edge + '" stroke-width="1.2"/>';
     /* 상의 몸판 */
     if (t.tuck) {
-      s += '<path d="M100,84 L120,84 L150,102 L152,152 L142,214 L78,214 L68,152 L70,102 Z" fill="' + fill + '" stroke="' + edge + '" stroke-width="1.2"/>';
+      s += '<path d="M100,82 L120,82 L146,100 L144,146 L138,212 L82,212 L76,146 L74,100 Z" fill="' + fill + '" stroke="' + edge + '" stroke-width="1.2"/>';
     } else {
-      s += '<path d="M100,84 L120,84 L152,102 L150,150 L142,226 L78,226 L70,150 L68,102 Z" fill="' + fill + '" stroke="' + edge + '" stroke-width="1.2"/>';
-      s += '<path d="M79,217 L141,217 L142,226 L78,226 Z" fill="rgba(0,0,0,.12)"/>';
-      s += '<path d="M78,217 L142,217" stroke="rgba(0,0,0,.16)" stroke-width="1.2"/>';
+      s += '<path d="M100,82 L120,82 L146,100 L144,148 L138,226 L82,226 L76,148 L74,100 Z" fill="' + fill + '" stroke="' + edge + '" stroke-width="1.2"/>';
+      s += '<path d="M83,217 L137,217 L138,226 L82,226 Z" fill="rgba(0,0,0,.12)"/>';
+      s += '<path d="M82,217 L138,217" stroke="rgba(0,0,0,.16)" stroke-width="1.2"/>';
     }
-    /* 벨트 (넣어 입을 때) */
+    /* 벨트 */
     if (t.tuck) {
       var belt = (b.colorKey === 'BEIGE' || b.colorKey === 'KHAKI') ? '#4B2E1C' : '#2B2522';
-      s += '<rect x="76" y="200" width="68" height="15" rx="2" fill="' + belt + '"/>';
-      s += '<rect x="104" y="200.5" width="13" height="14" rx="2" fill="none" stroke="rgba(226,199,138,.85)" stroke-width="1.6"/>';
+      s += '<rect x="80" y="198" width="60" height="14" rx="2" fill="' + belt + '"/>';
+      s += '<rect x="104" y="198.5" width="12" height="13" rx="2" fill="none" stroke="rgba(226,199,138,.85)" stroke-width="1.5"/>';
     }
     /* 칼라 */
     if (t.kind === 'shirt') {
-      s += '<path d="M100,84 L90,81.5 L96,98 Z" fill="' + fill + '" stroke="' + edge + '" stroke-width="1.1"/>';
-      s += '<path d="M120,84 L130,81.5 L124,98 Z" fill="' + fill + '" stroke="' + edge + '" stroke-width="1.1"/>';
-      s += '<path d="M110,90 v122" stroke="rgba(0,0,0,.15)" stroke-width="1.3"/>';
-      s += '<circle cx="110" cy="118" r="1.7" fill="rgba(255,255,255,.6)"/><circle cx="110" cy="146" r="1.7" fill="rgba(255,255,255,.6)"/><circle cx="110" cy="174" r="1.7" fill="rgba(255,255,255,.6)"/>';
+      s += '<path d="M100,82 L91,79.5 L97,96 Z" fill="' + fill + '" stroke="' + edge + '" stroke-width="1.1"/>';
+      s += '<path d="M120,82 L129,79.5 L123,96 Z" fill="' + fill + '" stroke="' + edge + '" stroke-width="1.1"/>';
+      s += '<path d="M110,88 v120" stroke="rgba(0,0,0,.15)" stroke-width="1.2"/>';
+      s += '<circle cx="110" cy="116" r="1.6" fill="rgba(255,255,255,.6)"/><circle cx="110" cy="144" r="1.6" fill="rgba(255,255,255,.6)"/><circle cx="110" cy="172" r="1.6" fill="rgba(255,255,255,.6)"/>';
     } else {
-      s += '<path d="M97,83 q13,11 26,0 l-2,10 q-11,7 -22,0 z" fill="' + fill + '" stroke="' + edge + '" stroke-width="1.1"/>';
-      s += '<rect x="103" y="88" width="14" height="30" rx="2" fill="rgba(0,0,0,.08)" stroke="rgba(0,0,0,.14)" stroke-width="1"/>';
-      s += '<circle cx="110" cy="97" r="1.6" fill="rgba(255,255,255,.55)"/><circle cx="110" cy="109" r="1.6" fill="rgba(255,255,255,.55)"/>';
+      s += '<path d="M98,81 q12,10 24,0 l-2,9 q-10,6 -20,0 z" fill="' + fill + '" stroke="' + edge + '" stroke-width="1.1"/>';
+      s += '<rect x="104" y="86" width="12" height="26" rx="2" fill="rgba(0,0,0,.08)" stroke="rgba(0,0,0,.14)" stroke-width="1"/>';
+      s += '<circle cx="110" cy="94" r="1.5" fill="rgba(255,255,255,.55)"/><circle cx="110" cy="105" r="1.5" fill="rgba(255,255,255,.55)"/>';
     }
+    /* 외투 — 열어 입은 앞판 + 넓은 소매 */
+    if (o) {
+      var ofill = o.hex || '#3D4334';
+      var oed = 'rgba(24,24,27,.18)';
+      s += '<path d="M83,92 L58,148 L46,206 L62,212 L78,150 L92,96 Z" fill="' + ofill + '" stroke="' + oed + '" stroke-width="1.2"/>';
+      s += '<path d="M137,92 L162,148 L174,206 L158,212 L142,150 L128,96 Z" fill="' + ofill + '" stroke="' + oed + '" stroke-width="1.2"/>';
+      s += '<path d="M100,82 L84,88 L72,108 L64,168 L60,238 L96,238 L99,148 L99,90 Z" fill="' + ofill + '" stroke="' + oed + '" stroke-width="1.2"/>';
+      s += '<path d="M120,82 L136,88 L148,108 L156,168 L160,238 L124,238 L121,148 L121,90 Z" fill="' + ofill + '" stroke="' + oed + '" stroke-width="1.2"/>';
+      s += '<path d="M100,82 Q110,72 120,82 L118,92 Q110,84 102,92 Z" fill="' + ofill + '" stroke="rgba(0,0,0,.2)" stroke-width="1"/>';
+      if (o.kind === 'jacket') {
+        s += '<path d="M101,88 L93,79 L99,104 Z" fill="rgba(255,255,255,.09)" stroke="rgba(0,0,0,.16)" stroke-width=".9"/>';
+        s += '<path d="M119,88 L127,79 L121,104 Z" fill="rgba(255,255,255,.09)" stroke="rgba(0,0,0,.16)" stroke-width=".9"/>';
+        s += '<circle cx="110" cy="132" r="1.9" fill="rgba(255,255,255,.4)"/><circle cx="110" cy="162" r="1.9" fill="rgba(255,255,255,.4)"/>';
+      } else {
+        s += '<path d="M99,90 L99,236 M121,90 L121,236" stroke="rgba(255,255,255,.22)" stroke-width="1.6"/>';
+        if (o.kind === 'hood') s += '<path d="M104,92 q-1,14 1,26 M116,92 q1,14 -1,26" stroke="rgba(255,255,255,.5)" stroke-width="1.3" fill="none"/>';
+      }
+      s += '<path d="M60,230 L96,230 L96,238 L60,238 Z" fill="rgba(0,0,0,.1)"/>';
+      s += '<path d="M124,230 L160,230 L160,238 L124,238 Z" fill="rgba(0,0,0,.1)"/>';
+    }
+    /* 터치 영역 — 발 → 다리 → 몸통 → 얼굴 순으로 위에 그린다 */
+    s += '<rect data-part="shoes" x="84" y="386" width="52" height="30" fill="transparent"/>';
+    s += '<rect data-part="bottom" x="78" y="232" width="64" height="156" fill="transparent"/>';
+    s += '<rect data-part="top" x="54" y="96" width="112" height="138" fill="transparent"/>';
+    s += '<rect data-part="acc" x="88" y="18" width="44" height="74" fill="transparent"/>';
     s += '</svg>';
     return s;
   }
@@ -1137,14 +1317,33 @@ table.sz td.mine{background:#FFFCF8}
     var clash = !same && ((t.colorKey === 'BLACK' && b.colorKey === 'NAVY') || (t.colorKey === 'NAVY' && b.colorKey === 'BLACK'));
     var ok = !clash && (same || (COMPAT[t.colorKey] || []).indexOf(b.colorKey) >= 0);
     var s = 78;
-    s += ok ? (same ? 12 : 16) : -22;      /* 같은 색 톤온톤도 잘 맞는 배합으로 본다 */
+    s += ok ? (same ? 12 : 16) : -22;
     if (LIGHT_TONE[t.colorKey] && DARK_BOT[b.colorKey]) s += 5;
     if (t.pattern === 'check' && b.pattern !== 'check') s += 3;
     s = Math.max(20, Math.min(99, s));
     return { score: s, ok: ok, clash: clash, same: same };
   }
 
-  /* 신발 — 색과 격식을 위아래에 맞춘다 */
+  /* 격식(0 캐주얼 ~ 2 격식) · 계절(0 여름 ~ 2 겨울) · 색 궁합 */
+  function formOf(it) {
+    if (!it) return 1;
+    if (it.form != null) return it.form;
+    if (it.kind === 'sneaker') return 0;
+    if (it.kind === 'loafer') return 1;
+    if (it.kind === 'derby') return 2;
+    if (it.kind === 'jacket') return 2;
+    if (it.kind === 'hood' || it.kind === 'fleece') return 0;
+    return it.tuck ? 2 : 1;
+  }
+  function warmOf(it) { return it && it.warm != null ? it.warm : 1; }
+  function colorAffinity(a, b) {
+    if (a === b) return 0.84;
+    if ((a === 'BLACK' && b === 'NAVY') || (a === 'NAVY' && b === 'BLACK')) return 0.3;
+    if ((COMPAT[a] || []).indexOf(b) >= 0) return 1;
+    return 0.62;
+  }
+
+  /* 신발 — 색·격식·계절을 위아래에 맞춘다 */
   function shoeRate(t, b, sh) {
     var sc = sh.colorKey, kind = sh.kind || 'derby';
     var warmTop = ['BEIGE', 'BROWN', 'KHAKI', 'BURGUNDY'].indexOf(t.colorKey) >= 0;
@@ -1171,8 +1370,76 @@ table.sz td.mine{background:#FFFCF8}
     }
     if (kind === 'boot') v -= 2;
 
-    v = Math.max(40, Math.min(99, v));
+    /* 격식 맞춤 — 슬랙스·셔츠엔 구두, 데님·후드엔 스니커즈 */
+    var fAvg = formOf(t) * 0.55 + formOf(b) * 0.45;
+    var fd = Math.abs(formOf(sh) - fAvg);
+    if (fd < 0.5) { v += 9; notes.push('차림의 격식과 신발이 맞습니다'); }
+    else if (fd < 1.2) v += 1;
+    else { v -= 9; notes.push('격식이 어긋납니다 — 다른 신발이 낫습니다'); }
+
+    /* 계절 맞춤 */
+    var wsum = warmOf(t) * 0.4 + warmOf(b) * 0.6;
+    var wd = Math.abs(warmOf(sh) - wsum);
+    if (wd >= 1.3) v -= 6;
+
+    v = Math.max(30, Math.min(99, Math.round(v)));
     return { score: v, ok: v >= 80, notes: notes };
+  }
+
+  /* 외투 — 없이 입는 것도 한 가지 선택으로 점수를 준다 */
+  function outerRate(t, b, o) {
+    if (!o) {
+      var w = warmOf(b) * 0.6 + warmOf(t) * 0.4;
+      var s0 = 92 - w * 9;                       /* 여름 92 · 겨울 74 */
+      if (warmOf(b) === 0) s0 = Math.max(s0, 88);
+      return { score: Math.round(s0), ok: true, none: true, notes: [] };
+    }
+    var ca = colorAffinity(o.colorKey, t.colorKey) * 0.5 + colorAffinity(o.colorKey, b.colorKey) * 0.5;
+    var s = 54 + ca * 32;                        /* 54~86 */
+    var f = formOf(t) * 0.55 + formOf(b) * 0.45;
+    var d = Math.abs(formOf(o) - f);
+    s += d < 0.5 ? 11 : (d < 1.2 ? 3 : -11);
+    var wd = Math.abs(warmOf(o) - (warmOf(t) * 0.5 + warmOf(b) * 0.5));
+    s += wd < 0.6 ? 6 : (wd < 1.3 ? 0 : -8);
+    if (o.kind === 'hood' && t.tuck) s -= 5;      /* 셔츠 넣어 입은 날의 후드는 캐주얼 과함 */
+    if ((o.kind === 'fleece' || o.kind === 'hood') && warmOf(b) === 0) s -= 9;
+    s = Math.max(26, Math.min(99, Math.round(s)));
+    return { score: s, ok: s >= 76, notes: [] };
+  }
+
+  function simMetaHTML(t, b, o, sh, ac) {
+    var rows = [['상의', t, 'top'], ['하의', b, 'bottom']];
+    if (o) rows.push(['외투', o, 'outer']);
+    rows.push(['신발', sh, 'shoes']);
+    if (ac) rows.push(['악세사리', ac, 'acc']);
+    return rows.map(function (r) {
+      var it = r[1];
+      var face = it.photo
+        ? '<img src="' + esc(it.photo) + '" alt="' + esc(it.name) + ' 사진">'
+        : '<span class="d" style="background:' + (it.hex || COLOR_HEX[it.colorKey] || '#ccc') + '"></span>';
+      var sub = it.size || it.sub || '';
+      return '<span class="sm">' + face + '<span class="sm-t"><i>' + r[0] + '</i><b>' + esc(it.name) + '</b>' +
+        (sub ? '<span class="sz2">' + esc(sub) + '</span>' : '') + '</span></span>';
+    }).join('');
+  }
+
+  function outfitScore(t, b, o, sh) {
+    var pr = pairRate(t, b), or = outerRate(t, b, o), sr = shoeRate(t, b, sh);
+    var total = pr.score * 0.42 + or.score * 0.24 + sr.score * 0.34;
+    if (!pr.ok) total = Math.min(total, 68);
+    return Math.round(total);
+  }
+
+  function outerLine(o) {
+    if (!o) return '';
+    if (o.kind === 'hood') return '<b>' + esc(o.name) + '</b>은 지퍼를 열어 안의 맨투맨·셔츠를 보이게 — 후드는 뒤로 넘깁니다.';
+    if (o.kind === 'fleece') return '<b>' + esc(o.name) + '</b>은 가볍게 걸치고 지퍼는 목 아래까지만 올립니다.';
+    return '<b>' + esc(o.name) + '</b>을 위에 — 단추를 잠그지 않고 셔츠 깃·소매만 보이게 엽니다.';
+  }
+  function accLine(a) {
+    if (!a) return '';
+    if (a.id === 'ac-scarf') return '<b>목도리</b>는 한 번만 감아 목선을 밝게 — 재킷 안쪽에 넣어 정리합니다.';
+    return '<b>안경</b>은 데일리 그대로 — 얼굴선이 또렷해집니다.';
   }
 
   function label(score) {
@@ -1205,88 +1472,58 @@ table.sz td.mine{background:#FFFCF8}
     return '<b>' + esc(sh.name) + '</b>' + extra + ' — ' + esc(why) + '.' + tail;
   }
 
-  function simMetaHTML(t, b, sh) {
-    return [['상의', t], ['하의', b], ['신발', sh]].map(function (r) {
-      var it = r[1];
-      var face = it.photo
-        ? '<img src="' + esc(it.photo) + '" alt="' + esc(it.name) + ' 사진">'
-        : '<span class="d" style="background:' + (it.hex || COLOR_HEX[it.colorKey] || '#ccc') + '"></span>';
-      var sub = it.size || it.sub || '';
-      return '<span class="sm">' + face + '<span class="sm-t"><i>' + r[0] + '</i><b>' + esc(it.name) + '</b>' +
-        (sub ? '<span class="sz2">' + esc(sub) + '</span>' : '') + '</span></span>';
-    }).join('');
-  }
-
-  /* ── 하나 고르면 나머지 맞추기 ────────── */
-  function bestBottomFor(t, keepId) {
-    var list = allBots(), best = list[0], bestS = -1, i;
-    for (i = 0; i < list.length; i++) {
-      var sc = pairRate(t, list[i]).score;
-      if (sc > bestS) { bestS = sc; best = list[i]; }
+  /* ── 하나 고르면 나머지 셋을 맞춘다 ──────── */
+  function autoSet(anchor) {
+    var tops = allTops(), bots = allBots(), outers = [null].concat(allOuters()), shoes = allShoes();
+    var cur = { top: sel.top, bot: sel.bot, outer: sel.outer || '', shoe: sel.shoe };
+    var best = null, i, j, k, m;
+    for (i = 0; i < tops.length; i++) {
+      var t = tops[i];
+      if (anchor === 'top' && t.id !== cur.top) continue;
+      for (j = 0; j < bots.length; j++) {
+        var b = bots[j];
+        if (anchor === 'bottom' && b.id !== cur.bot) continue;
+        var pr = pairRate(t, b);
+        for (k = 0; k < outers.length; k++) {
+          var o = outers[k];
+          if (anchor === 'outer' && (o ? o.id : '') !== cur.outer) continue;
+          var or = outerRate(t, b, o);
+          for (m = 0; m < shoes.length; m++) {
+            var sh = shoes[m];
+            if (anchor === 'shoes' && sh.id !== cur.shoe) continue;
+            var sc = Math.round(pr.score * 0.42 + or.score * 0.24 + shoeRate(t, b, sh).score * 0.34);
+            if (!pr.ok) sc = Math.min(sc, 68);
+            var keep = (t.id === cur.top ? 1 : 0) + (b.id === cur.bot ? 1 : 0) +
+              ((o ? o.id : '') === cur.outer ? 1 : 0) + (sh.id === cur.shoe ? 1 : 0);
+            if (!best || sc > best.sc || (sc === best.sc && keep > best.keep)) {
+              best = { sc: sc, t: t, b: b, o: o, sh: sh, keep: keep };
+            }
+          }
+        }
+      }
     }
-    for (i = 0; i < list.length; i++) {
-      if (list[i].id === keepId && pairRate(t, list[i]).score === bestS) return list[i];
-    }
-    return best;
-  }
-  function bestTopFor(b, keepId) {
-    var list = allTops(), best = list[0], bestS = -1, i;
-    for (i = 0; i < list.length; i++) {
-      var sc = pairRate(list[i], b).score;
-      if (sc > bestS) { bestS = sc; best = list[i]; }
-    }
-    for (i = 0; i < list.length; i++) {
-      if (list[i].id === keepId && pairRate(list[i], b).score === bestS) return list[i];
-    }
-    return best;
-  }
-  function bestShoeFor(t, b, keepId) {
-    var list = allShoes(), best = list[0], bestS = -1, i;
-    for (i = 0; i < list.length; i++) {
-      var sc = shoeRate(t, b, list[i]).score;
-      if (sc > bestS) { bestS = sc; best = list[i]; }
-    }
-    for (i = 0; i < list.length; i++) {
-      if (list[i].id === keepId && shoeRate(t, b, list[i]).score === bestS) return list[i];
-    }
-    return best;
-  }
-
-  function autoSet(basis) {
-    var t = findTop(sel.top), b = findBot(sel.bot), sh = findShoe(sel.shoe);
+    if (!best) return { t: findTop(sel.top), b: findBot(sel.bot), o: findOuter(sel.outer), sh: findShoe(sel.shoe) };
+    var before = [sel.top, sel.bot, sel.outer || '', sel.shoe];
+    sel.top = best.t.id; sel.bot = best.b.id; sel.outer = best.o ? best.o.id : ''; sel.shoe = best.sh.id;
+    var after = [sel.top, sel.bot, sel.outer, sel.shoe];
     var changed = [];
-    if (basis === 'bottom') {
-      var nt = bestTopFor(b, sel.top);
-      if (nt.id !== sel.top) changed.push(nt.id);
-      sel.top = nt.id; t = findTop(sel.top);
-      var ns1 = bestShoeFor(t, b, sel.shoe);
-      if (ns1.id !== sel.shoe) changed.push(ns1.id);
-      sel.shoe = ns1.id; sh = findShoe(sel.shoe);
-    } else {
-      var nb = bestBottomFor(t, sel.bot);
-      if (nb.id !== sel.bot) changed.push(nb.id);
-      sel.bot = nb.id; b = findBot(sel.bot);
-      var ns2 = bestShoeFor(t, b, sel.shoe);
-      if (ns2.id !== sel.shoe) changed.push(ns2.id);
-      sel.shoe = ns2.id; sh = findShoe(sel.shoe);
-    }
+    for (i = 0; i < 4; i++) if (before[i] !== after[i] && after[i]) changed.push(after[i]);
     justIds = changed;
     if (justTimer) clearTimeout(justTimer);
     justTimer = setTimeout(function () { justIds = []; paintChips(); }, 2000);
-    lastAuto = autoReason(t, b, sh, basis);
-    return { t: t, b: b, sh: sh };
+    lastAuto = autoReason(anchor, best.t, best.b, best.o, best.sh, best.sc);
+    return { t: best.t, b: best.b, o: best.o, sh: best.sh };
   }
 
-  function autoReason(t, b, sh, basis) {
-    var pr = pairRate(t, b), sr = shoeRate(t, b, sh);
-    var head = basis === 'bottom'
-      ? '<b>' + esc(b.name) + '</b>에 맞춰 상의·신발을 다시 골랐습니다.'
-      : '<b>' + esc(t.name) + '</b>에 맞춰 하의·신발을 다시 골랐습니다.';
-    var whyB = pr.same ? '같은 색 톤온톤'
-      : (LIGHT_TONE[t.colorKey] && DARK_BOT[b.colorKey] ? '위는 밝고 아래는 어두운 균형' : '무게가 맞는 배색');
-    var whyS = sr.notes.length ? sr.notes[0] : '무난한 가죽';
-    return head + ' 하의 <b>' + esc(b.name) + ' ' + pr.score + '점</b> — ' + whyB +
-      ', 신발 <b>' + esc(sh.name) + ' ' + sr.score + '점</b> — ' + esc(whyS) + '.';
+  function autoReason(anchor, t, b, o, sh, total) {
+    var picked = anchor === 'bottom' ? b : (anchor === 'outer' ? (o || t) : (anchor === 'shoes' ? sh : t));
+    var rest = anchor === 'top' ? '하의·외투·신발'
+      : anchor === 'bottom' ? '상의·외투·신발'
+      : anchor === 'outer' ? '상의·하의·신발' : '상의·하의·외투';
+    var why = o
+      ? '격식과 계절을 맞춰 <b>' + esc(o.name) + '</b>까지 걸쳤습니다'
+      : '가벼운 차림이 나아 <b>외투 없이</b> 정리했습니다';
+    return '<b>' + esc(picked.name) + '</b> 기준으로 ' + rest + '을 다시 골랐습니다 — ' + why + ' (합계 ' + total + '점)';
   }
 
   /* 같은 조합의 피팅 컷이 있으면 알려 준다 */
@@ -1365,8 +1602,8 @@ table.sz td.mine{background:#FFFCF8}
   }
 
   function renderFind(t, b, sh) {
-    var bestB = pairRate(t, bestBottomFor(t, sel.bot));
-    var bestS = shoeRate(t, b, bestShoeFor(t, b, sel.shoe));
+    var bestB = pairRate(t, b);
+    var bestS = shoeRate(t, b, sh);
     var need = bestB.score < 82 || bestS.score < 78;
     var open = findOpen === null ? need : findOpen;
     var box = $('#findBox'), btn = $('#findToggle');
@@ -1378,22 +1615,24 @@ table.sz td.mine{background:#FFFCF8}
 
   function renderSim() {
     var t = findTop(sel.top), b = findBot(sel.bot), sh = findShoe(sel.shoe);
+    var o = findOuter(sel.outer), ac = findAcc(sel.acc);
     sel.top = t.id; sel.bot = b.id; sel.shoe = sh.id;
+    sel.outer = o ? o.id : '';
+    sel.acc = ac ? ac.id : '';
     save(SEL_KEY, sel);
 
-    $('#simFig').innerHTML = figure(t, b, sh);
+    $('#simFig').innerHTML = figure(t, b, sh, o, ac);
 
-    var pr = pairRate(t, b), sr = shoeRate(t, b, sh);
-    var total = Math.round(pr.score * 0.66 + sr.score * 0.34);
-    if (!pr.ok) total = Math.min(total, 68);
+    var pr = pairRate(t, b), sr = shoeRate(t, b, sh), orr = outerRate(t, b, o);
+    var total = outfitScore(t, b, o, sh);
     var L = label(total);
     var box = $('#simScoreBox');
     box.className = 'score ' + (pr.ok ? L.c : 'low');
     $('#simScore').innerHTML = total + '<small>점</small>';
     $('#simLabel').textContent = pr.ok ? L.t : '조화 주의';
-    $('#simPick').innerHTML = esc(t.name) + '<em>+ ' + esc(b.name) + ' · ' + esc(sh.name) + '</em>';
+    $('#simPick').innerHTML = esc(t.name) + '<em>+ ' + esc(b.name) + (o ? ' · ' + esc(o.name) : '') + ' · ' + esc(sh.name) + '</em>';
 
-    $('#simMeta').innerHTML = simMetaHTML(t, b, sh);
+    $('#simMeta').innerHTML = simMetaHTML(t, b, o, sh, ac);
 
     var key = t.colorKey + '|' + b.colorKey;
     var why = PAIR[key] || (pr.ok
@@ -1407,14 +1646,21 @@ table.sz td.mine{background:#FFFCF8}
     var notes = [
       { cls: pr.ok ? 'ok' : (pr.clash ? 'warn' : ''), html: why },
       { cls: '', html: toneLine(t, b) },
-      { cls: '', html: tuckLine(t) },
-      { cls: sr.score >= 80 ? 'ok' : 'warn', html: shoeLine(t, b, sh) }
+      { cls: '', html: tuckLine(t) }
     ];
+    if (o) notes.push({ cls: orr.ok ? 'ok' : 'warn', html: outerLine(o) });
+    notes.push({ cls: sr.score >= 80 ? 'ok' : 'warn', html: shoeLine(t, b, sh) });
+    if (ac) notes.push({ cls: '', html: accLine(ac) });
+
     $('#simNotes').innerHTML = notes.map(function (n) {
       return '<li' + (n.cls ? ' class="' + n.cls + '"' : '') + '>' + n.html + '</li>';
     }).join('');
 
     $('#simAutoWhy').innerHTML = lastAuto ? '<p class="autoset-why">✨ ' + lastAuto + '</p>' : '';
+
+    var gB = $('#accGlassesBtn'), sB = $('#accScarfBtn');
+    if (gB) gB.setAttribute('aria-pressed', sel.acc === 'ac-glasses' ? 'true' : 'false');
+    if (sB) sB.setAttribute('aria-pressed', sel.acc === 'ac-scarf' ? 'true' : 'false');
 
     renderLook(t, b, sh);
     renderFind(t, b, sh);
@@ -1439,13 +1685,18 @@ table.sz td.mine{background:#FFFCF8}
   function paintChips() {
     $('#topChips').innerHTML = allTops().map(function (x) { x.type = 'top'; return chipHTML(x); }).join('');
     $('#botChips').innerHTML = allBots().map(function (x) { x.type = 'bottom'; return chipHTML(x); }).join('');
+    var outerNone = '<button type="button" class="chip' + (sel.outer ? '' : ' on') + '" data-pick="__none" aria-pressed="' + (sel.outer ? 'false' : 'true') + '" title="외투 없이 입기">' +
+      '<span class="dot" style="background:#EDE9DE"></span><span class="cn">외투 없이</span></button>';
+    $('#outerChips').innerHTML = outerNone + allOuters().map(function (x) { x.type = 'outer'; return chipHTML(x); }).join('');
     $('#shoeChips').innerHTML = allShoes().map(function (x) { x.type = 'shoes'; return chipHTML(x); }).join('');
     paintMyList();
+    paintSlots();
+    syncOnClasses();
   }
 
   function paintMyList() {
     var box = $('#myList');
-    var TY = { top: '상의', bottom: '하의', shoes: '신발' };
+    var TY = { top: '상의', bottom: '하의', outer: '외투', shoes: '신발', acc: '악세사리' };
     if (!customs.length) {
       box.innerHTML = '<li class="empty">아직 추가한 옷이 없습니다.</li>';
       return;
@@ -1462,6 +1713,148 @@ table.sz td.mine{background:#FFFCF8}
     }).join('');
   }
 
+  /* 시뮬레이터 옆 슬롯 4칸 — 지금 입은 옷 사진 */
+  function paintSlots() {
+    var box = $('#simSlots');
+    if (!box) return;
+    var rows = [
+      ['상의', findTop(sel.top), 'top'],
+      ['하의', findBot(sel.bot), 'bottom'],
+      ['외투', findOuter(sel.outer), 'outer'],
+      ['신발', findShoe(sel.shoe), 'shoes']
+    ];
+    box.innerHTML = rows.map(function (r) {
+      var it = r[1], key = r[2];
+      var dot = it ? (it.hex || COLOR_HEX[it.colorKey] || '#ccc') : '#EDE9DE';
+      var face = it && it.photo
+        ? '<img src="' + esc(it.photo) + '" alt="" loading="lazy" decoding="async">'
+        : '<span class="sw" style="background:' + dot + '"></span>';
+      return '<button type="button" class="slot' + (it ? ' on' : '') + '" data-open="' + key + '">' + face +
+        '<i>' + r[0] + '</i><b>' + esc(it ? it.name : '고르기') + '</b></button>';
+    }).join('');
+  }
+
+  /* ── 나의 옷장 ───────────────────────── */
+  var CLOSET_KEYS = ['top', 'bottom', 'outer', 'shoes', 'acc'];
+  var closetTab = 'top';
+
+  function ownTag(it) { return it.cand ? '<span class="wtag cand">추천</span>' : '<span class="wtag">보유</span>'; }
+
+  function closetCardHTML(it, key) {
+    var dot = it.hex || COLOR_HEX[it.colorKey] || '#ccc';
+    var on = key === 'acc' ? sel.acc === it.id : sel[selKeyFor(key)] === it.id;
+    var face = it.photo
+      ? '<img src="' + esc(it.photo) + '" alt="' + esc(it.name) + '" loading="lazy" decoding="async">'
+      : '<span class="wswatch" style="background:' + dot + '"></span>';
+    return '<button type="button" class="wcard' + (on ? ' on' : '') + '" data-wear="' + esc(it.id) + '" data-wtype="' + key + '">' +
+      '<span class="wimg">' + face + ownTag(it) + '</span>' +
+      '<span class="wname">' + esc(it.name) + '</span>' +
+      '<span class="wmeta"><i style="background:' + dot + '"></i>' + esc(COLOR_KO[it.colorKey] || '') +
+        (it.note ? ' · ' + esc(it.note) : '') + '</span>' +
+      (it.real ? '<span class="wreal" data-real="' + esc(it.real) + '">실물</span>' : '') +
+      '</button>';
+  }
+
+  function paintCloset() {
+    var tabs = $('#wtabs'), grid = $('#wgrid');
+    if (!tabs || !grid) return;
+    tabs.innerHTML = CLOSET_KEYS.map(function (k) {
+      return '<button type="button" class="wtab' + (k === closetTab ? ' on' : '') + '" role="tab" data-wtab="' + k + '" aria-selected="' + (k === closetTab ? 'true' : 'false') + '">' +
+        keyKO(k) + '<span>' + itemsOf(k).length + '</span></button>';
+    }).join('');
+    grid.innerHTML = itemsOf(closetTab).map(function (it) { return closetCardHTML(it, closetTab); }).join('');
+  }
+
+  function syncOnClasses() {
+    var grid = $('#wgrid');
+    if (grid) {
+      $$('.wcard', grid).forEach(function (el) {
+        var key = el.getAttribute('data-wtype'), id = el.getAttribute('data-wear');
+        el.classList.toggle('on', key === 'acc' ? sel.acc === id : sel[selKeyFor(key)] === id);
+      });
+    }
+    var list = $('#sheetList');
+    if (list && !$('#pickSheet').hidden) {
+      $$('.wcard', list).forEach(function (el) {
+        var key = el.getAttribute('data-wtype'), id = el.getAttribute('data-wear');
+        el.classList.toggle('on', key === 'acc' ? sel.acc === id : (id === '__none' ? !sel.outer : sel[selKeyFor(key)] === id));
+      });
+    }
+  }
+
+  /* ── 고르기 바텀시트 ──────────────────── */
+  var sheetKey = 'top';
+  function openSheet(key) {
+    sheetKey = key || 'top';
+    $('#pickSheet').hidden = false;
+    paintSheet();
+  }
+  function closeSheet() {
+    var el = $('#pickSheet');
+    if (el) el.hidden = true;
+  }
+  function paintSheet() {
+    $('#sheetTitle').textContent = keyKO(sheetKey) + ' 고르기';
+    $('#sheetTabs').innerHTML = CLOSET_KEYS.map(function (k) {
+      return '<button type="button" class="wtab' + (k === sheetKey ? ' on' : '') + '" data-tab="' + k + '">' +
+        keyKO(k) + '<span>' + itemsOf(k).length + '</span></button>';
+    }).join('');
+    var html = '';
+    if (sheetKey === 'outer') {
+      html += '<button type="button" class="wcard' + (sel.outer ? '' : ' on') + '" data-wear="__none" data-wtype="outer">' +
+        '<span class="wimg"><span class="wswatch" style="background:#EDE9DE"></span></span>' +
+        '<span class="wname">외투 없이</span><span class="wmeta">겹쳐 입지 않기</span></button>';
+    }
+    html += itemsOf(sheetKey).map(function (it) {
+      var dot = it.hex || COLOR_HEX[it.colorKey] || '#ccc';
+      var face = it.photo
+        ? '<img src="' + esc(it.photo) + '" alt="' + esc(it.name) + '" loading="lazy" decoding="async">'
+        : '<span class="wswatch" style="background:' + dot + '"></span>';
+      var on = sheetKey === 'acc' ? sel.acc === it.id : sel[selKeyFor(sheetKey)] === it.id;
+      return '<button type="button" class="wcard' + (on ? ' on' : '') + '" data-wear="' + esc(it.id) + '" data-wtype="' + sheetKey + '">' +
+        '<span class="wimg">' + face + ownTag(it) + '</span>' +
+        '<span class="wname">' + esc(it.name) + '</span>' +
+        '<span class="wmeta">' + esc(COLOR_KO[it.colorKey] || '') + (it.note ? ' · ' + esc(it.note) : '') + '</span></button>';
+    }).join('');
+    $('#sheetList').innerHTML = html;
+  }
+
+  /* 옷을 입힌다 — 고른 옷이 기준이 되어 나머지 셋을 맞춘다 */
+  function wear(id, key) {
+    if (id === '__none') {
+      sel.outer = '';
+      lastAuto = '<b>외투 없이</b> 정리했습니다.';
+      renderSim(); closeSheet(); toast('외투를 벗었어요');
+      return;
+    }
+    if (key === 'acc') {
+      sel.acc = sel.acc === id ? '' : id;
+      lastAuto = '';
+      renderSim(); closeSheet();
+      toast(sel.acc ? '악세사리를 걸었어요' : '악세사리를 뺐어요');
+      return;
+    }
+    var f = findItem(id);
+    if (!f) return;
+    var type = f.type;
+    sel[selKeyFor(type)] = id;
+    if (autoOn) autoSet(type); else lastAuto = '';
+    renderSim();
+    closeSheet();
+  }
+
+  /* 실물 사진 크게 보기 */
+  function openLight(src) {
+    var box = $('#wLight');
+    if (!box) return;
+    $('#wLightImg').src = src;
+    box.hidden = false;
+  }
+  function closeLight() {
+    var box = $('#wLight');
+    if (box) box.hidden = true;
+  }
+
   /* ── 누름 처리 ───────────────────────── */
   function toast(msg) {
     var el = $('#toast');
@@ -1475,16 +1868,10 @@ table.sz td.mine{background:#FFFCF8}
     var pick = e.target.closest ? e.target.closest('[data-pick]') : null;
     if (pick) {
       var id = pick.getAttribute('data-pick');
+      if (id === '__none') { wear('__none', 'outer'); return; }
       var f = findItem(id);
       if (!f) return;
-      if (f.type === 'shoes') {
-        sel.shoe = id;
-        lastAuto = '';                 /* 신발 직접 고르면 상의·하의는 그대로 둔다 */
-      } else {
-        if (f.type === 'top') sel.top = id; else sel.bot = id;
-        if (autoOn) autoSet(f.type); else lastAuto = '';
-      }
-      renderSim();
+      wear(id, f.type);
       return;
     }
     var del = e.target.closest ? e.target.closest('[data-del]') : null;
@@ -1495,6 +1882,8 @@ table.sz td.mine{background:#FFFCF8}
       if (findTop(sel.top).id !== sel.top) sel.top = TOPS[0].id;
       if (findBot(sel.bot).id !== sel.bot) sel.bot = BOTS[0].id;
       if (findShoe(sel.shoe).id !== sel.shoe) sel.shoe = SHOES[0].id;
+      if (sel.outer && !findOuter(sel.outer)) sel.outer = '';
+      if (sel.acc && !findAcc(sel.acc)) sel.acc = '';
       lastAuto = '';
       renderSim();
       toast('옷장에서 지웠어요');
@@ -1518,11 +1907,58 @@ table.sz td.mine{background:#FFFCF8}
   });
   $('#autoTopBtn').addEventListener('click', function () {
     autoSet('top'); renderSim();
-    toast('상의에 맞춰 하의·신발을 세팅했어요');
+    toast('상의에 맞춰 하의·외투·신발을 세팅했어요');
   });
   $('#autoBotBtn').addEventListener('click', function () {
     autoSet('bottom'); renderSim();
-    toast('하의에 맞춰 상의·신발을 세팅했어요');
+    toast('하의에 맞춰 상의·외투·신발을 세팅했어요');
+  });
+  $('#autoOuterBtn').addEventListener('click', function () {
+    autoSet('outer'); renderSim();
+    toast('외투에 맞춰 상의·하의·신발을 세팅했어요');
+  });
+  $('#autoShoeBtn').addEventListener('click', function () {
+    autoSet('shoes'); renderSim();
+    toast('신발에 맞춰 상의·하의·외투를 세팅했어요');
+  });
+
+  /* 캐릭터 부위·슬롯·옷장 카드 — 누르면 그 종류 고르기 */
+  $('#outerBtn').addEventListener('click', function () { openSheet('outer'); });
+  $('#accGlassesBtn').addEventListener('click', function () { wear('ac-glasses', 'acc'); });
+  $('#accScarfBtn').addEventListener('click', function () { wear('ac-scarf', 'acc'); });
+
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest) return;
+    var real = e.target.closest('[data-real]');
+    if (real) { e.preventDefault(); openLight(real.getAttribute('data-real')); return; }
+    var part = e.target.closest('[data-part]');
+    if (part) { openSheet(part.getAttribute('data-part')); return; }
+    var op = e.target.closest('[data-open]');
+    if (op) { openSheet(op.getAttribute('data-open')); return; }
+    var tab = e.target.closest('[data-tab]');
+    if (tab) { sheetKey = tab.getAttribute('data-tab'); paintSheet(); return; }
+    var wt = e.target.closest('[data-wtab]');
+    if (wt) { closetTab = wt.getAttribute('data-wtab'); paintCloset(); return; }
+    if (e.target.closest('[data-close]')) { closeSheet(); return; }
+    var wearEl = e.target.closest('[data-wear]');
+    if (wearEl) {
+      e.preventDefault();
+      var fromCloset = !!wearEl.closest('#wgrid');
+      wear(wearEl.getAttribute('data-wear'), wearEl.getAttribute('data-wtype'));
+      if (fromCloset) {
+        var sec = document.getElementById('sim');
+        if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      return;
+    }
+  });
+
+  $('#wLightClose').addEventListener('click', closeLight);
+  $('#wLight').addEventListener('click', function (e) {
+    if (e.target === this) closeLight();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { closeSheet(); closeLight(); }
   });
   $('#findToggle').addEventListener('click', function () {
     var open = !$('#findBox').hidden;
@@ -1534,7 +1970,7 @@ table.sz td.mine{background:#FFFCF8}
   var ciType = $('#ciType');
   function syncAddForm() {
     var v = ciType.value;
-    var isTop = v === 'top', isShoe = v === 'shoes';
+    var isTop = v === 'top', isShoe = v === 'shoes', isOuter = v === 'outer';
     var patRow = $('#ciPat').closest('.fld');
     patRow.style.display = isTop ? '' : 'none';
     $('#ciPatLbl').textContent = isTop ? '· 상의' : '';
@@ -1542,7 +1978,7 @@ table.sz td.mine{background:#FFFCF8}
     $('#shoeKindFld').hidden = !isShoe;
     $('#ciSize').placeholder = isShoe
       ? '예: 265mm · 정사이즈 / 270mm · 발볼 조금 넓음'
-      : (v === 'bottom' ? '예: 32 숏 · 총장 95cm' : '예: M(100) · 총장 69cm');
+      : (isOuter ? '예: M(100) · 어깨 45cm' : (v === 'bottom' ? '예: 32 숏 · 총장 95cm' : '예: M(100) · 총장 69cm'));
     $('#ciName').placeholder = isShoe ? '예: 브라운 스웨이드 로퍼' : '예: 올리브 린넨 셔츠';
   }
   ciType.addEventListener('change', syncAddForm);
@@ -2149,9 +2585,9 @@ table.sz td.mine{background:#FFFCF8}
       type: type,
       colorKey: colorKey,
       hex: COLOR_HEX[colorKey] || '#CCCCCC',
-      pattern: type === 'top' ? $('#ciPat').value : (type === 'shoes' ? 'plain' : 'chino'),
+      pattern: type === 'top' ? $('#ciPat').value : (type === 'shoes' ? 'plain' : (type === 'outer' ? 'plain' : 'chino')),
       kind: type === 'top' ? ($('#ciTuck').value === '1' ? 'shirt' : 'polo')
-           : (type === 'shoes' ? $('#ciShoeKind').value : 'bottom'),
+           : (type === 'shoes' ? $('#ciShoeKind').value : (type === 'outer' ? 'jacket' : 'bottom')),
       tuck: type === 'top' ? $('#ciTuck').value === '1' : false,
       mine: true
     };
@@ -2166,6 +2602,7 @@ table.sz td.mine{background:#FFFCF8}
   });
 
   $('#autoToggle').setAttribute('aria-pressed', autoOn ? 'true' : 'false');
+  paintCloset();
   renderSim();
 })();
 </script>
